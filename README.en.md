@@ -141,7 +141,7 @@ The original [HBM's Nuclear Tech Mod](https://github.com/HbmMods/Hbm-s-Nuclear-T
 
 The unofficial Minecraft 1.20.1 port is developed by **Jackasm**.
 
-This port is distributed under the **GNU GPL-3.0**, as is the original. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for attribution, the origin of assets, and information on third-party material.
+This port is distributed under the **GNU GPL-3.0**. The original HBM is published under **GNU LGPL-3.0** (see the [upstream license statement](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT#license)). See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for attribution, the origin of assets, and information on third-party material.
 
 This project is neither affiliated with nor endorsed by the original mod's creators or Mojang.
 
