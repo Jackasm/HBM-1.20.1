@@ -21,7 +21,6 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 public class ItemModKnife extends ItemArmorMod {
@@ -55,20 +54,14 @@ public class ItemModKnife extends ItemArmorMod {
             nbt.putInt("entity", entity.getId());
             PacketDispatcher.sendAuxParticleNT(nbt, entity.getX(), entity.getY(), entity.getZ(), entity);
 
-            float health = entity.getMaxHealth();
-
-            // Удаляем старый модификатор
-            if (entity.getAttribute(Attributes.MAX_HEALTH) != null) {
-                Objects.requireNonNull(entity.getAttribute(Attributes.MAX_HEALTH)).removeModifier(TRIGAMMA_UUID);
-            }
-
-            // Добавляем новый модификатор
-            double reduction = -(entity.getMaxHealth() - health + 2);
-            if (entity.getMaxHealth() > 2F) {
-                AttributeModifier modifier = new AttributeModifier(TRIGAMMA_UUID, "digamma", reduction, AttributeModifier.Operation.ADDITION);
-                if (entity.getAttribute(Attributes.MAX_HEALTH) != null) {
-                    Objects.requireNonNull(entity.getAttribute(Attributes.MAX_HEALTH)).addTransientModifier(modifier);
-                }
+            float previousMax = entity.getMaxHealth();
+            var attribute = entity.getAttribute(Attributes.MAX_HEALTH);
+            if (attribute != null) {
+                attribute.removeModifier(TRIGAMMA_UUID);
+                double reduction = Math.min(0.0, Math.max(2.0, previousMax - 2.0) - entity.getMaxHealth());
+                // The accumulated penalty belongs to the entity and survives saving/loading.
+                attribute.addPermanentModifier(new AttributeModifier(TRIGAMMA_UUID, "digamma", reduction, AttributeModifier.Operation.ADDITION));
+                if (entity.getHealth() > entity.getMaxHealth()) entity.setHealth(entity.getMaxHealth());
             }
 
             // Эффект джолта для игрока

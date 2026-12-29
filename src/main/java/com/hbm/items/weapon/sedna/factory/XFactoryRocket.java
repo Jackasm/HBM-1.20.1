@@ -36,6 +36,59 @@ import java.util.function.Consumer;
 
 public class XFactoryRocket {
 
+    public static BiConsumer<ItemStack, GunItem.LambdaContext> LAMBDA_FLIEGERFAUST_SECONDARY = (stack, ctx) -> {
+        if (!ctx.entity.level().isClientSide()) Lego.clickReceiver(stack, ctx, 0, 9);
+    };
+
+    public static BiFunction<ItemStack, AnimationEnums.GunAnimation, BusAnimation> LAMBDA_FLIEGERFAUST_ANIMS = (stack, type) -> switch (type) {
+        case EQUIP -> new BusAnimation()
+                .addBus("EQUIP", new BusAnimationSequence().setPos(55, 0, 0).addPos(0, 0, 0, 350, IType.SIN_DOWN));
+        case CYCLE -> new BusAnimation()
+                .addBus("RECOIL", new BusAnimationSequence().addPos(0, 0, -.125, 50).addPos(0, 0, 0, 150));
+        case RELOAD -> new BusAnimation()
+                .addBus("RELOAD", new BusAnimationSequence().addPos(75, 0, 0, 750).hold(2750).addPos(0, 0, 0, 750))
+                .addBus("DRUM", new BusAnimationSequence().hold(1000).addPos(0, 0, -1, 500).addPos(0, -4, -1, 500).hold(500).addPos(0, 0, -1, 500).addPos(0, 0, 0, 250))
+                .addBus("DRUMROT", new BusAnimationSequence().hold(1500).addPos(-90, 0, 0, 500).hold(500).addPos(0, 0, 0, 500))
+                .addBus("ROCKET_FILL", new BusAnimationSequence().hold(2500).setPos(1, 0, 0).hold(1750));
+        case JAMMED -> new BusAnimation()
+                .addBus("RELOAD", new BusAnimationSequence().hold(500).addPos(75, 0, 0, 500).hold(1500).addPos(0, 0, 0, 500))
+                .addBus("DRUM", new BusAnimationSequence().hold(1250).addPos(0, 0, -1, 250).addPos(0, 0, 0, 250));
+        case INSPECT -> new BusAnimation()
+                .addBus("RELOAD", new BusAnimationSequence().addPos(65, 0, 0, 750).hold(500).addPos(0, 0, 0, 750));
+        default -> null;
+    };
+
+    public static void laserLauncherImpact(com.hbm.entity.projectile.EntityBulletBeamBase beam, HitResult hit) {
+        Level world = beam.level();
+        if (world.isClientSide() || hit.getType() == HitResult.Type.MISS) return;
+        Vec3 pos = hit.getLocation();
+        if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
+            Direction side = blockHit.getDirection();
+            pos = pos.add(side.getStepX() * .5, side.getStepY() * .5, side.getStepZ() * .5);
+        }
+        ExplosionVNT explosion = new ExplosionVNT(world, pos.x, pos.y, pos.z, 1F, beam.getThrower());
+        explosion.setEntityProcessor(new EntityProcessorCrossSmooth(1, beam.getDamage())
+                .setDamageClass(BulletConfig.DamageClass.SUBATOMIC));
+        explosion.setPlayerProcessor(new PlayerProcessorStandard());
+        explosion.explode();
+        world.playSound(null, pos.x, pos.y, pos.z, com.hbm.sound.ModSounds.ENTITY_UFOBLAST.get(),
+                net.minecraft.sounds.SoundSource.PLAYERS, 5F, .6F + world.random.nextFloat() * .2F);
+        float yaw = world.random.nextFloat() * 180F;
+        if (beam.getThrower() != null) {
+            for (int i = 0; i < 3; i++) {
+                var data = new net.minecraft.nbt.CompoundTag();
+                data.putString("type", "plasmablast");
+                data.putFloat("r", 1F);
+                data.putFloat("g", .25F);
+                data.putFloat("b", 0F);
+                data.putFloat("pitch", -60F + 60F * i);
+                data.putFloat("yaw", yaw);
+                data.putFloat("scale", 2F);
+                com.hbm.network.PacketDispatcher.sendAuxParticleNT(data, pos.x, pos.y, pos.z, beam.getThrower());
+            }
+        }
+    }
+
     public static Consumer<Entity> LAMBDA_STANDARD_ACCELERATE = (entity) -> {
         EntityBulletBaseMK4 bullet = (EntityBulletBaseMK4) entity;
         if(bullet.accel < 7) bullet.accel += 0.4D;
@@ -181,7 +234,11 @@ public class XFactoryRocket {
     }
 
 
-    public static Consumer<Entity> LAMBDA_STEERING_ACCELERATE = (entity) -> {
+    public static Consumer<Entity> LAMBDA_STEERING_ACCELERATE = entity -> steeringAccelerate(entity, true);
+
+    public static Consumer<Entity> LAMBDA_NCR_ACCELERATE = entity -> steeringAccelerate(entity, false);
+
+    private static void steeringAccelerate(Entity entity, boolean requireAim) {
         EntityBulletBaseMK4 bullet = (EntityBulletBaseMK4) entity;
 
         // Ускорение
@@ -197,8 +254,8 @@ public class XFactoryRocket {
 
         // Проверка оружия в руке
         ItemStack heldItem = player.getMainHandItem();
-        if (heldItem.isEmpty() || !(heldItem.getItem() instanceof GunItem) ||
-                !GunItem.getIsAiming(heldItem)) return;
+        if (requireAim && (heldItem.isEmpty() || !(heldItem.getItem() instanceof GunItem) ||
+                !GunItem.getIsAiming(heldItem))) return;
 
         // Raytrace для определения точки прицеливания
         HitResult hitResult = rayTrace(player, 200, 1);
@@ -227,7 +284,7 @@ public class XFactoryRocket {
                 targetVec.y * speed,
                 targetVec.z * speed
         );
-    };
+    }
 
     public static HitResult rayTrace(Player player, double length, float partialTicks) {
         Vec3 start = player.getEyePosition(partialTicks);
@@ -262,7 +319,7 @@ public class XFactoryRocket {
                 .getReceivers(stack)[0].getMagazine(stack)).getAmount(stack, MainRegistry.proxy.me().getInventory()) <= 0;
         switch(type) {
             case EQUIP: return new BusAnimation()
-                    .addBus("EQUIP", new BusAnimationSequence().addPos(60, 0, 0, 0).addPos(0, 0, 0, 500, IType.SIN_DOWN));
+                    .addBus("EQUIP", new BusAnimationSequence().addPos(60, 0, 0, 0).addPos(0, 0, 0, com.hbm.items.weapon.sedna.mods.WeaponModManager.hasUpgrade(stack, 0, com.hbm.items.weapon.sedna.mods.WeaponModManager.NO_SHIELD) ? 250 : 500, IType.SIN_DOWN));
             case RELOAD: return new BusAnimation()
                     .addBus("RELOAD", new BusAnimationSequence().addPos(90, 0, 0, 750, IType.SIN_FULL).addPos(90, 0, 0, 1000).addPos(0, 0, 0, 750, IType.SIN_FULL))
                     .addBus("ROCKET", new BusAnimationSequence().addPos(0, -3, -6, 0).addPos(0, -3, -6, 750).addPos(0, 0, -6.5, 500, IType.SIN_DOWN).addPos(0, 0, 0, 350, IType.SIN_UP));

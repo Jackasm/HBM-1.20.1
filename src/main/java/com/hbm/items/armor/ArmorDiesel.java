@@ -63,7 +63,7 @@ public class ArmorDiesel extends ArmorFSBFueled {
         super.onInventoryTick(stack, level, player, slotIndex, selectedIndex);
 
         ItemStack legSlot = player.getItemBySlot(EquipmentSlot.LEGS);
-        if (!level.isClientSide && legSlot.getItem() == ModArmorItems.DIESELSUIT_LEGGINGS.get() && hasFSBArmor(player) && level.getGameTime() % 3 == 0) {
+        if (!level.isClientSide && stack == legSlot && legSlot.getItem() == ModArmorItems.DIESELSUIT_LEGGINGS.get() && hasFSBArmor(player) && level.getGameTime() % 3 == 0) {
             CompoundTag data = new CompoundTag();
             data.putString("type", "diesel_suit");
             data.putInt("player", player.getId());
@@ -92,8 +92,10 @@ public class ArmorDiesel extends ArmorFSBFueled {
                     }
                 }
 
-                int slotIndex = slot.getIndex();
+                int slotIndex = 3 - slot.getIndex();
                 if (slotIndex >= 0 && slotIndex < 4) {
+                    models[slotIndex].setEntity(living);
+                    models[slotIndex].young = living.isBaby();
                     return models[slotIndex];
                 }
                 return defaultModel;

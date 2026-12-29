@@ -9,7 +9,6 @@ import com.hbm.hazard.HazardRegistry;
 import com.hbm.hazard.HazardSystem;
 import com.hbm.items.ModItems;
 import com.hbm.potion.HbmPotion;
-import com.hbm.util.HBMEnums;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -42,7 +41,6 @@ import org.jetbrains.annotations.NotNull;
 public class BlockOre extends Block implements IRadiationSource {
 
     private float rad = 0.0F;
-    private boolean radChecked = false;
     public boolean allowFortune = true;
 
     public BlockOre(Properties properties) {
@@ -83,7 +81,7 @@ public class BlockOre extends Block implements IRadiationSource {
             return new ItemStack(Items.SNOWBALL);
         }
         if (this == ModBlocks.ORE_NETHER_FIRE.get()) {
-            return new ItemStack(ModItems.POWDER_FIRE.get());
+            return new ItemStack(ModItems.POWDER_RED_PHOSPHORUS.get());
         }
         if (this == ModBlocks.BLOCK_METEOR_COBBLE.get()) {
             return new ItemStack(ModItems.FRAGMENT_METEORITE.get());
@@ -92,7 +90,7 @@ public class BlockOre extends Block implements IRadiationSource {
             return new ItemStack(ModItems.FRAGMENT_METEORITE.get());
         }
         if (this == ModBlocks.ORE_RARE.get() || this == ModBlocks.ORE_GNEISS_RARE.get()) {
-            return new ItemStack(ModItems.CHUNK_ORE_RARE.get());
+            return new ItemStack(ModItems.RARE_EARTH_CHUNK.get());
         }
         if (this == ModBlocks.ORE_ASBESTOS.get() || this == ModBlocks.ORE_GNEISS_ASBESTOS.get()) {
             return new ItemStack(ModItems.INGOT_ASBESTOS.get());
@@ -237,29 +235,19 @@ public class BlockOre extends Block implements IRadiationSource {
 
     @Override
     public void tick(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull RandomSource random) {
-        checkRad();
-
         if (this.rad > 0) {
             RadiationEvents.incrementRadiation(level, pos, rad);
             level.scheduleTick(pos, this, this.getTickRate(level));
         }
     }
 
-    /** Радиация блока считается один раз по реестру hazard, а не в каждом тике. */
-    private void checkRad() {
-        if (radChecked) return;
-        ItemStack stack = new ItemStack(this);
-        this.rad = HazardSystem.getHazardLevelFromStack(stack, HazardRegistry.RADIATION) * 0.2F;
-        radChecked = true;
-    }
-
     /**
-     * #198: блоки, поставленные генерацией, не получают {@code onPlace} —
-     * {@code RadiationSourceTicker} спрашивает этот флаг при загрузке чанка.
+     * Радиация задаётся только конструктором, как в 1.7.10: у урана и тория прямой
+     * эмиссии не было, они фонят радоном через {@link BlockOutgas}. Hazard предмета
+     * по-прежнему влияет на игрока и мобов, но не делает каждый блок источником.
      */
     @Override
     public boolean emitsRadiation() {
-        checkRad();
         return this.rad > 0;
     }
 

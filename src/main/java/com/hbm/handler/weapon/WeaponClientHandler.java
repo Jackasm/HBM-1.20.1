@@ -14,28 +14,19 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.joml.Matrix4f;
 
 import java.util.Objects;
 
@@ -59,8 +50,9 @@ public class WeaponClientHandler {
                 float maxHealth = entity.getMaxHealth();
                 float currentHealth = entity.getHealth();
 
-                int count = (int) Math.min(maxHealth, 100);
-                int bars = (int) Math.ceil(currentHealth * count / maxHealth);
+                if (maxHealth <= 0F) return;
+                int count = Math.max(1, (int) Math.min(maxHealth, 100));
+                int bars = Math.max(0, Math.min(count, (int) Math.ceil(currentHealth * count / maxHealth)));
 
                 StringBuilder bar = new StringBuilder(ChatFormatting.RED.toString());
 
@@ -88,7 +80,7 @@ public class WeaponClientHandler {
         float range = 64;
 
         if (distSq < range * range && entity != player && !entity.isInvisibleTo(player)) {
-            renderText(entity, poseStack, buffer, text, entity.getY() + entity.getBbHeight() + 0.5);
+            renderText(entity, poseStack, buffer, text, entity.getBbHeight() + 0.5);
         }
     }
 
@@ -97,33 +89,15 @@ public class WeaponClientHandler {
         Player player = mc.player;
         if (player == null) return;
 
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().getPosition();
-
-        // Позиция текста в мировых координатах (над головой моба)
-        double x = entity.getX();
-        double y = yOffset;
-        double z = entity.getZ();
-
-        // Расстояние до камеры
-        double dist = Math.sqrt(
-                (x - cameraPos.x) * (x - cameraPos.x) +
-                        (y - cameraPos.y) * (y - cameraPos.y) +
-                        (z - cameraPos.z) * (z - cameraPos.z)
-        );
-
-        // Масштаб зависит от расстояния
-        float scale = 0.025f;
-        float adjustedScale = scale * (float) Math.min(dist, 32);
-
-        // Перемещаемся в позицию текста (относительно камеры)
+        // RenderLivingEvent already supplies an entity-relative pose.
         poseStack.pushPose();
-        poseStack.translate(x - cameraPos.x, y - cameraPos.y, z - cameraPos.z);
+        poseStack.translate(0, yOffset, 0);
 
         // Поворачиваем текст к камере (как billboard)
         poseStack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
 
         // Масштабируем
-        poseStack.scale(-adjustedScale, -adjustedScale, adjustedScale);
+        poseStack.scale(-0.025F, -0.025F, 0.025F);
 
         // Смещаем текст так, чтобы его центр был в точке вращения
         int width = mc.font.width(text);
@@ -306,123 +280,4 @@ public class WeaponClientHandler {
         RenderSystem.disableBlend();
     }
 
-    @SubscribeEvent
-    public static void onRenderWorld(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
-            return;
-        }
-
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null) return;
-
-        boolean hasThermalSight = false;
-
-        // Проверка тепловизора на оружии
-        ItemStack held = mc.player.getMainHandItem();
-        if (!held.isEmpty() && held.getItem() instanceof GunItem gun) {
-            if (GunItem.prevAimingProgress == 1F && GunItem.aimingProgress == 1F) {
-                for (int i = 0; i < gun.getConfigCount(); i++) {
-                    if (gun.getConfig(held, i).hasThermalSights(held)) {
-                        hasThermalSight = true;
-                        break;
-                    }
-                }
-            }
-        }
-
-        // Проверка тепловизора на FSB броне (только если нет тепловизора на оружии)
-        if (!hasThermalSight) {
-            if (ArmorFSB.hasFSBArmor(mc.player)) {
-                ItemStack chestplate = mc.player.getInventory().armor.get(2);
-                if (chestplate.getItem() instanceof ArmorFSB armor) {
-                    if (armor.hasThermal()) {
-                        hasThermalSight = true;
-                    }
-                }
-            }
-        }
-
-        if (hasThermalSight) {
-            renderThermalSight3D(event.getPoseStack(), event.getProjectionMatrix(), mc);
-        }
-    }
-
-    private static void renderThermalSight3D(PoseStack poseStack, Matrix4f projectionMatrix, Minecraft mc) {
-        Player player = mc.player;
-        if (player == null) return;
-
-        int renderDistance = mc.options.renderDistance().get();
-
-        int thermalRenderDistance = renderDistance * 16;
-        int thermalRenderDistanceSq = thermalRenderDistance * thermalRenderDistance;
-
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().getPosition();
-        Tesselator tessellator = Tesselator.getInstance();
-        BufferBuilder buffer = tessellator.getBuilder();
-        VertexBuffer vertexBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-
-        buffer.begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
-
-        for (Entity ent : player.level().getEntities(player, player.getBoundingBox().inflate(thermalRenderDistance))) {
-            if (ent == player) continue;
-            double distanceSq = ent.distanceToSqr(player);
-            if (distanceSq > thermalRenderDistanceSq) continue;
-
-            float r, g, b;
-            if (ent instanceof EnderDragon || ent.getType().equals(EntityType.WITHER)) {
-                r = 1.0F; g = 0.5F; b = 0.0F;
-            } else if (ent instanceof Enemy) {
-                r = 1.0F; g = 0.0F; b = 0.0F;
-            } else if (ent instanceof Player) {
-                r = 1.0F; g = 0.0F; b = 1.0F;
-            } else if (ent instanceof LivingEntity) {
-                r = 0.0F; g = 1.0F; b = 0.0F;
-            } else if (ent instanceof ItemEntity) {
-                r = 1.0F; g = 1.0F; b = 0.5F;
-            } else if (ent instanceof ThrownExperienceBottle) {
-                r = (player.tickCount % 10 < 5) ? 1.0F : 0.5F;
-                g = 1.0F;
-                b = 0.5F;
-            } else {
-                continue;
-            }
-
-            if (ent instanceof LivingEntity living && !living.isAlive()) {
-                r = 0.0F; g = 0.0F; b = 0.0F;
-            }
-
-            AABB bb = ent.getBoundingBox();
-            addLine(buffer, bb.minX, bb.maxY, bb.minZ, bb.minX, bb.minY, bb.minZ, r, g, b);
-            addLine(buffer, bb.minX, bb.maxY, bb.minZ, bb.maxX, bb.maxY, bb.minZ, r, g, b);
-            addLine(buffer, bb.maxX, bb.maxY, bb.minZ, bb.maxX, bb.minY, bb.minZ, r, g, b);
-            addLine(buffer, bb.minX, bb.minY, bb.minZ, bb.maxX, bb.minY, bb.minZ, r, g, b);
-            addLine(buffer, bb.maxX, bb.minY, bb.minZ, bb.maxX, bb.minY, bb.maxZ, r, g, b);
-            addLine(buffer, bb.maxX, bb.maxY, bb.maxZ, bb.maxX, bb.maxY, bb.minZ, r, g, b);
-            addLine(buffer, bb.maxX, bb.maxY, bb.maxZ, bb.maxX, bb.minY, bb.maxZ, r, g, b);
-            addLine(buffer, bb.minX, bb.maxY, bb.minZ, bb.minX, bb.maxY, bb.maxZ, r, g, b);
-            addLine(buffer, bb.minX, bb.maxY, bb.maxZ, bb.minX, bb.minY, bb.maxZ, r, g, b);
-            addLine(buffer, bb.minX, bb.maxY, bb.maxZ, bb.maxX, bb.maxY, bb.maxZ, r, g, b);
-            addLine(buffer, bb.minX, bb.minY, bb.maxZ, bb.maxX, bb.minY, bb.maxZ, r, g, b);
-            addLine(buffer, bb.minX, bb.minY, bb.minZ, bb.minX, bb.minY, bb.maxZ, r, g, b);
-        }
-
-        vertexBuffer.bind();
-        vertexBuffer.upload(buffer.end());
-
-        poseStack.pushPose();
-        poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-
-        var shader = GameRenderer.getPositionColorShader();
-        vertexBuffer.drawWithShader(poseStack.last().pose(), projectionMatrix, Objects.requireNonNull(shader));
-
-        poseStack.popPose();
-
-        VertexBuffer.unbind();
-        vertexBuffer.close();
-    }
-
-    private static void addLine(BufferBuilder buffer, double x1, double y1, double z1, double x2, double y2, double z2, float r, float g, float b) {
-        buffer.vertex((float)x1, (float)y1, (float)z1).color(r, g, b, 1.0F).endVertex();
-        buffer.vertex((float)x2, (float)y2, (float)z2).color(r, g, b, 1.0F).endVertex();
-    }
 }

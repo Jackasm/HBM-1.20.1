@@ -105,14 +105,14 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/steel_helmet",
             () -> new ArmorFSB(ModArmorMaterials.STEEL, ArmorItem.Type.HELMET,
-                    new Item.Properties().stacksTo(1).durability(220)),
+                    new Item.Properties().stacksTo(1).durability(330)),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> STEEL_CHESTPLATE = register(
             WEAPON_TAB,
             "armor/steel_chestplate",
             () -> new ArmorFSB(ModArmorMaterials.STEEL, ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().stacksTo(1).durability(320))
+                    new Item.Properties().stacksTo(1).durability(480))
                     .cloneStats((ArmorFSB) STEEL_HELMET.get()),
             ItemModelType.GENERATED);
 
@@ -120,7 +120,7 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/steel_leggings",
             () -> new ArmorFSB(ModArmorMaterials.STEEL, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().stacksTo(1).durability(300))
+                    new Item.Properties().stacksTo(1).durability(450))
                     .cloneStats((ArmorFSB) STEEL_HELMET.get()),
             ItemModelType.GENERATED);
 
@@ -128,7 +128,7 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/steel_boots",
             () -> new ArmorFSB(ModArmorMaterials.STEEL, ArmorItem.Type.BOOTS,
-                    new Item.Properties().stacksTo(1).durability(260))
+                    new Item.Properties().stacksTo(1).durability(390))
                     .cloneStats((ArmorFSB) STEEL_HELMET.get()),
             ItemModelType.GENERATED);
 
@@ -167,7 +167,7 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/schrabidium_helmet",
             () -> new ArmorFSB(ModArmorMaterials.SCHRABIDIUM, ArmorItem.Type.HELMET,
-                    new Item.Properties().stacksTo(1).durability(1300))
+                    new Item.Properties().stacksTo(1).durability(1100))
                     .addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 20, 2))
                     .addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20, 2))
                     .addEffect(new MobEffectInstance(MobEffects.JUMP, 20, 1))
@@ -201,44 +201,44 @@ public class ModArmorItems {
     public static final RegistryObject<Item> BISMUTH_HELMET = register(
             WEAPON_TAB,
             "armor/bismuth_helmet",
-            () -> new ArmorFSB(ModArmorMaterials.BISMUTH, ArmorItem.Type.HELMET,
-                    new Item.Properties().stacksTo(1).durability(1300))
+            () -> new ArmorBismuth(ModArmorMaterials.BISMUTH, ArmorItem.Type.HELMET,
+                    new Item.Properties().stacksTo(1).durability(1100))
                     .addEffect(new MobEffectInstance(MobEffects.JUMP, 20, 6))
                     .addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20, 6))
                     .addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20, 1))
                     .addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0))
                     .setDashCount(3),
-            ItemModelType.GENERATED);
+            ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> BISMUTH_CHESTPLATE = register(
             WEAPON_TAB,
             "armor/bismuth_chestplate",
-            () -> new ArmorFSB(ModArmorMaterials.BISMUTH, ArmorItem.Type.CHESTPLATE,
+            () -> new ArmorBismuth(ModArmorMaterials.BISMUTH, ArmorItem.Type.CHESTPLATE,
                     new Item.Properties().stacksTo(1).durability(1600))
                     .cloneStats((ArmorFSB) BISMUTH_HELMET.get()),
-            ItemModelType.GENERATED);
+            ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> BISMUTH_LEGGINGS = register(
             WEAPON_TAB,
             "armor/bismuth_leggings",
-            () -> new ArmorFSB(ModArmorMaterials.BISMUTH, ArmorItem.Type.LEGGINGS,
+            () -> new ArmorBismuth(ModArmorMaterials.BISMUTH, ArmorItem.Type.LEGGINGS,
                     new Item.Properties().stacksTo(1).durability(1500))
                     .cloneStats((ArmorFSB) BISMUTH_HELMET.get()),
-            ItemModelType.GENERATED);
+            ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> BISMUTH_BOOTS = register(
             WEAPON_TAB,
             "armor/bismuth_boots",
-            () -> new ArmorFSB(ModArmorMaterials.BISMUTH, ArmorItem.Type.BOOTS,
+            () -> new ArmorBismuth(ModArmorMaterials.BISMUTH, ArmorItem.Type.BOOTS,
                     new Item.Properties().stacksTo(1).durability(1300))
                     .cloneStats((ArmorFSB) BISMUTH_HELMET.get()),
-            ItemModelType.GENERATED);
+            ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> CMB_HELMET = register(
             WEAPON_TAB,
             "armor/cmb_steel_helmet",
             () -> new ArmorFSB(ModArmorMaterials.CMB, ArmorItem.Type.HELMET,
-                    new Item.Properties().stacksTo(1).durability(780))
+                    new Item.Properties().stacksTo(1).durability(660))
                     .addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20, 2))
                     .addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 20, 2))
                     .addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20, 4)),
@@ -319,7 +319,7 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/asbestos_boots",
             () -> new ArmorFSB(ModArmorMaterials.ASBESTOS, ArmorItem.Type.BOOTS,
-                    new Item.Properties().stacksTo(1).durability(220)),
+                    new Item.Properties().stacksTo(1).durability(260)),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> SECURITY_HELMET = register(
@@ -357,7 +357,7 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/cobalt_helmet",
             () -> new ArmorFSB(ModArmorMaterials.COBALT, ArmorItem.Type.HELMET,
-                    new Item.Properties().stacksTo(1).durability(910)),
+                    new Item.Properties().stacksTo(1).durability(770)),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> COBALT_CHESTPLATE = register(
@@ -411,7 +411,7 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/starmetal_boots",
             () -> new ArmorFSB(ModArmorMaterials.STARMETAL, ArmorItem.Type.BOOTS,
-                    new Item.Properties().stacksTo(1).durability(1650))
+                    new Item.Properties().stacksTo(1).durability(1950))
                     .cloneStats((ArmorFSB) STARMETAL_HELMET.get()),
             ItemModelType.GENERATED);
 
@@ -547,14 +547,14 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/robes_helmet",
             () -> new ArmorFSB(ModArmorMaterials.ROBES, ArmorItem.Type.HELMET,
-                    new Item.Properties().stacksTo(1).durability(110)),
+                    new Item.Properties().stacksTo(1).durability(165)),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> ROBES_CHESTPLATE = register(
             WEAPON_TAB,
             "armor/robes_chestplate",
             () -> new ArmorFSB(ModArmorMaterials.ROBES, ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().stacksTo(1).durability(160))
+                    new Item.Properties().stacksTo(1).durability(240))
                     .cloneStats((ArmorFSB) ROBES_HELMET.get()),
             ItemModelType.GENERATED);
 
@@ -562,7 +562,7 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/robes_leggings",
             () -> new ArmorFSB(ModArmorMaterials.ROBES, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().stacksTo(1).durability(150))
+                    new Item.Properties().stacksTo(1).durability(225))
                     .cloneStats((ArmorFSB) ROBES_HELMET.get()),
             ItemModelType.GENERATED);
 
@@ -570,13 +570,13 @@ public class ModArmorItems {
             WEAPON_TAB,
             "armor/robes_boots",
             () -> new ArmorFSB(ModArmorMaterials.ROBES, ArmorItem.Type.BOOTS,
-                    new Item.Properties().stacksTo(1).durability(130))
+                    new Item.Properties().stacksTo(1).durability(195))
                     .cloneStats((ArmorFSB) ROBES_HELMET.get()),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> LIQUIDATOR_HELMET = register(WEAPON_TAB,"armor/liquidator_helmet",
             () -> new ArmorLiquidatorMask(ModArmorMaterials.LIQUIDATOR, ArmorItem.Type.HELMET,
-                    new Item.Properties().stacksTo(1).durability(440)) // 40 * 11 = 440
+                    new Item.Properties().stacksTo(1).durability(8250)) // 750 * 11 = 8250
                     .setStep(ModSounds.STEP_METAL.get())
                     .setJump(ModSounds.STEP_IRON_JUMP.get())
                     .setFall(ModSounds.STEP_IRON_LAND.get()),
@@ -584,19 +584,19 @@ public class ModArmorItems {
 
     public static final RegistryObject<Item> LIQUIDATOR_CHESTPLATE = register(WEAPON_TAB,"armor/liquidator_chestplate",
             () -> new ArmorLiquidator(ModArmorMaterials.LIQUIDATOR, ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().stacksTo(1).durability(640)) // 40 * 16 = 640
+                    new Item.Properties().stacksTo(1).durability(12000)) // 750 * 16 = 12000
                     .cloneStats((ArmorFSB) LIQUIDATOR_HELMET.get()),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> LIQUIDATOR_LEGGINGS = register(WEAPON_TAB,"armor/liquidator_leggings",
             () -> new ArmorLiquidator(ModArmorMaterials.LIQUIDATOR, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().stacksTo(1).durability(600)) // 40 * 15 = 600
+                    new Item.Properties().stacksTo(1).durability(11250)) // 750 * 15 = 11250
                     .cloneStats((ArmorFSB) LIQUIDATOR_HELMET.get()),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> LIQUIDATOR_BOOTS = register(WEAPON_TAB,"armor/liquidator_boots",
             () -> new ArmorLiquidator(ModArmorMaterials.LIQUIDATOR, ArmorItem.Type.BOOTS,
-                    new Item.Properties().stacksTo(1).durability(520)) // 40 * 13 = 520
+                    new Item.Properties().stacksTo(1).durability(9750)) // 750 * 13 = 9750
                     .cloneStats((ArmorFSB) LIQUIDATOR_HELMET.get()),
             ItemModelType.GENERATED);
 
@@ -870,7 +870,7 @@ public class ModArmorItems {
                     .cloneStats((ArmorFSB) FAU_HELMET.get()),
             ItemModelType.BUILTIN_ENTITY);
 
-    public static final RegistryObject<Item> DNT_HELMET = register(WEAPON_TAB, "armor/dnt_helmet",
+    public static final RegistryObject<Item> DNS_HELMET = register(WEAPON_TAB, "armor/dns_helmet",
             () -> new ArmorDNT(ModArmorMaterials.DNT, ArmorItem.Type.HELMET,
                     new Item.Properties().stacksTo(1).durability(1650),
                     1000000000, 1000000, 100000, 115)
@@ -887,25 +887,25 @@ public class ModArmorItems {
                     .hides(IArmorDisableModel.EnumPlayerPart.HAT),
             ItemModelType.BUILTIN_ENTITY);
 
-    public static final RegistryObject<Item> DNT_CHESTPLATE = register(WEAPON_TAB, "armor/dnt_chestplate",
+    public static final RegistryObject<Item> DNS_CHESTPLATE = register(WEAPON_TAB, "armor/dns_chestplate",
             () -> new ArmorDNT(ModArmorMaterials.DNT, ArmorItem.Type.CHESTPLATE,
                     new Item.Properties().stacksTo(1).durability(2400),
                     1000000000, 1000000, 100000, 115)
-                    .cloneStats((ArmorFSB) DNT_HELMET.get()),
+                    .cloneStats((ArmorFSB) DNS_HELMET.get()),
             ItemModelType.BUILTIN_ENTITY);
 
-    public static final RegistryObject<Item> DNT_LEGGINGS = register(WEAPON_TAB, "armor/dnt_leggings",
+    public static final RegistryObject<Item> DNS_LEGGINGS = register(WEAPON_TAB, "armor/dns_leggings",
             () -> new ArmorDNT(ModArmorMaterials.DNT, ArmorItem.Type.LEGGINGS,
                     new Item.Properties().stacksTo(1).durability(2250),
                     1000000000, 1000000, 100000, 115)
-                    .cloneStats((ArmorFSB) DNT_HELMET.get()),
+                    .cloneStats((ArmorFSB) DNS_HELMET.get()),
             ItemModelType.BUILTIN_ENTITY);
 
-    public static final RegistryObject<Item> DNT_BOOTS = register(WEAPON_TAB, "armor/dnt_boots",
+    public static final RegistryObject<Item> DNS_BOOTS = register(WEAPON_TAB, "armor/dns_boots",
             () -> new ArmorDNT(ModArmorMaterials.DNT, ArmorItem.Type.BOOTS,
                     new Item.Properties().stacksTo(1).durability(1950),
                     1000000000, 1000000, 100000, 115)
-                    .cloneStats((ArmorFSB) DNT_HELMET.get()),
+                    .cloneStats((ArmorFSB) DNS_HELMET.get()),
             ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> RPA_HELMET = register(WEAPON_TAB, "armor/rpa_helmet",
@@ -941,6 +941,41 @@ public class ModArmorItems {
                     new Item.Properties().stacksTo(1).durability(1950),
                     2500000, 10000, 2000, 25)
                     .cloneStats((ArmorFSB) RPA_HELMET.get()),
+            ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NCRPA_HELMET = register(WEAPON_TAB, "armor/ncrpa_helmet",
+            () -> new ArmorNCRPA(ModArmorMaterials.AJR, ArmorItem.Type.HELMET,
+                    new Item.Properties().stacksTo(1).durability(1650),
+                    2500000, 10000, 2000, 25)
+                    .enableVATS(true)
+                    .setHasGeigerSound(true)
+                    .setHasHardLanding(true)
+                    .addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20, 3))
+                    .setStep(ModSounds.STEP_POWERED.get())
+                    .setJump(ModSounds.STEP_POWERED.get())
+                    .setFall(ModSounds.STEP_POWERED.get())
+                    .hides(IArmorDisableModel.EnumPlayerPart.HAT),
+            ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NCRPA_CHESTPLATE = register(WEAPON_TAB, "armor/ncrpa_chestplate",
+            () -> new ArmorNCRPA(ModArmorMaterials.AJR, ArmorItem.Type.CHESTPLATE,
+                    new Item.Properties().stacksTo(1).durability(2400),
+                    2500000, 10000, 2000, 25)
+                    .cloneStats((ArmorFSB) NCRPA_HELMET.get()),
+            ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NCRPA_LEGGINGS = register(WEAPON_TAB, "armor/ncrpa_leggings",
+            () -> new ArmorNCRPA(ModArmorMaterials.AJR, ArmorItem.Type.LEGGINGS,
+                    new Item.Properties().stacksTo(1).durability(2250),
+                    2500000, 10000, 2000, 25)
+                    .cloneStats((ArmorFSB) NCRPA_HELMET.get()),
+            ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NCRPA_BOOTS = register(WEAPON_TAB, "armor/ncrpa_boots",
+            () -> new ArmorNCRPA(ModArmorMaterials.AJR, ArmorItem.Type.BOOTS,
+                    new Item.Properties().stacksTo(1).durability(1950),
+                    2500000, 10000, 2000, 25)
+                    .cloneStats((ArmorFSB) NCRPA_HELMET.get()),
             ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> ENVSUIT_HELMET = register(WEAPON_TAB, "armor/envsuit_helmet",
@@ -1006,14 +1041,16 @@ public class ModArmorItems {
     public static final RegistryObject<Item> TAURUN_HELMET = register(
             WEAPON_TAB,
             "armor/taurun_helmet",
-            () -> new ArmorTaurun(ModArmorMaterials.TRENCH, ArmorItem.Type.HELMET,
-                    new Item.Properties().stacksTo(1).durability(150)), // 150 * 11 = 1650
+            () -> new ArmorTaurun(ModArmorMaterials.TAURUN, ArmorItem.Type.HELMET,
+                    new Item.Properties().stacksTo(1).durability(1650))
+                    .addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20, 0))
+                    .setStepSize(1),
             ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> TAURUN_CHESTPLATE = register(
             WEAPON_TAB,
             "armor/taurun_chestplate",
-            () -> new ArmorTaurun(ModArmorMaterials.TRENCH, ArmorItem.Type.CHESTPLATE,
+            () -> new ArmorTaurun(ModArmorMaterials.TAURUN, ArmorItem.Type.CHESTPLATE,
                     new Item.Properties().stacksTo(1).durability(2400))
                     .cloneStats((ArmorFSB) TAURUN_HELMET.get()),
             ItemModelType.BUILTIN_ENTITY);
@@ -1021,7 +1058,7 @@ public class ModArmorItems {
     public static final RegistryObject<Item> TAURUN_LEGGINGS = register(
             WEAPON_TAB,
             "armor/taurun_leggings",
-            () -> new ArmorTaurun(ModArmorMaterials.TRENCH, ArmorItem.Type.LEGGINGS,
+            () -> new ArmorTaurun(ModArmorMaterials.TAURUN, ArmorItem.Type.LEGGINGS,
                     new Item.Properties().stacksTo(1).durability(2250))
                     .cloneStats((ArmorFSB) TAURUN_HELMET.get()),
             ItemModelType.BUILTIN_ENTITY);
@@ -1029,7 +1066,7 @@ public class ModArmorItems {
     public static final RegistryObject<Item> TAURUN_BOOTS = register(
             WEAPON_TAB,
             "armor/taurun_boots",
-            () -> new ArmorTaurun(ModArmorMaterials.TRENCH, ArmorItem.Type.BOOTS,
+            () -> new ArmorTaurun(ModArmorMaterials.TAURUN, ArmorItem.Type.BOOTS,
                     new Item.Properties().stacksTo(1).durability(1950))
                     .cloneStats((ArmorFSB) TAURUN_HELMET.get()),
             ItemModelType.BUILTIN_ENTITY);
@@ -1164,6 +1201,11 @@ public class ModArmorItems {
     public static final RegistryObject<Item> ATTACHMENT_MASK_MONO = register(WEAPON_TAB, "armor/attachment_mask_mono",
             () -> new ItemModGasmask(new Item.Properties()),
             ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WINGS_LIMP = register(WEAPON_TAB, "armor/wings_limp",
+            () -> new WingsMurk(true), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WINGS_MURK = register(WEAPON_TAB, "armor/wings_murk",
+            () -> new WingsMurk(false), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> JETPACK_FLY = register(WEAPON_TAB, "armor/jetpack_fly",
             () -> new JetpackRegular(ModArmorMaterials.STEEL, ArmorItem.Type.CHESTPLATE,

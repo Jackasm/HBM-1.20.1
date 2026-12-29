@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_capacitor"
+    },
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    },
+    "T": {
+      "item": "hbm:coil_tungsten"
+    }
+  },
+  "pattern": [
+    "CSC",
+    "TST",
+    "G G"
+  ],
+  "result": {
+    "count": 2,
+    "item": "hbm:floodlight"
+  },
+  "show_notification": true
+}

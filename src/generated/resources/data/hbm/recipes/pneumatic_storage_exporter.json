@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_basic"
+    },
+    "D": {
+      "item": "minecraft:dropper"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    },
+    "T": {
+      "item": "hbm:storage/pneumatic_tube"
+    }
+  },
+  "pattern": [
+    "SDS",
+    "TCT",
+    "SSS"
+  ],
+  "result": {
+    "item": "hbm:storage/pneumatic_storage_exporter"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_medium_wood_pylon": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:red_pylon_medium_wood"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:red_pylon_medium_wood_transformer"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_medium_wood_pylon",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:red_pylon_medium_wood_transformer"
+    ]
+  },
+  "sends_telemetry_event": false
+}

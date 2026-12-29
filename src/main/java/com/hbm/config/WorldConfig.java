@@ -182,6 +182,8 @@ public class WorldConfig {
 
     // === Бедроковые руды ===
     public static ForgeConfigSpec.BooleanValue newBedrockOres;
+    public static ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> bedrockOverworldOres;
+    public static ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> bedrockNetherOres;
     public static ForgeConfigSpec.IntValue bedrockOreChance;  // общий шанс генерации (1/n чанков)
 
     // Веса для разных руд (как в оригинале)
@@ -310,7 +312,7 @@ public class WorldConfig {
     public static final int SULFUR_MIN = 0;
     public static final int SULFUR_MAX = 60;
 
-    public static final int TUNGSTEN_SPAWN = 10;
+    public static final int TUNGSTEN_SPAWN = 4;
     public static final int TUNGSTEN_MIN = 0;
     public static final int TUNGSTEN_MAX = 60;
 
@@ -393,7 +395,7 @@ public class WorldConfig {
     public static final int SULFUR_DEEPSLATE_MIN = -64;
     public static final int SULFUR_DEEPSLATE_MAX = 0;
 
-    public static final int TUNGSTEN_DEEPSLATE_SPAWN = 10;
+    public static final int TUNGSTEN_DEEPSLATE_SPAWN = 6;
     public static final int TUNGSTEN_DEEPSLATE_MIN = -64;
     public static final int TUNGSTEN_DEEPSLATE_MAX = 0;
 
@@ -630,13 +632,13 @@ public static ForgeConfigSpec register() {
         // Вольфрам
         builder.comment("Tungsten ore settings").push("tungsten");
         builder.comment("Overworld tungsten ore").push("overworld");
-        tungstenSpawn = builder.comment("Tungsten ore veins per chunk").defineInRange("vein_count", 10, 1, 100);
+        tungstenSpawn = builder.comment("Tungsten ore veins per chunk").defineInRange("vein_count", TUNGSTEN_SPAWN, 1, 100);
         tungstenVeinSize = builder.comment("Tungsten ore vein size").defineInRange("vein_size", 8, 1, 64);
         tungstenMinHeight = builder.comment("Tungsten ore minimum height").defineInRange("min_height", 0, -64, 320);
         tungstenMaxHeight = builder.comment("Tungsten ore maximum height").defineInRange("max_height", 60, -64, 320);
         builder.pop();
         builder.comment("Deepslate tungsten ore").push("deepslate");
-        tungstenDeepslateSpawn = builder.comment("Deepslate tungsten ore veins per chunk").defineInRange("vein_count", 10, 1, 100);
+        tungstenDeepslateSpawn = builder.comment("Deepslate tungsten ore veins per chunk").defineInRange("vein_count", TUNGSTEN_DEEPSLATE_SPAWN, 1, 100);
         tungstenDeepslateVeinSize = builder.comment("Deepslate tungsten ore vein size").defineInRange("vein_size", 8, 1, 64);
         tungstenDeepslateMinHeight = builder.comment("Deepslate tungsten ore minimum height").defineInRange("min_height", -64, -64, 320);
         tungstenDeepslateMaxHeight = builder.comment("Deepslate tungsten ore maximum height").defineInRange("max_height", 0, -64, 320);
@@ -825,6 +827,8 @@ public static ForgeConfigSpec register() {
         builder.comment("Bedrock ore generation settings").push("bedrock_ores");
         newBedrockOres = builder.comment("Enable newer generic bedrock ores (simple version)").define("new_bedrock_ores", true);
         bedrockOreChance = builder.comment("Bedrock ore spawn chance (1/n chunks)").defineInRange("bedrock_ore_chance", 10, 1, 1000);
+        bedrockOverworldOres = builder.comment("Overworld bedrock ore types; empty list disables deposits").defineList("overworld_ores", java.util.List.of("light", "heavy", "rare", "actinide", "nonmetal", "crystal"), o -> o instanceof String);
+        bedrockNetherOres = builder.comment("Nether bedrock ore types; empty list disables deposits").defineList("nether_ores", java.util.List.of("glowstone", "phosphorus", "quartz"), o -> o instanceof String);
 
         builder.comment("Bedrock ore weights (higher = more common)").push("weights");
         bedrockIronWeight = builder.comment("Iron bedrock ore weight").defineInRange("iron", BEDROCK_IRON_WEIGHT, 0, 1000);

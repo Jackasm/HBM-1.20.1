@@ -11,16 +11,25 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.Objects;
+import net.minecraft.core.Direction;
+import java.util.WeakHashMap;
+import java.util.Map;
 
 
 @Mod.EventBusSubscriber
 public class ToolAbilityHandler {
+    private record Target(BlockPos pos, Direction face) {}
+    private static final Map<Player, Target> TARGETS = new WeakHashMap<>();
 
-    @SubscribeEvent
+    public static Direction miningFace(Player player, BlockPos pos) {
+        Target target = TARGETS.get(player);
+        return target != null && target.pos().equals(pos) ? target.face() : null;
+    }
+
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void onBlockBroken(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
-        if (player == null) return;
+        if (player == null || player.level().isClientSide || event.isCanceled() || ItemToolAbility.isExtraMining()) return;
 
         ItemStack stack = player.getMainHandItem();
 
@@ -33,39 +42,25 @@ public class ToolAbilityHandler {
             ItemToolAbility.Configuration config = tool.getConfiguration(stack);
             ToolPreset preset = config.getActivePreset();
 
-            if (preset.harvestAbility == IToolHarvestAbility.SILK && preset.areaAbility == IToolAreaAbility.NONE) {
+            // Non-explosive area mining runs from mineBlock after the central use cost.
+            if (preset.areaAbility != IToolAreaAbility.NONE && preset.areaAbility != IToolAreaAbility.EXPLOSION) return;
+            if (preset.areaAbility == IToolAreaAbility.EXPLOSION && preset.areaAbility.isAllowed() && tool.canOperate(stack)
+                    && tool.isCorrectToolForDrops(stack, state) && state.getDestroyProgress(player, world, pos) > 0) {
                 event.setCanceled(true);
-                preset.harvestAbility.onHarvestBlock(
-                        preset.harvestAbilityLevel, world, pos, player, state);
+                preset.areaAbility.onDig(preset.areaAbilityLevel, world, pos, state, miningFace(player, pos), player, tool);
+                tool.consumeAbilityUse(stack, player);
                 return;
             }
 
-            if (preset.harvestAbility == IToolHarvestAbility.SMELTER && preset.areaAbility == IToolAreaAbility.NONE) {
-                event.setCanceled(true);
-                preset.harvestAbility.onHarvestBlock(
-                        preset.harvestAbilityLevel, world, pos, player, state);
-                return;
-            }
-
-            // Area ability
-            if (preset.areaAbility != IToolAreaAbility.NONE) {
-                event.setCanceled(true);
-                preset.areaAbility.onDig(preset.areaAbilityLevel, world, pos, player, tool);
-                preset.harvestAbility.onHarvestBlock(
-                        preset.harvestAbilityLevel, world, pos, player, state);
-            }
-
-            // Harvest abilities
-            preset.harvestAbility.preHarvestAll(preset.harvestAbilityLevel, world, player);
-
-            // Отложенный post-harvest
-            Objects.requireNonNull(world.getServer()).execute(() -> preset.harvestAbility.postHarvestAll(preset.harvestAbilityLevel, world, player));
+            // Harvest transformations run in ToolLootModifier.
         }
     }
 
     @SubscribeEvent
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-
+        if (!event.getLevel().isClientSide && !event.isCanceled() && event.getFace() != null) {
+            TARGETS.put(event.getEntity(), new Target(event.getPos().immutable(), event.getFace()));
+        }
     }
 
 

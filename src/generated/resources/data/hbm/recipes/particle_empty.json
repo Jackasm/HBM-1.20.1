@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "S": {
+      "item": "hbm:plate_cast_lead"
+    },
+    "T": {
+      "item": "hbm:coil_gold"
+    }
+  },
+  "pattern": [
+    "STS",
+    "G G",
+    "STS"
+  ],
+  "result": {
+    "count": 2,
+    "item": "hbm:particle_empty"
+  },
+  "show_notification": true
+}

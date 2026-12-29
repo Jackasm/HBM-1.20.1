@@ -1,12 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "equipment",
+  "category": "misc",
   "key": {
     "I": {
       "item": "minecraft:nether_brick"
     },
     "S": {
-      "item": "minecraft:stone"
+      "tag": "forge:stone"
     }
   },
   "pattern": [

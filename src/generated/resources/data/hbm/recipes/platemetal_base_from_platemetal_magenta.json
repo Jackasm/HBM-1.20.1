@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "hbm:platemetal_magenta"
+    }
+  ],
+  "result": {
+    "item": "hbm:platemetal_base"
+  }
+}

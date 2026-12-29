@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "hbm:plant_rope"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "S S",
+    "SRS",
+    "S S"
+  ],
+  "result": {
+    "count": 16,
+    "item": "hbm:rail_wood"
+  },
+  "show_notification": true
+}

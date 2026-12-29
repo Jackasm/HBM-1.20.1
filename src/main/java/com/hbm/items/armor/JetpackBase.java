@@ -11,6 +11,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
@@ -64,10 +66,21 @@ public abstract class JetpackBase extends ArmorItem {
 
     @Override
     public void onInventoryTick(ItemStack stack, Level level, Player player, int slotIndex, int selectedIndex) {
-        if (slotIndex == 38) {
+        if (!player.isSleeping() && player.getItemBySlot(EquipmentSlot.CHEST) == stack
+                && (!level.isClientSide || player.isLocalPlayer())) {
             onJetpackTick(stack, level, player);
         }
     }
 
-    public abstract void onJetpackTick(ItemStack stack, Level level, Player player);
+    static boolean canFly(Player player) {
+        Entity vehicle = player.getVehicle();
+        return !player.isInWater() && !player.isUnderWater()
+                && !(vehicle instanceof Boat) && !(vehicle instanceof AbstractMinecart);
+    }
+
+    public final void onJetpackTick(ItemStack stack, Level level, Player player) {
+        if (canFly(player)) tickFlight(stack, level, player);
+    }
+
+    protected abstract void tickFlight(ItemStack stack, Level level, Player player);
 }

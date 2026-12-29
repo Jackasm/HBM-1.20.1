@@ -6,6 +6,7 @@ import com.hbm.handler.CasingEjector;
 import com.hbm.particle.*;
 import com.hbm.particle.helper.ParticleCreators;
 import com.hbm.util.ColorUtil;
+import com.hbm.util.ResLocation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -19,7 +20,6 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,7 +41,6 @@ import org.joml.Vector3f;
 
 import java.awt.*;
 import java.util.HashMap;
-import java.util.Objects;
 
 
 @OnlyIn(Dist.CLIENT)
@@ -60,7 +59,8 @@ public class ClientProxy extends CommonProxy {
         ClientLevel world = mc.level;
         LocalPlayer player = mc.player;
         TextureManager textureManager = mc.getTextureManager();
-        RandomSource rand = Objects.requireNonNull(world).random;
+        if (world == null || player == null) return;
+        RandomSource rand = world.random;
         ParticleStatus particleStatus = Minecraft.getInstance().options.particles().get();
         int particleSetting = particleStatus.getId();
 
@@ -76,6 +76,29 @@ public class ClientProxy extends CommonProxy {
 
         // Обработка различных типов эффектов
         switch(type) {
+            case "fireworks": {
+                int color = nbt.getInt("color");
+                int letter = nbt.getInt("char");
+                if (Character.isValidCodePoint(letter))
+                    mc.particleEngine.add(new ParticleLetter(world, posX, posY, posZ, color, letter));
+                for (int i = 0; i < 50; i++) {
+                    var spark = mc.particleEngine.createParticle(ParticleTypes.FIREWORK, posX, posY, posZ,
+                            0.4 * rand.nextGaussian(), 0.4 * rand.nextGaussian(), 0.4 * rand.nextGaussian());
+                    if (spark != null) spark.setColor((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F);
+                }
+                break;
+            }
+            case "hadron":
+                mc.particleEngine.add(new ParticleHadron(world, posX, posY, posZ, nbt.getBoolean("small")));
+                break;
+            case "tau":
+                boolean small = nbt.getBoolean("small");
+                for (int i = 0; i < nbt.getByte("count"); i++) {
+                    mc.particleEngine.add(new ParticleSpark(world, posX, posY, posZ,
+                            rand.nextGaussian() * 0.05, 0.05, rand.nextGaussian() * 0.05, small));
+                }
+                mc.particleEngine.add(new ParticleHadron(world, posX, posY, posZ, small));
+                break;
             case "plasmablast":
                 spawnPlasmaBlast(nbt, posX, posY, posZ);
                 break;
@@ -84,6 +107,14 @@ public class ClientProxy extends CommonProxy {
                 break;
             case "explosion_tiny":
                 ExplosionEffectTiny.spawnExplosionTinyEffect(nbt, posX, posY, posZ);
+                break;
+            case "rbmkmush":
+                mc.particleEngine.add(new com.hbm.particle.ParticleRBMKCloud(world, posX, posY, posZ,
+                        nbt.getFloat("scale")));
+                break;
+            case "rbmkflame":
+                mc.particleEngine.add(new ParticleRBMKFlame(world, posX, posY, posZ,
+                        Math.max(1, nbt.getInt("maxAge"))));
                 break;
             case "vanillaExt":
                 handleVanillaExt(nbt, world, posX, posY, posZ, rand, mc);
@@ -366,11 +397,8 @@ public class ClientProxy extends CommonProxy {
             mc.particleEngine.createParticle(ParticleTypes.FLAME, ix - ox, iy, iz - oz, mX2, mY2, mZ2);
 
             if (particleSetting == 0) {
-                // Добавляем дым
-                ParticleExSmoke fx3 = new ParticleExSmoke((ClientLevel) world, ix + ox, iy, iz + oz, mX3, mY3, mZ3);
-                ParticleExSmoke fx4 = new ParticleExSmoke((ClientLevel) world, ix - ox, iy, iz - oz, mX3, mY3, mZ3);
-                mc.particleEngine.add(fx3);
-                mc.particleEngine.add(fx4);
+                mc.particleEngine.createParticle(ParticleTypes.SMOKE, ix + ox, iy, iz + oz, mX3, mY3, mZ3);
+                mc.particleEngine.createParticle(ParticleTypes.SMOKE, ix - ox, iy, iz - oz, mX3, mY3, mZ3);
             }
         }
     }
@@ -564,7 +592,7 @@ public class ClientProxy extends CommonProxy {
 
             if ("blockdust".equals(mode)) {
                 int blockId = nbt.getInt("block");
-                Block b = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(String.valueOf(blockId)));
+                Block b = ForgeRegistries.BLOCKS.getValue(ResLocation.parse(String.valueOf(blockId)));
 
                 if (b != null && b != Blocks.AIR) {
                     ItemStack stack = new ItemStack(b);
@@ -728,12 +756,21 @@ public class ClientProxy extends CommonProxy {
             float size = nbt.getFloat("size");
             byte count = nbt.getByte("count");
 
-            // Главная частица - большой взрыв
-            mc.particleEngine.createParticle(ParticleTypes.EXPLOSION_EMITTER, posX, posY, posZ, size, 0, 0);
+            // Одиночная вспышка вместо эмиттера серии взрывов.
+            var flash = mc.particleEngine.createParticle(ParticleTypes.EXPLOSION, posX, posY, posZ, size, 0, 0);
+            if (flash != null) {
+                float r = 1F - rand.nextFloat() * 0.2F;
+                flash.setColor(r, 0.9F * r, 0.5F * r);
+            }
 
-            // Дополнительные маленькие частицы взрыва
+            // Аналог EntityExplodeFX: небольшие серые клубы дыма.
             for (int i = 0; i < count; i++) {
-                mc.particleEngine.createParticle(ParticleTypes.EXPLOSION, posX, posY, posZ, 0, 0, 0);
+                var smoke = mc.particleEngine.createParticle(ParticleTypes.POOF, posX, posY, posZ, 0, 0, 0);
+                if (smoke != null) {
+                    float gray = 0.5F * (1F - rand.nextFloat() * 0.5F);
+                    smoke.setColor(gray, gray, gray);
+                    smoke.scale(i + 1F);
+                }
             }
         }
         if(mode.equals("smoke")) {
@@ -770,7 +807,7 @@ public class ClientProxy extends CommonProxy {
         }
         if (mode.equals("blockdust")) {
             String blockName = nbt.getString("block");
-            Block b = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(blockName));
+            Block b = ForgeRegistries.BLOCKS.getValue(ResLocation.parse(blockName));
 
             if (b != null && b != Blocks.AIR) {
                 Item item = b.asItem();

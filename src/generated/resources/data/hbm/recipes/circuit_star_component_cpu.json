@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "hbm:variant",
+      "item": "hbm:circuit_star_piece",
+      "variant": 13
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:circuit_star_piece",
+      "variant": 11
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:circuit_star_piece",
+      "variant": 14
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:circuit_star_piece",
+      "variant": 12
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:circuit_star_piece",
+      "variant": 10
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:circuit_star_piece",
+      "variant": 15
+    }
+  ],
+  "result": {
+    "item": "hbm:circuit_star_component",
+    "nbt": "{CustomModelData:1}"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:plate_saturnite"
+    },
+    "S": {
+      "item": "hbm:singularity"
+    },
+    "T": {
+      "item": "hbm:powder_power"
+    }
+  },
+  "pattern": [
+    "CTC",
+    "TST",
+    "CTC"
+  ],
+  "result": {
+    "item": "hbm:singularity_super_heated"
+  },
+  "show_notification": true
+}

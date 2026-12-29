@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:watch"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_yharonite_billet": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:billet_yharonite"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_yharonite_billet",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:watch"
+    ]
+  },
+  "sends_telemetry_event": false
+}

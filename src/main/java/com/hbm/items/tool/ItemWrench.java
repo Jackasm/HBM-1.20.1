@@ -42,6 +42,35 @@ public class ItemWrench extends ModSword {
 
         if (player == null) return InteractionResult.PASS;
 
+        if (world.getBlockEntity(pos) instanceof com.hbm.tileentity.network.PipeAnchor anchor) {
+            if (!world.isClientSide) {
+                if (player.isShiftKeyDown()) {
+                    anchor.disconnectAll();
+                    stack.getOrCreateTag().remove("pneumaticAnchor");
+                } else {
+                    var tag = stack.getOrCreateTag();
+                    if (!tag.contains("pneumaticAnchor")) {
+                        var selection = new net.minecraft.nbt.CompoundTag();
+                        selection.putLong("pos", pos.asLong());
+                        selection.putString("dimension", world.dimension().location().toString());
+                        tag.put("pneumaticAnchor", selection);
+                        player.displayClientMessage(Component.translatable("hbm.text.pipe_start"), true);
+                    } else {
+                        var selection = tag.getCompound("pneumaticAnchor");
+                        BlockPos firstPos = BlockPos.of(selection.getLong("pos"));
+                        boolean connected = selection.getString("dimension").equals(world.dimension().location().toString())
+                                && world.hasChunkAt(firstPos)
+                                && world.getBlockEntity(firstPos) instanceof com.hbm.tileentity.network.PipeAnchor first
+                                && first.connect(anchor);
+                        player.displayClientMessage(Component.translatable(connected ? "hbm.text.pipe_end" : "hbm.text.pipe_error"), true);
+                        tag.remove("pneumaticAnchor");
+                    }
+                }
+            }
+            if (!world.isClientSide && stack.hasTag() && stack.getTag().isEmpty()) stack.setTag(null);
+            return InteractionResult.sidedSuccess(world.isClientSide);
+        }
+
         if (!player.isShiftKeyDown()) {
             Block b = world.getBlockState(pos).getBlock();
 

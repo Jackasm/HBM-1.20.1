@@ -26,6 +26,10 @@ public final class AddonMenus {
                 return null;
             }));
 
+    public static final RegistryObject<MenuType<com.hbm_addons.supply.CorporateSoyuzMenu>> CORPORATE_SOYUZ =
+            MENUS.register("corporate_soyuz", () -> IForgeMenuType.create((id, inv, data) ->
+                    new com.hbm_addons.supply.CorporateSoyuzMenu(id, inv)));
+
     private AddonMenus() {
     }
 }

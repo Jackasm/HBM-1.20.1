@@ -2,10 +2,6 @@ package com.hbm_addons.config;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Properties;
-
 /**
  * Конфиг аддонов порта (hbm-addons.toml).
  *
@@ -17,6 +13,24 @@ public class AddonConfig {
 
     // --- рубильник ---
     public static ForgeConfigSpec.BooleanValue ENABLE_ADDONS;
+    public static ForgeConfigSpec.BooleanValue ENABLE_CAP_TRADING;
+
+    public static ForgeConfigSpec.BooleanValue ENABLE_COMBINED_CONDUITS;
+    public static volatile boolean enableCombinedConduits = true;
+    public static ForgeConfigSpec.BooleanValue ENABLE_MACHINE_STORAGE_UPGRADE;
+    public static volatile boolean enableMachineStorageUpgrade = true;
+    public static ForgeConfigSpec.BooleanValue ENABLE_COLORED_LIGHTING;
+    public static volatile boolean enableColoredLighting = true;
+    public static ForgeConfigSpec.BooleanValue ENABLE_SPOTLIGHT_EXTENSIONS;
+    public static volatile boolean enableSpotlightExtensions = true;
+    public static ForgeConfigSpec.BooleanValue ENABLE_HELD_TORCH_LIGHT;
+    public static volatile boolean enableHeldTorchLight = true;
+    public static ForgeConfigSpec.BooleanValue ENABLE_CONVEYOR_EXTENSIONS;
+    public static volatile boolean enableConveyorExtensions = true;
+    public static ForgeConfigSpec.BooleanValue ENABLE_CRATE_KEEP_CONTENTS;
+    public static volatile boolean enableCrateKeepContents = true;
+    public static ForgeConfigSpec.BooleanValue ENABLE_CARGO_CONTAINERS;
+    public static volatile boolean enableCargoContainers = false;
 
     // --- encounters ---
     public static ForgeConfigSpec.BooleanValue ENABLE_ENCOUNTERS;
@@ -36,6 +50,17 @@ public class AddonConfig {
     public static ForgeConfigSpec.IntValue ENCOUNTER_MAX_GROUPS;
     public static ForgeConfigSpec.IntValue ENCOUNTER_DESPAWN_TICKS;
 
+    public static ForgeConfigSpec.BooleanValue ENABLE_CARRY_CONTAINERS;
+    public static volatile boolean enableCarryContainers = true;
+    public static ForgeConfigSpec.DoubleValue CARRY_DISTANCE;
+    public static double carryDistance = 6D;
+    public static ForgeConfigSpec.DoubleValue CARRY_EMPTY_SLOWDOWN;
+    public static ForgeConfigSpec.DoubleValue CARRY_FULL_SLOWDOWN;
+    public static ForgeConfigSpec.BooleanValue CARRY_SLOW_IN_CREATIVE;
+    public static double carryEmptySlowdown = .15D;
+    public static double carryFullSlowdown = .55D;
+    public static boolean carrySlowInCreative = false;
+
     // --- quests ---
     public static ForgeConfigSpec.BooleanValue ENABLE_QUESTS;
     public static ForgeConfigSpec.BooleanValue ENABLE_QUEST_OVERLAY;
@@ -43,12 +68,13 @@ public class AddonConfig {
 
     // --- публичные значения (заполняются в load()) ---
     /** Общий рубильник. false — аддон не делает вообще ничего. */
-    public static boolean enableAddons = true;
+    public static volatile boolean enableAddons = true;
+    public static volatile boolean enableCapTrading = true;
 
     /** Уже с учётом рубильника: false, если выключен мастер или сама секция. */
-    public static boolean enableEncounters = true;
-    public static boolean enableQuests = true;
-    public static boolean enableQuestOverlay = true;
+    public static volatile boolean enableEncounters = false;
+    public static volatile boolean enableQuests = false;
+    public static volatile boolean enableQuestOverlay = false;
 
     public static int maxActiveQuests = 10;
 
@@ -68,34 +94,56 @@ public class AddonConfig {
     public static int encounterMaxGroups = 3;
     public static int encounterDespawnTicks = 100;
 
-    /**
-     * Дефолт рубильника. Задаётся при сборке: релизная сборка передаёт
-     * -Paddons_default_enabled=false, чтобы необкатанные аддоны не уехали игрокам.
-     */
-    private static boolean defaultEnabled() {
-        try (InputStream in = AddonConfig.class.getResourceAsStream("/hbm-addons-defaults.properties")) {
-            if (in == null) return true;
-            Properties props = new Properties();
-            props.load(in);
-            return Boolean.parseBoolean(props.getProperty("addons_default_enabled", "true"));
-        } catch (IOException e) {
-            return true;
-        }
-    }
-
     public static ForgeConfigSpec register() {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
 
         b.comment("HBM Port addons").push("addons");
 
-        ENABLE_ADDONS = b.comment("Master switch: false turns off every addon below")
-                .define("enableAddons", defaultEnabled());
+        ENABLE_ADDONS = b.comment("Общий выключатель авторских механик")
+                .define("enableAddons", true);
+
+        b.push("capTrading");
+        ENABLE_CAP_TRADING = b.comment("Альтернативные сделки за крышки у ванильных жителей и странствующего торговца")
+                .define("enabled", true);
+        b.pop();
+
+        b.push("combinedConduits");
+        ENABLE_COMBINED_CONDUITS = b.comment("Комбинированные кондуиты").define("enabled", true);
+        b.pop();
+
+        b.push("machineStorageUpgrade");
+        ENABLE_MACHINE_STORAGE_UPGRADE = b.comment("Дополнительное хранилище машин").define("enabled", true);
+        b.pop();
+
+        b.push("coloredLighting");
+        ENABLE_COLORED_LIGHTING = b.comment("Цветное освещение").define("enabled", true);
+        b.pop();
+
+        b.push("spotlightExtensions");
+        ENABLE_SPOTLIGHT_EXTENSIONS = b.comment("Расширенные режимы прожекторов").define("enabled", true);
+        b.pop();
+
+        b.push("heldTorchLight");
+        ENABLE_HELD_TORCH_LIGHT = b.comment("Динамическое освещение факелом в руке").define("enabled", true);
+        b.pop();
+
+        b.push("conveyorExtensions");
+        ENABLE_CONVEYOR_EXTENSIONS = b.comment("Авторские расширения конвейеров").define("enabled", true);
+        b.pop();
+
+        b.push("crateKeepContents");
+        ENABLE_CRATE_KEEP_CONTENTS = b.comment("Сохранение содержимого ящиков").define("enabled", true);
+        b.pop();
+
+        b.push("cargoContainers");
+        ENABLE_CARGO_CONTAINERS = b.comment("Грузовые контейнеры повышенной вместимости (экспериментальная механика)").define("enabled", false);
+        b.pop();
 
         b.comment("Random encounters: wandering traders with their own goals and reputation")
                 .push("encounters");
 
         ENABLE_ENCOUNTERS = b.comment("Enable this addon")
-                .define("enabled", true);
+                .define("enabled", false);
 
         ENCOUNTER_DELAY = b.comment("World ticks between encounter checks")
                 .defineInRange("encounterDelay", 60 * 20 * 5, 1, Integer.MAX_VALUE);
@@ -144,11 +192,21 @@ public class AddonConfig {
 
         b.pop();
 
+        b.push("carryContainers");
+        ENABLE_CARRY_CONTAINERS = b.comment("Разрешить перенос контейнеров").define("enabled", true);
+        CARRY_DISTANCE = b.comment("Maximum carry interaction distance").defineInRange("maxDistance", 6D, 1D, 16D);
+        CARRY_EMPTY_SLOWDOWN = b.comment("Movement speed fraction lost when carrying an empty container")
+                .defineInRange("emptySlowdown", .15D, 0D, .95D);
+        CARRY_FULL_SLOWDOWN = b.comment("Movement speed fraction lost when carrying a full container (at least emptySlowdown)")
+                .defineInRange("fullSlowdown", .55D, 0D, .95D);
+        CARRY_SLOW_IN_CREATIVE = b.comment("Apply carrying slowdown in creative mode").define("slowInCreative", false);
+        b.pop();
+
         b.comment("Quests: the quest book, HUD and the guide-book integration")
                 .push("quests");
 
         ENABLE_QUESTS = b.comment("Enable this addon")
-                .define("enabled", true);
+                .define("enabled", false);
 
         ENABLE_QUEST_OVERLAY = b.comment("Show the quest HUD")
                 .define("enableOverlay", true);
@@ -163,12 +221,64 @@ public class AddonConfig {
         return b.build();
     }
 
-    public static void load() {
-        enableAddons = ENABLE_ADDONS.get();
+    /** Эффективные флаги, отправляемые сервером клиенту. TOML не изменяется. */
+    public static int featureMask() {
+        return AddonFeatureFlags.resolve(
+                AddonFeatureFlags.bit(enableAddons, AddonFeatureFlags.MASTER)
+                | AddonFeatureFlags.bit(enableCapTrading, AddonFeatureFlags.CAP_TRADING)
+                | AddonFeatureFlags.bit(enableCombinedConduits, AddonFeatureFlags.COMBINED_CONDUITS)
+                | AddonFeatureFlags.bit(enableMachineStorageUpgrade, AddonFeatureFlags.MACHINE_STORAGE)
+                | AddonFeatureFlags.bit(enableColoredLighting, AddonFeatureFlags.COLORED_LIGHTING)
+                | AddonFeatureFlags.bit(enableSpotlightExtensions, AddonFeatureFlags.SPOTLIGHT_EXTENSIONS)
+                | AddonFeatureFlags.bit(enableHeldTorchLight, AddonFeatureFlags.HELD_TORCH_LIGHT)
+                | AddonFeatureFlags.bit(enableConveyorExtensions, AddonFeatureFlags.CONVEYOR_EXTENSIONS)
+                | AddonFeatureFlags.bit(enableCrateKeepContents, AddonFeatureFlags.CRATE_KEEP_CONTENTS)
+                | AddonFeatureFlags.bit(enableCargoContainers, AddonFeatureFlags.CARGO_CONTAINERS)
+                | AddonFeatureFlags.bit(enableEncounters, AddonFeatureFlags.ENCOUNTERS)
+                | AddonFeatureFlags.bit(enableCarryContainers, AddonFeatureFlags.CARRY_CONTAINERS)
+                | AddonFeatureFlags.bit(enableQuests, AddonFeatureFlags.QUESTS)
+                | AddonFeatureFlags.bit(enableQuestOverlay, AddonFeatureFlags.QUEST_OVERLAY));
+    }
 
-        enableEncounters = enableAddons && ENABLE_ENCOUNTERS.get();
-        enableQuests = enableAddons && ENABLE_QUESTS.get();
-        enableQuestOverlay = enableQuests && ENABLE_QUEST_OVERLAY.get();
+    /** Применяет только значения времени исполнения, не меняет ForgeConfigSpec. */
+    public static void applyFeatureMask(int mask) {
+        mask = AddonFeatureFlags.resolve(mask);
+        enableAddons = AddonFeatureFlags.has(mask, AddonFeatureFlags.MASTER);
+        enableCapTrading = AddonFeatureFlags.has(mask, AddonFeatureFlags.CAP_TRADING);
+        enableCombinedConduits = AddonFeatureFlags.has(mask, AddonFeatureFlags.COMBINED_CONDUITS);
+        enableMachineStorageUpgrade = AddonFeatureFlags.has(mask, AddonFeatureFlags.MACHINE_STORAGE);
+        enableColoredLighting = AddonFeatureFlags.has(mask, AddonFeatureFlags.COLORED_LIGHTING);
+        enableSpotlightExtensions = AddonFeatureFlags.has(mask, AddonFeatureFlags.SPOTLIGHT_EXTENSIONS);
+        enableHeldTorchLight = AddonFeatureFlags.has(mask, AddonFeatureFlags.HELD_TORCH_LIGHT);
+        enableConveyorExtensions = AddonFeatureFlags.has(mask, AddonFeatureFlags.CONVEYOR_EXTENSIONS);
+        enableCrateKeepContents = AddonFeatureFlags.has(mask, AddonFeatureFlags.CRATE_KEEP_CONTENTS);
+        enableCargoContainers = AddonFeatureFlags.has(mask, AddonFeatureFlags.CARGO_CONTAINERS);
+        enableEncounters = AddonFeatureFlags.has(mask, AddonFeatureFlags.ENCOUNTERS);
+        enableCarryContainers = AddonFeatureFlags.has(mask, AddonFeatureFlags.CARRY_CONTAINERS);
+        enableQuests = AddonFeatureFlags.has(mask, AddonFeatureFlags.QUESTS);
+        enableQuestOverlay = AddonFeatureFlags.has(mask, AddonFeatureFlags.QUEST_OVERLAY);
+    }
+
+    public static void load() {
+        applyFeatureMask(
+                AddonFeatureFlags.bit(ENABLE_ADDONS.get(), AddonFeatureFlags.MASTER)
+                | AddonFeatureFlags.bit(ENABLE_CAP_TRADING.get(), AddonFeatureFlags.CAP_TRADING)
+                | AddonFeatureFlags.bit(ENABLE_COMBINED_CONDUITS.get(), AddonFeatureFlags.COMBINED_CONDUITS)
+                | AddonFeatureFlags.bit(ENABLE_MACHINE_STORAGE_UPGRADE.get(), AddonFeatureFlags.MACHINE_STORAGE)
+                | AddonFeatureFlags.bit(ENABLE_COLORED_LIGHTING.get(), AddonFeatureFlags.COLORED_LIGHTING)
+                | AddonFeatureFlags.bit(ENABLE_SPOTLIGHT_EXTENSIONS.get(), AddonFeatureFlags.SPOTLIGHT_EXTENSIONS)
+                | AddonFeatureFlags.bit(ENABLE_HELD_TORCH_LIGHT.get(), AddonFeatureFlags.HELD_TORCH_LIGHT)
+                | AddonFeatureFlags.bit(ENABLE_CONVEYOR_EXTENSIONS.get(), AddonFeatureFlags.CONVEYOR_EXTENSIONS)
+                | AddonFeatureFlags.bit(ENABLE_CRATE_KEEP_CONTENTS.get(), AddonFeatureFlags.CRATE_KEEP_CONTENTS)
+                | AddonFeatureFlags.bit(ENABLE_CARGO_CONTAINERS.get(), AddonFeatureFlags.CARGO_CONTAINERS)
+                | AddonFeatureFlags.bit(ENABLE_ENCOUNTERS.get(), AddonFeatureFlags.ENCOUNTERS)
+                | AddonFeatureFlags.bit(ENABLE_CARRY_CONTAINERS.get(), AddonFeatureFlags.CARRY_CONTAINERS)
+                | AddonFeatureFlags.bit(ENABLE_QUESTS.get(), AddonFeatureFlags.QUESTS)
+                | AddonFeatureFlags.bit(ENABLE_QUEST_OVERLAY.get(), AddonFeatureFlags.QUEST_OVERLAY));
+        carryDistance = CARRY_DISTANCE.get();
+        carryEmptySlowdown = CARRY_EMPTY_SLOWDOWN.get();
+        carryFullSlowdown = CARRY_FULL_SLOWDOWN.get();
+        carrySlowInCreative = CARRY_SLOW_IN_CREATIVE.get();
 
         maxActiveQuests = MAX_ACTIVE_QUESTS.get();
 

@@ -58,6 +58,14 @@ public class GunCarbineRenderer extends BaseGunRenderer {
     }
 
     @Override
+    public void renderFirstPerson(ItemStack stack, ItemDisplayContext context, PoseStack poseStack,
+                                  MultiBufferSource buffer, int packedLight, int packedOverlay, float partialTick) {
+        if (WeaponModManager.hasUpgrade(stack, 0, WeaponModManager.SCOPE)
+                && getAimingProgress(partialTick) >= 0.999F) return;
+        super.renderFirstPerson(stack, context, poseStack, buffer, packedLight, packedOverlay, partialTick);
+    }
+
+    @Override
     protected void renderFirstPersonWeapon(ItemStack stack, PoseStack poseStack,
                                            MultiBufferSource buffer, int packedLight,
                                            int packedOverlay, float partialTick) {
@@ -102,6 +110,7 @@ public class GunCarbineRenderer extends BaseGunRenderer {
 
         // Рендерим основное тело
         getWeaponModel().renderPart(poseStack, builder, "Gun", packedLight, packedOverlay);
+        renderSights(stack, poseStack, buffer, packedLight, packedOverlay);
 
         // Рендерим затвор с анимацией SLIDE
         poseStack.pushPose();
@@ -171,7 +180,7 @@ public class GunCarbineRenderer extends BaseGunRenderer {
 
         // Целевые позиции (с прицеливанием)
         double aimX = 0.06;
-        double aimY = -5.3 / 8D;
+        double aimY = -5.3 / 8D - 0.15D;
         double aimZ = 0.25;
 
         // Интерполяция между стартовыми и целевыми позициями
@@ -185,10 +194,9 @@ public class GunCarbineRenderer extends BaseGunRenderer {
             xOffset = 1.5f;
         }
 
-        float yOffset = 0.25F;
         float scale = 0.5f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override
@@ -227,7 +235,8 @@ public class GunCarbineRenderer extends BaseGunRenderer {
         double scale = -7.75D;
         poseStack.scale((float) scale, (float) scale, (float) scale);
         poseStack.mulPose(Axis.YP.rotationDegrees(90));
-        poseStack.translate(0, 0, -1.75);
+        // Center the visible OBJ bounds, including an optional bayonet.
+        poseStack.translate(0, 0, hasBayonet(stack) ? -1.6875D : 0.0625D);
     }
 
     @Override
@@ -236,9 +245,10 @@ public class GunCarbineRenderer extends BaseGunRenderer {
                                    int packedOverlay) {
         // Для GUI рендерим все части кроме анимированных
         VertexConsumer builder = buffer.getBuffer(RenderType.entityCutout(getWeaponTexture()));
-        List<String> excludedParts = Arrays.asList("Bullet"); // Исключаем только патрон
+        List<String> excludedParts = Arrays.asList("Bullet", "Scope", "IronSight", "Bayonet"); // Исключаем только патрон
 
         getWeaponModel().renderAllExcept(poseStack, builder, excludedParts, packedLight, packedOverlay);
+        renderSights(stack, poseStack, buffer, packedLight, packedOverlay);
 
         // Рендерим штык если есть
         if (hasBayonet(stack)) {
@@ -261,14 +271,28 @@ public class GunCarbineRenderer extends BaseGunRenderer {
                                            int packedOverlay) {
         // Для третьего лица рендерим все кроме анимированных частей
         VertexConsumer builder = buffer.getBuffer(RenderType.entityCutout(getWeaponTexture()));
-        List<String> excludedParts = Arrays.asList("Bullet");
+        List<String> excludedParts = Arrays.asList("Bullet", "Scope", "IronSight", "Bayonet");
 
         getWeaponModel().renderAllExcept(poseStack, builder, excludedParts, packedLight, packedOverlay);
+        renderSights(stack, poseStack, buffer, packedLight, packedOverlay);
 
         // Рендерим штык если есть
         if (hasBayonet(stack)) {
             VertexConsumer bayonetBuilder = buffer.getBuffer(RenderType.entityCutout(getBayonetTexture()));
             getWeaponModel().renderPart(poseStack, bayonetBuilder, "Bayonet", packedLight, packedOverlay);
+        }
+    }
+
+    private void renderSights(ItemStack stack, PoseStack poseStack, MultiBufferSource buffer,
+                              int packedLight, int packedOverlay) {
+        HFRWavefrontObject model = getWeaponModel();
+        boolean scoped = WeaponModManager.hasUpgrade(stack, 0, WeaponModManager.SCOPE);
+        if (scoped && model.groupMap.containsKey("Scope")) {
+            VertexConsumer sightBuilder = buffer.getBuffer(RenderType.entityCutout(HBMResourceManager.carbine_scope_tex));
+            model.renderPart(poseStack, sightBuilder, "Scope", packedLight, packedOverlay);
+        } else if (model.groupMap.containsKey("IronSight")) {
+            VertexConsumer sightBuilder = buffer.getBuffer(RenderType.entityCutout(getWeaponTexture()));
+            model.renderPart(poseStack, sightBuilder, "IronSight", packedLight, packedOverlay);
         }
     }
 
@@ -286,7 +310,8 @@ public class GunCarbineRenderer extends BaseGunRenderer {
         setupModTableTransforms(poseStack, stack);
 
         VertexConsumer builder = buffer.getBuffer(RenderType.entityCutout(getWeaponTexture()));
-        getWeaponModel().renderAll(poseStack, builder, packedLight, packedOverlay);
+        getWeaponModel().renderAllExcept(poseStack, builder, Arrays.asList("Scope", "IronSight", "Bayonet"), packedLight, packedOverlay);
+        renderSights(stack, poseStack, buffer, packedLight, packedOverlay);
 
         if (hasBayonet(stack)) {
             VertexConsumer bayonetBuilder = buffer.getBuffer(RenderType.entityCutout(getBayonetTexture()));

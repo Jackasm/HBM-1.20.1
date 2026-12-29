@@ -38,17 +38,20 @@ public class ArmorEuphemium extends ArmorItem {
 
     @Override
     public void onInventoryTick(ItemStack stack, Level level, Player player, int slotIndex, int selectedIndex) {
+        if (slotIndex != 38 || stack != player.getItemBySlot(EquipmentSlot.CHEST)) return;
         if (ArmorUtil.checkArmor(player,
                 ModArmorItems.EUPHEMIUM_HELMET.get(),
                 ModArmorItems.EUPHEMIUM_CHESTPLATE.get(),
                 ModArmorItems.EUPHEMIUM_LEGGINGS.get(),
                 ModArmorItems.EUPHEMIUM_BOOTS.get())) {
 
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20, 127, true, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 127, true, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20, 127, true, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 20, 127, true, false, true));
+            if (!level.isClientSide) {
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 5, 127, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 5, 127, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 5, 127, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 5, 127, true, false, true));
 
+            }
             if (player.getDeltaMovement().y < -0.25D) {
                 player.setDeltaMovement(player.getDeltaMovement().x, -0.25D, player.getDeltaMovement().z);
                 player.fallDistance = 0;

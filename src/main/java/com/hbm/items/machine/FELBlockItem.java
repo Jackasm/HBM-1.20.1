@@ -1,0 +1,19 @@
+package com.hbm.items.machine;
+
+import com.hbm.render.item.FELItemRenderer;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import java.util.function.Consumer;
+
+public class FELBlockItem extends BlockItem {
+    public FELBlockItem(Block block, Properties properties) { super(block, properties); }
+
+    @Override public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new IClientItemExtensions() {
+            private final FELItemRenderer renderer = new FELItemRenderer();
+            @Override public BlockEntityWithoutLevelRenderer getCustomRenderer() { return renderer; }
+        });
+    }
+}

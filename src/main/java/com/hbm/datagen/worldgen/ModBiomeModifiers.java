@@ -85,7 +85,20 @@ public class ModBiomeModifiers {
 
     public static final ResourceKey<BiomeModifier> ADD_CRATER = registerKey("add_crater");
     public static final ResourceKey<BiomeModifier> ADD_ANTENNA = registerKey("add_antenna");
-    public static final ResourceKey<BiomeModifier> ADD_BARREL = registerKey("add_barrel");
+
+    // #135: теги биомов, которые раньше читали структуры, теперь читают модификаторы фич.
+    private static final net.minecraft.tags.TagKey<Biome> ORE_CAVES_BIOMES =
+            net.minecraft.tags.TagKey.create(Registries.BIOME, ResLocation(MODID, "ore_caves_biomes"));
+    private static final net.minecraft.tags.TagKey<Biome> SCHIST_STRATUM_BIOMES =
+            net.minecraft.tags.TagKey.create(Registries.BIOME, ResLocation(MODID, "schist_stratum_biomes"));
+    private static final net.minecraft.tags.TagKey<Biome> SAND_BUBBLE_BIOMES =
+            net.minecraft.tags.TagKey.create(Registries.BIOME, ResLocation(MODID, "sand_bubble_biomes"));
+
+    public static final ResourceKey<BiomeModifier> ADD_ORE_CAVE_SULFUR = registerKey("add_ore_cave_sulfur");
+    public static final ResourceKey<BiomeModifier> ADD_ORE_CAVE_ASBESTOS = registerKey("add_ore_cave_asbestos");
+    public static final ResourceKey<BiomeModifier> ADD_SCHIST_STRATUM = registerKey("add_schist_stratum");
+    public static final ResourceKey<BiomeModifier> ADD_OIL_BUBBLE = registerKey("add_oil_bubble");
+    public static final ResourceKey<BiomeModifier> ADD_SAND_BUBBLE = registerKey("add_sand_bubble");    public static final ResourceKey<BiomeModifier> ADD_BARREL = registerKey("add_barrel");
     public static final ResourceKey<BiomeModifier> ADD_ARCTIC_VAULT = registerKey("add_arctic_vault");
     public static final ResourceKey<BiomeModifier> ADD_ANCIENT_TOMB = registerKey("add_ancient_tomb");
     public static final ResourceKey<BiomeModifier> ADD_LIBRARY_DUNGEON = registerKey("add_library_dungeon");
@@ -550,7 +563,7 @@ public class ModBiomeModifiers {
         context.register(ADD_CREEPER_PHOSGENE, new MobSpawnBiomeModifier(
                 allBiomes,
                 ModEntities.CREEPER_PHOSGENE.get(),
-                50,   // вес (вероятность)
+                5,   // вес (вероятность)
                 1,   // мин. кол-во в группе
                 1,   // макс. кол-во в группе
                 MobCategory.MONSTER
@@ -766,7 +779,32 @@ public class ModBiomeModifiers {
                 GenerationStep.Decoration.SURFACE_STRUCTURES
         ));
 
-
+        // #135: бывшие структуры со spacing=1 — фичи на чанк в тех же биомах.
+        context.register(ADD_ORE_CAVE_SULFUR, new ForgeBiomeModifiers.AddFeaturesBiomeModifier(
+                biomes.getOrThrow(ORE_CAVES_BIOMES),
+                HolderSet.direct(placedFeatures.getOrThrow(ModPlacedFeatures.ORE_CAVE_SULFUR_PLACED)),
+                GenerationStep.Decoration.UNDERGROUND_ORES
+        ));
+        context.register(ADD_ORE_CAVE_ASBESTOS, new ForgeBiomeModifiers.AddFeaturesBiomeModifier(
+                biomes.getOrThrow(ORE_CAVES_BIOMES),
+                HolderSet.direct(placedFeatures.getOrThrow(ModPlacedFeatures.ORE_CAVE_ASBESTOS_PLACED)),
+                GenerationStep.Decoration.UNDERGROUND_ORES
+        ));
+        context.register(ADD_SCHIST_STRATUM, new ForgeBiomeModifiers.AddFeaturesBiomeModifier(
+                biomes.getOrThrow(SCHIST_STRATUM_BIOMES),
+                HolderSet.direct(placedFeatures.getOrThrow(ModPlacedFeatures.SCHIST_STRATUM_PLACED)),
+                GenerationStep.Decoration.UNDERGROUND_ORES
+        ));
+        context.register(ADD_OIL_BUBBLE, new ForgeBiomeModifiers.AddFeaturesBiomeModifier(
+                biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
+                HolderSet.direct(placedFeatures.getOrThrow(ModPlacedFeatures.OIL_BUBBLE_PLACED)),
+                GenerationStep.Decoration.UNDERGROUND_ORES
+        ));
+        context.register(ADD_SAND_BUBBLE, new ForgeBiomeModifiers.AddFeaturesBiomeModifier(
+                biomes.getOrThrow(SAND_BUBBLE_BIOMES),
+                HolderSet.direct(placedFeatures.getOrThrow(ModPlacedFeatures.SAND_BUBBLE_PLACED)),
+                GenerationStep.Decoration.UNDERGROUND_ORES
+        ));
 
     }
 

@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "hbm:block/machine_furnace_brick_bottom",
+    "east": "hbm:block/machine_furnace_brick_side",
+    "north": "hbm:block/machine_furnace_brick_front_on",
+    "particle": "hbm:block/machine_furnace_brick_side",
+    "south": "hbm:block/machine_furnace_brick_side",
+    "up": "hbm:block/machine_furnace_brick_top",
+    "west": "hbm:block/machine_furnace_brick_side"
+  }
+}

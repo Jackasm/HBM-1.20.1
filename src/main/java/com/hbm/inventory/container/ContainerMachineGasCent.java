@@ -1,10 +1,12 @@
 package com.hbm.inventory.container;
 
 import com.hbm.api.energy.IBatteryItem;
+import com.hbm.inventory.UpgradeTooltipSlot;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.IItemFluidIdentifier;
 import com.hbm.items.machine.ItemMachineUpgrade;
 import com.hbm.tileentity.machine.TileEntityMachineGasCent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -40,7 +42,7 @@ public class ContainerMachineGasCent extends AbstractContainerMenu {
         // Слот идентификатора жидкости (5)
         this.addSlot(new SlotItemHandler(handler, 5, 91, 15));
         // Слот улучшения скорости (6)
-        this.addSlot(new SlotItemHandler(handler, 6, 69, 15));
+        this.addSlot(new UpgradeTooltipSlot(handler, 6, 69, 15, Component.translatable("hbm.upgrade_slot.special.gas_centrifuge")));
 
         // Инвентарь игрока
         for (int i = 0; i < 3; i++) {

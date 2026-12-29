@@ -68,6 +68,19 @@ public class ModItemTagGenerator extends ItemTagsProvider {
             }
         }
 
+        // #248: исходные группы химических реагентов; существующие предметы, без замены состава.
+        tag(ItemTags.create(ResLocation("forge", "gems/coal"))).add(Items.COAL);
+        tag(ItemTags.create(ResLocation("forge", "ingots/asbestos"))).add(ModItems.INGOT_ASBESTOS.get());
+        tag(ItemTags.create(ResLocation("forge", "ingots/ferrouranium"))).add(ModItems.INGOT_FERROURANIUM.get());
+        tag(ItemTags.create(ResLocation("forge", "powders/niter"))).add(ModItems.NITER.get());
+        tag(ItemTags.create(ResLocation("forge", "tar"))).add(ModItems.OIL_TAR_CRUDE.get(), ModItems.OIL_TAR_COAL.get(), ModItems.OIL_TAR_CRACK.get(), ModItems.OIL_TAR_WOOD.get());
+        // Раздельные виды сырья для рецептов сжижителя.
+        tag(ItemTags.create(ResLocation("forge", "gems/lignite"))).add(ModItems.LIGNITE.get());
+        tag(ItemTags.create(ResLocation("forge", "tar/oil"))).add(ModItems.OIL_TAR_CRUDE.get());
+        tag(ItemTags.create(ResLocation("forge", "tar/crack"))).add(ModItems.OIL_TAR_CRACK.get());
+        tag(ItemTags.create(ResLocation("forge", "tar/coal"))).add(ModItems.OIL_TAR_COAL.get());
+        tag(ItemTags.create(ResLocation("glyphid_meat"))).add(ModItems.GLYPHID_MEAT.get(), ModItems.GLYPHID_MEAT_GRILLED.get());
+
         // === ВАНИЛЬНЫЕ ТЕГИ ===
 
         // Топливо (уголь)
@@ -210,7 +223,7 @@ public class ModItemTagGenerator extends ItemTagsProvider {
         tag(ModItemTags.RADIOACTIVE_ITEMS)
                 .add(ModItems.INGOT_URANIUM.get())
                 .add(ModItems.INGOT_PLUTONIUM.get())
-                .add(ModItems.INGOT_THORIUM.get())
+                .add(ModItems.INGOT_TH232.get())
                 .add(ModItems.INGOT_COBALT.get())
                 .add(ModItems.INGOT_BERYLLIUM.get());
         // Добавь другие радиоактивные предметы
@@ -223,7 +236,7 @@ public class ModItemTagGenerator extends ItemTagsProvider {
                 .add(ModItems.INGOT_LEAD.get())
                 .add(ModItems.INGOT_URANIUM.get())
                 .add(ModItems.INGOT_PLUTONIUM.get())
-                .add(ModItems.INGOT_THORIUM.get())
+                .add(ModItems.INGOT_TH232.get())
                 .add(ModItems.INGOT_COBALT.get())
                 .add(ModItems.INGOT_BERYLLIUM.get());
 
@@ -252,7 +265,7 @@ public class ModItemTagGenerator extends ItemTagsProvider {
         tag(ModItemTags.NUCLEAR_FUELS)
                 .add(ModItems.INGOT_URANIUM.get())
                 .add(ModItems.INGOT_PLUTONIUM.get())
-                .add(ModItems.INGOT_THORIUM.get());
+                .add(ModItems.INGOT_TH232.get());
 
         // === FORGE ТЕГИ ДЛЯ ПРЕССА ===
 
@@ -270,11 +283,38 @@ public class ModItemTagGenerator extends ItemTagsProvider {
         tag(ModItemTags.DUSTS_EMERALD).add(ModItems.POWDER_EMERALD.get());
         tag(ModItemTags.DUSTS_LIGNITE).add(ModItems.POWDER_LIGNITE.get());
 
+        // HBM OreDictManager: пыли циклотронa и совпадающие алиасы.
+        tag(ModItemTags.DUSTS_LITHIUM).add(ModItems.POWDER_LITHIUM.get());
+        tag(ModItemTags.DUSTS_BERYLLIUM).add(ModItems.POWDER_BERYLLIUM.get());
+        tag(ModItemTags.DUSTS_BORON).add(ModItems.POWDER_BORON.get());
+        tag(ModItemTags.DUSTS_SULFUR).add(ModItems.SULFUR.get());
+        tag(ModItemTags.DUSTS_NIOBIUM).add(ModItems.POWDER_NIOBIUM.get());
+        tag(ModItemTags.DUSTS_TITANIUM).add(ModItems.POWDER_TITANIUM.get());
+        tag(ModItemTags.DUSTS_COBALT).add(ModItems.POWDER_COBALT.get());
+        tag(ModItemTags.DUSTS_THORIUM).add(ModItems.POWDER_THORIUM.get());
+        tag(ModItemTags.DUSTS_URANIUM).add(ModItems.POWDER_URANIUM.get());
+        tag(ModItemTags.DUSTS_PLUTONIUM).add(ModItems.POWDER_PLUTONIUM.get());
+        tag(ModItemTags.DUSTS_LEAD).add(ModItems.POWDER_LEAD.get());
+        tag(ModItemTags.DUSTS_POLONIUM).add(ModItems.POWDER_POLONIUM.get());
+        tag(ModItemTags.DUSTS_POLONIUM_210).add(ModItems.POWDER_POLONIUM.get());
+        tag(ModItemTags.DUSTS_NEPTUNIUM).add(ModItems.POWDER_NEPTUNIUM.get());
+        tag(ModItemTags.DUSTS_NEPTUNIUM_237).add(ModItems.POWDER_NEPTUNIUM.get());
+        tag(ModItemTags.DUSTS_NP237).add(ModItems.POWDER_NEPTUNIUM.get());
+        tag(ModItemTags.DUSTS_LANTHANUM).add(ModItems.POWDER_LANTHANIUM.get());
+        tag(ModItemTags.DUSTS_LANTHANIUM).add(ModItems.POWDER_LANTHANIUM.get());
+        tag(ModItemTags.DUSTS_ACTINIUM).add(ModItems.POWDER_ACTINIUM.get());
+        tag(ModItemTags.DUSTS_RED_PHOSPHORUS).add(ModItems.POWDER_RED_PHOSPHORUS.get());
+        tag(ModItemTags.INGOTS_WHITE_PHOSPHORUS).add(ModItems.INGOT_PHOSPHORUS.get());
+
+
         // Слитки
         tag(ModItemTags.INGOTS_IRON).add(Items.IRON_INGOT);
         tag(ModItemTags.INGOTS_GOLD).add(Items.GOLD_INGOT);
         tag(ModItemTags.INGOTS_COPPER).add(Items.COPPER_INGOT);
         tag(ModItemTags.INGOTS_STEEL).add(ModItems.INGOT_STEEL.get());
+        tag(ModItemTags.INGOTS_STARMETAL).add(ModItems.INGOT_STARMETAL.get());
+        tag(ModItemTags.INGOTS_DINEUTRONIUM).add(ModItems.INGOT_DINEUTRONIUM.get());
+        tag(ModItemTags.INGOTS_ZIRCONIUM).add(ModItems.INGOT_ZIRCONIUM.get());
         tag(ModItemTags.INGOTS_LEAD).add(ModItems.INGOT_LEAD.get());
         tag(ModItemTags.INGOTS_ALUMINUM).add(ModItems.INGOT_ALUMINIUM.get());
         tag(ModItemTags.INGOTS_TITANIUM).add(ModItems.INGOT_TITANIUM.get());
@@ -289,6 +329,7 @@ public class ModItemTagGenerator extends ItemTagsProvider {
         tag(ModItemTags.PLATES_IRON).add(ModItems.PLATE_IRON.get());
         tag(ModItemTags.PLATES_STEEL).add(ModItems.PLATE_STEEL.get());
         tag(ModItemTags.PLATES_COPPER).add(ModItems.PLATE_COPPER.get());
+        tag(ModItemTags.PLATES_WEAPON_STEEL).add(ModItems.PLATE_WEAPON_STEEL.get());
         tag(ModItemTags.PLATES_GOLD).add(ModItems.PLATE_GOLD.get());
 
         // Руды
@@ -344,6 +385,10 @@ public class ModItemTagGenerator extends ItemTagsProvider {
                 .add(ModItems.OIL_TAR_WAX.get())
                 .add(ModItems.OIL_TAR_PARAFFIN.get());
 
+        tag(ModItemTags.ANY_PLASTIC_DUST)
+                .add(ModItems.POWDER_POLYMER.get())
+                .add(ModItems.POWDER_BAKELITE.get());
+
         tag(ModItemTags.ANY_PLASTIC_INGOT)
                 .add(ModItems.INGOT_POLYMER.get())
                 .add(ModItems.INGOT_BAKELITE.get());
@@ -356,6 +401,10 @@ public class ModItemTagGenerator extends ItemTagsProvider {
                 .add(ModItems.BALL_TNT.get())
                 .add(ModItems.BALL_TATB.get());
 
+        tag(ModItemTags.ANY_PLASTIC_EXPLOSIVE)
+                .add(ModItems.INGOT_SEMTEX.get())
+                .add(ModItems.INGOT_C4.get());
+
         tag(ModItemTags.ANY_SMOKELESS_DUST)
                 .add(ModItems.BALLISTITE.get())
                 .add(ModItems.CORDITE.get());
@@ -364,6 +413,9 @@ public class ModItemTagGenerator extends ItemTagsProvider {
                 .add(ModItems.PLATE_CAST_BISMUTH_BRONZE.get())
                 .add(ModItems.PLATE_CAST_ARSENIC_BRONZE.get());
 
+        tag(ModItemTags.ANY_RESISTANTALLOY_PLATE_WELDED)
+                .add(ModItems.PLATE_WELDED_TECHNETIUM.get(), ModItems.PLATE_WELDED_CADMIUM_STEEL.get());
+
         tag(ModItemTags.ANY_RESISTANTALLOY_PLATE_CAST)
                 .add(ModItems.PLATE_CAST_TECHNETIUM.get())
                 .add(ModItems.PLATE_CAST_CADMIUM_STEEL.get());
@@ -371,6 +423,13 @@ public class ModItemTagGenerator extends ItemTagsProvider {
         tag(ModItemTags.ANY_BISMOID_NUGGET)
                 .add(ModItems.NUGGET_BISMUTH.get())
                 .add(ModItems.NUGGET_ARSENIC.get());
+
+        tag(ModItemTags.ANY_RESISTANTALLOY_INGOT).add(ModItems.INGOT_TCALLOY.get(), ModItems.INGOT_CDALLOY.get());
+        tag(ModItemTags.ANY_BISMOID_BRONZE_INGOT).add(ModItems.INGOT_BISMUTH_BRONZE.get(), ModItems.INGOT_ARSENIC_BRONZE.get());
+
+        tag(ModItemTags.ANY_BISMOID_INGOT)
+                .add(ModItems.INGOT_BISMUTH.get())
+                ;
 
         tag(ModItemTags.ANY_RESISTANTALLOY_HEAVY_RECEIVER)
                 .add(ModItems.HEAVY_RECEIVER_TECHNETIUM.get())
@@ -438,6 +497,15 @@ public class ModItemTagGenerator extends ItemTagsProvider {
                 .add(ModBlocks.STEEL_SCAFFOLD_WHITE.get().asItem())
                 .add(ModBlocks.STEEL_SCAFFOLD_YELLOW.get().asItem());
 
+
+        tag(ModItemTags.ANY_CONCRETE)
+                .add(ModBlocks.CONCRETE.get().asItem())
+                .add(ModBlocks.CONCRETE_SMOOTH.get().asItem())
+                .add(ModBlocks.CONCRETE_ASBESTOS.get().asItem())
+                .add(ModBlocks.DUCRETE.get().asItem())
+                .add(ModBlocks.DUCRETE_SMOOTH.get().asItem());
+
+
     }
 
     private void registerFluidContainers() {
@@ -483,6 +551,12 @@ public class ModItemTagGenerator extends ItemTagsProvider {
                 .add(ModItems.WIRE_FINE_STEEL.get())
                 .add(ModItems.WIRE_FINE_SCHRABIDIUM.get())
                 .add(ModItems.WIRE_FINE_MAGNETIZED_TUNGSTEN.get());
+
+        this.tag(ModItemTags.ANY_GLASS_BLOCKS)
+                .addTag(net.minecraftforge.common.Tags.Items.GLASS)
+                .add(ModBlocks.GLASS_BORON.get().asItem(), ModBlocks.GLASS_LEAD.get().asItem(),
+                        ModBlocks.GLASS_URANIUM.get().asItem(), ModBlocks.GLASS_TRINITITE.get().asItem(),
+                        ModBlocks.GLASS_POLONIUM.get().asItem(), ModBlocks.GLASS_ASH.get().asItem());
 
         this.tag(ModItemTags.GLASS)
                 // Ванильные стёкла

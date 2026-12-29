@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "D": {
+      "item": "minecraft:magenta_dye"
+    },
+    "P": {
+      "item": "hbm:platemetal_base"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:platemetal_magenta"
+  },
+  "show_notification": true
+}

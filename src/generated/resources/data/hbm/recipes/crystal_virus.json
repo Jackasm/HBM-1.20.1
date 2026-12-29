@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "hbm:crystal_horn"
+    },
+    "S": {
+      "item": "hbm:particle_strange"
+    },
+    "T": {
+      "item": "hbm:powder_tungsten"
+    }
+  },
+  "pattern": [
+    "STS",
+    "THT",
+    "STS"
+  ],
+  "result": {
+    "item": "hbm:crystal_virus"
+  },
+  "show_notification": true
+}

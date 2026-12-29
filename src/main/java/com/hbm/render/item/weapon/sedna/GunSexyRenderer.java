@@ -322,10 +322,10 @@ public class GunSexyRenderer extends BaseGunRenderer {
 
         float xOffset = 0.0F;
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) xOffset = 1.3f;
-        float yOffset = 0.25F;
+
         float scale = 0.29f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

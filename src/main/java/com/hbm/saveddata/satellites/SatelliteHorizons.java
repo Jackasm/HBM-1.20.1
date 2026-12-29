@@ -15,6 +15,8 @@ import java.util.Objects;
 
 public class SatelliteHorizons extends Satellite {
 
+    @Override public String getType() { return "PAYLOAD_UNKNOWN"; }
+
     private boolean used = false;
 
     public SatelliteHorizons() {
@@ -23,6 +25,7 @@ public class SatelliteHorizons extends Satellite {
 
     @Override
     public void onOrbit(Level level, double x, double y, double z) {
+        super.onOrbit(level,x,y,z);
         for (Player player : level.players()) {
             if (player instanceof ServerPlayer sp) {
                 ModCriteriaTriggers.HORIZONS_START.trigger(sp);
@@ -32,11 +35,13 @@ public class SatelliteHorizons extends Satellite {
 
     @Override
     public void writeToNBT(net.minecraft.nbt.CompoundTag nbt) {
+        super.writeToNBT(nbt);
         nbt.putBoolean("used", used);
     }
 
     @Override
     public void readFromNBT(net.minecraft.nbt.CompoundTag nbt) {
+        super.readFromNBT(nbt);
         used = nbt.getBoolean("used");
     }
 

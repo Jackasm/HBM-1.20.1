@@ -3,6 +3,7 @@ package com.hbm.blocks.network;
 import com.hbm.api.block.ICrucibleAcceptor;
 import com.hbm.api.block.IToolable;
 import com.hbm.blocks.ILookOverlay;
+import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.Mats.MaterialStack;
 import com.hbm.items.machine.ItemMold;
 import com.hbm.items.machine.ItemScraps;
@@ -12,6 +13,7 @@ import com.hbm.tileentity.network.TileEntityFoundryBase;
 import com.hbm.tileentity.network.TileEntityFoundryCastingBase;
 import com.hbm.tileentity.network.TileEntityFoundryChannel;
 import com.hbm.tileentity.network.TileEntityFoundryOutlet;
+import com.hbm.tileentity.network.TileEntityFoundryTank;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +25,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ShovelItem;
+import net.minecraftforge.common.ToolActions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -119,13 +121,14 @@ public abstract class FoundryCastingBase extends BaseEntityBlock implements ICru
         }
 
         // 4. Лопата – выгрести расплав
-        if (held.getItem() instanceof ShovelItem) {
-            if (cast.amount > 0) {
+        if (held.canPerformAction(ToolActions.SHOVEL_DIG)) {
+            if (cast.amount > 0 && cast.type != null) {
                 ItemStack scrap = ItemScraps.create(new MaterialStack(cast.type, cast.amount));
                 if (!player.getInventory().add(scrap)) player.drop(scrap, false);
                 cast.amount = 0;
                 cast.type = null;
                 cast.setChanged();
+                cast.networkPackNT(20);
                 level.sendBlockUpdated(pos, state, state, 3);
                 return InteractionResult.CONSUME;
             }
@@ -189,8 +192,8 @@ public abstract class FoundryCastingBase extends BaseEntityBlock implements ICru
         String blockName = Component.translatable(this.getDescriptionId()).getString();
         mainSection.addLine(Component.literal(blockName).withStyle(style -> style.withColor(0xFFD700)));
 
-        // Для каналов и аутлетов показываем материал и количество
-        if (foundryBase instanceof TileEntityFoundryChannel || foundryBase instanceof TileEntityFoundryOutlet) {
+        if (foundryBase instanceof TileEntityFoundryChannel || foundryBase instanceof TileEntityFoundryOutlet
+                || foundryBase instanceof TileEntityFoundryTank) {
             if (foundryBase.type != null && foundryBase.amount > 0) {
                 int color = foundryBase.type.moltenColor;
                 String matName = Component.translatable(foundryBase.type.getUnlocalizedName()).getString();
@@ -201,7 +204,16 @@ public abstract class FoundryCastingBase extends BaseEntityBlock implements ICru
             }
         }
 
-        // Для Outlet дополнительная информация
+        if (foundryBase instanceof TileEntityFoundryTank tank) {
+            if (tank.getSodiumRemainder() > 0) {
+                mainSection.addLine(Component.translatable("hbmfluid.sodium").append(": " + tank.getSodiumRemainder() + " mB"));
+            }
+            if (tank.amount == 0 || tank.type == Mats.MAT_SODIUM) {
+                mainSection.addLine(Component.translatable(level.hasNeighborSignal(pos)
+                        ? "foundry.sodium.input" : "foundry.sodium.output").withStyle(ChatFormatting.AQUA));
+            }
+        }
+
         if (foundryBase instanceof TileEntityFoundryOutlet outlet) {
             // Фильтр
             if (outlet.filter != null) {
@@ -248,8 +260,8 @@ public abstract class FoundryCastingBase extends BaseEntityBlock implements ICru
 
             // Прогресс охлаждения
             if (mold != null && cast.amount == cast.getCapacity() && output.isEmpty()) {
-                int progress = (200 - cast.cooloff) * 100 / 200;
-                mainSection.addLine(Component.translatable("hbm.text.casting", progress).withStyle(ChatFormatting.YELLOW));
+                mainSection.addLine(Component.translatable("hbm.text.casting", cast.getCoolingSeconds())
+                        .withStyle(ChatFormatting.YELLOW));
             }
         }
 

@@ -1,10 +1,10 @@
 package com.hbm.tileentity;
 
 import com.hbm.blocks.ModBlocks;
+import com.hbm.tileentity.machine.rbmk.TileEntityRBMKColumn;
 import com.hbm.blocks.generic.*;
 import com.hbm.blocks.machine.BlockUF6Tank;
 import com.hbm.blocks.machine.BlockVendingMachine;
-import com.hbm.blocks.machine.MachineBattery;
 import com.hbm.blocks.machine.MachineStirling;
 import com.hbm.blocks.network.CableDiode;
 import com.hbm.entity.CTBlockEntity;
@@ -13,12 +13,15 @@ import com.hbm.tileentity.bomb.*;
 import com.hbm.tileentity.conduit.ConduitTileEntity;
 import com.hbm.tileentity.deco.*;
 import com.hbm.tileentity.machine.*;
-import com.hbm.tileentity.machine.oil.TileEntityMachineFractionTower;
-import com.hbm.tileentity.machine.oil.TileEntitySpacer;
-import com.hbm.tileentity.machine.pile.TileEntityPileBreedingFuel;
-import com.hbm.tileentity.machine.pile.TileEntityPileFuel;
-import com.hbm.tileentity.machine.pile.TileEntityPileNeutronDetector;
-import com.hbm.tileentity.machine.pile.TileEntityPileSource;
+import com.hbm.tileentity.machine.oil.*;
+import com.hbm.tileentity.machine.pwr.TileEntityPWRPart;
+import com.hbm.tileentity.machine.pwr.TileEntityPWRController;
+import com.hbm.tileentity.machine.pile.TileEntityPileBaseMK2;
+import com.hbm.tileentity.machine.pile.TileEntityPileLoader;
+import com.hbm.tileentity.machine.pile.TileEntityPileVent;
+import com.hbm.tileentity.machine.pile.TileEntityPileControl;
+import com.hbm.tileentity.machine.pile.TileEntityPileCore;
+import com.hbm.tileentity.deco.TileEntityDecoEmitter;
 import com.hbm.tileentity.network.*;
 import com.hbm.tileentity.storage.*;
 import com.hbm.tileentity.turret.TileEntityTurretHoward;
@@ -38,6 +41,111 @@ public class ModTileEntity {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, RefStrings.MODID);
 
+    public static final RegistryObject<BlockEntityType<TileEntityMeteorSpawner>> METEOR_SPAWNER =
+            BLOCK_ENTITIES.register("meteor_spawner",
+                    () -> BlockEntityType.Builder.of(TileEntityMeteorSpawner::new,
+                            ModBlocks.METEOR_SPAWNER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPABeamline>> PA_BEAMLINE =
+            BLOCK_ENTITIES.register("pa_beamline", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.albion.TileEntityPABeamline(paBeamlineType(), pos, state),
+                    ModBlocks.PA_BEAMLINE.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPABeamline> paBeamlineType() { return PA_BEAMLINE.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPASource>> PA_SOURCE =
+            BLOCK_ENTITIES.register("pa_source", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.albion.TileEntityPASource(paSourceType(), pos, state),
+                    ModBlocks.PA_SOURCE.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPASource> paSourceType() { return PA_SOURCE.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionKlystronCreative>> FUSION_KLYSTRON_CREATIVE =
+            BLOCK_ENTITIES.register("fusion_klystron_creative", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.fusion.TileEntityFusionKlystronCreative(fusionKlystronCreativeType(), pos, state),
+                    ModBlocks.FUSION_KLYSTRON_CREATIVE.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionKlystronCreative> fusionKlystronCreativeType() { return FUSION_KLYSTRON_CREATIVE.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionCoupler>> FUSION_COUPLER =
+            BLOCK_ENTITIES.register("fusion_coupler", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.fusion.TileEntityFusionCoupler(fusionCouplerType(), pos, state),
+                    ModBlocks.FUSION_COUPLER.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionCoupler> fusionCouplerType() { return FUSION_COUPLER.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionCollector>> FUSION_COLLECTOR =
+            BLOCK_ENTITIES.register("fusion_collector", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.fusion.TileEntityFusionCollector(fusionCollectorType(), pos, state),
+                    ModBlocks.FUSION_COLLECTOR.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionCollector> fusionCollectorType() { return FUSION_COLLECTOR.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionBoiler>> FUSION_BOILER =
+            BLOCK_ENTITIES.register("fusion_boiler", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.fusion.TileEntityFusionBoiler(fusionBoilerType(), pos, state),
+                    ModBlocks.FUSION_BOILER.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionBoiler> fusionBoilerType() { return FUSION_BOILER.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionPlasmaForge>> FUSION_PLASMA_FORGE =
+            BLOCK_ENTITIES.register("fusion_plasma_forge", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.fusion.TileEntityFusionPlasmaForge(fusionPlasmaForgeType(), pos, state),
+                    ModBlocks.FUSION_PLASMA_FORGE.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionPlasmaForge> fusionPlasmaForgeType() { return FUSION_PLASMA_FORGE.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionBreeder>> FUSION_BREEDER =
+            BLOCK_ENTITIES.register("fusion_breeder", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.fusion.TileEntityFusionBreeder(fusionBreederType(), pos, state),
+                    ModBlocks.FUSION_BREEDER.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionBreeder> fusionBreederType() { return FUSION_BREEDER.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionMHDT>> FUSION_MHDT =
+            BLOCK_ENTITIES.register("fusion_mhdt", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.fusion.TileEntityFusionMHDT(fusionMHDTType(), pos, state),
+                    ModBlocks.FUSION_MHDT.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionMHDT> fusionMHDTType() { return FUSION_MHDT.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionKlystron>> FUSION_KLYSTRON =
+            BLOCK_ENTITIES.register("fusion_klystron", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.fusion.TileEntityFusionKlystron(fusionKlystronType(), pos, state),
+                    ModBlocks.FUSION_KLYSTRON.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionKlystron> fusionKlystronType() { return FUSION_KLYSTRON.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionTorus>> FUSION_TORUS =
+            BLOCK_ENTITIES.register("fusion_torus", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.fusion.TileEntityFusionTorus(fusionTorusType(), pos, state),
+                    ModBlocks.FUSION_TORUS.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.fusion.TileEntityFusionTorus> fusionTorusType() { return FUSION_TORUS.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPARFC>> PA_RFC =
+            BLOCK_ENTITIES.register("pa_rfc", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.albion.TileEntityPARFC(paRFCType(), pos, state),
+                    ModBlocks.PA_RFC.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPARFC> paRFCType() { return PA_RFC.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPAQuadrupole>> PA_QUADRUPOLE =
+            BLOCK_ENTITIES.register("pa_quadrupole", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.albion.TileEntityPAQuadrupole(paQuadrupoleType(), pos, state),
+                    ModBlocks.PA_QUADRUPOLE.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPAQuadrupole> paQuadrupoleType() { return PA_QUADRUPOLE.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPADipole>> PA_DIPOLE =
+            BLOCK_ENTITIES.register("pa_dipole", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.albion.TileEntityPADipole(paDipoleType(), pos, state),
+                    ModBlocks.PA_DIPOLE.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPADipole> paDipoleType() { return PA_DIPOLE.get(); }
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPADetector>> PA_DETECTOR =
+            BLOCK_ENTITIES.register("pa_detector", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.machine.albion.TileEntityPADetector(paDetectorType(), pos, state),
+                    ModBlocks.PA_DETECTOR.get()).build(null));
+    private static BlockEntityType<com.hbm.tileentity.machine.albion.TileEntityPADetector> paDetectorType() { return PA_DETECTOR.get(); }
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineCyclotron>> MACHINE_CYCLOTRON =
+            BLOCK_ENTITIES.register("machine_cyclotron",
+                    () -> BlockEntityType.Builder.of(TileEntityMachineCyclotron::new,
+                            ModBlocks.MACHINE_CYCLOTRON.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineEPress>> MACHINE_EPRESS =
+            BLOCK_ENTITIES.register("machine_epress",
+                    () -> BlockEntityType.Builder.of(TileEntityMachineEPress::new,
+                            ModBlocks.MACHINE_EPRESS.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityMachinePress>> MACHINE_PRESS =
             BLOCK_ENTITIES.register("machine_press",
                     () -> BlockEntityType.Builder.of(TileEntityMachinePress::new,
@@ -47,7 +155,6 @@ public class ModTileEntity {
             BLOCK_ENTITIES.register("barrel", () ->
                     BlockEntityType.Builder.of(
                             (pos, state) -> new TileEntityBarrel(pos, state, 16000),
-                            ModBlocks.BARREL_IRON.get(),
                             ModBlocks.BARREL_STEEL.get(),
                             ModBlocks.BARREL_ANTIMATTER.get(),
                             ModBlocks.BARREL_CORRODED.get(),
@@ -55,6 +162,12 @@ public class ModTileEntity {
                             ModBlocks.BARREL_TCALLOY.get()
                     ).build(null)
             );
+    public static final RegistryObject<BlockEntityType<TileEntityWatzStruct>> WATZ_STRUCT =
+            BLOCK_ENTITIES.register("watz_struct", () -> BlockEntityType.Builder.of(TileEntityWatzStruct::new, ModBlocks.STRUCT_WATZ_CORE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityWatz>> WATZ =
+            BLOCK_ENTITIES.register("watz", () -> BlockEntityType.Builder.of(TileEntityWatz::new, ModBlocks.WATZ.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityBlastFurnace>> MACHINE_BLAST_FURNACE =
             BLOCK_ENTITIES.register("machine_blast_furnace",
                     () -> BlockEntityType.Builder.of(TileEntityBlastFurnace::new, ModBlocks.MACHINE_BLAST_FURNACE.get()).build(null));
@@ -78,6 +191,8 @@ public class ModTileEntity {
     public static final RegistryObject<BlockEntityType<TileEntitySimpleOBJ>> SIMPLE_OBJ_BLOCK =
             BLOCK_ENTITIES.register("simple_obj_block",
                     () -> BlockEntityType.Builder.of(TileEntitySimpleOBJ::new,
+                            ModBlocks.WATZ_PUMP.get(),
+                            ModBlocks.WATZ.get(),
                             ModBlocks.STEEL_SCAFFOLD_STEEL.get(),
                             ModBlocks.STEEL_SCAFFOLD_RED.get(),
                             ModBlocks.STEEL_SCAFFOLD_WHITE.get(),
@@ -107,6 +222,22 @@ public class ModTileEntity {
                             ModBlocks.PINK_BARREL.get(),
                             ModBlocks.SPOTLIGHT_INCANDESCENT.get(),
                             ModBlocks.SPOTLIGHT_INCANDESCENT_OFF.get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.WHITE).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.ORANGE).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.MAGENTA).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.LIGHT_BLUE).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.YELLOW).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.LIME).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.PINK).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.GRAY).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.LIGHT_GRAY).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.CYAN).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.PURPLE).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.BLUE).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.BROWN).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.GREEN).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.RED).get(),
+                            ModBlocks.COLORED_LAMPS.get(net.minecraft.world.item.DyeColor.BLACK).get(),
                             ModBlocks.SPOTLIGHT_FLUORO.get(),
                             ModBlocks.SPOTLIGHT_FLUORO_OFF.get(),
                             ModBlocks.SPOTLIGHT_HALOGEN.get(),
@@ -185,13 +316,152 @@ public class ModTileEntity {
                             ModBlocks.MACHINE_FLUIDTANK.get()
                     ).build(null));
 
+    /**
+     * Прокси-заглушки мультиблоков. Тип обязан быть зарегистрирован на всех
+     * блоках, которые создают {@link TileEntityProxyCombo} в
+     * {@code newBlockEntity}: блок в списке типа — часть контракта BE, и без
+     * него прокси-сущность не принадлежит своему блоку при сохранении и
+     * загрузке чанка.
+     */
     public static final RegistryObject<BlockEntityType<TileEntityProxyCombo>> PROXY_COMBO =
             BLOCK_ENTITIES.register("proxy_combo", () ->
                     BlockEntityType.Builder.of(
-                            TileEntityProxyCombo::new,
-                            ModBlocks.DUMMY_BLOCK.get()
+                            TileEntityProxyCombo::new, ModBlocks.RBMK_BOILER.get(), ModBlocks.RBMK_COOLER.get(), ModBlocks.RBMK_LOADER.get(),
+                            ModBlocks.RBMK_AUTOLOADER.get(), ModBlocks.RBMK_HEATER.get(), ModBlocks.RBMK_OUTGASSER.get(),
+                            ModBlocks.FUSION_PLASMA_FORGE.get(), ModBlocks.FUSION_BREEDER.get(), ModBlocks.FUSION_BOILER.get(), ModBlocks.FUSION_MHDT.get(), ModBlocks.FUSION_KLYSTRON.get(), ModBlocks.FUSION_TORUS.get(), ModBlocks.PA_SOURCE.get(), ModBlocks.PA_RFC.get(), ModBlocks.PA_QUADRUPOLE.get(), ModBlocks.PA_DIPOLE.get(), ModBlocks.PA_DETECTOR.get(), ModBlocks.MACHINE_ASSEMBLY_MACHINE.get(), ModBlocks.MACHINE_ASSEMBLY_FACTORY.get(), ModBlocks.MACHINE_CHEMICAL_FACTORY.get(),
+                            ModBlocks.MACHINE_PRECASS.get(),
+                            ModBlocks.MACHINE_SUPERCOMPUTER.get(),
+                            ModBlocks.DUMMY_BLOCK.get(),
+                            ModBlocks.COMPACT_LAUNCHER.get(),
+                            ModBlocks.LAUNCH_PAD.get(),
+                            ModBlocks.LAUNCH_PAD_LARGE.get(),
+                            ModBlocks.LAUNCH_PAD_RUSTED.get(),
+                            ModBlocks.LAUNCH_TABLE.get(),
+                            ModBlocks.FURNACE_COMBINATION.get(),
+                            ModBlocks.FURNACE_IRON.get(),
+                            ModBlocks.FURNACE_STEEL.get(),
+                            ModBlocks.HEATER_FIREBOX.get(),
+                            ModBlocks.HEATER_OILBURNER.get(),
+                            ModBlocks.HEATER_HEATEX.get(),
+                            ModBlocks.HEATER_OVEN.get(),
+                            ModBlocks.HEATER_ELECTRIC.get(),
+                            ModBlocks.MACHINE_ROCKMILL.get(),
+                            ModBlocks.MACHINE_AMMO_PRESS.get(),
+                            ModBlocks.MACHINE_ARC_WELDER.get(),
+                            ModBlocks.MACHINE_ASHPIT.get(),
+                            ModBlocks.CHIMNEY_BRICK.get(), ModBlocks.CHIMNEY_INDUSTRIAL.get(),
+                            ModBlocks.MACHINE_BLAST_FURNACE.get(),
+                            ModBlocks.MACHINE_CENTRIFUGE.get(),
+                            ModBlocks.MACHINE_COMPRESSOR.get(),
+                            ModBlocks.MACHINE_CRUCIBLE.get(),
+                            ModBlocks.MACHINE_CRYSTALLIZER.get(),
+                            ModBlocks.MACHINE_FLUIDTANK.get(),
+                            ModBlocks.MACHINE_FRACTION_TOWER.get(),
+                            ModBlocks.MACHINE_GAS_CENT.get(),
+                            ModBlocks.MACHINE_HEAT_BOILER.get(),
+                            ModBlocks.MACHINE_INDUSTRIAL_BOILER.get(),
+                            ModBlocks.MACHINE_PRESS.get(),
+                            ModBlocks.PUMP_STEAM.get(),
+                            ModBlocks.PUMP_ELECTRIC.get(),
+                            ModBlocks.MACHINE_PUMPJACK.get(),
+                            ModBlocks.MACHINE_FRACKING_TOWER.get(),
+                            ModBlocks.MACHINE_COKER.get(),
+                            ModBlocks.MACHINE_LIQUEFACTOR.get(),
+                            ModBlocks.MACHINE_MIXER.get(),
+                            ModBlocks.MACHINE_COMPRESSOR_COMPACT.get(),
+                            ModBlocks.MACHINE_SOLIDIFIER.get(),
+                            ModBlocks.MACHINE_FEL.get(),
+                            ModBlocks.MACHINE_SILEX.get(),
+                            ModBlocks.MACHINE_WOOD_BURNER.get(),
+                            ModBlocks.MACHINE_COMBUSTION_ENGINE.get(),
+                            ModBlocks.MACHINE_ORBUS.get(),
+                            ModBlocks.MACHINE_ANNIHILATOR.get(),
+                            ModBlocks.MACHINE_DEUTERIUM_TOWER.get(),
+                            ModBlocks.MACHINE_BAT9000.get(),
+                            ModBlocks.MACHINE_BIGASSTANK.get(),
+                            ModBlocks.MACHINE_EXPOSURE_CHAMBER.get(),
+                            ModBlocks.MACHINE_MINING_LASER.get(),
+                            ModBlocks.MACHINE_RADIOLYSIS.get(),
+                            ModBlocks.MACHINE_INTAKE.get(),
+                            ModBlocks.MACHINE_FLARE.get(),
+                            ModBlocks.MACHINE_REFINERY.get(),
+                            ModBlocks.MACHINE_HEPHAESTUS.get(),
+                            ModBlocks.MACHINE_CATALYTIC_CRACKER.get(),
+                            // Oil P6-P8 port dummies also instantiate TileEntityProxyCombo.
+                            ModBlocks.MACHINE_VACUUM_DISTILL.get(),
+                            ModBlocks.MACHINE_HYDROTREATER.get(),
+                            ModBlocks.MACHINE_CATALYTIC_REFORMER.get(),
+                            ModBlocks.MACHINE_ROTARY_FURNACE.get(),
+                            ModBlocks.SAT_DOCK.get(),
+                            ModBlocks.MACHINE_SAWMILL.get(),
+                            ModBlocks.MACHINE_SOLAR_BOILER.get(),
+                            ModBlocks.MACHINE_SOLDERING_STATION.get(),
+                            ModBlocks.MACHINE_STEAM_ENGINE.get(),
+                            ModBlocks.MACHINE_STIRLING.get(),
+                            ModBlocks.MACHINE_STIRLING_STEEL.get(),
+                            ModBlocks.MACHINE_STIRLING_CREATIVE.get(),
+                            ModBlocks.REACTOR_ZIRNOX.get(),
+                            ModBlocks.ZIRNOX_DESTROYED.get(),
+                            ModBlocks.TURRET_CHEKHOV.get(),
+                            ModBlocks.TURRET_FRIENDLY.get(),
+                            ModBlocks.TURRET_JEREMY.get(),
+                            ModBlocks.TURRET_TAUON.get(),
+                            ModBlocks.TURRET_RICHARD.get(),
+                            ModBlocks.TURRET_MAXWELL.get(),
+                            ModBlocks.TURRET_FRITZ.get(),
+                            ModBlocks.TURRET_ARTY.get(),
+                            ModBlocks.TURRET_HIMARS.get(),
+                            ModBlocks.TURRET_HOWARD.get()
                     ).build(null)
             );
+
+    public static final RegistryObject<BlockEntityType<TileEntityCoreEmitter>> DFC_EMITTER =
+            BLOCK_ENTITIES.register("dfc_emitter", () -> BlockEntityType.Builder.of(TileEntityCoreEmitter::new,
+                    ModBlocks.DFC_EMITTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityDecoEmitter>> DECO_EMITTER =
+            BLOCK_ENTITIES.register("deco_emitter", () -> BlockEntityType.Builder.of(TileEntityDecoEmitter::new,
+                    ModBlocks.DECO_EMITTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityFluidPipeAnchor>> PIPE_ANCHOR =
+            BLOCK_ENTITIES.register("pipe_anchor", () -> BlockEntityType.Builder.of(TileEntityFluidPipeAnchor::new,
+                    ModBlocks.PIPE_ANCHOR.get(), ModBlocks.PIPE_ANCHOR_EXHAUST.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.pneumatic.TileEntityPneumaticPipeAnchor>> PIPE_ANCHOR_PNEUMATIC =
+            BLOCK_ENTITIES.register("pipe_anchor_pneumatic", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.network.pneumatic.TileEntityPneumaticPipeAnchor::new,
+                    ModBlocks.PIPE_ANCHOR_PNEUMATIC.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageAccess>> PNEUMATIC_STORAGE_ACCESS =
+            BLOCK_ENTITIES.register("pneumatic_storage_access", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageAccess(ModTileEntity.PNEUMATIC_STORAGE_ACCESS.get(), pos, state),
+                    ModBlocks.PNEUMATIC_STORAGE_ACCESS.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageImporter>> PNEUMATIC_STORAGE_IMPORTER =
+            BLOCK_ENTITIES.register("pneumatic_storage_importer", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageImporter(ModTileEntity.PNEUMATIC_STORAGE_IMPORTER.get(), pos, state),
+                    ModBlocks.PNEUMATIC_STORAGE_IMPORTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageExporter>> PNEUMATIC_STORAGE_EXPORTER =
+            BLOCK_ENTITIES.register("pneumatic_storage_exporter", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageExporter(ModTileEntity.PNEUMATIC_STORAGE_EXPORTER.get(), pos, state),
+                    ModBlocks.PNEUMATIC_STORAGE_EXPORTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageMono>> PNEUMATIC_STORAGE_MONO =
+            BLOCK_ENTITIES.register("pneumatic_storage_mono", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageMono(ModTileEntity.PNEUMATIC_STORAGE_MONO.get(), pos, state),
+                    ModBlocks.PNEUMATIC_STORAGE_MONO.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageClutter>> PNEUMATIC_STORAGE_CLUTTER =
+            BLOCK_ENTITIES.register("pneumatic_storage_clutter", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageClutter(ModTileEntity.PNEUMATIC_STORAGE_CLUTTER.get(), pos, state),
+                    ModBlocks.PNEUMATIC_STORAGE_CLUTTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.pneumatic.TileEntityPneumoTube>> PNEUMATIC_TUBE =
+            BLOCK_ENTITIES.register("pneumatic_tube", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new com.hbm.tileentity.network.pneumatic.TileEntityPneumoTube(
+                            ModTileEntity.PNEUMATIC_TUBE.get(), pos, state),
+                    ModBlocks.PNEUMATIC_TUBE.get(), ModBlocks.PNEUMATIC_TUBE_PAINTABLE.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<TileEntityPipeBaseNT>> FLUID_DUCT =
             BLOCK_ENTITIES.register("fluid_duct", () ->
@@ -242,6 +512,11 @@ public class ModTileEntity {
                     () -> BlockEntityType.Builder.of(TileEntityHeaterOilburner::new,
                             ModBlocks.HEATER_OILBURNER.get()
                     ).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityHeaterHeatex>> HEATER_HEATEX =
+            BLOCK_ENTITIES.register("heater_heatex",
+                    () -> BlockEntityType.Builder.of(TileEntityHeaterHeatex::new,
+                            ModBlocks.HEATER_HEATEX.get()
+                    ).build(null));
 
     public static final RegistryObject<BlockEntityType<TileEntityFurnaceSteel>> FURNACE_STEEL =
             BLOCK_ENTITIES.register("furnace_steel",
@@ -272,6 +547,15 @@ public class ModTileEntity {
                     () -> BlockEntityType.Builder.of(TileEntityHeatBoiler::new,
                             ModBlocks.MACHINE_HEAT_BOILER.get()
                     ).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityHeatBoilerIndustrial>> INDUSTRIAL_BOILER =
+            BLOCK_ENTITIES.register("industrial_boiler",
+                    () -> BlockEntityType.Builder.of(TileEntityHeatBoilerIndustrial::new,
+                            ModBlocks.MACHINE_INDUSTRIAL_BOILER.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineThresher>> THRESHER =
+            BLOCK_ENTITIES.register("thresher", () -> BlockEntityType.Builder.of(
+                    TileEntityMachineThresher::new, ModBlocks.MACHINE_THRESHER.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<TileEntityMachineAutosaw>> AUTOSAW =
             BLOCK_ENTITIES.register("autosaw",
@@ -324,16 +608,123 @@ public class ModTileEntity {
                     ModBlocks.MACHINE_DIESEL.get()
             ).build(null));
 
+    public static final RegistryObject<BlockEntityType<TileEntityMachineArcFurnaceLarge>> MACHINE_ARC_FURNACE_LARGE =
+            BLOCK_ENTITIES.register("machine_arc_furnace_large",
+                    () -> BlockEntityType.Builder.of(TileEntityMachineArcFurnaceLarge::new,
+                            ModBlocks.MACHINE_ARC_FURNACE_LARGE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityElectrolyser>> ELECTROLYSER =
+            BLOCK_ENTITIES.register("machine_electrolyser",
+                    () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityElectrolyser::new,
+                            ModBlocks.MACHINE_ELECTROLYSER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityMachinePyroOven>> MACHINE_PYRO_OVEN =
+            BLOCK_ENTITIES.register("machine_pyro_oven",
+                    () -> BlockEntityType.Builder.of(TileEntityMachinePyroOven::new,
+                            ModBlocks.MACHINE_PYRO_OVEN.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineExcavator>> MACHINE_EXCAVATOR =
+            BLOCK_ENTITIES.register("machine_excavator",
+                    () -> BlockEntityType.Builder.of(TileEntityMachineExcavator::new,
+                            ModBlocks.MACHINE_EXCAVATOR.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityMachineCentrifuge>> MACHINE_CENTRIFUGE =
             BLOCK_ENTITIES.register("machine_centrifuge",
             () -> BlockEntityType.Builder.of(TileEntityMachineCentrifuge::new,
                     ModBlocks.MACHINE_CENTRIFUGE.get()
             ).build(null));
 
+    public static final RegistryObject<BlockEntityType<TileEntityMachineHephaestus>> MACHINE_HEPHAESTUS =
+            BLOCK_ENTITIES.register("machine_hephaestus",
+            () -> BlockEntityType.Builder.of(TileEntityMachineHephaestus::new,
+                    ModBlocks.MACHINE_HEPHAESTUS.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineRefinery>> MACHINE_REFINERY =
+            BLOCK_ENTITIES.register("machine_refinery",
+            () -> BlockEntityType.Builder.of(TileEntityMachineRefinery::new,
+                    ModBlocks.MACHINE_REFINERY.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachinePumpjack>> MACHINE_PUMPJACK =
+            BLOCK_ENTITIES.register("machine_pumpjack",
+            () -> BlockEntityType.Builder.of(TileEntityMachinePumpjack::new,
+                    ModBlocks.MACHINE_PUMPJACK.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.oil.TileEntityMachineFrackingTower>> MACHINE_FRACKING_TOWER =
+            BLOCK_ENTITIES.register("machine_fracking_tower",
+            () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.oil.TileEntityMachineFrackingTower::new,
+                    ModBlocks.MACHINE_FRACKING_TOWER.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.oil.TileEntityMachineCoker>> MACHINE_COKER =
+            BLOCK_ENTITIES.register("machine_coker",
+                    () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.oil.TileEntityMachineCoker::new,
+                            ModBlocks.MACHINE_COKER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineCompressorCompact>> MACHINE_COMPRESSOR_COMPACT =
+            BLOCK_ENTITIES.register("machine_compressor_compact",
+                    () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachineCompressorCompact::new,
+                            ModBlocks.MACHINE_COMPRESSOR_COMPACT.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.oil.TileEntityMachineLiquefactor>> MACHINE_LIQUEFACTOR =
+            BLOCK_ENTITIES.register("machine_liquefactor",
+                    () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.oil.TileEntityMachineLiquefactor::new,
+                            ModBlocks.MACHINE_LIQUEFACTOR.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineMixer>> MACHINE_MIXER =
+            BLOCK_ENTITIES.register("machine_mixer",
+                    () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachineMixer::new,
+                            ModBlocks.MACHINE_MIXER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.oil.TileEntityMachineSolidifier>> MACHINE_SOLIDIFIER =
+            BLOCK_ENTITIES.register("machine_solidifier",
+                    () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.oil.TileEntityMachineSolidifier::new,
+                            ModBlocks.MACHINE_SOLIDIFIER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineRadiolysis>> MACHINE_RADIOLYSIS =
+            BLOCK_ENTITIES.register("machine_radiolysis",
+            () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachineRadiolysis::new,
+                    ModBlocks.MACHINE_RADIOLYSIS.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineIntake>> MACHINE_INTAKE =
+            BLOCK_ENTITIES.register("machine_intake", () -> BlockEntityType.Builder.of(
+                    TileEntityMachineIntake::new, ModBlocks.MACHINE_INTAKE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.oil.TileEntityMachineGasFlare>> MACHINE_FLARE =
+            BLOCK_ENTITIES.register("machine_flare",
+            () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.oil.TileEntityMachineGasFlare::new,
+                    ModBlocks.MACHINE_FLARE.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineOilWell>> MACHINE_OIL_WELL =
+            BLOCK_ENTITIES.register("machine_oil_well",
+            () -> BlockEntityType.Builder.of(TileEntityMachineOilWell::new,
+                    ModBlocks.MACHINE_OIL_WELL.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineCompressor>> MACHINE_COMPRESSOR =
+            BLOCK_ENTITIES.register("machine_compressor",
+            () -> BlockEntityType.Builder.of(TileEntityMachineCompressor::new,
+                    ModBlocks.MACHINE_COMPRESSOR.get()
+            ).build(null));
+
+    public static final RegistryObject<BlockEntityType<PaintableCableEntity>> PAINTABLE_CABLE =
+            BLOCK_ENTITIES.register("red_cable_paintable", () -> BlockEntityType.Builder.of(
+                    PaintableCableEntity::new, ModBlocks.RED_CABLE_PAINTABLE.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityCableBaseNT>> RED_CABLE =
             BLOCK_ENTITIES.register("red_cable",
             () -> BlockEntityType.Builder.of(TileEntityCableBaseNT::new,
                     ModBlocks.RED_CABLE.get(),
+                    ModBlocks.MACHINE_BATTERY_REDD.get(),
+                    ModBlocks.MACHINE_BATTERY_SOCKET.get(),
+                    ModBlocks.SUBSTATION.get(),
+                    ModBlocks.RED_CABLE_BOX.get(),
+                    ModBlocks.RED_CABLE_BOX_1.get(),
+                    ModBlocks.RED_CABLE_BOX_2.get(),
+                    ModBlocks.RED_CABLE_BOX_3.get(),
+                    ModBlocks.RED_CABLE_BOX_4.get(),
                     ModBlocks.RED_WIRE_COATED.get(),
                     ModBlocks.CABLE_DIODE.get()
             ).build(null));
@@ -379,15 +770,128 @@ public class ModTileEntity {
                     ModBlocks.MACHINE_STEAM_ENGINE.get()
             ).build(null));
 
+    public static final RegistryObject<BlockEntityType<TileEntityChungus>> MACHINE_CHUNGUS =
+            BLOCK_ENTITIES.register("machine_chungus",
+                    () -> BlockEntityType.Builder.of(TileEntityChungus::new,
+                            ModBlocks.MACHINE_CHUNGUS.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineTurbineGas>> MACHINE_TURBINEGAS =
+            BLOCK_ENTITIES.register("machine_turbinegas",
+                    () -> BlockEntityType.Builder.of(TileEntityMachineTurbineGas::new,
+                            ModBlocks.MACHINE_TURBINEGAS.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineTurbofan>> MACHINE_TURBOFAN =
+            BLOCK_ENTITIES.register("machine_turbofan", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineTurbofan::new, ModBlocks.MACHINE_TURBOFAN.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineStrandCaster>> MACHINE_STRAND_CASTER =
+            BLOCK_ENTITIES.register("machine_strand_caster", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineStrandCaster::new, ModBlocks.MACHINE_STRAND_CASTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineRadGen>> MACHINE_RADGEN =
+            BLOCK_ENTITIES.register("machine_radgen", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineRadGen::new, ModBlocks.MACHINE_RADGEN.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityForceField>> MACHINE_FORCEFIELD =
+            BLOCK_ENTITIES.register("machine_forcefield", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityForceField::new, ModBlocks.MACHINE_FORCEFIELD.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineRadarLarge>> MACHINE_RADAR_LARGE =
+            BLOCK_ENTITIES.register("machine_radar_large", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineRadarLarge::new, ModBlocks.MACHINE_RADAR_LARGE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityLaunchPadLambda>> LAUNCH_PAD_LAMBDA =
+            BLOCK_ENTITIES.register("launch_pad_lambda", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityLaunchPadLambda::new, ModBlocks.LAUNCH_PAD_LAMBDA.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityLaunchPadSoyuz>> LAUNCH_PAD_SOYUZ =
+            BLOCK_ENTITIES.register("launch_pad_soyuz", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityLaunchPadSoyuz::new, ModBlocks.LAUNCH_PAD_SOYUZ.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineSatLink>> MACHINE_SATLINK =
+            BLOCK_ENTITIES.register("machine_satlink", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineSatLink::new, ModBlocks.MACHINE_SATLINK.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineLargeTurbine>> MACHINE_LARGE_TURBINE =
+            BLOCK_ENTITIES.register("machine_large_turbine",
+                    () -> BlockEntityType.Builder.of(TileEntityMachineLargeTurbine::new,
+                            ModBlocks.MACHINE_LARGE_TURBINE.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineIndustrialTurbine>> MACHINE_INDUSTRIAL_TURBINE =
+            BLOCK_ENTITIES.register("machine_industrial_turbine",
+                    () -> BlockEntityType.Builder.of(TileEntityMachineIndustrialTurbine::new,
+                            ModBlocks.MACHINE_INDUSTRIAL_TURBINE.get()
+                    ).build(null));
+
     public static final RegistryObject<BlockEntityType<ConduitTileEntity>> CONDUIT =
             BLOCK_ENTITIES.register("conduit",
             () -> BlockEntityType.Builder.of(ConduitTileEntity::new,
                     ModBlocks.CONDUIT.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<TileEntityFurnaceBrick>> MACHINE_FURNACE_BRICK =
+            BLOCK_ENTITIES.register("machine_furnace_brick",
+                    () -> BlockEntityType.Builder.of(TileEntityFurnaceBrick::new, ModBlocks.MACHINE_FURNACE_BRICK.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityBombMulti>> BOMB_MULTI =
+            BLOCK_ENTITIES.register("bomb_multi",
+                    () -> BlockEntityType.Builder.of(TileEntityBombMulti::new, ModBlocks.BOMB_MULTI.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMissileAssembly>> MACHINE_MISSILE_ASSEMBLY =
+            BLOCK_ENTITIES.register("machine_missile_assembly",
+                    () -> BlockEntityType.Builder.of(TileEntityMissileAssembly::new, ModBlocks.MACHINE_MISSILE_ASSEMBLY.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityDroneStation>> DRONE_STATION =
+            BLOCK_ENTITIES.register("drone_station", () -> BlockEntityType.Builder.of(TileEntityDroneStation::new,
+                    ModBlocks.DRONE_WAYPOINT_REQUEST.get(), ModBlocks.DRONE_DOCK.get(),
+                    ModBlocks.DRONE_CRATE_PROVIDER.get(), ModBlocks.DRONE_CRATE_REQUESTER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityDroneWaypoint>> DRONE_WAYPOINT =
+            BLOCK_ENTITIES.register("drone_waypoint", () -> BlockEntityType.Builder.of(TileEntityDroneWaypoint::new, ModBlocks.DRONE_WAYPOINT.get()).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityDroneCrate>> DRONE_CRATE =
+            BLOCK_ENTITIES.register("drone_crate", () -> BlockEntityType.Builder.of(TileEntityDroneCrate::new, ModBlocks.DRONE_CRATE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityConveyorPress>> MACHINE_CONVEYOR_PRESS =
+            BLOCK_ENTITIES.register("machine_conveyor_press",
+                    () -> BlockEntityType.Builder.of(TileEntityConveyorPress::new, ModBlocks.MACHINE_CONVEYOR_PRESS.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityCargoElevator>> CARGO_ELEVATOR =
+            BLOCK_ENTITIES.register("cargo_elevator",
+                    () -> BlockEntityType.Builder.of(TileEntityCargoElevator::new, ModBlocks.CARGO_ELEVATOR.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityFireworks>> FIREWORKS =
+            BLOCK_ENTITIES.register("fireworks",
+                    () -> BlockEntityType.Builder.of(TileEntityFireworks::new, ModBlocks.FIREWORKS.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityDecon>> DECON =
+            BLOCK_ENTITIES.register("decon",
+                    () -> BlockEntityType.Builder.of(TileEntityDecon::new, ModBlocks.DECON.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityTapeDrive>> MACHINE_TAPE_DRIVE =
+            BLOCK_ENTITIES.register("machine_tape_drive",
+                    () -> BlockEntityType.Builder.of(TileEntityTapeDrive::new, ModBlocks.MACHINE_TAPE_DRIVE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntitySatLinker>> MACHINE_SATLINKER =
+            BLOCK_ENTITIES.register("machine_satlinker",
+                    () -> BlockEntityType.Builder.of(TileEntitySatLinker::new, ModBlocks.MACHINE_SATLINKER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntitySiren>> MACHINE_SIREN =
+            BLOCK_ENTITIES.register("machine_siren",
+                    () -> BlockEntityType.Builder.of(TileEntitySiren::new, ModBlocks.MACHINE_SIREN.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityAutocrafter>> MACHINE_AUTOCRAFTER =
+            BLOCK_ENTITIES.register("machine_autocrafter",
+                    () -> BlockEntityType.Builder.of(TileEntityAutocrafter::new, ModBlocks.MACHINE_AUTOCRAFTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityPowerDetector>> MACHINE_DETECTOR =
+            BLOCK_ENTITIES.register("machine_detector",
+                    () -> BlockEntityType.Builder.of(TileEntityPowerDetector::new, ModBlocks.MACHINE_DETECTOR.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityConnector>> RED_CONNECTOR =
             BLOCK_ENTITIES.register("red_connector",
                     () -> BlockEntityType.Builder.of(TileEntityConnector::new,
-                            ModBlocks.RED_CONNECTOR.get()).build(null));
+                            ModBlocks.RED_CONNECTOR.get(), ModBlocks.RED_CONNECTOR_SUPER.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<TileEntityMachineRotaryFurnace>> MACHINE_ROTARY_FURNACE =
             BLOCK_ENTITIES.register("machine_rotary_furnace",
@@ -491,6 +995,10 @@ public class ModTileEntity {
 
     public static final RegistryObject<BlockEntityType<TileEntityCrateIron>> CRATE_IRON = BLOCK_ENTITIES.register("crate_iron",
             () -> BlockEntityType.Builder.of(TileEntityCrateIron::new, ModBlocks.CRATE_IRON.get()).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityMassStorage>> MASS_STORAGE = BLOCK_ENTITIES.register("mass_storage",
+            () -> BlockEntityType.Builder.of(TileEntityMassStorage::new, ModBlocks.MASS_STORAGE_0.get(),
+                    ModBlocks.MASS_STORAGE_1.get(), ModBlocks.MASS_STORAGE_2.get(), ModBlocks.MASS_STORAGE_3.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityCrateSteel>> CRATE_STEEL = BLOCK_ENTITIES.register("crate_steel",
             () -> BlockEntityType.Builder.of(TileEntityCrateSteel::new, ModBlocks.CRATE_STEEL.get()).build(null));
     public static final RegistryObject<BlockEntityType<TileEntityCrateDesh>> CRATE_DESH = BLOCK_ENTITIES.register("crate_desh",
@@ -505,53 +1013,161 @@ public class ModTileEntity {
     public static final RegistryObject<BlockEntityType<TileEntityRadiobox>> RADIOBOX = BLOCK_ENTITIES.register("radiobox",
             () -> BlockEntityType.Builder.of(TileEntityRadiobox::new, ModBlocks.RADIOBOX.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineAssemblyMachine>> MACHINE_ASSEMBLY_MACHINE =
+            BLOCK_ENTITIES.register("machine_assembly_machine", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineAssemblyMachine::new,
+                    ModBlocks.MACHINE_ASSEMBLY_MACHINE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineAssemblyFactory>> MACHINE_ASSEMBLY_FACTORY =
+            BLOCK_ENTITIES.register("machine_assembly_factory", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineAssemblyFactory::new,
+                    ModBlocks.MACHINE_ASSEMBLY_FACTORY.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineChemicalFactory>> MACHINE_CHEMICAL_FACTORY =
+            BLOCK_ENTITIES.register("machine_chemical_factory", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineChemicalFactory::new,
+                    ModBlocks.MACHINE_CHEMICAL_FACTORY.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineChemicalPlant>> MACHINE_CHEMICAL_PLANT =
+            BLOCK_ENTITIES.register("machine_chemical_plant", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineChemicalPlant::new,
+                    ModBlocks.MACHINE_CHEMICAL_PLANT.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineOreSlopper>> MACHINE_ORE_SLOPPER =
+            BLOCK_ENTITIES.register("machine_ore_slopper", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityMachineOreSlopper::new,
+                    ModBlocks.MACHINE_ORE_SLOPPER.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityMachineCrystallizer>> MACHINE_CRYSTALLIZER =
             BLOCK_ENTITIES.register("machine_crystallizer", () -> BlockEntityType.Builder.of(TileEntityMachineCrystallizer::new,
                     ModBlocks.MACHINE_CRYSTALLIZER.get()).build(null));
 
-    public static final RegistryObject<BlockEntityType<TileEntityPileFuel>> PILE_FUEL =
-            BLOCK_ENTITIES.register("pile_fuel",
-                    () -> BlockEntityType.Builder.of(TileEntityPileFuel::new,
-                            ModBlocks.BLOCK_GRAPHITE_FUEL.get()
-                    ).build(null));
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntitySealHatch>> SEAL_HATCH =
+            BLOCK_ENTITIES.register("seal_hatch", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntitySealHatch::new, ModBlocks.SEAL_HATCH.get()).build(null));
 
-    public static final RegistryObject<BlockEntityType<TileEntityPileSource>> PILE_SOURCE =
-            BLOCK_ENTITIES.register("pile_source",
-                    () -> BlockEntityType.Builder.of(TileEntityPileSource::new,
-                            ModBlocks.BLOCK_GRAPHITE_SOURCE.get(),
-                            ModBlocks.BLOCK_GRAPHITE_PLUTONIUM.get()
-                    ).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityMachineDrain>> MACHINE_DRAIN =
+            BLOCK_ENTITIES.register("machine_drain",
+                    () -> BlockEntityType.Builder.of(TileEntityMachineDrain::new, ModBlocks.MACHINE_DRAIN.get()).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityRefueler>> REFUELER =
+            BLOCK_ENTITIES.register("refueler",
+                    () -> BlockEntityType.Builder.of(TileEntityRefueler::new, ModBlocks.REFUELER.get()).build(null));
 
-    public static final RegistryObject<BlockEntityType<TileEntityPileBreedingFuel>> PILE_BREEDING_FUEL =
-            BLOCK_ENTITIES.register("pile_breeding_fuel",
-                    () -> BlockEntityType.Builder.of(TileEntityPileBreedingFuel::new,
-                            ModBlocks.BLOCK_GRAPHITE_LITHIUM.get()
-                    ).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityStorageDrum>> MACHINE_STORAGE_DRUM =
+            BLOCK_ENTITIES.register("machine_storage_drum",
+                    () -> BlockEntityType.Builder.of(TileEntityStorageDrum::new, ModBlocks.MACHINE_STORAGE_DRUM.get()).build(null));
 
-    public static final RegistryObject<BlockEntityType<TileEntityPileNeutronDetector>> PILE_NEUTRON_DETECTOR =
-            BLOCK_ENTITIES.register("pile_neutron_detector",
-                    () -> BlockEntityType.Builder.of(TileEntityPileNeutronDetector::new,
-                            ModBlocks.BLOCK_GRAPHITE_DETECTOR.get()
-                    ).build(null));
+    public static final RegistryObject<BlockEntityType<TileEntityWasteDrum>> MACHINE_WASTE_DRUM =
+            BLOCK_ENTITIES.register("machine_waste_drum",
+                    () -> BlockEntityType.Builder.of(TileEntityWasteDrum::new, ModBlocks.MACHINE_WASTE_DRUM.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityPWRPart>> PWR_PART =
+            BLOCK_ENTITIES.register("pwr_part",
+                    () -> BlockEntityType.Builder.of(TileEntityPWRPart::new, ModBlocks.PWR_BLOCK.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityPWRController>> PWR_CONTROLLER =
+            BLOCK_ENTITIES.register("pwr_controller",
+                    () -> BlockEntityType.Builder.of(TileEntityPWRController::new, ModBlocks.PWR_CONTROLLER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityPileBaseMK2>> PILE_MK2_PART =
+            BLOCK_ENTITIES.register("pile_mk2_part",
+                    () -> BlockEntityType.Builder.of(TileEntityPileBaseMK2::new, ModBlocks.PILE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityPileCore>> PILE_MK2_CORE =
+            BLOCK_ENTITIES.register("pile_mk2_core",
+                    () -> BlockEntityType.Builder.of(TileEntityPileCore::new, ModBlocks.PILE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityPileLoader>> PILE_MK2_LOADER =
+            BLOCK_ENTITIES.register("pile_mk2_loader",
+                    () -> BlockEntityType.Builder.of(TileEntityPileLoader::new, ModBlocks.PILE_MK2_LOADER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityPileVent>> PILE_MK2_VENT =
+            BLOCK_ENTITIES.register("pile_mk2_vent",
+                    () -> BlockEntityType.Builder.of(TileEntityPileVent::new, ModBlocks.PILE_MK2_VENT.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityPileControl>> PILE_MK2_CONTROL =
+            BLOCK_ENTITIES.register("pile_mk2_control",
+                    () -> BlockEntityType.Builder.of(TileEntityPileControl::new, ModBlocks.PILE_MK2_CONTROL.get()).build(null));
+
+
+
+
 
     public static final RegistryObject<BlockEntityType<TileEntityMachineSatDock>> SAT_DOCK =
             BLOCK_ENTITIES.register("sat_dock",
             () -> BlockEntityType.Builder.of(TileEntityMachineSatDock::new,
                     ModBlocks.SAT_DOCK.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<TileEntityZirnox>> REACTOR_ZIRNOX =
+            BLOCK_ENTITIES.register("reactor_zirnox",
+                    () -> BlockEntityType.Builder.of(TileEntityZirnox::new,
+                            ModBlocks.REACTOR_ZIRNOX.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityZirnoxDestroyed>> ZIRNOX_DESTROYED =
             BLOCK_ENTITIES.register("zirnox_destroyed",
             () -> BlockEntityType.Builder.of(TileEntityZirnoxDestroyed::new,
                     ModBlocks.ZIRNOX_DESTROYED.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.storage.TileEntityBatterySocket>> BATTERY_SOCKET =
+            BLOCK_ENTITIES.register("machine_battery_socket",
+                    () -> BlockEntityType.Builder.of((pos, state) -> new com.hbm.tileentity.storage.TileEntityBatterySocket(getBatterySocketType(), pos, state), ModBlocks.MACHINE_BATTERY_SOCKET.get()).build(null));
+
+    private static BlockEntityType<com.hbm.tileentity.storage.TileEntityBatterySocket> getBatterySocketType() {
+        return BATTERY_SOCKET.get();
+    }
+
+    public static final RegistryObject<BlockEntityType<TileEntityBatteryREDD>> REDD_BATTERY =
+            BLOCK_ENTITIES.register("machine_battery_redd",
+            () -> BlockEntityType.Builder.of(TileEntityBatteryREDD::new, ModBlocks.MACHINE_BATTERY_REDD.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityRadioAutocal>> RADIO_AUTOCAL =
+            BLOCK_ENTITIES.register("radio_autocal",
+                    () -> BlockEntityType.Builder.of(TileEntityRadioAutocal::new, ModBlocks.RADIO_AUTOCAL.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityFlowControlPump>> FLOW_CONTROL_PUMP =
+            BLOCK_ENTITIES.register("flow_control_pump",
+            () -> BlockEntityType.Builder.of(TileEntityFlowControlPump::new, ModBlocks.FLOW_CONTROL_PUMP.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityNetworkSeparator>> NETWORK_SEPARATOR =
+            BLOCK_ENTITIES.register("network_separator",
+            () -> BlockEntityType.Builder.of(TileEntityNetworkSeparator::new, ModBlocks.NETWORK_SEPARATOR.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityFlowControlPump.Port>> FLOW_CONTROL_PUMP_PORT =
+            BLOCK_ENTITIES.register("flow_control_pump_port",
+            () -> BlockEntityType.Builder.of(TileEntityFlowControlPump.Port::new, ModBlocks.FLOW_CONTROL_PUMP.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityNetworkSeparator.Port>> NETWORK_SEPARATOR_PORT =
+            BLOCK_ENTITIES.register("network_separator_port",
+            () -> BlockEntityType.Builder.of(TileEntityNetworkSeparator.Port::new, ModBlocks.NETWORK_SEPARATOR.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityPowerPylon>> POWER_PYLON =
+            BLOCK_ENTITIES.register("power_pylon", () -> BlockEntityType.Builder.of(TileEntityPowerPylon::new,
+                    ModBlocks.RED_PYLON.get(), ModBlocks.RED_PYLON_STEEL.get(),
+                    ModBlocks.RED_PYLON_MEDIUM_WOOD.get(), ModBlocks.RED_PYLON_MEDIUM_WOOD_TRANSFORMER.get(),
+                    ModBlocks.RED_PYLON_MEDIUM_STEEL.get(), ModBlocks.RED_PYLON_MEDIUM_STEEL_TRANSFORMER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.TileEntityLargePylon>> LARGE_PYLON =
+            BLOCK_ENTITIES.register("pylon_large", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.network.TileEntityLargePylon::new, ModBlocks.RED_PYLON_LARGE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntitySubstation>> SUBSTATION =
+            BLOCK_ENTITIES.register("substation",
+            () -> BlockEntityType.Builder.of(TileEntitySubstation::new, ModBlocks.SUBSTATION.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityEnergyConverter.FeToHe>> CONVERTER_RF_HE =
+            BLOCK_ENTITIES.register("machine_converter_rf_he",
+            () -> BlockEntityType.Builder.of(TileEntityEnergyConverter.FeToHe::new,
+                    ModBlocks.MACHINE_CONVERTER_RF_HE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityEnergyConverter.HeToFe>> CONVERTER_HE_RF =
+            BLOCK_ENTITIES.register("machine_converter_he_rf",
+            () -> BlockEntityType.Builder.of(TileEntityEnergyConverter.HeToFe::new,
+                    ModBlocks.MACHINE_CONVERTER_HE_RF.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityCapacitor>> CAPACITOR =
             BLOCK_ENTITIES.register("capacitor",
             () -> BlockEntityType.Builder.of(TileEntityCapacitor::new,
-                    ModBlocks.CAPACITOR_COPPER.get(),
-                    ModBlocks.CAPACITOR_GOLD.get(),
-                    ModBlocks.CAPACITOR_NIOBIUM.get(),
-                    ModBlocks.CAPACITOR_TANTALIUM.get(),
-                    ModBlocks.CAPACITOR_SCHRABIDATE.get()
+                    ModBlocks.CAPACITOR_COPPER.get()
             ).build(null));
 
     public static final RegistryObject<BlockEntityType<TileEntityTesla>> TESLA =
@@ -571,6 +1187,12 @@ public class ModTileEntity {
             () -> BlockEntityType.Builder.of(TileEntityLaunchPad::new,
                     ModBlocks.LAUNCH_PAD.get()
             ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityLaunchPadLarge>> LAUNCH_PAD_LARGE =
+            BLOCK_ENTITIES.register("launch_pad_large",
+                    () -> BlockEntityType.Builder.of(TileEntityLaunchPadLarge::new,
+                            ModBlocks.LAUNCH_PAD_LARGE.get()
+                    ).build(null));
 
     public static final RegistryObject<BlockEntityType<TileEntityMachineRadarNT>> RADAR_NT =
             BLOCK_ENTITIES.register("radar_nt",
@@ -657,18 +1279,6 @@ public class ModTileEntity {
                             ModBlocks.GEYSIR_NETHER.get()
                     ).build(null));
 
-    public static final RegistryObject<BlockEntityType<TileEntityMachineBattery>> MACHINE_BATTERY =
-            BLOCK_ENTITIES.register("machine_battery",
-                    () -> BlockEntityType.Builder.of(
-                            (pos, state) -> new TileEntityMachineBattery(pos, state,
-                                    ((MachineBattery) state.getBlock()).getMaxPower()),
-                            ModBlocks.MACHINE_BATTERY.get(),
-                            ModBlocks.MACHINE_BATTERY_POTATO.get(),
-                            ModBlocks.MACHINE_LITHIUM_BATTERY.get(),
-                            ModBlocks.MACHINE_SCHRABIDIUM_BATTERY.get(),
-                            ModBlocks.MACHINE_DINEUTRONIUM_BATTERY.get()
-                    ).build(null));
-
     public static final RegistryObject<BlockEntityType<TileEntityMachineAmmoPress>> MACHINE_AMMO_PRESS =
             BLOCK_ENTITIES.register("machine_ammo_press", () -> BlockEntityType.Builder.of(
                     TileEntityMachineAmmoPress::new,
@@ -750,6 +1360,18 @@ public class ModTileEntity {
                             ModBlocks.MACHINE_ELECTRIC_FURNACE.get()
                     ).build(null));
 
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.turret.TileEntityStandardTurret>> TURRET_STANDARD =
+            BLOCK_ENTITIES.register("turret_standard", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.turret.TileEntityStandardTurret::create,
+                    ModBlocks.TURRET_CHEKHOV.get(), ModBlocks.TURRET_FRIENDLY.get(), ModBlocks.TURRET_JEREMY.get(),
+                    ModBlocks.TURRET_TAUON.get(), ModBlocks.TURRET_RICHARD.get(), ModBlocks.TURRET_MAXWELL.get(),
+                    ModBlocks.TURRET_FRITZ.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.turret.TileEntityArtilleryTurret>> TURRET_ARTILLERY =
+            BLOCK_ENTITIES.register("turret_artillery", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.turret.TileEntityArtilleryTurret::new, ModBlocks.TURRET_ARTY.get(),
+                    ModBlocks.TURRET_HIMARS.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntityTurretHoward>> TURRET_HOWARD =
             BLOCK_ENTITIES.register("turret_howard", () -> BlockEntityType.Builder.of(
                     TileEntityTurretHoward::new,
@@ -768,6 +1390,42 @@ public class ModTileEntity {
                     ModBlocks.STEEL_CHAIN.get()
             ).build(null));
 
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.rbmk.TileEntityRBMKRadioPanel>> RBMK_RADIO_PANEL =
+            BLOCK_ENTITIES.register("rbmk_radio_panel", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.rbmk.TileEntityRBMKRadioPanel::new,
+                    ModBlocks.RBMK_KEY_PAD.get(), ModBlocks.RBMK_LEVER.get(), ModBlocks.RBMK_INDICATOR.get(),
+                    ModBlocks.RBMK_GAUGE.get(), ModBlocks.RBMK_NUMITRON.get(), ModBlocks.RBMK_GRAPH.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.rbmk.TileEntityRBMKTerminal>> RBMK_TERMINAL =
+            BLOCK_ENTITIES.register("rbmk_terminal", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.rbmk.TileEntityRBMKTerminal::new, ModBlocks.RBMK_TERMINAL.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.rbmk.TileEntityRBMKDisplay>> RBMK_DISPLAY =
+            BLOCK_ENTITIES.register("rbmk_display", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.rbmk.TileEntityRBMKDisplay::new, ModBlocks.RBMK_DISPLAY.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.rbmk.TileEntityRBMKCrane>> RBMK_CRANE =
+            BLOCK_ENTITIES.register("rbmk_crane", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.rbmk.TileEntityRBMKCrane::new, ModBlocks.RBMK_CRANE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.rbmk.TileEntityRBMKConsole>> RBMK_CONSOLE =
+            BLOCK_ENTITIES.register("rbmk_console", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.rbmk.TileEntityRBMKConsole::new, ModBlocks.RBMK_CONSOLE.get()).build(null));
+
+
+    public static final RegistryObject<BlockEntityType<TileEntityRBMKColumn>> RBMK_COLUMN =
+            BLOCK_ENTITIES.register("rbmk_column", () -> BlockEntityType.Builder.of(
+                    TileEntityRBMKColumn::create,
+                    ModBlocks.RBMK_BLANK.get(), ModBlocks.RBMK_ABSORBER.get(),
+                    ModBlocks.RBMK_MODERATOR.get(), ModBlocks.RBMK_REFLECTOR.get(),
+                    ModBlocks.RBMK_ROD.get(), ModBlocks.RBMK_ROD_MOD.get(),
+                    ModBlocks.RBMK_CONTROL.get(), ModBlocks.RBMK_CONTROL_MOD.get(), ModBlocks.RBMK_CONTROL_AUTO.get(),
+                    ModBlocks.RBMK_BOILER.get(), ModBlocks.RBMK_COOLER.get(),
+                    ModBlocks.RBMK_STEAM_INLET.get(), ModBlocks.RBMK_STEAM_OUTLET.get(),
+                    ModBlocks.RBMK_STORAGE.get(), ModBlocks.RBMK_AUTOLOADER.get(),
+                    ModBlocks.RBMK_HEATER.get(), ModBlocks.RBMK_OUTGASSER.get(),
+                    ModBlocks.RBMK_ROD_REASIM.get(), ModBlocks.RBMK_ROD_REASIM_MOD.get(),
+                    ModBlocks.RBMK_CONTROL_REASIM.get(), ModBlocks.RBMK_CONTROL_REASIM_AUTO.get()).build(null));
+
     public static final RegistryObject<BlockEntityType<TileEntitySpacer>> SPACER =
             BLOCK_ENTITIES.register("spacer",
                     () -> BlockEntityType.Builder.of(TileEntitySpacer::new,
@@ -777,6 +1435,10 @@ public class ModTileEntity {
             BLOCK_ENTITIES.register("machine_fraction_tower",
                     () -> BlockEntityType.Builder.of(TileEntityMachineFractionTower::new,
                             ModBlocks.MACHINE_FRACTION_TOWER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityFluidValve>> FLUID_VALVE =
+            BLOCK_ENTITIES.register("fluid_valve", () -> BlockEntityType.Builder.of(TileEntityFluidValve::new,
+                    ModBlocks.FLUID_VALVE.get(), ModBlocks.FLUID_SWITCH.get(), ModBlocks.FLUID_COUNTER_VALVE.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<TileEntityPipeGauge>> FLUID_DUCT_GAUGE =
             BLOCK_ENTITIES.register("fluid_duct_gauge",
@@ -804,12 +1466,6 @@ public class ModTileEntity {
             BLOCK_ENTITIES.register("machine_rtg",
                     () -> BlockEntityType.Builder.of(TileEntityMachineRTG::new,
                             ModBlocks.MACHINE_RTG_GREY.get()).build(null));
-
-    public static final RegistryObject<BlockEntityType<TileEntityMachineMiniRTG>> MACHINE_MINI_RTG =
-            BLOCK_ENTITIES.register("machine_mini_rtg",
-                    () -> BlockEntityType.Builder.of(TileEntityMachineMiniRTG::new,
-                            ModBlocks.MACHINE_POWERRTG.get(),
-                            ModBlocks.MACHINE_MINIRTG.get()).build(null));
 
     public static final RegistryObject<BlockEntityType<TileEntityCableGauge>> CABLE_GAUGE =
             BLOCK_ENTITIES.register("cable_gauge",
@@ -876,6 +1532,8 @@ public class ModTileEntity {
     public static final RegistryObject<BlockEntityType<TileEntityDoorGeneric>> DOOR_GENERIC =
             BLOCK_ENTITIES.register("door_generic",
                     () -> BlockEntityType.Builder.of(TileEntityDoorGeneric::new,
+                            ModBlocks.TRANSITION_SEAL.get(),
+                            ModBlocks.VERTICAL_BLAST_DOOR.get(),
                             ModBlocks.SLIDING_BLAST_DOOR.get(),
                             ModBlocks.FIRE_DOOR.get(),
                             ModBlocks.SILO_HATCH.get(),
@@ -946,6 +1604,62 @@ public class ModTileEntity {
                             ModBlocks.NUKE_MAN.get()
                     ).build(null));
 
+    public static final RegistryObject<BlockEntityType<TileEntityNukeFleija>> NUKE_FLEIJA =
+            BLOCK_ENTITIES.register("nuke_fleija",
+                    () -> BlockEntityType.Builder.of(
+                            TileEntityNukeFleija::new,
+                            ModBlocks.NUKE_FLEIJA.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityNukeFstbmb>> NUKE_FSTBMB =
+            BLOCK_ENTITIES.register("nuke_fstbmb",
+                    () -> BlockEntityType.Builder.of(
+                            TileEntityNukeFstbmb::new,
+                            ModBlocks.NUKE_FSTBMB.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityNukePrototype>> NUKE_PROTOTYPE =
+            BLOCK_ENTITIES.register("nuke_prototype",
+                    () -> BlockEntityType.Builder.of(
+                            TileEntityNukePrototype::new,
+                            ModBlocks.NUKE_PROTOTYPE.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityNukeSolinium>> NUKE_SOLINIUM =
+            BLOCK_ENTITIES.register("nuke_solinium",
+                    () -> BlockEntityType.Builder.of(
+                            TileEntityNukeSolinium::new,
+                            ModBlocks.NUKE_SOLINIUM.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityNukeBoy>> NUKE_BOY =
+            BLOCK_ENTITIES.register("nuke_boy",
+                    () -> BlockEntityType.Builder.of(
+                            TileEntityNukeBoy::new,
+                            ModBlocks.NUKE_BOY.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityNukeMike>> NUKE_MIKE =
+            BLOCK_ENTITIES.register("nuke_mike",
+                    () -> BlockEntityType.Builder.of(
+                            TileEntityNukeMike::new,
+                            ModBlocks.NUKE_MIKE.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityNukeTsar>> NUKE_TSAR =
+            BLOCK_ENTITIES.register("nuke_tsar",
+                    () -> BlockEntityType.Builder.of(
+                            TileEntityNukeTsar::new,
+                            ModBlocks.NUKE_TSAR.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TileEntityNukeGadget>> NUKE_GADGET =
+            BLOCK_ENTITIES.register("nuke_gadget",
+                    () -> BlockEntityType.Builder.of(
+                            TileEntityNukeGadget::new,
+                            ModBlocks.NUKE_GADGET.get()
+                    ).build(null));
+
     public static final RegistryObject<BlockEntityType<BlockUF6Tank.TileEntityUF6Tank>> UF6_TANK =
             BLOCK_ENTITIES.register("uf6_tank",
                     () -> BlockEntityType.Builder.of(
@@ -959,6 +1673,36 @@ public class ModTileEntity {
                     () -> BlockEntityType.Builder.of(
                             TileEntityFan::new,
                             ModBlocks.FAN.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityRockMill>> ROCK_MILL =
+            BLOCK_ENTITIES.register("rockmill", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityRockMill::new, ModBlocks.MACHINE_ROCKMILL.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityElectricHeater>> ELECTRIC_HEATER =
+            BLOCK_ENTITIES.register("electric_heater", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityElectricHeater::new, ModBlocks.HEATER_ELECTRIC.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityChimney>> CHIMNEY =
+            BLOCK_ENTITIES.register("chimney", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityChimney::new,
+                    ModBlocks.CHIMNEY_BRICK.get(), ModBlocks.CHIMNEY_INDUSTRIAL.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityTowerSmall>> TOWER_SMALL =
+            BLOCK_ENTITIES.register("tower_small", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityTowerSmall::new,
+                    ModBlocks.MACHINE_TOWER_SMALL.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityTowerLarge>> TOWER_LARGE =
+            BLOCK_ENTITIES.register("tower_large", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityTowerLarge::new,
+                    ModBlocks.MACHINE_TOWER_LARGE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityCondenserPowered>> CONDENSER_POWERED =
+            BLOCK_ENTITIES.register("condenser_powered",
+                    () -> BlockEntityType.Builder.of(
+                            com.hbm.tileentity.machine.TileEntityCondenserPowered::new,
+                            ModBlocks.MACHINE_CONDENSER_POWERED.get()
                     ).build(null));
 
     public static final RegistryObject<BlockEntityType<TileEntityCondenser>> CONDENSER =
@@ -1023,6 +1767,126 @@ public class ModTileEntity {
                             TileEntityRadioTorchController::new,
                             ModBlocks.RADIO_TORCH_CONTROLLER.get()
                     ).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.oil.TileEntityMachineCatalyticCracker>> MACHINE_CATALYTIC_CRACKER =
+            BLOCK_ENTITIES.register("machine_catalytic_cracker",
+            () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.oil.TileEntityMachineCatalyticCracker::new, ModBlocks.MACHINE_CATALYTIC_CRACKER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.oil.TileEntityMachineVacuumDistill>> MACHINE_VACUUM_DISTILL =
+            BLOCK_ENTITIES.register("machine_vacuum_distill",
+            () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.oil.TileEntityMachineVacuumDistill::new, ModBlocks.MACHINE_VACUUM_DISTILL.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.oil.TileEntityMachineHydrotreater>> MACHINE_HYDROTREATER =
+            BLOCK_ENTITIES.register("machine_hydrotreater",
+            () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.oil.TileEntityMachineHydrotreater::new, ModBlocks.MACHINE_HYDROTREATER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.oil.TileEntityMachineCatalyticReformer>> MACHINE_CATALYTIC_REFORMER =
+            BLOCK_ENTITIES.register("machine_catalytic_reformer",
+            () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.oil.TileEntityMachineCatalyticReformer::new, ModBlocks.MACHINE_CATALYTIC_REFORMER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.TileEntityCranePartitioner>> CRANE_PARTITIONER =
+            BLOCK_ENTITIES.register("crane_partitioner", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.network.TileEntityCranePartitioner::new,
+                            ModBlocks.CRANE_PARTITIONER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.TileEntityCraneSplitter>> CRANE_SPLITTER =
+            BLOCK_ENTITIES.register("crane_splitter", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.network.TileEntityCraneSplitter::new,
+                            ModBlocks.CRANE_SPLITTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.TileEntityCraneUnboxer>> CRANE_UNBOXER =
+            BLOCK_ENTITIES.register("crane_unboxer", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.network.TileEntityCraneUnboxer::new,
+                            ModBlocks.CRANE_UNBOXER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.TileEntityCraneBoxer>> CRANE_BOXER =
+            BLOCK_ENTITIES.register("crane_boxer", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.network.TileEntityCraneBoxer::new,
+                            ModBlocks.CRANE_BOXER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.TileEntityCraneRouter>> CRANE_ROUTER =
+            BLOCK_ENTITIES.register("crane_router", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.network.TileEntityCraneRouter::new,
+                            ModBlocks.CRANE_ROUTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.TileEntityCraneGrabber>> CRANE_GRABBER =
+            BLOCK_ENTITIES.register("crane_grabber", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.network.TileEntityCraneGrabber::new,
+                            ModBlocks.CRANE_GRABBER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.TileEntityCraneInserter>> CRANE_INSERTER =
+            BLOCK_ENTITIES.register("crane_inserter", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.network.TileEntityCraneInserter::new,
+                            ModBlocks.CRANE_INSERTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.network.TileEntityCraneExtractor>> CRANE_EXTRACTOR =
+            BLOCK_ENTITIES.register("crane_extractor", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.network.TileEntityCraneExtractor::new,
+                            ModBlocks.CRANE_EXTRACTOR.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachinePrecAss>> MACHINE_PRECASS =
+            BLOCK_ENTITIES.register("machine_precass", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachinePrecAss::new,
+                            ModBlocks.MACHINE_PRECASS.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachinePUREX>> MACHINE_PUREX =
+            BLOCK_ENTITIES.register("machine_purex", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachinePUREX::new,
+                            ModBlocks.MACHINE_PUREX.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineSuperComputer>> MACHINE_SUPERCOMPUTER =
+            BLOCK_ENTITIES.register("machine_supercomputer", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachineSuperComputer::new,
+                            ModBlocks.MACHINE_SUPERCOMPUTER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityFEL>> MACHINE_FEL =
+            BLOCK_ENTITIES.register("machine_fel", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityFEL::new,
+                            ModBlocks.MACHINE_FEL.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntitySILEX>> MACHINE_SILEX =
+            BLOCK_ENTITIES.register("machine_silex", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntitySILEX::new,
+                            ModBlocks.MACHINE_SILEX.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineWoodBurner>> MACHINE_WOOD_BURNER =
+            BLOCK_ENTITIES.register("machine_wood_burner", () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachineWoodBurner::new, ModBlocks.MACHINE_WOOD_BURNER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineCombustionEngine>> MACHINE_COMBUSTION_ENGINE =
+            BLOCK_ENTITIES.register("machine_combustion_engine", () -> BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachineCombustionEngine::new, ModBlocks.MACHINE_COMBUSTION_ENGINE.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.storage.TileEntityMachineOrbus>> MACHINE_ORBUS =
+            BLOCK_ENTITIES.register("machine_orbus", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.storage.TileEntityMachineOrbus::new,
+                            ModBlocks.MACHINE_ORBUS.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityAnnihilator>> ANNIHILATOR =
+            BLOCK_ENTITIES.register("annihilator", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityAnnihilator::new, ModBlocks.MACHINE_ANNIHILATOR.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityDeuteriumExtractor>> DEUTERIUM_TOWER =
+            BLOCK_ENTITIES.register("deuterium_tower", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityDeuteriumExtractor::createTower,
+                    ModBlocks.MACHINE_DEUTERIUM_TOWER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityDeuteriumExtractor>> DEUTERIUM_EXTRACTOR =
+            BLOCK_ENTITIES.register("deuterium_extractor", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.machine.TileEntityDeuteriumExtractor::new, ModBlocks.MACHINE_DEUTERIUM_EXTRACTOR.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.storage.TileEntityBat9000>> BAT9000 =
+            BLOCK_ENTITIES.register("bat9000", () -> BlockEntityType.Builder.of(
+                    com.hbm.tileentity.storage.TileEntityBat9000::new, ModBlocks.MACHINE_BAT9000.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.storage.TileEntityMachineBigAssTank>> MACHINE_BIGASSTANK =
+            BLOCK_ENTITIES.register("machine_bigasstank", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.storage.TileEntityMachineBigAssTank::new,
+                            ModBlocks.MACHINE_BIGASSTANK.get()).build(null));
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineExposureChamber>> MACHINE_EXPOSURE_CHAMBER =
+            BLOCK_ENTITIES.register("machine_exposure_chamber", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachineExposureChamber::new,
+                            ModBlocks.MACHINE_EXPOSURE_CHAMBER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.hbm.tileentity.machine.TileEntityMachineMiningLaser>> MACHINE_MINING_LASER =
+            BLOCK_ENTITIES.register("machine_mining_laser", () ->
+                    BlockEntityType.Builder.of(com.hbm.tileentity.machine.TileEntityMachineMiningLaser::new,
+                            ModBlocks.MACHINE_MINING_LASER.get()).build(null));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

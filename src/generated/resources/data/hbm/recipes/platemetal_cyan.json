@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "D": {
+      "item": "minecraft:cyan_dye"
+    },
+    "P": {
+      "item": "hbm:platemetal_base"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:platemetal_cyan"
+  },
+  "show_notification": true
+}

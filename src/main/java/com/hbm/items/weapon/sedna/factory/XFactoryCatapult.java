@@ -42,8 +42,10 @@ public class XFactoryCatapult {
     }
 
     public static void spawnMush(EntityBulletBaseMK4 bullet, HitResult hitResult) {
-        Vec3 hitPos = hitResult.getLocation();
-        Level level = bullet.level();
+        spawnMush(bullet.level(), hitResult.getLocation());
+    }
+
+    public static void spawnMush(Level level, Vec3 hitPos) {
 
         level.playSound(null, hitPos.x, hitPos.y + 0.5, hitPos.z,
                 ModSounds.MUKE_EXPLOSION.get(),

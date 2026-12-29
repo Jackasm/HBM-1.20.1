@@ -31,6 +31,32 @@ public class SimpleOBJItemRenderer extends BlockEntityWithoutLevelRenderer {
 
         Item item = stack.getItem();
 
+        if (item == ModBlocks.REACTOR_ZIRNOX.get().asItem()) {
+            poseStack.translate(0.5, context == ItemDisplayContext.GUI ? 0.15 : 0.25, 0.5);
+            float scale = switch (context) {
+                case GUI -> 0.14F;
+                case GROUND, FIXED -> 0.12F;
+                default -> 0.13F;
+            };
+            poseStack.scale(scale, scale, scale);
+            if (context == ItemDisplayContext.GUI) poseStack.mulPose(Axis.XP.rotationDegrees(15));
+            poseStack.mulPose(Axis.YP.rotationDegrees(45));
+            com.hbm.render.model.ZirnoxResources.MODEL.renderAll(poseStack, buffer,
+                    com.hbm.render.model.ZirnoxResources.TEXTURE, packedLight, packedOverlay);
+            poseStack.popPose();
+            return;
+        }
+
+        if (item == ModBlocks.WATZ_PUMP.get().asItem()) {
+            poseStack.translate(0.5, 0.15, 0.5);
+            float scale = context == ItemDisplayContext.GUI ? 0.27F : 0.25F;
+            poseStack.scale(scale, scale, scale);
+            poseStack.mulPose(Axis.XP.rotationDegrees(15));
+            poseStack.mulPose(Axis.YP.rotationDegrees(45));
+            com.hbm.render.model.WatzPumpResources.MODEL.renderAll(poseStack, buffer, com.hbm.render.model.WatzPumpResources.TEXTURE, packedLight, packedOverlay);
+            poseStack.popPose();
+            return;
+        }
         applyTransformations(item, context, poseStack);
         renderItemModel(item, poseStack, buffer, packedLight, packedOverlay);
 
@@ -109,12 +135,19 @@ public class SimpleOBJItemRenderer extends BlockEntityWithoutLevelRenderer {
             case FIRST_PERSON_RIGHT_HAND:
             case FIRST_PERSON_LEFT_HAND:
                 poseStack.translate(0.5, 0.5, 0.5);
-                if (isAnvil || isBarrel) {
+                if (isSpotlight) {
+                    // Лампа в руке: сохраняем размер, опускаем ближе к обычной позиции.
+                    poseStack.translate(-0.05, 0.05, 0.0);
+                    poseStack.scale(0.5f, 0.5f, 0.5f);
+                    poseStack.mulPose(Axis.YP.rotationDegrees(45));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(10));
+                } else if (isAnvil || isBarrel) {
                     poseStack.scale(0.3f, 0.3f, 0.3f);
+                    poseStack.mulPose(Axis.YP.rotationDegrees(45));
                 } else {
                     poseStack.scale(0.35f, 0.35f, 0.35f);
+                    poseStack.mulPose(Axis.YP.rotationDegrees(45));
                 }
-                poseStack.mulPose(Axis.YP.rotationDegrees(45));
                 break;
             default:
                 poseStack.translate(0.5, 0, 0.5);
@@ -152,9 +185,10 @@ public class SimpleOBJItemRenderer extends BlockEntityWithoutLevelRenderer {
             // Для FLUORESCENT в инвентаре рендерим только серединку
             if (item == ModBlocks.SPOTLIGHT_FLUORO.get().asItem() ||
                     item == ModBlocks.SPOTLIGHT_FLUORO_OFF.get().asItem()) {
-                model.renderPart(poseStack, buffer, "FluoroMid", texture, packedLight, packedOverlay);
+                model.renderPartNoCull(poseStack, buffer, "FluoroMid", texture, packedLight, packedOverlay);
             } else {
-                model.renderAll(poseStack, buffer, texture, packedLight, packedOverlay);
+                // Без отсечения задних граней: у модели лампы часть граней смотрит внутрь.
+                model.renderAllNoCull(poseStack, buffer, texture, packedLight, packedOverlay);
             }
         } else if (item == ModBlocks.FLOODLIGHT.get().asItem()) {
             HBMResourceManager.floodlight.renderAll(poseStack, buffer, HBMResourceManager.floodlight_tex, packedLight, packedOverlay);
@@ -179,7 +213,8 @@ public class SimpleOBJItemRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     private boolean isSpotlightItem(Item item) {
-        return item == ModBlocks.SPOTLIGHT_INCANDESCENT.get().asItem() ||
+        return item instanceof net.minecraft.world.item.BlockItem blockItem && blockItem.getBlock() instanceof com.hbm.blocks.machine.BlockSpotlight ||
+                item == ModBlocks.SPOTLIGHT_INCANDESCENT.get().asItem() ||
                 item == ModBlocks.SPOTLIGHT_INCANDESCENT_OFF.get().asItem() ||
                 item == ModBlocks.SPOTLIGHT_FLUORO.get().asItem() ||
                 item == ModBlocks.SPOTLIGHT_FLUORO_OFF.get().asItem() ||
@@ -197,12 +232,14 @@ public class SimpleOBJItemRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     private ResourceLocation getSpotlightItemTexture(Item item) {
+        if (item instanceof net.minecraft.world.item.BlockItem blockItem && blockItem.getBlock() instanceof com.hbm.blocks.machine.BlockSpotlight lamp && lamp.getDyeColor() != null)
+            return com.hbm.render.block.ColoredLampTextures.get(lamp.getDyeColor(), true);
         if (item == ModBlocks.SPOTLIGHT_INCANDESCENT.get().asItem()) return HBMResourceManager.spotlight_incandescent_tex;
-        if (item == ModBlocks.SPOTLIGHT_INCANDESCENT_OFF.get().asItem()) return HBMResourceManager.spotlight_incandescent_off_tex;
+        if (item == ModBlocks.SPOTLIGHT_INCANDESCENT_OFF.get().asItem()) return HBMResourceManager.spotlight_incandescent_tex;
         if (item == ModBlocks.SPOTLIGHT_FLUORO.get().asItem()) return HBMResourceManager.fluorescent_lamp_tex;
-        if (item == ModBlocks.SPOTLIGHT_FLUORO_OFF.get().asItem()) return HBMResourceManager.fluorescent_lamp_off_tex;
+        if (item == ModBlocks.SPOTLIGHT_FLUORO_OFF.get().asItem()) return HBMResourceManager.fluorescent_lamp_tex;
         if (item == ModBlocks.SPOTLIGHT_HALOGEN.get().asItem()) return HBMResourceManager.flood_lamp_tex;
-        if (item == ModBlocks.SPOTLIGHT_HALOGEN_OFF.get().asItem()) return HBMResourceManager.flood_lamp_off_tex;
+        if (item == ModBlocks.SPOTLIGHT_HALOGEN_OFF.get().asItem()) return HBMResourceManager.flood_lamp_tex;
         return HBMResourceManager.spotlight_incandescent_tex;
     }
 
@@ -288,7 +325,8 @@ public class SimpleOBJItemRenderer extends BlockEntityWithoutLevelRenderer {
                 item == ModBlocks.PINK_BARREL.get().asItem() ||
                 item == ModBlocks.YELLOW_BARREL.get().asItem() ||
                 item == ModBlocks.LOX_BARREL.get().asItem() ||
-                item == ModBlocks.TAINT_BARREL.get().asItem();
+                item == ModBlocks.TAINT_BARREL.get().asItem() ||
+                item == ModBlocks.VITRIFIED_BARREL.get().asItem();
     }
 
     private boolean isBarbedWireItem(Item item) {

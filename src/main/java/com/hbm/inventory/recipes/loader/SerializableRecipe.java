@@ -13,19 +13,19 @@ import com.hbm.inventory.fluid.Fluids;
 
 import com.hbm.inventory.recipes.common.AStack;
 import com.hbm.inventory.recipes.common.ComparableStack;
-import com.hbm.inventory.recipes.common.OreDictStack;
+import com.hbm.inventory.recipes.common.TagStack;
 import com.hbm.items.ModItems;
 import com.hbm.main.MainRegistry;
 import com.hbm.util.Tuple.Pair;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.io.*;
 import java.util.*;
-
-import static com.hbm.util.ResLocation.ResLocation;
 
 //the anti-spaghetti. this class provides so much functionality and saves so much time, i just love you, SerializableRecipe <3
 public abstract class SerializableRecipe {
@@ -63,7 +63,6 @@ public abstract class SerializableRecipe {
         recipeHandlers.add(new PyroOvenRecipes());
         recipeHandlers.add(new BreederRecipes());
         recipeHandlers.add(new CyclotronRecipes());
-        recipeHandlers.add(new HadronRecipes());
         recipeHandlers.add(new FuelPoolRecipes());
         recipeHandlers.add(new MixerRecipes());
         recipeHandlers.add(new OutgasserRecipes());
@@ -248,16 +247,25 @@ public abstract class SerializableRecipe {
      * JSON IO UTIL
      */
 
+    /** JSON пишет полный namespace:path; локальный ResLocation(path) принимает только путь HBM. */
+    private static net.minecraft.resources.ResourceLocation recipeItemId(String id) {
+        var location = net.minecraft.resources.ResourceLocation.tryParse(id.contains(":") ? id : "hbm:" + id);
+        if (location == null) throw new IllegalArgumentException("Неверный ID предмета рецепта: " + id);
+        return location;
+    }
+
     public static AStack readAStack(JsonArray array) {
         try {
             String type = array.get(0).getAsString();
             int stacksize = array.size() > 2 ? array.get(2).getAsInt() : 1;
             if("item".equals(type)) {
-                Item item = BuiltInRegistries.ITEM.get(ResLocation(array.get(1).getAsString()));
+                Item item = BuiltInRegistries.ITEM.get(recipeItemId(array.get(1).getAsString()));
                 int meta = array.size() > 3 ? array.get(3).getAsInt() : 0;
                 // Создаём ItemStack с метаданными через DamageValue
                 ItemStack stack = new ItemStack(item, 1);
-                if (meta > 0) {
+                if (array.size() > 4) {
+                    stack.setTag(TagParser.parseTag(array.get(4).getAsString()));
+                } else if (meta > 0) {
                     stack.setDamageValue(meta);
                 }
                 // Создаём ComparableStack из ItemStack с нужным размером стека
@@ -267,7 +275,13 @@ public abstract class SerializableRecipe {
             }
             if("dict".equals(type)) {
                 String dict = array.get(1).getAsString();
-                return new OreDictStack(dict, stacksize);
+                // Старый dict без namespace означал forge, не hbm.
+                var location = net.minecraft.resources.ResourceLocation.tryParse(dict.contains(":") ? dict : "forge:" + dict);
+                if (location == null) throw new IllegalArgumentException("Неверный тег ингредиента: " + dict);
+                return new TagStack(ItemTags.create(location), stacksize);
+            }
+            if ("tag".equals(type)) {
+                return new TagStack(ItemTags.create(recipeItemId(array.get(1).getAsString())), stacksize);
             }
         } catch(Exception ex) { }
         MainRegistry.logger.error("Error reading stack array " + array);
@@ -296,13 +310,14 @@ public abstract class SerializableRecipe {
                 meta = comp.nbt.getInt("Damage");
             }
 
-            if(comp.stacksize != 1 || meta > 0) writer.value(comp.stacksize);
-            if(meta > 0) writer.value(meta);
+            if (comp.stacksize != 1 || meta > 0 || comp.nbt != null) writer.value(comp.stacksize);
+            if (meta > 0 || comp.nbt != null) writer.value(meta);
+            if (comp.nbt != null) writer.value(comp.nbt.toString());
         }
-        if(astack instanceof OreDictStack ore) {
-            writer.value("dict");
-            writer.value(ore.name);
-            if(ore.stacksize != 1) writer.value(ore.stacksize);
+        if (astack instanceof TagStack tag) {
+            writer.value("tag");
+            writer.value(tag.tag.location().toString());
+            if (tag.getStackSize() != 1) writer.value(tag.getStackSize());
         }
         writer.endArray();
         writer.setIndent("  ");
@@ -310,10 +325,15 @@ public abstract class SerializableRecipe {
 
     public static ItemStack readItemStack(JsonArray array) {
         try {
-            Item item = BuiltInRegistries.ITEM.get(ResLocation(array.get(0).getAsString()));
+            Item item = BuiltInRegistries.ITEM.get(recipeItemId(array.get(0).getAsString()));
             int stacksize = array.size() > 1 ? array.get(1).getAsInt() : 1;
             int meta = array.size() > 2 ? array.get(2).getAsInt() : 0;
-            if(item != null) return new ItemStack(item, stacksize);
+            if (item != null) {
+                ItemStack stack = new ItemStack(item, stacksize);
+                if (array.size() > 3) stack.setTag(TagParser.parseTag(array.get(3).getAsString()));
+                else if (meta > 0) stack.setDamageValue(meta);
+                return stack;
+            }
         } catch(Exception ex) { }
         MainRegistry.logger.error("Error reading stack array " + array + " - defaulting to NOTHING item!");
         return new ItemStack(ModItems.NOTHING.get());
@@ -321,7 +341,7 @@ public abstract class SerializableRecipe {
 
     public static Pair<ItemStack, Float> readItemStackChance(JsonArray array) {
         try {
-            Item item = BuiltInRegistries.ITEM.get(ResLocation(array.get(0).getAsString()));
+            Item item = BuiltInRegistries.ITEM.get(recipeItemId(array.get(0).getAsString()));
             int stacksize = array.size() > 2 ? array.get(1).getAsInt() : 1;
             int meta = array.size() > 3 ? array.get(2).getAsInt() : 0;
             float chance = array.get(array.size() - 1).getAsFloat();
@@ -355,8 +375,9 @@ public abstract class SerializableRecipe {
         writer.beginArray();
         writer.setIndent("");
         writer.value(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());						//item name
-        if(stack.getCount() != 1 || stack.getDamageValue() != 0) writer.value(stack.getCount());	//stack size
-        if(stack.getDamageValue() != 0) writer.value(stack.getDamageValue());						//metadata
+        if (stack.getCount() != 1 || stack.getDamageValue() != 0 || stack.hasTag()) writer.value(stack.getCount());
+        if (stack.getDamageValue() != 0 || stack.hasTag()) writer.value(stack.getDamageValue());
+        if (stack.hasTag()) writer.value(stack.getTag().toString());
         writer.endArray();
         writer.setIndent("  ");
     }

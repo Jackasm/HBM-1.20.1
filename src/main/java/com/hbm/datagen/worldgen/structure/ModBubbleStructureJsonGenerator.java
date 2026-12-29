@@ -44,9 +44,8 @@ public class ModBubbleStructureJsonGenerator implements DataProvider {
         futures.add(generateStructure(cache, outputPath, "oil_bubble", "hbm:oil_bubble", "oil_bubble_biomes"));
         futures.add(generateStructure(cache, outputPath, "sand_bubble", "hbm:sand_bubble", "sand_bubble_biomes"));
 
-        futures.add(generateStructureSet(cache, outputPath, "oil_bubble_set", "oil_bubble", 111111111));
-        futures.add(generateStructureSet(cache, outputPath, "sand_bubble_set", "sand_bubble", 222222222));
-
+        // #135: structure_set больше не генерируется — пузыри переведены в Feature.
+        // JSON структур остаются, чтобы старые миры загрузили сохранённые StructureStart.
         futures.add(generateBiomeTag(cache, outputPath, "oil_bubble_biomes", List.of("#minecraft:is_overworld")));
         futures.add(generateBiomeTag(cache, outputPath, "sand_bubble_biomes", SAND_BUBBLE_BIOMES));
 

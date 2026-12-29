@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "B",
+    "W"
+  ],
+  "key": {
+    "B": {
+      "item": "hbm:bolt_steel"
+    },
+    "S": {
+      "item": "hbm:shell_steel"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "item": "hbm:grenade_shell",
+    "count": 4,
+    "nbt": "{CustomModelData:1}"
+  }
+}

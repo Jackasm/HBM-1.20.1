@@ -1,11 +1,13 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_glass_pane": {
+    "has_polymer": {
       "conditions": {
         "items": [
           {
-            "tag": "forge:glass_panes"
+            "items": [
+              "hbm:plate_polymer"
+            ]
           }
         ]
       },
@@ -20,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_glass_pane",
+      "has_polymer",
       "has_the_recipe"
     ]
   ],

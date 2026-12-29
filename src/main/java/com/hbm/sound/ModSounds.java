@@ -1,5 +1,7 @@
 package com.hbm.sound;
 
+import com.hbm.items.machine.ItemCassette.Track;
+import java.util.EnumMap;
 import com.hbm.util.RefStrings;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -10,11 +12,75 @@ import net.minecraftforge.registries.RegistryObject;
 import static com.hbm.util.ResLocation.ResLocation;
 
 public class ModSounds {
+
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, RefStrings.MODID);
 
+    public static final EnumMap<Track, RegistryObject<SoundEvent>> SIRENS = new EnumMap<>(Track.class);
+    static {
+        for (Track track : Track.values()) {
+            String id = "siren." + track.id();
+            SIRENS.put(track, SOUNDS.register(id, () ->
+                    SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, id))));
+        }
+    }
+
+    public static final RegistryObject<SoundEvent> MISSILE_ASSEMBLY = SOUNDS.register("block.missile_assembly",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.missile_assembly")));
+    public static final RegistryObject<SoundEvent> RBMK_EXPLOSION = SOUNDS.register("block.rbmk_explosion",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.rbmk_explosion")));
+
+    public static final RegistryObject<SoundEvent> RBMK_AZ5_COVER = SOUNDS.register("block.rbmk_az5_cover",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.rbmk_az5_cover")));
+
+    public static final RegistryObject<SoundEvent> RBMK_DIGAMMA_FLASH = SOUNDS.register("block.rbmk_digamma_flash",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.rbmk_digamma_flash")));
+    public static final RegistryObject<SoundEvent> PNEUMATIC_TRANSFER = SOUNDS.register("block.pneumatic_transfer",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.pneumatic_transfer")));
+
     private static final java.util.Map<String, SoundEvent> SOUND_CACHE = new java.util.HashMap<>();
 
+    public static final RegistryObject<SoundEvent> B92_RELOAD = SOUNDS.register("weapon.b92_reload", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.b92_reload")));
+    public static final RegistryObject<SoundEvent> SPARK_SHOOT = SOUNDS.register("weapon.spark_shoot", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.spark_shoot")));
+
+    public static final RegistryObject<SoundEvent> PYRO_OPERATE = SOUNDS.register(
+            "block.pyro_operate",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.pyro_operate")));
+
+    public static final RegistryObject<SoundEvent> FENSU_HUM = SOUNDS.register("block.fensu_hum",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.fensu_hum")));
+
+    public static final RegistryObject<SoundEvent> FUSION_REACTOR_LOOP = SOUNDS.register("block.fusion_reactor_running",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.fusion_reactor_running")));
+    public static final RegistryObject<SoundEvent> FEL = SOUNDS.register("block.fel",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.fel")));
+
+    public static final RegistryObject<SoundEvent> ELECTRIC_HUM = SOUNDS.register("block.electric_hum", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.electric_hum")));
+    public static final RegistryObject<SoundEvent> TURBINEGAS_STARTUP = SOUNDS.register("block.turbinegas_startup", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.turbinegas_startup")));
+    public static final RegistryObject<SoundEvent> RBMK_SHUTDOWN = SOUNDS.register("block.shutdown",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.shutdown")));
+    public static final RegistryObject<SoundEvent> TURBINEGAS_SHUTDOWN = SOUNDS.register("block.turbinegas_shutdown", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.turbinegas_shutdown")));
+    public static final RegistryObject<SoundEvent> TURBINEGAS_RUNNING = SOUNDS.register("block.turbinegas_running", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.turbinegas_running")));
+    public static final RegistryObject<SoundEvent> TURBOFAN_DAMAGE = SOUNDS.register("block.turbofan_damage", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.turbofan_damage")));
+    public static final RegistryObject<SoundEvent> TURBOFAN_LOOP = SOUNDS.register("block.turbofan_operate", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.turbofan_operate")));
+    public static final RegistryObject<SoundEvent> TURBINE_LEVI_LOOP = SOUNDS.register("block.turbine_levi_loop",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.turbine_levi_loop")));
+    public static final RegistryObject<SoundEvent> CHUNGUS_LEVER = SOUNDS.register("block.chungus_lever",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.chungus_lever")));
+    public static final RegistryObject<SoundEvent> LARGE_TURBINE = SOUNDS.register("block.large_turbine", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.large_turbine")));
+    public static final RegistryObject<SoundEvent> DRILL_ENGINE_LOOP = SOUNDS.register("weapon.drill.engine_loop",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.drill.engine_loop")));
+    public static final RegistryObject<SoundEvent> DRILL_ELECTRIC_LOOP = SOUNDS.register("weapon.drill.electric_loop",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.drill.electric_loop")));
+
+    public static final RegistryObject<SoundEvent> ASSEMBLY_MOTOR = SOUNDS.register("block.assembly_motor", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.assembly_motor")));
+    public static final RegistryObject<SoundEvent> CHEMPLANT_LOOP = SOUNDS.register("block.chemplant_loop", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.chemplant_loop")));
+    public static final RegistryObject<SoundEvent> ASSEMBLY_STRIKE = SOUNDS.register("block.assembly_strike", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.assembly_strike")));
+    public static final RegistryObject<SoundEvent> ASSEMBLY_CUT = SOUNDS.register("block.assembly_cut", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.assembly_cut")));
+    public static final RegistryObject<SoundEvent> ASSEMBLY_START = SOUNDS.register("block.assembly_start", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.assembly_start")));
+    public static final RegistryObject<SoundEvent> ASSEMBLY_STOP = SOUNDS.register("block.assembly_stop", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.assembly_stop")));
+    public static final RegistryObject<SoundEvent> PLAYER_GULP = SOUNDS.register("player.gulp", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "player.gulp")));
+    public static final RegistryObject<SoundEvent> PLAYER_GROAN = SOUNDS.register("player.groan", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "player.groan")));
 
     public static final RegistryObject<SoundEvent> FILING_CABINET_OPEN =
             SOUNDS.register("block.filing_cabinet.open",
@@ -70,6 +136,13 @@ public class ModSounds {
             SOUNDS.register("weapon.fire.greasegun",
                     () -> SoundEvent.createVariableRangeEvent(
                             ResLocation(RefStrings.MODID, "weapon.fire.greasegun")));
+
+    public static final RegistryObject<SoundEvent> FIRE_MK108 =
+            SOUNDS.register("weapon.fire.mk108", () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.fire.mk108")));
+
+    public static final RegistryObject<SoundEvent> FIRE_STAR_F =
+            SOUNDS.register("weapon.fire.pistol_light",
+                    () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.fire.pistol_light")));
 
     public static final RegistryObject<SoundEvent> FIRE_PISTOL =
             SOUNDS.register("weapon.fire.pistol",
@@ -135,6 +208,13 @@ public class ModSounds {
             SOUNDS.register("weapon.fire.assault",
                     () -> SoundEvent.createVariableRangeEvent(
                             ResLocation(RefStrings.MODID, "weapon.fire.assault")));
+
+    public static final RegistryObject<SoundEvent> TURRET_JEREMY_FIRE = SOUNDS.register("turret.jeremy_fire",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "turret.jeremy_fire")));
+    public static final RegistryObject<SoundEvent> TURRET_JEREMY_RELOAD = SOUNDS.register("turret.jeremy_reload",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "turret.jeremy_reload")));
+    public static final RegistryObject<SoundEvent> TURRET_RICHARD_FIRE = SOUNDS.register("turret.richard_fire",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "turret.richard_fire")));
 
     public static final RegistryObject<SoundEvent> TURRET_CHEKHOV_FIRE =
             SOUNDS.register("turret.chekhovfire",
@@ -406,6 +486,11 @@ public class ModSounds {
                     () -> SoundEvent.createVariableRangeEvent(
                             ResLocation(RefStrings.MODID, "weapon.missile_take_off")));
 
+    public static final RegistryObject<SoundEvent> METEORITE_FALLING_LOOP =
+            SOUNDS.register("entity.meteorite_falling_loop",
+                    () -> SoundEvent.createVariableRangeEvent(
+                            ResLocation(RefStrings.MODID, "entity.meteorite_falling_loop")));
+
     public static final RegistryObject<SoundEvent> BOMB_WHISTLE =
             SOUNDS.register("entity.bomb_whistle",
                     () -> SoundEvent.createVariableRangeEvent(
@@ -472,6 +557,10 @@ public class ModSounds {
     public static final RegistryObject<SoundEvent> GEIGER_6 = SOUNDS.register("tool.geiger6",
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "tool.geiger6")));
 
+    public static final RegistryObject<SoundEvent> MINING_LASER_SCREM = SOUNDS.register("block.screm",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.screm")));
+    public static final RegistryObject<SoundEvent> CONVEYOR_PRESS = SOUNDS.register("press.operate",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "press.operate")));
     public static final RegistryObject<SoundEvent> UPGRADE_PLUG = SOUNDS.register("item.upgrade_plug",
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "item.upgrade_plug")));
     public static final RegistryObject<SoundEvent> BLOCK_BOILER = SOUNDS.register("block.boiler",
@@ -491,6 +580,8 @@ public class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.nuclear_explosion")));
     public static final RegistryObject<SoundEvent> FSTBMB_START = SOUNDS.register("weapon.fstbmb_start",
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.fstbmb_start")));
+    public static final RegistryObject<SoundEvent> METAL_IMPACT = SOUNDS.register("block.metal_impact",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.metal_impact")));
     public static final RegistryObject<SoundEvent> STEP_METAL = SOUNDS.register("footsteps.step_metal",
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "footsteps.step_metal")));
     public static final RegistryObject<SoundEvent> STEP_IRON_JUMP = SOUNDS.register("footsteps.step_iron_jump",
@@ -526,6 +617,8 @@ public class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "door_close")));
     public static final RegistryObject<SoundEvent> CENTRIFUGE_OPERATE = SOUNDS.register("centrifuge_operate",
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "centrifuge_operate")));
+    public static final RegistryObject<SoundEvent> COMBUSTION_ENGINE = SOUNDS.register("block.igenerator_operate",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.igenerator_operate")));
     public static final RegistryObject<SoundEvent> DIESEL_ENGINE = SOUNDS.register("diesel_engine",
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "diesel_engine")));
     public static final RegistryObject<SoundEvent> STEAM_ENGINE_OPERATE = SOUNDS.register("steam_engine_operate",
@@ -548,6 +641,8 @@ public class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.reload.screw")));
     public static final RegistryObject<SoundEvent> FATMAN_FULL = SOUNDS.register("weapon.reload.fatman_full",
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.reload.fatman_full")));
+    public static final RegistryObject<SoundEvent> STAB = SOUNDS.register("weapon.fire.stab",
+            () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.fire.stab")));
     public static final RegistryObject<SoundEvent> SMACK = SOUNDS.register("weapon.fire.smack",
             () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "weapon.fire.smack")));
     public static final RegistryObject<SoundEvent> WEAPON_BOAT = SOUNDS.register("weapon_boat",
@@ -789,9 +884,22 @@ public class ModSounds {
             SOUNDS.register("block.horn_far_dual",
                     () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.horn_far_dual")));
 
+    public static final RegistryObject<SoundEvent> PWR_REACTOR_LOOP =
+            SOUNDS.register("block.reactor_loop",
+                    () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.reactor_loop")));
+
     public static final RegistryObject<SoundEvent> REACTOR_START =
             SOUNDS.register("block.reactor_start",
                     () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "block.reactor_start")));
+
+    public static final RegistryObject<SoundEvent> EXCAVATOR_OPERATE =
+            SOUNDS.register("block.excavator.operate",
+                    () -> SoundEvent.createVariableRangeEvent(
+                            ResLocation(RefStrings.MODID, "block.excavator.operate")));
+
+    public static final RegistryObject<SoundEvent> HEPHAESTUS_LOOP =
+            SOUNDS.register("hephaestus_loop",
+                    () -> SoundEvent.createVariableRangeEvent(ResLocation(RefStrings.MODID, "hephaestus_loop")));
 
 
 

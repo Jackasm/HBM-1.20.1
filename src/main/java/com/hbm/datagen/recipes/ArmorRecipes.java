@@ -410,7 +410,7 @@ public class ArmorRecipes {
                 .unlockedBy("has_fau_plate", pHas.apply(ModItems.PLATE_ARMOR_FAU.get()))
                 .save(pWriter, MODID + ":fau_boots");
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModArmorItems.DNT_HELMET.get(), 1)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModArmorItems.DNS_HELMET.get(), 1)
                 .pattern("PCP")
                 .pattern("PBP")
                 .pattern("PSP")
@@ -421,7 +421,7 @@ public class ArmorRecipes {
                 .unlockedBy("has_dnt_plate", pHas.apply(ModItems.PLATE_ARMOR_DNT.get()))
                 .save(pWriter, MODID + ":dns_helmet");
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModArmorItems.DNT_CHESTPLATE.get(), 1)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModArmorItems.DNS_CHESTPLATE.get(), 1)
                 .pattern("PCP")
                 .pattern("PBP")
                 .pattern("PSP")
@@ -432,7 +432,7 @@ public class ArmorRecipes {
                 .unlockedBy("has_dnt_plate", pHas.apply(ModItems.PLATE_ARMOR_DNT.get()))
                 .save(pWriter, MODID + ":dns_chestplate");
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModArmorItems.DNT_LEGGINGS.get(), 1)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModArmorItems.DNS_LEGGINGS.get(), 1)
                 .pattern("PCP")
                 .pattern("PBP")
                 .pattern("PSP")
@@ -443,7 +443,7 @@ public class ArmorRecipes {
                 .unlockedBy("has_dnt_plate", pHas.apply(ModItems.PLATE_ARMOR_DNT.get()))
                 .save(pWriter, MODID + ":dns_leggings");
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModArmorItems.DNT_BOOTS.get(), 1)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModArmorItems.DNS_BOOTS.get(), 1)
                 .pattern("PCP")
                 .pattern("PBP")
                 .pattern("PSP")

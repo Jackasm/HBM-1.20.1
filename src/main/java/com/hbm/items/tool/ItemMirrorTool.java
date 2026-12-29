@@ -36,6 +36,15 @@ public class ItemMirrorTool extends Item {
         super(properties);
     }
 
+    // BlockDummyable consumes normal clicks even when the boiler has no menu.
+    @Override
+    public @NotNull InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        if (context.getLevel().getBlockState(context.getClickedPos()).is(ModBlocks.MACHINE_SOLAR_BOILER.get())) {
+            return useOn(context);
+        }
+        return InteractionResult.PASS;
+    }
+
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();

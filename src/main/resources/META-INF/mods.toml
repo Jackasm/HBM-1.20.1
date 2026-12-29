@@ -1,13 +1,13 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
-issueTrackerURL = "https://github.com/Jackasm/HbmNuclearTech-1.20.1/issues"
+issueTrackerURL = "https://github.com/Jackasm/HBM-1.20.1/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
-logoFile = "logo.png"
+logoFile = "hbm_logo.png"
 authors = "${mod_authors}, original by Dr. Hbm"
 credits = "Original mod by the HBM team: Alcater, Drillgon200 and contributors."
 description = '''

@@ -17,8 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
 import java.util.List;
@@ -48,34 +46,12 @@ public abstract class BaseGunRenderer {
         this.currentHandContext = context;
         poseStack.pushPose();
 
-        //КОСТЫЛЬ!!!! Переделать при первой возможности!!!
-        // === СОХРАНЯЕМ ИСХОДНУЮ ПОЗИЦИЮ ===
-        // Создаем копию текущей матрицы
-        Matrix4f originalMatrix = new Matrix4f();
-        poseStack.last().pose().get(originalMatrix);
-
-        // Извлекаем компоненты из матрицы
-        Vector3f translation = new Vector3f();
-        Vector3f scale = new Vector3f();
-        Quaternionf rotation = new Quaternionf();
-
-        // Разбираем матрицу на компоненты
-        originalMatrix.getTranslation(translation);
-        originalMatrix.getScale(scale);
-        originalMatrix.getUnnormalizedRotation(rotation);
-
-        // === СОЗДАЕМ ФИКСИРОВАННУЮ МАТРИЦУ ===
-        Matrix4f fixedMatrix = new Matrix4f();
-        fixedMatrix.rotation(rotation);
-        fixedMatrix.scale(scale);
-
-        // Применяем трансляцию: X и Z оставляем, Y фиксируем
-        fixedMatrix.translate(translation.x, -0.38640177f, translation.z);
-
-        // Устанавливаем новую матрицу
-        poseStack.last().pose().set(fixedMatrix);
-        //Конец костыля
-
+        // Forge передаёт готовую базу руки, включая equip/swing и движение камеры.
+        // Сохраняем pose/normal и композиционно добавляем локальную позу оружия.
+        // Позы Sedna задают высоту относительно глаза, а не опущенной ванильной кисти.
+        // ItemInHandRenderer: armY=-0.52; ItemRenderer: центр модели=-0.5.
+        // Это локальная смена начала координат: equip/swing/bobbing остаются во входе.
+        poseStack.translate(0, 0.52F + 0.5F, 0);
         setupFirstPersonTransforms(poseStack, stack, partialTick);
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {
             renderFirstPersonWeapon(stack, poseStack, buffer, packedLight, packedOverlay, partialTick);
@@ -117,7 +93,10 @@ public abstract class BaseGunRenderer {
 
     public void renderModTable(ItemStack stack, PoseStack poseStack,
                                MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        renderGround(stack, poseStack, buffer, packedLight, packedOverlay);
+        poseStack.pushPose();
+        setupModTableTransforms(poseStack, stack);
+        renderGroundWeapon(stack, poseStack, buffer, packedLight, packedOverlay);
+        poseStack.popPose();
     }
 
     // Абстрактные методы, которые должны быть реализованы в подклассах
@@ -164,11 +143,11 @@ public abstract class BaseGunRenderer {
         poseStack.scale(scale, scale, scale);
     }
 
-    protected void applyFirstPersonTransforms(PoseStack poseStack, double x, double y, double z, float xOffset, float yOffset,
+    protected void applyFirstPersonTransforms(PoseStack poseStack, double x, double y, double z, float xOffset,
                                               float scale)
     {
         poseStack.mulPose(Axis.YP.rotationDegrees(180F));
-        poseStack.translate(x + xOffset, y + yOffset, z);
+        poseStack.translate(x + xOffset, y, z);
         poseStack.scale(scale, scale, scale);
     }
 

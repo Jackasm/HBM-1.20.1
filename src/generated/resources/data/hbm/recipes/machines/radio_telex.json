@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": {
+      "item": "hbm:circuit_analog"
+    },
+    "C": {
+      "item": "hbm:crt_display"
+    },
+    "R": {
+      "item": "hbm:radio_torch_receiver"
+    },
+    "S": {
+      "item": "hbm:radio_torch_sender"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "SCR",
+    "W#W",
+    "WWW"
+  ],
+  "result": {
+    "count": 2,
+    "item": "hbm:machines/radio_telex"
+  },
+  "show_notification": true
+}

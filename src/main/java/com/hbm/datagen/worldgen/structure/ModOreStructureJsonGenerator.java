@@ -34,10 +34,9 @@ public class ModOreStructureJsonGenerator implements DataProvider {
         futures.add(generateStructure(cache, outputPath, "ore_cave_asbestos", "hbm:ore_cave", "asbestos", "ore_caves_biomes"));
         futures.add(generateStructure(cache, outputPath, "schist_stratum", "hbm:schist_stratum", null, "schist_stratum_biomes"));
 
-        futures.add(generateStructureSet(cache, outputPath, "ore_cave_sulfur_set", "ore_cave_sulfur", 123456789));
-        futures.add(generateStructureSet(cache, outputPath, "ore_cave_asbestos_set", "ore_cave_asbestos", 987654321));
-        futures.add(generateStructureSet(cache, outputPath, "schist_stratum_set", "schist_stratum", 777777777));
-
+        // #135: structure_set для этих трёх больше не генерируется — жилы и стратиграфия
+        // переведены в Feature (по попытке на чанк). JSON структур остаются, чтобы старые
+        // миры могли загрузить уже сохранённые StructureStart.
         futures.add(generateBiomeTag(cache, outputPath, "ore_caves_biomes"));
         futures.add(generateBiomeTag(cache, outputPath, "schist_stratum_biomes"));
 

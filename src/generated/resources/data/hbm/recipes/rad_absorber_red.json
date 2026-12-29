@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:powder_coal"
+    },
+    "I": {
+      "item": "hbm:ingot_titanium"
+    },
+    "P": {
+      "item": "hbm:rad_absorber_base"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "CPC",
+    "ICI"
+  ],
+  "result": {
+    "item": "hbm:rad_absorber_red"
+  },
+  "show_notification": true
+}

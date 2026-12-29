@@ -67,7 +67,7 @@ public class MachineCondenser extends BaseEntityBlock implements ILookOverlay {
                 .withStyle(style -> style.withColor(0xFFFF00)));
 
         for (int i = 0; i < condenser.tanks.length; i++) {
-            String arrow = (i < 1) ? "§a-> " : "§c<- ";
+            String arrow = (i == 0) ? "§c<- " : "§a-> ";
             String tankName = condenser.tanks[i].getTankType().getLocalizedName();
             int fill = condenser.tanks[i].getFill();
             int max = condenser.tanks[i].getMaxFill();

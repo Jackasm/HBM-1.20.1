@@ -67,7 +67,10 @@ public class TileEntityPipeBaseNT extends TileEntityLoadedBase implements IFluid
 
     @Override
     public boolean setFluidType(FluidTypeHBM type) {
+        if (level != null && level.isClientSide) return false;
+        if (type == null) return false;
         FluidTypeHBM prev = this.type;
+        if (prev == type) return true;
         this.type = type;
         this.setChanged();
 
@@ -75,7 +78,7 @@ public class TileEntityPipeBaseNT extends TileEntityLoadedBase implements IFluid
             serverLevel.getChunkSource().blockChanged(worldPosition);
         }
 
-        if (level != null) {
+        if (level != null && !level.isClientSide) {
             UniNodespace.destroyNode(level, worldPosition, prev.getNetworkProvider());
         }
 
@@ -97,7 +100,7 @@ public class TileEntityPipeBaseNT extends TileEntityLoadedBase implements IFluid
     public void setRemoved() {
         super.setRemoved();
 
-        if (!chunkUnloaded && level != null && !level.isClientSide && this.node != null) {
+        if (!chunkUnloaded && level != null && !level.isClientSide) {
             UniNodespace.destroyNode(level, worldPosition, type.getNetworkProvider());
             this.node = null;
         }
@@ -120,27 +123,40 @@ public class TileEntityPipeBaseNT extends TileEntityLoadedBase implements IFluid
     @Override
     public void load(@NotNull CompoundTag nbt) {
         super.load(nbt);
-        this.type = Fluids.fromID(nbt.getInt("type"));
+        // Keep reading legacy numeric IDs, but write a stable name for future saves.
+        // Partial update tags must not silently reset an already configured pipe.
+        FluidTypeHBM restored = this.type;
+        if (nbt.contains("fluidType", net.minecraft.nbt.Tag.TAG_STRING)) {
+            restored = Fluids.fromName(nbt.getString("fluidType"));
+        } else if (nbt.contains("type", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC)) {
+            restored = Fluids.fromID(nbt.getInt("type"));
+        }
+        if (restored != this.type) {
+            if (level != null && !level.isClientSide) {
+                UniNodespace.destroyNode(level, worldPosition, this.type.getNetworkProvider());
+            }
+            this.node = null;
+            this.type = restored;
+        }
     }
 
     @Override
     protected void saveAdditional(@NotNull CompoundTag nbt) {
         super.saveAdditional(nbt);
+        nbt.putString("fluidType", this.type.getName());
         nbt.putInt("type", Fluids.getID(this.type));
-    }
-
-    public boolean isLoaded = true;
-
-    @Override
-    public boolean isLoaded() {
-        return isLoaded;
     }
 
     @Override
     public void onChunkUnloaded() {
         this.chunkUnloaded = true;
         super.onChunkUnloaded();
-        this.isLoaded = false;
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        this.chunkUnloaded = false;
     }
 
     @Override

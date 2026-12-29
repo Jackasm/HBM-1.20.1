@@ -1,0 +1,126 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#bl"
+        },
+        "east": {
+          "rotation": 90,
+          "texture": "#straight",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        },
+        "north": {
+          "rotation": 90,
+          "texture": "#straight",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        },
+        "up": {
+          "texture": "#bl"
+        }
+      },
+      "from": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "to": [
+        12.0,
+        12.0,
+        12.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bl"
+        },
+        "east": {
+          "rotation": 90,
+          "texture": "#straight",
+          "uv": [
+            4.0,
+            0.0,
+            12.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#end"
+        },
+        "up": {
+          "texture": "#bl"
+        },
+        "west": {
+          "texture": "#end"
+        }
+      },
+      "from": [
+        4.0,
+        4.0,
+        12.0
+      ],
+      "to": [
+        12.0,
+        12.0,
+        16.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bl"
+        },
+        "north": {
+          "rotation": 90,
+          "texture": "#straight",
+          "uv": [
+            4.0,
+            12.0,
+            12.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#end"
+        },
+        "up": {
+          "texture": "#bl"
+        },
+        "west": {
+          "texture": "#end"
+        }
+      },
+      "from": [
+        0.0,
+        4.0,
+        4.0
+      ],
+      "to": [
+        4.0,
+        12.0,
+        12.0
+      ]
+    }
+  ],
+  "textures": {
+    "bl": "hbm:block/boxduct_cable_curve_bl",
+    "br": "hbm:block/boxduct_cable_curve_br",
+    "end": "hbm:block/boxduct_cable_end_2",
+    "junction": "hbm:block/boxduct_cable_junction",
+    "particle": "hbm:block/boxduct_cable_junction",
+    "straight": "hbm:block/boxduct_cable_straight",
+    "tl": "hbm:block/boxduct_cable_curve_tl",
+    "tr": "hbm:block/boxduct_cable_curve_tr"
+  }
+}

@@ -240,9 +240,15 @@ public abstract class RadioTorchScreenBase extends AbstractContainerScreen<Conta
         return false;
     }
 
-    public static RadioTorchScreenBase createRadioTorchScreen(
+    public static AbstractContainerScreen<ContainerRadioTorch> createRadioTorchScreen(
             ContainerRadioTorch menu, Inventory inv, Component title) {
         // Диспетчеризация по типу TE: у counter/reader/controller свои экраны.
+        if (menu.getBE() instanceof com.hbm.tileentity.machine.rbmk.TileEntityRBMKTerminal) {
+            return new RBMKTerminalScreen(menu, inv, title);
+        }
+        if (menu.getBE() instanceof com.hbm.tileentity.machine.rbmk.TileEntityRBMKRadioPanel) {
+            return new RBMKRadioPanelScreen(menu, inv, title);
+        }
         if (menu.getBE() instanceof TileEntityRadioTorchSender) {
             return new RadioTorchSenderScreen(menu, inv, title);
         }

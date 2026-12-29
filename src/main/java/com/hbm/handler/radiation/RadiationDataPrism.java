@@ -1,7 +1,7 @@
 package com.hbm.handler.radiation;
 
 import com.hbm.config.RadiationConfig;
-import com.hbm.main.MainRegistry;
+import com.hbm.network.PacketDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -417,7 +417,7 @@ public class RadiationDataPrism implements IRadiationData {
         data.putDouble("posX", x);
         data.putDouble("posY", y);
         data.putDouble("posZ", z);
-        MainRegistry.proxy.effectNT(data);
+        PacketDispatcher.sendAuxParticleNT(data, x, y, z, level, new BlockPos(x, y, z));
     }
 
     // ======== NBT ========

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbm:plate_desh"
+    },
+    "S": {
+      "item": "hbm:storage/crate_steel"
+    }
+  },
+  "pattern": [
+    " D ",
+    "DSD",
+    " D "
+  ],
+  "result": {
+    "item": "hbm:storage/crate_desh"
+  },
+  "show_notification": true
+}

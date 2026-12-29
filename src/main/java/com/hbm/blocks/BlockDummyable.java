@@ -7,12 +7,14 @@ import com.hbm.tileentity.TileEntityProxyBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -30,19 +32,24 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.GameRules;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public abstract class BlockDummyable extends BaseEntityBlock implements ICopiable {
@@ -54,10 +61,31 @@ public abstract class BlockDummyable extends BaseEntityBlock implements ICopiabl
 
     public static boolean safeRem = false;
 
-    public abstract ItemStack getMachineItem();
+    /**
+     * Предметное представление машины — обычный стек этого блока.
+     *
+     * <p>Метод не регистрирует {@code BlockItem}, не добавляет его в творческий
+     * инвентарь и не управляет дропом: это отдельные обязанности регистрации
+     * блока и лут-таблицы. Особые предметы (например, {@code STRUCT_LAUNCHER_CORE})
+     * переопределяют его и остаются как есть (#292).</p>
+     */
+    public ItemStack getMachineItem() {
+        return new ItemStack(this);
+    }
 
     public static void setSafeRem(boolean value) {
         safeRem = value;
+    }
+
+    /** Удаляет блок, не запуская структурную логику {@link #onRemove}. */
+    private static void removeSafely(Level level, BlockPos pos) {
+        boolean previous = safeRem;
+        safeRem = true;
+        try {
+            level.removeBlock(pos, false);
+        } finally {
+            safeRem = previous;
+        }
     }
 
     public BlockDummyable(Properties properties) {
@@ -140,14 +168,18 @@ public abstract class BlockDummyable extends BaseEntityBlock implements ICopiabl
         if (!(placer instanceof Player player)) return;
         if (level.isClientSide) return;
 
-        level.removeBlock(pos, false);
+        // Свежепоставленный блок убираем без структурных побочек: его FACING
+        // смотрит по взгляду игрока, а onRemove заглушки уходит в соседнюю клетку
+        // и сносит чужое ядро того же типа (#300).
+        removeSafely(level, pos);
 
-        int yaw = Math.floorMod((int) player.getYRot(), 360);
-        Direction dir = getDirModified(Direction.fromYRot(yaw));
+        Direction dir = getPlacementDirection(player);
 
         int offset = -getZOffset();
         int heightOffset = getHeightOffset();
-        BlockPos corePos = pos.relative(dir, offset).above(heightOffset);
+        BlockPos corePos = pos.relative(dir, offset)
+                .relative(dir.getClockWise(), getPlacementLateralOffset())
+                .above(heightOffset);
 
         if (!checkRequirement(level, pos, corePos, dir)) {
             if (!player.isCreative()) {
@@ -176,20 +208,156 @@ public abstract class BlockDummyable extends BaseEntityBlock implements ICopiabl
         NEW_STRUCTURES.remove(pos);
     }
 
+    protected Direction getPlacementDirection(Player player) {
+        int yaw = Math.floorMod((int) player.getYRot(), 360);
+        return getDirModified(Direction.fromYRot(yaw));
+    }
+
     protected BlockState getCoreStateForPlacement(Direction facing) {
         return getCoreState(facing);
     }
 
+    /**
+     * Форма мультиблока: список регионов по 6 чисел (U D N S W E) либо по 9
+     * (плюс сдвиг якоря «назад, вверх, влево» от ядра). По умолчанию — одна
+     * коробка {@link #getDimensions()}; машины со сложной формой переопределяют.
+     *
+     * <p>1.7.10 описывала такие формы несколькими вызовами
+     * {@code MultiblockHandlerXR.fillSpace} — здесь то же самое, но одним
+     * списком, по которому идут проверка, заливка и разборка.</p>
+     */
+    public int[][] getAllDimensions() {
+        return new int[][]{getDimensions()};
+    }
+
+    /**
+     * Порты машины в локальных координатах эталона: {x, y, z, грань}, где
+     * грань — наружу, туда подключаются труба или кабель. По умолчанию портов
+     * нет: у машины с незанятыми боковыми клетками роль портов играют грани
+     * самого ядра.
+     */
+    public int[][] getAllPorts(Direction dir) {
+        return new int[0][];
+    }
+
+    /** Мировые позиции портов-заглушек (extra) — они же клетки формы. */
+    public java.util.List<BlockPos> getPortPositions(BlockPos corePos, Direction dir) {
+        java.util.List<BlockPos> result = new java.util.ArrayList<>();
+        for (int[] port : getAllPorts(dir)) {
+            result.add(portPos(corePos, dir, port));
+        }
+        return result;
+    }
+
+    /** Куда подключаться снаружи: сосед порта и его грань. */
+    public java.util.List<com.hbm.util.Library.PosDir> getPortConnections(BlockPos corePos, Direction dir) {
+        java.util.List<com.hbm.util.Library.PosDir> result = new java.util.ArrayList<>();
+        for (int[] port : getAllPorts(dir)) {
+            Direction side = rotateDirection(Direction.from3DDataValue(port[3]), dir);
+            result.add(new com.hbm.util.Library.PosDir(portPos(corePos, dir, port).relative(side), side));
+        }
+        return result;
+    }
+
+    /** Мировая позиция порта: локальные x/z поворачиваются вместе с машиной. */
+    protected BlockPos portPos(BlockPos corePos, Direction dir, int[] port) {
+        int x = port[0];
+        int z = port[2];
+        return switch (dir) {
+            case SOUTH -> corePos.offset(x, port[1], z);
+            case NORTH -> corePos.offset(-x, port[1], -z);
+            case EAST -> corePos.offset(z, port[1], -x);
+            case WEST -> corePos.offset(-z, port[1], x);
+            default -> corePos.offset(x, port[1], z);
+        };
+    }
+
+    /** Поворот локального направления вместе с машиной (та же схема, что у {@link #portPos}). */
+    public static Direction rotateDirection(Direction local, Direction dir) {
+        if (local.getAxis().isVertical()) return local;
+        return switch (dir) {
+            case SOUTH -> local;
+            case NORTH -> local.getOpposite();
+            case EAST -> switch (local) {
+                case EAST -> Direction.NORTH;
+                case SOUTH -> Direction.EAST;
+                case WEST -> Direction.SOUTH;
+                case NORTH -> Direction.WEST;
+                default -> local;
+            };
+            case WEST -> switch (local) {
+                case EAST -> Direction.SOUTH;
+                case SOUTH -> Direction.WEST;
+                case WEST -> Direction.NORTH;
+                case NORTH -> Direction.EAST;
+                default -> local;
+            };
+            default -> local;
+        };
+    }
+
+    /** Якорь региона: свой при 9-элементном описании, иначе само ядро. */
+    protected BlockPos regionOrigin(BlockPos corePos, Direction dir, int[] dim) {
+        if (dim.length > 8) {
+            return MultiblockUtil.offset3(corePos, dir, dim[6], dim[7], dim[8]);
+        }
+        return corePos;
+    }
+
+    /**
+     * Единый набор клеток мультиблока (без ядра): по нему проверяется место,
+     * ставятся заглушки и идёт разборка. Якоря регионов входят в набор, если
+     * их заливает другой регион.
+     */
+    public Set<BlockPos> getFilledPositions(BlockPos corePos, Direction dir) {
+        Set<BlockPos> positions = new LinkedHashSet<>();
+        for (int[] dim : getAllDimensions()) {
+            positions.addAll(MultiblockUtil.regionPositions(regionOrigin(corePos, dir, dim), dim, dir));
+        }
+        positions.remove(corePos);
+        return positions;
+    }
+
+    /** Тот же набор клеток, что {@link #getFilledPositions}, но списком — для стендов и сноса. */
+    public java.util.List<BlockPos> getPlacementPositions(BlockPos corePos, Direction dir) {
+        return new java.util.ArrayList<>(getFilledPositions(corePos, dir));
+    }
+
     public boolean checkRequirement(Level level, BlockPos originalPos, BlockPos corePos, Direction dir) {
-        return MultiblockUtil.checkSpace(level, corePos, getDimensions(), originalPos, dir);
+        // Ядро не входит в набор клеток формы, но занимает место: с ненулевым
+        // смещением оно может прийтись на чужой блок, и молча перезаписывать
+        // его нельзя.
+        if (!corePos.equals(originalPos)
+                && !MultiblockUtil.canReplaceForMultiblock(level.getBlockState(corePos))) return false;
+        return MultiblockUtil.checkPositions(level, getFilledPositions(corePos, dir), originalPos);
     }
 
     protected void fillSpace(LevelAccessor level, BlockPos originalPos, BlockPos corePos, Direction dir) {
-        MultiblockUtil.fillSpace(level, corePos, getDimensions(), this, dir);
+        for (int[] dim : getAllDimensions()) {
+            MultiblockUtil.fillRegion(level, regionOrigin(corePos, dir, dim), dim, dir, this);
+        }
+        // Порты машины — extra-заглушки на клетках формы: через них труба и
+        // кабель попадают к ядру, когда корпус закрыт со всех сторон.
+        for (BlockPos port : getPortPositions(corePos, dir)) {
+            makeExtra(level, port);
+        }
     }
 
-    public void placeMultiblock(LevelAccessor level, BlockPos corePos, Direction facing) {
+    /**
+     * Ставит машину целиком. Fail-closed: при занятой клетке формы мир не
+     * трогается — проверка и размещение идут по одному набору.
+     */
+    public boolean placeMultiblock(LevelAccessor level, BlockPos corePos, Direction facing) {
+        if (level instanceof Level lvl && !checkRequirement(lvl, corePos, corePos, facing)) {
+            return false;
+        }
         fillSpace(level, corePos, corePos, facing);
+        return true;
+    }
+
+    /** Local rightward shift from the clicked block to the core (ADR-0035). */
+    protected int getPlacementLateralOffset() {
+        return 0;
     }
 
     protected Direction getDirModified(Direction dir) {
@@ -206,40 +374,120 @@ public abstract class BlockDummyable extends BaseEntityBlock implements ICopiabl
 
     protected boolean standardOpenBehavior(Level level, BlockPos pos, Player player, int guiId) {
         if (level.isClientSide) return true;
-        if (!player.isShiftKeyDown()) {
+        if (player instanceof ServerPlayer serverPlayer && !player.isShiftKeyDown()) {
             BlockPos core = findCore(level, pos);
             if (core == null) return false;
-            if (level.getBlockEntity(core) instanceof net.minecraft.world.MenuProvider provider) {
-                NetworkHooks.openScreen((ServerPlayer) player, provider, core);
+            if (level.getBlockEntity(core) instanceof MenuProvider provider) {
+                openMachineScreen(serverPlayer, provider, core);
                 return true;
             }
         }
         return true;
     }
 
-    protected abstract int getGuiID();
+    protected static void openMachineScreen(ServerPlayer player, MenuProvider provider, BlockPos core) {
+        // При установке со смещением ядро может ещё ждать отправки в обновлении чанка.
+        // Клиентская фабрика меню ищет его блок-сущность сразу при чтении пакета.
+        player.connection.send(new ClientboundBlockUpdatePacket(player.serverLevel(), core));
+        NetworkHooks.openScreen(player, provider, core);
+    }
+
+    /**
+     * Временно: идентификатор GUI больше не выбирает меню — окно открывается
+     * через {@code MenuProvider}/{@code NetworkHooks}. Нулевая реализация нужна,
+     * чтобы не держать десятки одинаковых override; сам мёртвый контракт и
+     * аргумент {@code guiId} удаляются отдельным шагом после полного поиска
+     * потребителей (#292).
+     */
+    protected int getGuiID() {
+        return 0;
+    }
+
+    /**
+     * Предметы, которые машина отдаёт при демонтаже игроком.
+     *
+     * <p>По умолчанию — один {@link #getMachineItem()}. Особые машины
+     * переопределяют результат: например, разбитый тепловой котёл отдаёт
+     * запчасти вместо целой машины. Содержимое инвентаря сюда не входит —
+     * его выдаёт {@link #handleDrops}.</p>
+     */
+    public List<ItemStack> getMachineDrops(Level level, BlockPos corePos, BlockState coreState, @Nullable BlockEntity coreBe) {
+        ItemStack item = getMachineItem();
+        if (item.isEmpty()) return List.of();
+        return List.of(item.copy());
+    }
+
+    /**
+     * Демонтаж игроком: ровно один результат {@link #getMachineDrops} с ядра.
+     *
+     * <p>Срабатывает только у машин, перешедших на {@code noLootTable()}: у них
+     * нет ванильного лута, и предмет иначе пропал бы. CREATIVE, выключенный
+     * {@code doTileDrops} и техническое удаление предмет не выдают. Содержимое
+     * инвентаря выдаёт {@link #handleDrops}.</p>
+     *
+     * <p>Классы с собственным {@code playerWillDestroy} (нефтяной эпик) сохраняют
+     * свой результат: база не дублирует выдачу. Это временная совместимость до
+     * перевода этих машин на общий контракт.</p>
+     */
+    @Override
+    public void playerWillDestroy(Level level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Player player) {
+        if (!level.isClientSide
+                && !player.isCreative()
+                && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)
+                && getLootTable() == BuiltInLootTables.EMPTY
+                && !ownsPlayerWillDestroy(getClass())) {
+            BlockPos core = findCore(level, pos);
+            if (core != null) {
+                BlockEntity coreBe = level.getBlockEntity(core);
+                for (ItemStack stack : getMachineDrops(level, core, level.getBlockState(core), coreBe)) {
+                    Containers.dropItemStack(level, core.getX() + 0.5, core.getY() + 0.5, core.getZ() + 0.5, stack);
+                }
+            }
+        }
+        super.playerWillDestroy(level, pos, state, player);
+    }
+
+    private static final Map<Class<?>, Boolean> OWNS_PLAYER_WILL_DESTROY = new HashMap<>();
+
+    /** Есть ли у класса собственный {@code playerWillDestroy} помимо базы. */
+    private static boolean ownsPlayerWillDestroy(Class<?> type) {
+        return OWNS_PLAYER_WILL_DESTROY.computeIfAbsent(type, t -> {
+            try {
+                return t.getMethod("playerWillDestroy", Level.class, BlockPos.class, BlockState.class, Player.class)
+                        .getDeclaringClass() != BlockDummyable.class;
+            } catch (NoSuchMethodException e) {
+                return false;
+            }
+        });
+    }
 
     // ---------- Разрушение ----------
     @Override
     public void onRemove(BlockState state, @NotNull Level level, @NotNull BlockPos pos, BlockState newState, boolean isMoving) {
         if (state.is(newState.getBlock())) return;
-        if (safeRem) return;
 
-        if (isCore(state)) {
-            handleDrops(level, pos, state);
-            removeAllDummies(level, pos, state.getValue(FACING));
-            level.removeBlockEntity(pos);
-            level.removeBlock(pos, false);
-        } else {
-            Direction dir = getDummyFacing(state);
-            BlockPos corePos = pos.relative(dir);
-            if (level.getBlockState(corePos).is(this)) {
-                level.removeBlock(corePos, false);
+        if (!safeRem) {
+            if (isCore(state)) {
+                handleDrops(level, pos, state);
+                removeAllDummies(level, pos, state.getValue(FACING));
+                level.removeBlockEntity(pos);
+                level.removeBlock(pos, false);
+            } else {
+                Direction dir = getDummyFacing(state);
+                BlockPos corePos = pos.relative(dir);
+                if (level.getBlockState(corePos).is(this)) {
+                    level.removeBlock(corePos, false);
+                }
             }
         }
+        // Ванильный onRemove снимает block entity старого блока. Без него после
+        // замены заглушки другим блоком в клетке остаётся proxy_combo, и новый
+        // блок (например, литейный выпуск) получает чужой TE и не работает.
+        super.onRemove(state, level, pos, newState, isMoving);
     }
 
     protected void handleDrops(Level level, BlockPos pos, BlockState state) {
+        if (level.isClientSide || !level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) return;
         BlockEntity be = level.getBlockEntity(pos);
         if (be != null) {
             be.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(handler -> {
@@ -254,19 +502,10 @@ public abstract class BlockDummyable extends BaseEntityBlock implements ICopiabl
     }
 
     protected void removeAllDummies(Level level, BlockPos corePos, Direction facing) {
-        int[] dim = getDimensions();
-        int[] rot = MultiblockUtil.rotate(dim, facing);
-
-        for (int a = corePos.getX() - rot[4]; a <= corePos.getX() + rot[5]; a++) {
-            for (int b = corePos.getY() - rot[1]; b <= corePos.getY() + rot[0]; b++) {
-                for (int c = corePos.getZ() - rot[2]; c <= corePos.getZ() + rot[3]; c++) {
-                    BlockPos p = new BlockPos(a, b, c);
-                    if (p.equals(corePos)) continue;
-                    if (level.getBlockState(p).is(this)) {
-                        level.removeBlockEntity(p);
-                        level.removeBlock(p, false);
-                    }
-                }
+        for (BlockPos p : getFilledPositions(corePos, facing)) {
+            if (level.getBlockState(p).is(this)) {
+                level.removeBlockEntity(p);
+                level.removeBlock(p, false);
             }
         }
     }
@@ -371,47 +610,46 @@ public abstract class BlockDummyable extends BaseEntityBlock implements ICopiabl
         if (!state.is(this)) return;
         if (state.getValue(DUMMY_STATE) != 0) return;
 
+        boolean previousSafeRem = safeRem;
         setSafeRem(true);
-        BlockState newState = state.setValue(DUMMY_STATE, 1);
-        world.setBlock(pos, newState, 3);
+        try {
+            BlockState newState = state.setValue(DUMMY_STATE, 1);
+            world.setBlock(pos, newState, 3);
 
-        // В генерации block entity ещё нет: WorldGenRegion.setBlock кладёт на заглушку
-        // отложенный тег DUMMY, а getBlockEntity сразу после него пишет
-        // «Tried to access a block entity before it was created». Прокси-сущности там
-        // не бывает вовсе, поэтому тег снимаем, а BE не спрашиваем (#204).
-        if (world instanceof Level level && !level.isClientSide) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof TileEntityProxyBase proxy) {
-                proxy.setExtra(true);
+            // В генерации block entity ещё нет: WorldGenRegion.setBlock кладёт на заглушку
+            // отложенный тег DUMMY, а getBlockEntity сразу после него пишет
+            // «Tried to access a block entity before it was created». Прокси-сущности там
+            // не бывает вовсе, поэтому тег снимаем, а BE не спрашиваем (#204).
+            if (world instanceof Level level && !level.isClientSide) {
+                BlockEntity be = level.getBlockEntity(pos);
+                if (be instanceof TileEntityProxyBase proxy) {
+                    proxy.setExtra(true);
+                }
+            } else {
+                world.getChunk(pos).removeBlockEntity(pos);
             }
-        } else {
-            world.getChunk(pos).removeBlockEntity(pos);
+        } finally {
+            setSafeRem(previousSafeRem);
         }
-        setSafeRem(false);
     }
 
     /**
-     * Возвращает боксы для подсветки мультиблока (мировые координаты).
-     * Наследники могут переопределять для своей формы.
+     * Возвращает боксы для подсветки мультиблока (мировые координаты) — по
+     * одному на регион формы. Наследники могут переопределять.
      */
     public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
         List<AABB> boxes = new ArrayList<>();
-        int[] dim = getDimensions();
-        double minX = -dim[4];
-        double maxX = dim[5] + 1;
-        double minY = -dim[1];
-        double maxY = dim[0] + 1;
-        double minZ = -dim[2];
-        double maxZ = dim[3] + 1;
-
-        AABB box;
-        switch (rotation) {
-            case WEST, EAST -> box = new AABB(minZ, minY, minX, maxZ, maxY, maxX)
-                    .move(corePos.getX(), corePos.getY(), corePos.getZ());
-            default -> box = new AABB(minX, minY, minZ, maxX, maxY, maxZ)
-                    .move(corePos.getX(), corePos.getY(), corePos.getZ());
+        for (int[] dim : getAllDimensions()) {
+            BlockPos origin = regionOrigin(corePos, rotation, dim);
+            int[] rot = MultiblockUtil.rotate(dim, rotation);
+            boxes.add(new AABB(
+                    origin.getX() - rot[4],
+                    origin.getY() - rot[1],
+                    origin.getZ() - rot[2],
+                    origin.getX() + rot[5] + 1,
+                    origin.getY() + rot[0] + 1,
+                    origin.getZ() + rot[3] + 1));
         }
-        boxes.add(box);
         return boxes;
     }
 
@@ -420,15 +658,19 @@ public abstract class BlockDummyable extends BaseEntityBlock implements ICopiabl
         if (!state.is(this)) return;
         if (state.getValue(DUMMY_STATE) != 1) return;
 
+        boolean previousSafeRem = safeRem;
         setSafeRem(true);
-        BlockState newState = state.setValue(DUMMY_STATE, 0);
-        world.setBlock(pos, newState, 3);
+        try {
+            BlockState newState = state.setValue(DUMMY_STATE, 0);
+            world.setBlock(pos, newState, 3);
 
-        BlockEntity be = world.getBlockEntity(pos);
-        if (be instanceof TileEntityProxyBase proxy) {
-            proxy.setExtra(false);
+            BlockEntity be = world.getBlockEntity(pos);
+            if (be instanceof TileEntityProxyBase proxy) {
+                proxy.setExtra(false);
+            }
+        } finally {
+            setSafeRem(previousSafeRem);
         }
-        setSafeRem(false);
     }
 
     public boolean hasExtra(BlockState state) { return isExtra(state); }
@@ -442,12 +684,12 @@ public abstract class BlockDummyable extends BaseEntityBlock implements ICopiabl
     }
 
     @Override
-    public BlockState rotate(BlockState state, Rotation rotation) {
+    public @NotNull BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState state, Mirror mirror) {
+    public @NotNull BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 }

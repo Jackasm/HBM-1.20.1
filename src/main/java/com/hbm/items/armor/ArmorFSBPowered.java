@@ -45,42 +45,47 @@ public class ArmorFSBPowered extends ArmorFSB implements IBatteryItem {
     }
 
     @Override
+    public boolean isBarVisible(ItemStack stack) { return getCharge(stack) < getMaxCharge(stack); }
+
+    @Override
+    public int getBarWidth(ItemStack stack) { return Math.round(13F * getCharge(stack) / Math.max(1L, getMaxCharge(stack))); }
+
+    @Override
+    public int getBarColor(ItemStack stack) { return 0x55AAFF; }
+
+    @Override
     public boolean isArmorEnabled(ItemStack stack) {
         return getCharge(stack) > 0;
     }
 
     @Override
     public void chargeBattery(ItemStack stack, long i) {
-        if (stack.getItem() instanceof ArmorFSBPowered) {
-            long charge = getCharge(stack) + i;
-            if (charge > getMaxCharge(stack)) {
-                charge = getMaxCharge(stack);
-            }
-            setCharge(stack, charge);
+        if (i > 0 && stack.getItem() instanceof ArmorFSBPowered) {
+            long charge = getCharge(stack);
+            setCharge(stack, charge + Math.min(i, getMaxCharge(stack) - charge));
         }
     }
 
     @Override
     public void setCharge(ItemStack stack, long i) {
         if (stack.getItem() instanceof ArmorFSBPowered) {
-            stack.getOrCreateTag().putLong("charge", Math.min(i, getMaxCharge(stack)));
+            stack.getOrCreateTag().putLong("charge", Math.max(0, Math.min(i, getMaxCharge(stack))));
         }
     }
 
     @Override
     public void dischargeBattery(ItemStack stack, long i) {
-        if (stack.getItem() instanceof ArmorFSBPowered) {
-            long charge = getCharge(stack) - i;
-            if (charge < 0) charge = 0;
-            setCharge(stack, charge);
+        if (i > 0 && stack.getItem() instanceof ArmorFSBPowered) {
+            long charge = getCharge(stack);
+            setCharge(stack, charge - Math.min(i, charge));
         }
     }
 
     @Override
     public long getCharge(ItemStack stack) {
         if (stack.getItem() instanceof ArmorFSBPowered) {
-            if (stack.hasTag() && Objects.requireNonNull(stack.getTag()).contains("charge")) {
-                return Math.min(stack.getTag().getLong("charge"), getMaxCharge(stack));
+            if (stack.hasTag()) {
+                return Math.max(0, Math.min(stack.getTag().getLong("charge"), getMaxCharge(stack)));
             } else {
                 long max = getMaxCharge(stack);
                 setCharge(stack, max);
@@ -113,15 +118,17 @@ public class ArmorFSBPowered extends ArmorFSB implements IBatteryItem {
 
     @Override
     public void setDamage(ItemStack stack, int damage) {
-        this.dischargeBattery(stack, damage * consumption);
+        if (damage > 0 && consumption > 0) {
+            this.dischargeBattery(stack, consumption > Long.MAX_VALUE / damage ? Long.MAX_VALUE : damage * consumption);
+        }
     }
 
     @Override
     public void onInventoryTick(ItemStack stack, Level level, Player player, int slotIndex, int selectedIndex) {
         // Проверяем, что предмет находится в слоте брони
-        boolean isInArmorSlot = slotIndex >= 36 && slotIndex <= 39;
+        boolean isInArmorSlot = player.getItemBySlot(getEquipmentSlot()) == stack;
 
-        if (isInArmorSlot) {
+        if (!level.isClientSide && isInArmorSlot) {
             // Ваша логика здесь
             if (this.drain > 0 && ArmorFSB.hasFSBArmor(player) && !player.getAbilities().instabuild) {
                 this.dischargeBattery(stack, drain);

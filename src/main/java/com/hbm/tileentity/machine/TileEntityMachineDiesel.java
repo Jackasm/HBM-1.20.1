@@ -75,6 +75,7 @@ public class TileEntityMachineDiesel extends TileEntityMachinePolluting implemen
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             if (slot == 0) return FluidContainerRegistry.getFluidContent(stack, tank.getTankType()) > 0;
             if (slot == 2) return stack.getItem() instanceof com.hbm.api.energy.IBatteryItem;
+            if (slot == 3) return stack.getItem() instanceof com.hbm.items.machine.IItemFluidIdentifier;
             return false;
         }
     };
@@ -82,7 +83,7 @@ public class TileEntityMachineDiesel extends TileEntityMachinePolluting implemen
 
     public TileEntityMachineDiesel(BlockPos pos, BlockState state) {
         super(ModTileEntity.MACHINE_DIESEL.get(), pos, state, 100);
-        tank = new FluidTankHBM(Fluids.DIESEL.get(), 4000);
+        tank = new FluidTankHBM(Fluids.DIESEL.get(), 8000);
     }
 
     @Override
@@ -150,11 +151,12 @@ public class TileEntityMachineDiesel extends TileEntityMachinePolluting implemen
             }
 
             // Tank Management
-            FluidTypeHBM last = tank.getTankType();
             tank.loadTank(0, 1, getSlots(), inventory);
             tank.setType(3, 4, getSlots(), inventory);
 
             FluidTypeHBM type = tank.getTankType();
+            // Подписка на сеть выбранного топлива после обработки идентификатора.
+            if (type != Fluids.NONE.get()) subscribeToAllAround(type, level, worldPosition);
             if (type == Fluids.NITAN.get())
                 powerCap = maxPower * 10;
             else

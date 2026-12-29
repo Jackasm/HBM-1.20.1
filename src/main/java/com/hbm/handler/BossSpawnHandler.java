@@ -164,7 +164,7 @@ public class BossSpawnHandler {
                         for (ItemStack armor : p.getInventory().armor) {
                             if (!armor.isEmpty() && ArmorModHandler.hasMods(armor)) {
                                 for (ItemStack mod : ArmorModHandler.pryMods(armor)) {
-                                    if (!mod.isEmpty()) {
+                                    if (mod != null && !mod.isEmpty()) {
                                         if (mod.getItem() == ModItems.PROTECTION_CHARM.get()) repell = true;
                                         if (mod.getItem() == ModItems.METEOR_CHARM.get()) strike = false;
                                     }

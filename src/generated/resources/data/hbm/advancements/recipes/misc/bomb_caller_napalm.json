@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_grenade_gascan": {
+    "has_grenade_filling": {
       "conditions": {
         "items": [
           {
             "items": [
-              "hbm:weapon/grenade/grenade_gascan"
+              "hbm:grenade_filling"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_grenade_gascan",
+      "has_grenade_filling",
       "has_the_recipe"
     ]
   ],

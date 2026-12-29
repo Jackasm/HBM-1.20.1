@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "hbm:duct_tape"
+    },
+    {
+      "item": "hbm:circuit_basic"
+    }
+  ],
+  "result": {
+    "item": "hbm:anchor_remote"
+  }
+}

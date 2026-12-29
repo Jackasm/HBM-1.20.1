@@ -1,5 +1,10 @@
 package com.hbm.items.armor;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import com.hbm.extprop.HbmLivingProps;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.items.ModItems;
@@ -64,7 +69,8 @@ public class ItemModInsert extends ItemArmorMod {
         super.appendHoverText(stack, level, tooltip, flag);
     }
 
-    public void onLivingHurt(LivingHurtEvent event, ItemStack armor) {
+    @Override
+    public void modDamage(LivingHurtEvent event, ItemStack armor) {
         DamageSource source = event.getSource();
 
         event.setAmount(event.getAmount() * damageMod);
@@ -77,26 +83,30 @@ public class ItemModInsert extends ItemArmorMod {
             event.setAmount(event.getAmount() * explosionMod);
         }
 
-        if (armor != null) {
-            armor.setDamageValue(armor.getDamageValue() + 1);
+        ItemStack insert = ArmorModHandler.pryMod(armor, ArmorModHandler.KEVLAR);
+        if (!insert.isEmpty() && insert.getItem() == this) {
+            insert.setDamageValue(insert.getDamageValue() + 1);
 
-            if (!event.getEntity().level().isClientSide && this == ModItems.INSERT_ERA.get()) {
+            // Persist wear before triggering secondary effects; an explosion may dispatch another hurt event.
+            if (insert.getDamageValue() >= insert.getMaxDamage()) {
+                ArmorModHandler.removeMod(armor, ArmorModHandler.KEVLAR);
+            } else {
+                ArmorModHandler.applyMod(armor, insert);
+            }
+
+            if (!event.getEntity().level().isClientSide && this == ModItems.INSERT_ERA.get()
+                    && !source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
                 event.getEntity().level().explode(event.getEntity(),
                         event.getEntity().getX(),
                         event.getEntity().getY() + event.getEntity().getEyeHeight() * 0.5,
                         event.getEntity().getZ(),
                         0.05F, false, Level.ExplosionInteraction.NONE);
             }
-
-            if (armor.getDamageValue() >= armor.getMaxDamage()) {
-                // Удаляем мод из брони — это требует дополнительной логики в ArmorModHandler
-                // Пока просто сбрасываем предмет
-                armor.shrink(1);
-            }
         }
     }
 
-    public void onArmorTick(LivingEntity entity, ItemStack armor) {
+    @Override
+    public void modUpdate(LivingEntity entity, ItemStack armor) {
         if (!entity.level().isClientSide && isPolonium) {
             HbmLivingProps.incrementRadiation(entity, 100F);
         }
@@ -104,7 +114,20 @@ public class ItemModInsert extends ItemArmorMod {
 
     public AttributeModifier getSpeedModifier() {
         if (speed == 1F) return null;
-        return new AttributeModifier(SPEED_MOD_UUID, "NTM Armor Mod Speed", -1F + speed, AttributeModifier.Operation.MULTIPLY_BASE);
+        return new AttributeModifier(SPEED_MOD_UUID, "NTM Armor Mod Speed", -1F + speed, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    }
+
+    @Override
+    public Multimap<Attribute, AttributeModifier> getModifiers(EquipmentSlot slot, ItemStack armor) {
+        Multimap<Attribute, AttributeModifier> result = HashMultimap.create();
+        AttributeModifier modifier = getSpeedModifier();
+        if (slot == EquipmentSlot.CHEST && modifier != null) result.put(Attributes.MOVEMENT_SPEED, modifier);
+        return result;
+    }
+
+    @Override
+    public void addDesc(List<Component> list, ItemStack mod, ItemStack armor) {
+        list.add(Component.literal("  ").append(mod.getHoverName()).append(" (" + (mod.getMaxDamage() - mod.getDamageValue()) + "/" + mod.getMaxDamage() + " HP)").withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     public float getDamageMod() { return damageMod; }

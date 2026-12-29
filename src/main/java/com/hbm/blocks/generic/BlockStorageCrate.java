@@ -1,6 +1,8 @@
 package com.hbm.blocks.generic;
 
 import com.hbm.blocks.ModBlocks;
+import com.hbm.config.ServerConfig;
+import com.hbm_addons.config.AddonConfig;
 import com.hbm.items.ModItems;
 import com.hbm.items.tool.ItemLock;
 import com.hbm.tileentity.storage.*;
@@ -10,7 +12,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,6 +37,8 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class BlockStorageCrate extends BaseEntityBlock {
@@ -162,61 +167,68 @@ public class BlockStorageCrate extends BaseEntityBlock {
         }
     }
 
+    protected void saveExtraContents(TileEntityCrateBase crate, CompoundTag tag) {}
+
     @Override
-    public void playerWillDestroy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state,
-                                  @NotNull Player player) {
-        if (!level.isClientSide && !player.isCreative()) {
-            BlockEntity te = level.getBlockEntity(pos);
-            if (te instanceof TileEntityCrateBase crate) {
-                ItemStack drop = new ItemStack(this);
+    public @NotNull List<ItemStack> getDrops(@NotNull BlockState state, @NotNull LootParams.Builder builder) {
+        List<ItemStack> drops = new ArrayList<>(super.getDrops(state, builder));
+        if (!(builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof TileEntityCrateBase crate)) {
+            return drops;
+        }
 
-                CompoundTag nbt = new CompoundTag();
+        // Mass storage has no loot table. Other crates already drop themselves.
+        if (this instanceof MassStorage && drops.isEmpty()
+                && builder.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof Player) {
+            drops.add(new ItemStack(this));
+        }
+        ItemStack drop = drops.stream().filter(stack -> stack.is(asItem())).findFirst().orElse(ItemStack.EMPTY);
+        if (drop.isEmpty()) return drops;
 
-                // Содержимое
-                CompoundTag itemsTag = new CompoundTag();
-                for (int i = 0; i < crate.getContainerSize(); i++) {
-                    ItemStack stack = crate.getItem(i);
-                    if (!stack.isEmpty()) {
-                        itemsTag.put("slot" + i, stack.save(new CompoundTag()));
-                    }
+        CompoundTag nbt = new CompoundTag();
+        // Содержимое
+        // Старый серверный параметр тоже учитываем, не меняя сохранённый конфиг.
+        boolean keepContents = AddonConfig.enableCrateKeepContents && ServerConfig.getCrateKeepContents();
+        CompoundTag itemsTag = new CompoundTag();
+        for (int i = 0; i < crate.getContainerSize(); i++) {
+            ItemStack stack = crate.getItem(i);
+            if (!stack.isEmpty()) {
+                if (keepContents) {
+                    itemsTag.put("slot" + i, stack.save(new CompoundTag()));
+                } else {
+                    drops.add(stack.copy());
                 }
-                if (!itemsTag.isEmpty()) nbt.put("crate_items", itemsTag);
-
-                // Замок
-                if (crate.isLocked()) {
-                    CompoundTag lockTag = new CompoundTag();
-                    lockTag.putInt("lock", crate.getPins());
-                    lockTag.putDouble("lockMod", crate.getMod());
-                    lockTag.putBoolean("isLocked", true);
-                    nbt.put("crate_lock", lockTag);
-                }
-
-                // Пауки
-                if (crate.hasSpiders) {
-                    nbt.putBoolean("crate_spiders", true);
-                }
-
-                // Имя
-                if (crate.customName != null && !crate.customName.isEmpty()) {
-                    nbt.putString("crate_name", crate.customName);
-                }
-
-                if (!nbt.isEmpty()) {
-                    drop.setTag(nbt);
-                }
-
-                // Дропаем предмет
-                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
             }
         }
-        super.playerWillDestroy(level, pos, state, player);
+        if (!itemsTag.isEmpty()) nbt.put("crate_items", itemsTag);
+
+        // Замок
+        if (crate.isLocked()) {
+            CompoundTag lockTag = new CompoundTag();
+            lockTag.putInt("lock", crate.getPins());
+            lockTag.putDouble("lockMod", crate.getMod());
+            lockTag.putBoolean("isLocked", true);
+            nbt.put("crate_lock", lockTag);
+        }
+
+        // Пауки
+        if (crate.hasSpiders) {
+            nbt.putBoolean("crate_spiders", true);
+        }
+
+        // Имя
+        if (crate.customName != null && !crate.customName.isEmpty()) {
+            nbt.putString("crate_name", crate.customName);
+        }
+
+        saveExtraContents(crate, nbt);
+        if (!nbt.isEmpty()) drop.getOrCreateTag().merge(nbt);
+        return drops;
     }
 
     @Override
     public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
                          @NotNull BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
-            // НЕ дропаем содержимое — оно уже в предмете через playerWillDestroy
             level.updateNeighbourForOutputSignal(pos, this);
             super.onRemove(state, level, pos, newState, isMoving);
         }

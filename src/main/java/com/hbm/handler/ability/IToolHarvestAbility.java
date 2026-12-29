@@ -151,7 +151,6 @@ public interface IToolHarvestAbility extends IBaseAbility {
 
     IToolHarvestAbility LUCK = new IToolHarvestAbility() {
         private final int[] powerAtLevel = {1, 2, 3, 4, 5, 9};
-        private final Map<UUID, Integer> playerLevels = new HashMap<>();
 
         @Override
         public String getName() {
@@ -178,29 +177,6 @@ public interface IToolHarvestAbility extends IBaseAbility {
             return SORT_ORDER_BASE + 2;
         }
 
-        public void onToolSelected(ItemStack stack, Player player, boolean selected) {
-            if (selected) {
-                // Добавляем Fortune при включении
-                int level = getCurrentLevel(stack); // Нужно получить текущий уровень
-                EnchantmentUtil.addEnchantment(stack, Enchantments.BLOCK_FORTUNE, powerAtLevel[level]);
-                playerLevels.put(player.getUUID(), level);
-            } else {
-                // Убираем при выключении
-                EnchantmentUtil.removeEnchantment(stack, Enchantments.BLOCK_FORTUNE);
-                playerLevels.remove(player.getUUID());
-            }
-        }
-
-        private int getCurrentLevel(ItemStack stack) {
-            // Получаем AvailableAbilities из инструмента
-            if (stack.getItem() instanceof ItemToolAbility tool) {
-                AvailableAbilities abilities = tool.availableAbilities;
-
-                // Получаем уровень LUCK способности
-                return abilities.maxLevel(IToolHarvestAbility.LUCK);
-            }
-            return 0;
-        }
     };
 
     IToolHarvestAbility SMELTER = new IToolHarvestAbility() {

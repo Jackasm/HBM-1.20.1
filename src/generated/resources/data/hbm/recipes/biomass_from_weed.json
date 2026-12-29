@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:plant_flower_weed"
+    },
+    {
+      "item": "hbm:plant_flower_weed"
+    },
+    {
+      "item": "hbm:plant_flower_weed"
+    },
+    {
+      "item": "hbm:plant_flower_weed"
+    },
+    {
+      "item": "hbm:plant_flower_weed"
+    },
+    {
+      "item": "hbm:plant_flower_weed"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:biomass"
+  }
+}

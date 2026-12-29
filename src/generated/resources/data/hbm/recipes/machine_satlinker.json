@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:sat_chip"
+    },
+    "P": {
+      "tag": "hbm:any_resistantalloy_ingot"
+    },
+    "S": {
+      "tag": "hbm:any_plastic"
+    }
+  },
+  "pattern": [
+    "PSP",
+    "SCS",
+    "PSP"
+  ],
+  "result": {
+    "item": "hbm:machine_satlinker"
+  },
+  "show_notification": true
+}

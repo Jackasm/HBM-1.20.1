@@ -3,6 +3,7 @@ package com.hbm.blocks.generic;
 import com.hbm.datagen.worldgen.structure.util.LogicBlockActions;
 import com.hbm.datagen.worldgen.structure.util.LogicBlockConditions;
 import com.hbm.datagen.worldgen.structure.util.LogicBlockInteractions;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -161,7 +162,7 @@ public class LogicBlock extends BaseEntityBlock {
             if (nbt.contains("interactionID")) this.interactionID = nbt.getString("interactionID");
             this.direction = Direction.values()[nbt.getInt("direction") % 6];
             if (nbt.contains("disguise")) {
-                this.disguise = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(nbt.getString("disguise")));
+                this.disguise = ForgeRegistries.BLOCKS.getValue(ResLocation.parse(nbt.getString("disguise")));
                 this.disguiseMeta = nbt.getInt("disguiseMeta");
             }
         }

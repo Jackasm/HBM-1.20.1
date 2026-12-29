@@ -4,12 +4,13 @@ import com.hbm.blocks.generic.CTModelData;
 import com.hbm.tileentity.ModTileEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Носитель модели connected textures. Сам ничего не хранит и не тикает: данные модели
+ * Базовый носитель модели connected textures. Сам ничего не хранит и не тикает: данные модели
  * ({@link CTModelData}) считаются по миру в момент сборки чанка, поэтому рассинхрона
  * состояния блока и картинки быть не может.
  *
@@ -19,7 +20,12 @@ import org.jetbrains.annotations.NotNull;
 public class CTBlockEntity extends BlockEntity {
 
     public CTBlockEntity(BlockPos pos, BlockState state) {
-        super(ModTileEntity.CT_BLOCK_ENTITY.get(), pos, state);
+        this(ModTileEntity.CT_BLOCK_ENTITY.get(), pos, state);
+    }
+
+    /** Для CT-блоков с собственной регистрацией и логикой блок-сущности. */
+    protected CTBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     @NotNull

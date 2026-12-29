@@ -73,6 +73,12 @@ public class Lego {
     public static BiConsumer<ItemStack, LambdaContext> LAMBDA_STANDARD_CLICK_PRIMARY = (stack, ctx) -> clickReceiver(stack, ctx, 0);
 
     public static void clickReceiver(ItemStack stack, LambdaContext ctx, int receiver) {
+        clickReceiver(stack, ctx, receiver, ctx.config.getReceivers(stack)[receiver].getRoundsPerCycle(stack));
+    }
+
+    /** Explicit round count for alternative firing controls; the normal receiver state machine is shared. */
+    public static void clickReceiver(ItemStack stack, LambdaContext ctx, int receiver, int rounds) {
+        if (rounds <= 0) return;
         LivingEntity entity = ctx.entity;
         Player player = ctx.getPlayer();
         Receiver rec = ctx.config.getReceivers(stack)[receiver];
@@ -90,7 +96,7 @@ public class Lego {
                             sound, entity.getSoundSource(), rec.getFireVolume(stack), rec.getFirePitch(stack));
                 }
 
-                int remaining = rec.getRoundsPerCycle(stack) - 1;
+                int remaining = rounds - 1;
                 for(int i = 0; i < remaining; i++) if(Objects.requireNonNull(rec.getCanFire(stack)).apply(stack, ctx)) Objects.requireNonNull(rec.getOnFire(stack)).accept(stack, ctx);
 
                 GunItem.setState(stack, index, GunState.COOLDOWN);
@@ -232,6 +238,7 @@ public class Lego {
 
             if(config.pType == ProjectileType.BULLET) {
                 EntityBulletBaseMK4 bullet = new EntityBulletBaseMK4(entity.level(), entity, config, damage, spread, sideOffset, heightOffset, forwardOffset);
+                bullet.bindCounterWeapon(stack);
                 if(GunItem.getIsLockedOn(stack)) bullet.setLockonTarget(entity.level().getEntity(GunItem.getLockonTarget(stack)));
 
                 entity.level().addFreshEntity(bullet);

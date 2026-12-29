@@ -1,9 +1,14 @@
 package com.hbm.datagen.models;
 
+import com.hbm.items.machine.OilMachineBlockItem;
+import com.hbm.items.machine.ItemMachineFractionTower;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.hbm.util.EnumUtil;
 import com.hbm.blocks.generic.BlockReeds;
+import com.hbm.blocks.machine.pile.PilePart;
+import com.hbm.blocks.machine.rbmk.RBMKColumn;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.Block;
@@ -58,10 +63,17 @@ public class BlockModelGenerator {
 
             // Block model (заглушка с particle)
             JsonObject blockModel = new JsonObject();
-            blockModel.addProperty("parent", "block/cube_all");
             JsonObject textures = new JsonObject();
             textures.addProperty("particle", "hbm:block/" + textureName); // используем textureName
-            blockModel.add("textures", textures);
+            if (name.endsWith("machine_hephaestus")) {
+                // У «Гефеста» OBJ рисует BER; куб-заглушка закрывал стеклянную
+                // часть и подменял Core текстурой машины.
+                blockModel.add("textures", textures);
+                blockModel.add("elements", new JsonArray());
+            } else {
+                blockModel.addProperty("parent", "block/cube_all");
+                blockModel.add("textures", textures);
+            }
             saveBlockModel(block, blockModel);
 
             // Item model (OBJ)
@@ -151,6 +163,41 @@ public class BlockModelGenerator {
         }
     }
 
+    /**
+     * Two-block splitter: each half shares the OBJ model but has a separate
+     * blockstate variant. Keep the item model in the existing OBJ pipeline.
+     */
+    public void generateHorizontalObjSplitter(Block block, String objName, String textureName) {
+        // Do not call generateObjBlocksHorizontalDirections here: it would
+        // register a second blockstate at the same output path.
+        String name = getRegistryName(block);
+        JsonObject blockModel = new JsonObject();
+        JsonObject textures = new JsonObject();
+        textures.addProperty("particle", "hbm:block/" + textureName);
+        blockModel.add("textures", textures);
+        blockModel.addProperty("parent", "block/cube_all");
+        saveBlockModel(block, blockModel);
+
+        JsonObject itemModel = new JsonObject();
+        itemModel.addProperty("parent", "builtin/entity");
+        saveItemModel(name, itemModel);
+
+        JsonObject blockstate = new JsonObject();
+        JsonObject variants = new JsonObject();
+        String[] directions = {"north", "south", "west", "east"};
+        int[] yRot = {0, 180, 270, 90};
+        for (int i = 0; i < directions.length; i++) {
+            for (boolean right : new boolean[]{false, true}) {
+                JsonObject variant = new JsonObject();
+                variant.addProperty("model", "hbm:block/" + getRegistryName(block));
+                if (yRot[i] != 0) variant.addProperty("y", yRot[i]);
+                variants.add("facing=" + directions[i] + ",right_half=" + right, variant);
+            }
+        }
+        blockstate.add("variants", variants);
+        saveBlockstate(block, blockstate);
+    }
+
     public void generateStaticObjBlock(Block block, String objName, String particleTexture) {
         String name = getRegistryName(block);
 
@@ -236,6 +283,42 @@ public class BlockModelGenerator {
         Path path = packOutput.getOutputFolder()
                 .resolve("assets/hbm/models/item/" + itemName + ".json");
         saveJson(path, model);
+    }
+
+    /** Предметная модель прямой трубы: сечение 6×6, торцы и боковины раздельно. */
+    public void generatePneumaticTube(Block block, String texture) {
+        String name = getRegistryName(block);
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "minecraft:block/block");
+        JsonObject textures = new JsonObject();
+        textures.addProperty("particle", "hbm:block/" + texture);
+        textures.addProperty("side", "hbm:block/" + texture + "_straight");
+        textures.addProperty("end", "hbm:block/" + texture + "_connector");
+        model.add("textures", textures);
+        JsonObject element = new JsonObject();
+        JsonArray from = new JsonArray(), to = new JsonArray();
+        for (int v : new int[]{5, 5, 0}) from.add(v);
+        for (int v : new int[]{11, 11, 16}) to.add(v);
+        element.add("from", from);
+        element.add("to", to);
+        JsonObject faces = new JsonObject();
+        for (Direction side : Direction.values()) {
+            JsonObject face = new JsonObject();
+            boolean end = side.getAxis() == Direction.Axis.Z;
+            face.addProperty("texture", end ? "#end" : "#side");
+            JsonArray uv = new JsonArray();
+            for (int v : end ? new int[]{5, 5, 11, 11} : new int[]{0, 5, 16, 11}) uv.add(v);
+            face.add("uv", uv);
+            if (side.getAxis() == Direction.Axis.Y) face.addProperty("rotation", side == Direction.UP ? 180 : 90);
+            faces.add(side.getName(), face);
+        }
+        element.add("faces", faces);
+        JsonArray elements = new JsonArray();
+        elements.add(element);
+        model.add("elements", elements);
+        saveBlockModel(block, model);
+        saveItemModel(name, "hbm:block/" + name);
+        saveSimpleBlockstate(block);
     }
 
     public void generateCubeAll(Object[][] blocks) {
@@ -426,6 +509,26 @@ public class BlockModelGenerator {
         return v;
     }
 
+    public void generateSlag(Block block) {
+        String name = getRegistryName(block);
+        JsonObject variants = new JsonObject();
+        for (int meta = 0; meta <= 1; meta++) {
+            String suffix = meta == 0 ? "" : "_broken";
+            String texture = "hbm:block/" + name + suffix;
+            JsonObject model = new JsonObject();
+            model.addProperty("parent", "minecraft:block/cube_all");
+            JsonObject textures = new JsonObject();
+            textures.addProperty("all", texture);
+            model.add("textures", textures);
+            saveBlockModel(block, model, suffix);
+            variants.add("meta=" + meta, variant(texture));
+        }
+        JsonObject blockstate = new JsonObject();
+        blockstate.add("variants", variants);
+        saveBlockstate(block, blockstate);
+        saveItemModel(name, "hbm:block/" + name);
+    }
+
     public void generateCubeAllSwitch(Block block, String offTexture, String onTexture) {
         String name = getRegistryName(block);
 
@@ -465,24 +568,40 @@ public class BlockModelGenerator {
     }
 
     public void generateBlastFurnace(Block block, String sideTex, String topOffTex, String frontOffTex, String topOnTex, String frontOnTex) {
-        String name = getRegistryName(block);
-        // Модель для lit=false
-        JsonObject offModel = cubeModel(sideTex, topOffTex, frontOffTex, sideTex, sideTex);
-        saveBlockModel(block, offModel, "");
-        // Модель для lit=true
-        JsonObject onModel = cubeModel(sideTex, topOnTex, frontOnTex, sideTex, sideTex);
-        saveBlockModel(block, onModel, "_lit");
+        generateHorizontalFurnace(block, "lit",
+                cubeModel(sideTex, topOffTex, frontOffTex, sideTex, sideTex),
+                cubeModel(sideTex, topOnTex, frontOnTex, sideTex, sideTex), false);
+    }
 
-        // Blockstate с facing и lit
+    public void generateFurnace(Block block, String property) {
+        String name = getRegistryName(block);
+        String side = name + "_side";
+        String top = name + "_top";
+        String bottom = name + "_bottom";
+        generateHorizontalFurnace(block, property,
+                cubeModel(side, top, name + "_front_off", bottom, side),
+                cubeModel(side, top, name + "_front_on", bottom, side), true);
+    }
+
+    private void generateHorizontalFurnace(Block block, String property, JsonObject offModel, JsonObject onModel,
+                                            boolean lockUV) {
+        String name = getRegistryName(block);
+        String onSuffix = "_" + property;
+        saveBlockModel(block, offModel, "");
+        saveBlockModel(block, onModel, onSuffix);
+
         JsonObject blockstate = new JsonObject();
         JsonObject variants = new JsonObject();
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             int yRot = getYRotation(dir);
-            for (boolean lit : new boolean[]{false, true}) {
-                String key = "facing=" + dir.getSerializedName() + ",lit=" + lit;
+            for (boolean active : new boolean[]{false, true}) {
+                String key = "facing=" + dir.getSerializedName() + "," + property + "=" + active;
                 JsonObject variant = new JsonObject();
-                variant.addProperty("model", "hbm:block/" + name + (lit ? "_lit" : ""));
-                if (yRot != 0) variant.addProperty("y", yRot);
+                variant.addProperty("model", "hbm:block/" + name + (active ? onSuffix : ""));
+                if (yRot != 0) {
+                    variant.addProperty("y", yRot);
+                    if (lockUV) variant.addProperty("uvlock", true);
+                }
                 variants.add(key, variant);
             }
         }
@@ -604,7 +723,63 @@ public class BlockModelGenerator {
 
         saveBlockModel(block, model);
         saveItemModel(name, "hbm:block/" + name);
-        saveSimpleBlockstate(block);
+        if (block instanceof RBMKColumn column && column.supportsRemovableLid()) {
+            saveRbmkLidModels(block, topTexture);
+        } else {
+            saveSimpleBlockstate(block);
+        }
+    }
+
+    private void saveRbmkLidModels(Block block, String topTexture) {
+        String name = getRegistryName(block);
+        String textureBase = topTexture.substring(0, topTexture.length() - "_top".length());
+        JsonArray multipart = new JsonArray();
+        JsonObject base = new JsonObject();
+        base.add("apply", createVariant("hbm:block/" + name));
+        multipart.add(base);
+
+        for (String lid : new String[] {"opaque", "glass"}) {
+            boolean glass = lid.equals("glass");
+            String texture = textureBase + (glass ? "_glass" : "_cover");
+            String suffix = "_lid_" + lid;
+            JsonObject model = new JsonObject();
+            if (glass) {
+                model.addProperty("render_type", "minecraft:translucent");
+            }
+            JsonObject textures = new JsonObject();
+            textures.addProperty("particle", "hbm:block/" + texture + "_side");
+            textures.addProperty("side", "hbm:block/" + texture + "_side");
+            textures.addProperty("top", "hbm:block/" + texture + "_top");
+            model.add("textures", textures);
+
+            JsonObject cover = new JsonObject();
+            cover.add("from", jsonArray(0, 16, 0));
+            cover.add("to", jsonArray(16, 20, 16));
+            JsonObject faces = new JsonObject();
+            for (String direction : new String[] {"north", "south", "east", "west", "up", "down"}) {
+                JsonObject face = new JsonObject();
+                boolean horizontal = direction.equals("up") || direction.equals("down");
+                face.addProperty("texture", horizontal ? "#top" : "#side");
+                face.add("uv", horizontal ? jsonArray(0, 0, 16, 16) : jsonArray(0, 0, 16, 4));
+                faces.add(direction, face);
+            }
+            cover.add("faces", faces);
+            JsonArray elements = new JsonArray();
+            elements.add(cover);
+            model.add("elements", elements);
+            saveBlockModel(block, model, suffix);
+
+            JsonObject condition = new JsonObject();
+            condition.addProperty("lid", lid);
+            JsonObject part = new JsonObject();
+            part.add("when", condition);
+            part.add("apply", createVariant("hbm:block/" + name + suffix));
+            multipart.add(part);
+        }
+
+        JsonObject blockstate = new JsonObject();
+        blockstate.add("multipart", multipart);
+        saveBlockstate(block, blockstate);
     }
 
     public void generateOre(Block block, String oreTexture, String baseTexture) {
@@ -757,6 +932,34 @@ public class BlockModelGenerator {
         variants.add("", variant);
         blockstate.add("variants", variants);
         saveBlockstate(block, blockstate);
+
+        if (block.asItem() instanceof com.hbm.items.machine.ItemPipeAnchor
+                || block.asItem() instanceof com.hbm.items.block.EnergyNetworkItem
+                || block.asItem() instanceof com.hbm.items.block.ItemConnectorRedWire) {
+            JsonObject itemModel = new JsonObject();
+            itemModel.addProperty("parent", "builtin/entity");
+            saveItemModel(name, itemModel);
+        }
+
+        if (name.startsWith("crane_")) {
+            // Animated BlockEntity renderers only draw placed blocks. Give their BlockItems
+            // a visible inventory/hand model instead of relying on an absent BEWLR.
+            JsonObject itemModel = new JsonObject();
+            if (block.asItem() instanceof com.hbm.items.machine.ItemCraneUnboxer
+                    || block.asItem() instanceof com.hbm.items.machine.ItemCraneBoxer
+                    || block.asItem() instanceof com.hbm.items.machine.ItemCraneRouter
+                    || block.asItem() instanceof com.hbm.items.machine.ItemCraneGrabber
+                    || block.asItem() instanceof com.hbm.items.machine.ItemCraneInserter
+                    || block.asItem() instanceof com.hbm.items.machine.ItemCraneExtractor) {
+                itemModel.addProperty("parent", "builtin/entity");
+            } else {
+                itemModel.addProperty("parent", "minecraft:item/generated");
+                JsonObject itemTextures = new JsonObject();
+                itemTextures.addProperty("layer0", "hbm:block/" + particleTexture);
+                itemModel.add("textures", itemTextures);
+            }
+            saveItemModel(name, itemModel);
+        }
     }
 
     public void generateModelItemStatic(Block block, String particleTexture) {
@@ -924,11 +1127,29 @@ public class BlockModelGenerator {
         blockstate.add("variants", variants);
         saveBlockstate(block, blockstate);
 
-        // Item модель — генерируем только если noItem == false
+        // Item model and world block model are different render paths.
+        // BlockItems with a BEWLR require the builtin/entity marker;
+        // the hfr_obj loader alone does not invoke initializeClient's renderer.
+        // Keep hfr_obj for all other multiblocks (no global change).
         if (!noItem) {
             JsonObject itemModel = new JsonObject();
-            itemModel.addProperty("loader", "hbm:hfr_obj");
-            itemModel.addProperty("model", "models/block/" + objPath + ".obj");
+            if (block.asItem() instanceof com.hbm.items.machine.ParticleAcceleratorItem
+                    || block.asItem() instanceof com.hbm.items.machine.MachineCyclotronItem
+                    || block.asItem() instanceof com.hbm.items.machine.MachineIndustrialTurbineItem
+                    || block.asItem() instanceof com.hbm.items.machine.MachineTurbofanItem
+                    || block.asItem() instanceof com.hbm.items.machine.MachineLargeTurbineItem
+                    || block.asItem() instanceof com.hbm.items.machine.MachineTurbineGasItem
+                    || block.asItem() instanceof com.hbm.items.machine.MachineAssemblyMachineItem
+                    || block.asItem() instanceof com.hbm.items.machine.MachineAssemblyFactoryItem || block.asItem() instanceof com.hbm.items.machine.MachineChemicalFactoryItem
+                    || block.asItem() instanceof com.hbm.items.block.EnergyNetworkItem
+                    || block.asItem() instanceof OilMachineBlockItem
+                    || block.asItem() instanceof com.hbm.items.machine.StandardTurretItem
+                    || block.asItem() instanceof ItemMachineFractionTower) {
+                itemModel.addProperty("parent", "builtin/entity");
+            } else {
+                itemModel.addProperty("loader", "hbm:hfr_obj");
+                itemModel.addProperty("model", "models/block/" + objPath + ".obj");
+            }
             saveItemModel(name, itemModel);
         }
     }
@@ -1044,6 +1265,92 @@ public class BlockModelGenerator {
         saveItemModel(name, itemModel);
 
         saveSimpleBlockstate(block);
+    }
+
+    /**
+     * Поленница использует общий CT-лоадер. Выбор пары атласов определяется
+     * состоянием части; геометрия поверхности и индексы фрагментов общие для CT.
+     */
+    public void generatePWRCT(Block block) {
+        String name = getRegistryName(block);
+        JsonObject variants = new JsonObject();
+        for (boolean port : new boolean[]{false, true}) {
+            String suffix = port ? "_port" : "";
+            String texture = port ? "pwr_casing_port_ct" : "pwr_block_ct";
+            JsonObject model = new JsonObject();
+            model.addProperty("loader", "hbm:ct_geometry");
+            JsonObject textures = new JsonObject();
+            textures.addProperty("texture", "hbm:block/" + texture);
+            textures.addProperty("particle", "hbm:block/pwr_casing_blank");
+            textures.addProperty("fallback", "hbm:block/pwr_casing_blank");
+            model.add("textures", textures);
+            saveBlockModel(block, model, suffix);
+            JsonObject variant = new JsonObject();
+            variant.addProperty("model", "hbm:block/" + name + suffix);
+            variants.add("port=" + port, variant);
+        }
+        JsonObject blockstate = new JsonObject();
+        blockstate.add("variants", variants);
+        saveBlockstate(block, blockstate);
+    }
+
+    public void generatePileCT(Block block) {
+        String name = getRegistryName(block);
+        savePileCTModel(block, "", "pile_block", "pile_block_top");
+        savePileCTModel(block, "_core", "pile_block_core", "pile_block_top");
+        savePileCTModel(block, "_in", "pile_block_input", "pile_block_top");
+        savePileCTModel(block, "_out", "pile_block_output", "pile_block_top");
+        savePileCTModel(block, "_control", "pile_block", "pile_block_control_top");
+
+        JsonObject variants = new JsonObject();
+        for (PilePart part : PilePart.values()) {
+            String suffix = switch (part) {
+                case CORE -> "_core";
+                case FUEL_IN, AIR_IN -> "_in";
+                case FUEL_OUT, AIR_OUT -> "_out";
+                case CONTROL -> "_control";
+                case DUMMY, CHANNEL, EDGE, CONTROL_END -> "";
+            };
+            JsonObject variant = new JsonObject();
+            variant.addProperty("model", "hbm:block/" + name + suffix);
+            variants.add("part=" + part.getSerializedName(), variant);
+        }
+        JsonObject blockstate = new JsonObject();
+        blockstate.add("variants", variants);
+        saveBlockstate(block, blockstate);
+        // Сформированный блок не имеет BlockItem.
+    }
+
+    private void savePileCTModel(Block block, String suffix, String side, String top) {
+        JsonObject model = new JsonObject();
+        model.addProperty("loader", "hbm:ct_geometry");
+        JsonObject textures = new JsonObject();
+        textures.addProperty("texture", "hbm:block/" + side);
+        textures.addProperty("top", "hbm:block/" + top);
+        textures.addProperty("bottom", "hbm:block/" + top);
+        textures.addProperty("particle", "hbm:block/" + side);
+        textures.addProperty("fallback", "hbm:block/block_graphite");
+        model.add("textures", textures);
+        saveBlockModel(block, model, suffix);
+    }
+
+    /** Куб с фиксированными текстурами вдоль X, Y и Z, без свойства поворота. */
+    public void generateCubeAxisTextures(Block block, String x, String y, String z) {
+        String name = getRegistryName(block);
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "minecraft:block/cube");
+        JsonObject textures = new JsonObject();
+        textures.addProperty("particle", "hbm:block/" + z);
+        textures.addProperty("west", "hbm:block/" + x);
+        textures.addProperty("east", "hbm:block/" + x);
+        textures.addProperty("up", "hbm:block/" + y);
+        textures.addProperty("down", "hbm:block/" + y);
+        textures.addProperty("north", "hbm:block/" + z);
+        textures.addProperty("south", "hbm:block/" + z);
+        model.add("textures", textures);
+        saveBlockModel(block, model);
+        saveSimpleBlockstate(block);
+        saveItemModel(name, "hbm:block/" + name);
     }
 
     public void generateRail(Block block, String textureName) {
@@ -1635,6 +1942,155 @@ public class BlockModelGenerator {
         textures.addProperty("layer0", "hbm:block/" + overlayPrefix + "1");
         itemModel.add("textures", textures);
         saveItemModel(name, itemModel);
+    }
+
+    /** Геометрия классического кабеля и UV из RenderCableClassic эталона. */
+    /** Box cable variants follow upstream RenderBoxDuct and PowerCableBox.getIcon. */
+    public void generateClassicCable(Block block) {
+        if (!(block instanceof com.hbm.blocks.network.PowerCableBox cable)) return;
+        int size = cable.getSize();
+        String name = getRegistryName(block);
+        JsonObject variants = new JsonObject();
+        for (int mask = 0; mask < 64; mask++) {
+            StringBuilder key = new StringBuilder();
+            for (Direction direction : Direction.values()) {
+                if (key.length() > 0) key.append(',');
+                key.append(direction.getSerializedName()).append('=').append(boxConnected(mask, direction));
+            }
+            String suffix = mask == 0 ? "" : "_mask_" + mask;
+            saveBlockModel(block, boxCableModel(size, mask), suffix);
+            JsonObject variant = new JsonObject();
+            variant.addProperty("model", "hbm:block/" + name + suffix);
+            variants.add(key.toString(), variant);
+        }
+        JsonObject state = new JsonObject();
+        state.add("variants", variants);
+        saveBlockstate(block, state);
+        JsonObject item = boxCableModel(size, (1 << Direction.NORTH.ordinal()) | (1 << Direction.SOUTH.ordinal()));
+        item.addProperty("parent", "minecraft:block/block");
+        saveItemModel(name, item);
+    }
+
+    private static boolean boxConnected(int mask, Direction direction) {
+        return (mask & (1 << direction.ordinal())) != 0;
+    }
+
+    private JsonObject boxCableModel(int size, int mask) {
+        double min = 2 + size, max = 16 - min;
+        JsonObject model = new JsonObject();
+        JsonObject textures = new JsonObject();
+        String prefix = "hbm:block/boxduct_cable_";
+        textures.addProperty("particle", prefix + "junction");
+        textures.addProperty("junction", prefix + "junction");
+        textures.addProperty("straight", prefix + "straight");
+        textures.addProperty("end", prefix + "end_" + size);
+        for (String corner : new String[]{"tl", "tr", "bl", "br"})
+            textures.addProperty(corner, prefix + "curve_" + corner);
+        model.add("textures", textures);
+        JsonArray elements = new JsonArray();
+        Direction.Axis axis = null;
+        for (Direction direction : Direction.values()) {
+            if (!boxConnected(mask, direction)) continue;
+            if (axis == null) axis = direction.getAxis();
+            else if (axis != direction.getAxis()) { axis = null; break; }
+        }
+        if (axis != null) {
+            double[] lo = {min, min, min}, hi = {max, max, max};
+            int index = axis == Direction.Axis.X ? 0 : axis == Direction.Axis.Y ? 1 : 2;
+            lo[index] = 0; hi[index] = 16;
+            elements.add(boxCableElement(lo, hi, mask, axis, null, false));
+        } else {
+            // At a six-way junction all central faces are internal; vanilla rejects an element with no faces.
+            if (mask != 63) {
+                elements.add(boxCableElement(new double[]{min,min,min}, new double[]{max,max,max}, mask, null, null, true));
+            }
+            for (Direction direction : Direction.values()) {
+                if (!boxConnected(mask, direction)) continue;
+                double[] lo = {min,min,min}, hi = {max,max,max};
+                int index = direction.getAxis() == Direction.Axis.X ? 0 : direction.getAxis() == Direction.Axis.Y ? 1 : 2;
+                if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) { lo[index] = max; hi[index] = 16; }
+                else { lo[index] = 0; hi[index] = min; }
+                elements.add(boxCableElement(lo, hi, mask, null, direction, false));
+            }
+        }
+        model.add("elements", elements);
+        return model;
+    }
+
+    private JsonObject boxCableElement(double[] lo, double[] hi, int mask, Direction.Axis axis,
+                                       Direction arm, boolean center) {
+        JsonObject element = new JsonObject();
+        JsonArray from = new JsonArray(), to = new JsonArray();
+        for (int i = 0; i < 3; i++) { from.add(lo[i]); to.add(hi[i]); }
+        element.add("from", from); element.add("to", to);
+        JsonObject faces = new JsonObject();
+        for (Direction side : Direction.values()) {
+            if (center && boxConnected(mask, side) || arm != null && side == arm.getOpposite()) continue;
+            JsonObject face = new JsonObject();
+            String texture = boxFaceTexture(mask, axis, side);
+            face.addProperty("texture", "#" + texture);
+            // Vanilla's implicit UV uses coordinates within the 16-pixel block,
+            // so adjoining elbow pieces sample a continuous corner texture.
+            boolean horizontal = side.getAxis() == Direction.Axis.Y;
+            if ("straight".equals(texture)) {
+                // The straight sprite has black borders on U, not V.
+                // Map U across the cable width and V along its length, cropping
+                // the border pixels for narrow cable sizes before rotating.
+                Direction.Axis run = axis;
+                if (run == null) {
+                    for (Direction direction : Direction.values()) {
+                        if (boxConnected(mask, direction) && direction.getAxis() != side.getAxis()) {
+                            run = direction.getAxis();
+                            break;
+                        }
+                    }
+                }
+                boolean rotate = run == Direction.Axis.X
+                        || run == Direction.Axis.Z && side.getAxis() == Direction.Axis.X;
+                if (rotate) {
+                    double[] uv = switch (side) {
+                        case DOWN -> new double[]{lo[0], 16-hi[2], hi[0], 16-lo[2]};
+                        case UP -> new double[]{lo[0], lo[2], hi[0], hi[2]};
+                        case NORTH -> new double[]{16-hi[0], 16-hi[1], 16-lo[0], 16-lo[1]};
+                        case SOUTH -> new double[]{lo[0], 16-hi[1], hi[0], 16-lo[1]};
+                        case WEST -> new double[]{lo[2], 16-hi[1], hi[2], 16-lo[1]};
+                        case EAST -> new double[]{16-hi[2], 16-hi[1], 16-lo[2], 16-lo[1]};
+                    };
+                    face.add("uv", jsonArray(uv[1], uv[0], uv[3], uv[2]));
+                    face.addProperty("rotation", 90);
+                }
+            } else if (axis == null && Integer.bitCount(mask) == 2 && horizontal
+                    && (boxConnected(mask, Direction.UP) || boxConnected(mask, Direction.DOWN))
+                    && (boxConnected(mask, Direction.EAST) || boxConnected(mask, Direction.WEST))) {
+                face.addProperty("rotation", 90);
+            }
+            faces.add(side.getSerializedName(), face);
+        }
+        element.add("faces", faces);
+        return element;
+    }
+
+    private static String boxFaceTexture(int mask, Direction.Axis axis, Direction side) {
+        if (axis != null) return side.getAxis() == axis ? "end" : "straight";
+        if (boxConnected(mask, side)) return "end";
+        if (Integer.bitCount(mask) != 2) return "junction";
+        if (boxConnected(mask, side.getOpposite())) return "straight";
+        boolean ny = boxConnected(mask, Direction.DOWN), py = boxConnected(mask, Direction.UP);
+        boolean nz = boxConnected(mask, Direction.NORTH), pz = boxConnected(mask, Direction.SOUTH);
+        boolean nx = boxConnected(mask, Direction.WEST), px = boxConnected(mask, Direction.EAST);
+        if (ny && pz) return side == Direction.WEST ? "br" : "bl";
+        if (ny && nz) return side == Direction.EAST ? "br" : "bl";
+        if (ny && px) return side == Direction.SOUTH ? "br" : "bl";
+        if (ny && nx) return side == Direction.NORTH ? "br" : "bl";
+        if (py && pz) return side == Direction.WEST ? "tr" : "tl";
+        if (py && nz) return side == Direction.EAST ? "tr" : "tl";
+        if (py && px) return side == Direction.SOUTH ? "tr" : "tl";
+        if (py && nx) return side == Direction.NORTH ? "tr" : "tl";
+        if (px && nz) return "tr";
+        if (px && pz) return "br";
+        if (nx && nz) return "tl";
+        if (nx && pz) return "bl";
+        return "junction";
     }
 
     public void generateCubeColumn(Block block, String sideTexture, String endTexture) {

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:coin_worm"
+    },
+    "D": {
+      "item": "hbm:ingot_dineutronium"
+    },
+    "M": {
+      "item": "hbm:ingot_meteorite"
+    }
+  },
+  "pattern": [
+    "MMM",
+    "DCD",
+    "MMM"
+  ],
+  "result": {
+    "item": "hbm:spawn_ufo"
+  },
+  "show_notification": true
+}

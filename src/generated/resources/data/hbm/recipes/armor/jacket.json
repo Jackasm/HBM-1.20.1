@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "hbm:rubber_ingots"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    }
+  },
+  "pattern": [
+    "S S",
+    "LIL",
+    "LIL"
+  ],
+  "result": {
+    "item": "hbm:armor/jacket"
+  },
+  "show_notification": true
+}

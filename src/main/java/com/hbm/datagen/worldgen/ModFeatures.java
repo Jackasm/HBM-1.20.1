@@ -36,6 +36,18 @@ public class ModFeatures {
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> STRUCTURE_CLEANUP =
             FEATURES.register("structure_cleanup", () -> new StructureCleanupFeature(NoneFeatureConfiguration.CODEC));
 
+    // #135: руды, стратиграфия и пузыри — фичи на чанк, а не структуры со spacing=1.
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> ORE_CAVE_SULFUR =
+            FEATURES.register("ore_cave_sulfur", () -> new UnifiedStructureFeatures.OreCave("sulfur"));
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> ORE_CAVE_ASBESTOS =
+            FEATURES.register("ore_cave_asbestos", () -> new UnifiedStructureFeatures.OreCave("asbestos"));
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> SCHIST_STRATUM =
+            FEATURES.register("schist_stratum", () -> new UnifiedStructureFeatures.Schist());
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> OIL_BUBBLE =
+            FEATURES.register("oil_bubble", () -> new UnifiedStructureFeatures.OilBubble());
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> SAND_BUBBLE =
+            FEATURES.register("sand_bubble", () -> new UnifiedStructureFeatures.SandBubble());
+
     public static final RegistryObject<CraterFeature> CRATER =
             FEATURES.register("crater", () -> new CraterFeature(CraterConfiguration.CODEC));
     public static final RegistryObject<PlantFeature> PLANT =

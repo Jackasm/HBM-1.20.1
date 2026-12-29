@@ -2,8 +2,16 @@
   "parent": "hbm:root",
   "criteria": {
     "blast_furnace": {
-      "conditions": {},
-      "trigger": "hbm:blast_furnace"
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:machines/machine_blast_furnace"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {

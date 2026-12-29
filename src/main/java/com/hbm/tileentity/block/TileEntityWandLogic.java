@@ -6,6 +6,7 @@ import com.hbm.blocks.generic.LogicBlock;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.TileEntityLoadedBase;
 import io.netty.buffer.ByteBuf;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -105,7 +106,7 @@ public class TileEntityWandLogic extends TileEntityLoadedBase {
         if (nbt.contains("interactionID")) interactionID = nbt.getString("interactionID");
         placedRotation = nbt.getInt("rotation");
         if (nbt.contains("disguise")) {
-            disguise = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(nbt.getString("disguise")));
+            disguise = ForgeRegistries.BLOCKS.getValue(ResLocation.parse(nbt.getString("disguise")));
             disguiseMeta = nbt.getInt("disguiseMeta");
         }
     }

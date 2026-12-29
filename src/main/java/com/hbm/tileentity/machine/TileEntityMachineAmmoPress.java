@@ -8,6 +8,7 @@ import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.interfaces.IControlReceiver;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
@@ -17,11 +18,17 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class TileEntityMachineAmmoPress extends TileEntityMachineBase implements IControlReceiver, MenuProvider {
+public class TileEntityMachineAmmoPress extends TileEntityMachineBase implements IControlReceiver, MenuProvider, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.AMMO_PRESS; }
+
 
     public int selectedRecipe = -1;
     public int playAnimation = 0;
@@ -55,10 +62,25 @@ public class TileEntityMachineAmmoPress extends TileEntityMachineBase implements
 
     private final AABB renderBoundingBox;
 
+    /** Единый инвентарь машины доступен внешним сетям как стандартный ITEM_HANDLER. */
+    private final LazyOptional<IItemHandler> itemCap = LazyOptional.of(() -> inventory);
+
     public TileEntityMachineAmmoPress(BlockPos pos, BlockState state) {
         super(ModTileEntity.MACHINE_AMMO_PRESS.get(), pos, state);
         this.renderBoundingBox = new AABB(pos.getX() - 1, pos.getY(), pos.getZ() - 1,
                 pos.getX() + 2, pos.getY() + 2, pos.getZ() + 2);
+    }
+
+    @Override
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) return itemCap.cast();
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        itemCap.invalidate();
     }
 
     public IItemHandler getInventory() {

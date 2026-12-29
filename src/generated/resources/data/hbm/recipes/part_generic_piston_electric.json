@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "tag": "hbm:any_plastic"
+    },
+    "I": {
+      "tag": "hbm:any_resistantalloy_ingot"
+    },
+    "P": {
+      "item": "hbm:motor"
+    }
+  },
+  "pattern": [
+    " I ",
+    "CPC",
+    " I "
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:part_generic_piston_electric"
+  },
+  "show_notification": true
+}

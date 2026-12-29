@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:holotape_image_digamma"
+    },
+    [
+      {
+        "item": "hbm:tools/screwdriver"
+      },
+      {
+        "item": "hbm:tools/screwdriver_desh"
+      }
+    ],
+    {
+      "item": "hbm:duct_tape"
+    },
+    {
+      "item": "hbm:armor_polish"
+    }
+  ],
+  "result": {
+    "item": "hbm:holotape_image_restored"
+  }
+}

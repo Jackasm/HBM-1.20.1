@@ -1,6 +1,7 @@
 package com.hbm.inventory.container;
 
 import com.hbm.api.energy.IBatteryItem;
+import com.hbm.inventory.UpgradeTooltipSlot;
 import com.hbm.items.machine.ItemMachineUpgrade;
 import com.hbm.tileentity.machine.TileEntityMachineElectricFurnace;
 import net.minecraft.world.entity.player.Inventory;
@@ -39,7 +40,7 @@ public class ContainerElectricFurnace extends AbstractContainerMenu {
             }
         });
         // Улучшения
-        this.addSlot(new SlotItemHandler(handler, 3, 147, 34));
+        this.addSlot(new UpgradeTooltipSlot(handler, 3, 147, 34, tile));
 
         // Инвентарь игрока
         for (int i = 0; i < 3; i++) {

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "hbm:coil_copper"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    },
+    "S": {
+      "tag": "hbm:any_resistantalloy_ingot"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "III",
+    " S "
+  ],
+  "result": {
+    "count": 2,
+    "item": "hbm:red_connector_super"
+  },
+  "show_notification": true
+}

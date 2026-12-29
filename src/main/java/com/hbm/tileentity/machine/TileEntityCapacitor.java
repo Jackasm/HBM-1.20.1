@@ -4,7 +4,6 @@ import com.hbm.api.energy.IEnergyProvider;
 import com.hbm.api.energy.IEnergyReceiver;
 import com.hbm.api.redstoneoverradio.IRORInfo;
 import com.hbm.api.redstoneoverradio.IRORValueProvider;
-import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.MachineCapacitor;
 import com.hbm.tileentity.IPersistentNBT;
 import com.hbm.tileentity.ModTileEntity;
@@ -85,71 +84,55 @@ public class TileEntityCapacitor extends TileEntityLoadedBase implements IEnergy
         if (level == null || level.isClientSide) return;
 
         Direction opp = getBlockState().getValue(MachineCapacitor.FACING);
-        Direction dir = opp.getOpposite();
+        // Обмен энергией с соседним блоком.
+        BlockEntity neighbor =
+                level.getBlockEntity(worldPosition.relative(opp));
 
-        BlockPos pos = worldPosition.relative(dir);
-
-        boolean didStep = false;
-        Direction last = null;
-
-        while (level.getBlockState(pos).getBlock() == ModBlocks.CAPACITOR_BUS.get()) {
-            Direction current = level.getBlockState(pos).getValue(MachineCapacitor.FACING);
-            if (!didStep) last = current;
-            didStep = true;
-
-            if (last != current) {
-                pos = null;
-                break;
-            }
-
-            pos = pos.relative(current);
-        }
-
-        // Передаём энергию через capability
-        if (pos != null && last != null) {
-            BlockEntity te = level.getBlockEntity(pos);
-            if (te != null) {
-                te.getCapability(ForgeCapabilities.ENERGY, last).ifPresent(handler -> {
-                    if (handler.canReceive()) {
-                        int toSend = (int) Math.min(getReceiverSpeed(), handler.receiveEnergy((int) getReceiverSpeed(), true));
-                        int received = handler.receiveEnergy(toSend, false);
-                        power -= received;
-                        powerSent += received;
-                    }
-                    if (handler.canExtract()) {
-                        int toExtract = (int) Math.min(getProviderSpeed(), handler.extractEnergy((int) getProviderSpeed(), true));
-                        int extracted = handler.extractEnergy(toExtract, false);
-                        power += extracted;
-                        powerReceived += extracted;
-                    }
-                });
-            }
-        }
-
-        // Подписка на соседние блоки
-        BlockEntity neighbor = level.getBlockEntity(worldPosition.relative(opp));
         if (neighbor != null) {
-            neighbor.getCapability(ForgeCapabilities.ENERGY, opp.getOpposite()).ifPresent(handler -> {
-                if (handler.canReceive()) {
-                    int toSend = (int) Math.min(getReceiverSpeed(), handler.receiveEnergy((int) getReceiverSpeed(), true));
-                    int received = handler.receiveEnergy(toSend, false);
-                    power -= received;
-                    powerSent += received;
-                }
-                if (handler.canExtract()) {
-                    int toExtract = (int) Math.min(getProviderSpeed(), handler.extractEnergy((int) getProviderSpeed(), true));
-                    int extracted = handler.extractEnergy(toExtract, false);
-                    power += extracted;
-                    powerReceived += extracted;
-                }
-            });
+            IEnergyStorage handler = neighbor
+                    .getCapability(
+                            ForgeCapabilities.ENERGY,
+                            opp.getOpposite()
+                    )
+                    .resolve()
+                    .orElse(null);
+
+            if (handler != null) {
+                exchangeEnergy(handler);
+            }
         }
+
 
         powerSent = 0;
         powerReceived = 0;
 
         setChanged();
     }
+
+    private void exchangeEnergy(IEnergyStorage handler) {
+        if (handler.canReceive()) {
+            int toSend = (int) Math.min(
+                    getReceiverSpeed(),
+                    handler.receiveEnergy(
+                            (int) getReceiverSpeed(), true));
+
+            int received = handler.receiveEnergy(toSend, false);
+            power -= received;
+            powerSent += received;
+        }
+
+        if (handler.canExtract()) {
+            int toExtract = (int) Math.min(
+                    getProviderSpeed(),
+                    handler.extractEnergy(
+                            (int) getProviderSpeed(), true));
+
+            int extracted = handler.extractEnergy(toExtract, false);
+            power += extracted;
+            powerReceived += extracted;
+        }
+    }
+
 
     public long getPower() { return power; }
     public long getMaxPower() { return maxPower; }

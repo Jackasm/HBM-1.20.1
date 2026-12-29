@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:upgrade/upgrade_screm"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_upgrade_template": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:upgrade/upgrade_template"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_upgrade_template",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:upgrade/upgrade_screm"
+    ]
+  },
+  "sends_telemetry_event": false
+}

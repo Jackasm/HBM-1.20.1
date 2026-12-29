@@ -38,11 +38,6 @@ public class BlockVendingMachine extends BlockDummyable {
 
     public VendingVariant getVariant() { return variant; }
 
-    @Override
-    protected int getGuiID() {
-        return 0; // GUI нет
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
@@ -60,11 +55,6 @@ public class BlockVendingMachine extends BlockDummyable {
     @Override
     public int getZOffset() {
         return 0;
-    }
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
     }
 
     /** В 1.7.10 делал extra-блоки (верхний слот) после установки. */

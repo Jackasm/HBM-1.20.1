@@ -74,9 +74,7 @@ public class GUIMachineRadarNTSlots extends AbstractContainerScreen<ContainerMac
             );
             // Закрываем контейнер и открываем главное GUI радара
             Objects.requireNonNull(Objects.requireNonNull(this.minecraft).player).closeContainer();
-            CompoundTag data = new CompoundTag();
-            data.putBoolean("gui0", true);
-            PacketDispatcher.sendToServer(new NBTControlPacket(data, radar.getBlockPos()));
+            Minecraft.getInstance().setScreen(new GUIMachineRadarNT(radar));
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);

@@ -3,22 +3,24 @@ package com.hbm.inventory.recipes;
 import com.hbm.config.GeneralConfig;
 
 import com.hbm.blocks.ModBlocks;
-import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.NTMMaterial;
+import com.hbm.items.ModArmorItems;
 import com.hbm.items.ModItemTags;
 import com.hbm.items.ModItems;
+import com.hbm.items.ModToolItems;
+import com.hbm.items.special.ItemHot;
+import com.hbm.items.special.ItemHotDusted;
 import com.hbm.inventory.recipes.common.AStack;
 import com.hbm.inventory.recipes.common.ComparableStack;
 import com.hbm.inventory.recipes.common.TagStack;
 import com.hbm.items.fluid.ItemFluidCanister;
-import com.hbm.items.fluid.ItemFluidID;
 import com.hbm.util.RefStrings;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,34 +39,43 @@ public class AnvilRecipes{
 
     public static List<AnvilSmithingRecipe> smithingRecipes = new ArrayList<>();
     public static List<AnvilConstructionRecipe> constructionRecipes = new ArrayList<>();
-    public static List<AnvilConstructionRecipe> fluidRecipes = new ArrayList<>();
 
     public static void register() {
         registerSmithing();
         registerConstruction();
-        initFluidRecipes();
     }
 
-    public static void initFluidRecipes() {
-        if (!fluidRecipes.isEmpty()) return;
-        for (FluidTypeHBM fluid : Fluids.getAllFluids()) {
-            ItemStack output = ItemFluidID.createForFluid(fluid);
-            if (output.isEmpty()) continue;
+    // Форма на три литые пластины и обработка еды реализованы в registerSmithing.
+    // ===== Ревизия #420: отключённые заготовки, не регистрируются =====
+    // Позиции 10 и 35 реализованы ниже через ModArmorItems.
+    // Дополнительные семейства: требуется сверка данных материалов, а не повторение уже активных SHELL/PIPE.
+    // addMoldRecipe(ModItems.MOLD_PLATES_CAST.get(), new TagStack(ItemTags.create(ResLocation("forge", "plate_casts")), 3));
+    // smithingRecipes.add(new AnvilSmithingCyanideRecipe()); // Блокер: специальная операция, не обычный статический рецепт.
+    // 10: Блокеры (предполагаемые ID): WINGS_MURK, WINGS_LIMP
+    // smithingRecipes.add(new AnvilSmithingRecipe(1916169, new ItemStack(ModItems.WINGS_MURK.get(), 1), new ComparableStack(ModItems.WINGS_LIMP.get()), new ComparableStack(ModItems.PARTICLE_TACHYON.get())));
 
-            // Вход 1: железная пластина
-            AStack ironPlate = new ComparableStack(new ItemStack(ModItems.PLATE_IRON.get()));
-            // Вход 2: любой краситель (тег forge:dyes)
-            TagKey<Item> dyeTag = ItemTags.create(ResLocation("forge", "dyes"));
-            AStack anyDye = new TagStack(dyeTag);
+    // 11: Рецепт перенесён.
 
-            // Выход: идентификатор жидкости
-            AnvilOutput anvilOutput = new AnvilOutput(output);
-            AnvilConstructionRecipe recipe = new AnvilConstructionRecipe(new AStack[]{ironPlate, anyDye}, anvilOutput);
-            recipe.setOverlay(OverlayType.NONE);
-            recipe.setTier(1);
-            fluidRecipes.add(recipe);
-        }
-    }
+    // 19: Блокеры (предполагаемые ID): MACHINE_ANNIHILATOR
+    // constructionRecipes.add(new AnvilConstructionRecipe( new AStack[] {new ComparableStack(Blocks.STONE_BRICKS, 16), new ComparableStack(ModItems.INGOT_FIREBRICK.get(), 16), new TagStack(ItemTags.create(ResLocation("forge", "ingots/iron")), 8), new TagStack(ItemTags.create(ResLocation("forge", "ingots/copper")), 8)}, new AnvilOutput(new ItemStack(ModBlocks.MACHINE_ANNIHILATOR.get()))).setTier(2));
+    // 19: Рецепт перенесён.
+
+    // 35: Блокеры (предполагаемые ID): WINGS_LIMP
+    // constructionRecipes.add(new AnvilConstructionRecipe( new AStack[] { new ComparableStack(Items.BONE, 16), new ComparableStack(Items.LEATHER, 4), new ComparableStack(Items.FEATHER, 24) }, new AnvilOutput(new ItemStack(ModItems.WINGS_LIMP.get()))).setTier(2));
+
+    // 36: Рецепт перенесён.
+
+    // 37: Рецепт перенесён.
+
+    // 43: Рецепт перенесён.
+
+    // 73: Кассеты сирены 1–10 перенесены. Варианты 11–20 ещё ожидают переноса.
+    // 73: Все 20 кассет сирены регистрируются в registerSirenTrackRecipes.
+
+    // 78: Рецепт перенесён.
+
+    // 105: Блокеры (предполагаемые ID): REACTOR_RESEARCH
+    // constructionRecipes.add(new AnvilConstructionRecipe( new ComparableStack(ModBlocks.REACTOR_RESEARCH.get()), new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.INGOT_STEEL.get(), 8)), new AnvilOutput(new ItemStack(ModItems.INGOT_TCALLOY.get(), 4)), new AnvilOutput(new ItemStack(ModItems.MOTOR_DESH.get(), 2)), new AnvilOutput(new ItemStack(ModItems.INGOT_BORON.get(), 5)), new AnvilOutput(new ItemStack(ModItems.PLATE_LEAD.get(), 8)), new AnvilOutput(new ItemStack(ModItems.CRT_DISPLAY.get(), 3)), new AnvilOutput(new ItemStack(ModItems.CIRCUIT_BASIC.get(), 1)), new AnvilOutput(new ItemStack(ModItems.CIRCUIT_BASIC.get(), 1), 0.5F), }).setTier(4));
 
     private static void addMoldRecipe(Item outputMold, AStack demo) {
         smithingRecipes.add(new AnvilSmithingRecipe(1, new ItemStack(outputMold),
@@ -72,6 +83,64 @@ public class AnvilRecipes{
     }
 
     public static void registerSmithing() {
+        smithingRecipes.add(new AnvilSmithingRenameRecipe());
+        smithingRecipes.add(new AnvilSmithingRecipe(1916169, new ItemStack(ModArmorItems.WINGS_MURK.get()),
+                new ComparableStack(ModArmorItems.WINGS_LIMP.get()),
+                new ComparableStack(ModItems.PARTICLE_TACHYON.get())));
+        smithingRecipes.add(new AnvilSmithingRecipe(4, new ItemStack(ModItems.FLASK_INFUSION_SHIELD.get()),
+                new ComparableStack(ModItems.GEM_ALEXANDRITE.get()),
+                new ComparableStack(ModItems.BOTTLE_NUKA.get())));
+        Item dustedSteel = ModItems.INGOT_STEEL_DUSTED.get();
+        for (int stage = 0; stage <= 9; stage++) {
+            ItemStack input = ItemHotDusted.createDusted(new ItemStack(dustedSteel), stage);
+            ItemStack output = stage == 9
+                    ? new ItemStack(ModItems.INGOT_CHAINSTEEL.get())
+                    : ItemHotDusted.createDusted(new ItemStack(dustedSteel), stage + 1);
+            smithingRecipes.add(new AnvilSmithingHotRecipe(3, output,
+                    new ComparableStack(input), new ComparableStack(input)));
+        }
+        smithingRecipes.add(new AnvilSmithingHotRecipe(3,
+                new ItemStack(ModItems.INGOT_METEORITE_FORGED.get(), 1),
+                new ComparableStack(ModItems.INGOT_METEORITE.get()),
+                new ComparableStack(ModItems.INGOT_METEORITE.get())));
+        smithingRecipes.add(new AnvilSmithingHotRecipe(3,
+                new ItemStack(ModItems.BLADE_METEORITE.get(), 1),
+                new ComparableStack(ModItems.INGOT_METEORITE_FORGED.get()),
+                new ComparableStack(ModItems.INGOT_METEORITE_FORGED.get())));
+        smithingRecipes.add(new AnvilSmithingHotRecipe(3,
+                new ItemStack(ModToolItems.METEORITE_SWORD_REFORGED.get(), 1),
+                new ComparableStack(ModToolItems.METEORITE_SWORD_SEARED.get()),
+                new ComparableStack(ModItems.INGOT_METEORITE_FORGED.get())));
+        smithingRecipes.add(new AnvilSmithingHotRecipe(3,
+                new ItemStack(ModToolItems.COBALT_DECORATED_SWORD.get(), 1),
+                new ComparableStack(ModToolItems.COBALT_SWORD.get()),
+                new ComparableStack(ModItems.INGOT_METEORITE.get())));
+        smithingRecipes.add(new AnvilSmithingHotRecipe(3,
+                new ItemStack(ModToolItems.COBALT_DECORATED_PICKAXE.get(), 1),
+                new ComparableStack(ModToolItems.COBALT_PICKAXE.get()),
+                new ComparableStack(ModItems.INGOT_METEORITE.get())));
+        smithingRecipes.add(new AnvilSmithingHotRecipe(3,
+                new ItemStack(ModToolItems.COBALT_DECORATED_AXE.get(), 1),
+                new ComparableStack(ModToolItems.COBALT_AXE.get()),
+                new ComparableStack(ModItems.INGOT_METEORITE.get())));
+        smithingRecipes.add(new AnvilSmithingHotRecipe(3,
+                new ItemStack(ModToolItems.COBALT_DECORATED_SHOVEL.get(), 1),
+                new ComparableStack(ModToolItems.COBALT_SHOVEL.get()),
+                new ComparableStack(ModItems.INGOT_METEORITE.get())));
+        smithingRecipes.add(new AnvilSmithingHotRecipe(3,
+                new ItemStack(ModToolItems.COBALT_DECORATED_HOE.get(), 1),
+                new ComparableStack(ModToolItems.COBALT_HOE.get()),
+                new ComparableStack(ModItems.INGOT_METEORITE.get())));
+
+        smithingRecipes.add(new AnvilSmithingRecipe(1, new ItemStack(ModItems.INGOT_GUNMETAL.get(), 1),
+                new TagStack(ItemTags.create(ResLocation("forge", "ingots/copper"))),
+                new TagStack(ItemTags.create(ResLocation("forge", "ingots/aluminum")))));
+
+
+
+        // Original HBM early-game gunmetal recipe.
+        smithingRecipes.add(new AnvilSmithingRecipe(1, new ItemStack(ModItems.INGOT_GUNMETAL.get()),
+                new TagStack(ModItemTags.INGOTS_COPPER), new ComparableStack(ModItems.INGOT_ALUMINIUM.get())));
 
         Block[] anvils = new Block[]{ModBlocks.ANVIL_IRON.get(), ModBlocks.ANVIL_LEAD.get()};
 
@@ -146,6 +215,9 @@ public class AnvilRecipes{
         addMoldRecipe(ModItems.MOLD_PIPE.get(),
                 new TagStack(ItemTags.create(ResLocation("forge", "pipes"))));
 
+        addMoldRecipe(ModItems.MOLD_PIPES.get(),
+                new TagStack(ItemTags.create(ResLocation("forge", "pipes")), 9));
+
         addMoldRecipe(ModItems.MOLD_INGOTS.get(),
                 new TagStack(ItemTags.create(ResLocation("forge", "ingots")), 9));
 
@@ -161,6 +233,18 @@ public class AnvilRecipes{
         addMoldRecipe(ModItems.MOLD_WIRE_DENSE.get(),
                 new TagStack(ItemTags.create(ResLocation("forge", "wire_denses"))));
 
+        smithingRecipes.add(new AnvilSmithingRecipe(1, new ItemStack(ModItems.MOLD_PLATES_CAST.get()),
+                new TagStack(ItemTags.create(ResLocation("forge", "plate_casts")), 3),
+                new ComparableStack(ModItems.MOLD_BASE.get()), false, true) {
+            @Override
+            public int matchesInt(ItemStack left, ItemStack right) {
+                return left.getCount() == this.left.getStackSize() ? super.matchesInt(left, right) : -1;
+            }
+        });
+
+        smithingRecipes.add(new AnvilSmithingCyanideRecipe(ModItems.PLAN_C.get(), "ntmCyanide"));
+        smithingRecipes.add(new AnvilSmithingCyanideRecipe(ModItems.PILL_RED.get(), "ntmRedPill"));
+
         addMoldRecipe(ModItems.MOLD_WIRES_DENSE.get(),
                 new TagStack(ItemTags.create(ResLocation("forge", "wire_denses")), 9));
 
@@ -169,11 +253,59 @@ public class AnvilRecipes{
     public static void registerConstruction() {
 
         registerConstructionRecipes();
-        registerGrenades();
+        registerThrowableTools();
         registerStampRecipes();
+        registerSirenTrackRecipes();
         registerConstructionRecycling();
         registerMolds();
         registerShellAndPipeRecipes();
+        registerRestoredConstructionRecipes();
+    }
+
+    private static void registerRestoredConstructionRecipes() {
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new ComparableStack(Blocks.STONE_BRICKS, 16),
+                new ComparableStack(ModItems.INGOT_FIREBRICK.get(), 16),
+                new TagStack(ModItemTags.INGOTS_IRON, 8),
+                new TagStack(ModItemTags.INGOTS_COPPER, 8)
+        }, new AnvilOutput(new ItemStack(ModBlocks.MACHINE_ANNIHILATOR.get()))).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new ComparableStack(ModItems.DEUTERIUM_FILTER.get(), 2),
+                new TagStack(ItemTags.create(ResLocation("forge", "shells/steel")), 5),
+                new TagStack(ItemTags.create(ResLocation("forge", "pipes/steel")), 12),
+                new ComparableStack(ModBlocks.CONCRETE_ASBESTOS.get(), 8),
+                new ComparableStack(ModBlocks.STEEL_SCAFFOLD_STEEL.get(), 16),
+                new ComparableStack(ItemFluidCanister.createForFluid(Fluids.SOURGAS.get()))
+        }, new AnvilOutput(new ItemStack(ModBlocks.MACHINE_DEUTERIUM_TOWER.get()))).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new ComparableStack(ModItems.SULFUR.get(), 12),
+                new TagStack(ItemTags.create(ResLocation("forge", "shells/steel")), 4),
+                new TagStack(ItemTags.create(ResLocation("forge", "plate_casts/copper")), 6),
+                new ComparableStack(ModItems.CIRCUIT_BASIC.get(), 2)
+        }, new AnvilOutput(new ItemStack(ModBlocks.MACHINE_DEUTERIUM_EXTRACTOR.get()))).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new ComparableStack(Items.BONE, 16),
+                new ComparableStack(Items.LEATHER, 4),
+                new ComparableStack(Items.FEATHER, 24)
+        }, new AnvilOutput(new ItemStack(ModArmorItems.WINGS_LIMP.get()))).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new ComparableStack(ModItems.MAN_CORE.get()),
+                new ComparableStack(ModItems.INGOT_BERYLLIUM.get(), 4),
+                new ComparableStack(ModItems.SCREWDRIVER.get())
+        }, new AnvilOutput(new ItemStack(ModItems.DEMON_CORE_OPEN.get()))).setTier(3));
+    }
+
+    private static void registerSirenTrackRecipes() {
+        for (var track : ModItems.SIREN_TRACKS) {
+            constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                    new TagStack(ModItemTags.PLATES_STEEL),
+                    new ComparableStack(ModItems.PLATE_POLYMER.get())
+            }, new AnvilOutput(new ItemStack(track.get()))).setTier(2));
+        }
     }
 
     private static void registerShellAndPipeRecipes() {
@@ -229,6 +361,20 @@ public class AnvilRecipes{
     }
 
     private static void registerStampRecipes() {
+
+        for (var stamp : List.of(ModItems.STAMP_9, ModItems.STAMP_50)) {
+            constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                    new ComparableStack(ModItems.STAMP_IRON_FLAT.get()),
+                    new TagStack(ItemTags.create(ResLocation("forge", "ingots/gunmetal")), 2)
+            }, new AnvilOutput(new ItemStack(stamp.get()))).setTier(2).setOverlay(OverlayType.TOOLS));
+        }
+        for (var stamp : List.of(ModItems.STAMP_DESH_9, ModItems.STAMP_DESH_50)) {
+            constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                    new ComparableStack(ModItems.STAMP_DESH_FLAT.get()),
+                    new ComparableStack(ModItems.INGOT_WEAPON_STEEL.get(), 4)
+            }, new AnvilOutput(new ItemStack(stamp.get()))).setTier(4).setOverlay(OverlayType.TOOLS));
+        }
+
         constructionRecipes.add(new AnvilConstructionRecipe(
                 AStack.of(ModItems.STAMP_STONE_FLAT.get()),
                 new AnvilOutput(new ItemStack(ModItems.STAMP_STONE_PLATE.get(), 1))
@@ -321,7 +467,191 @@ public class AnvilRecipes{
 
     }
 
+    private static void registerWireRecipe(String ingotTag, Item wire) {
+        registerWireRecipe(new TagStack(ItemTags.create(ResLocation("forge", "ingots/" + ingotTag))), wire);
+    }
+
+    private static void registerWireRecipe(AStack input, Item wire) {
+        constructionRecipes.add(new AnvilConstructionRecipe(input,
+                new AnvilOutput(new ItemStack(wire, 8))).setTier(4));
+    }
+
     public static void registerConstructionRecipes() {
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new TagStack(ItemTags.create(ResLocation("forge", "stone")), 16),
+                new TagStack(ModItemTags.PLATES_STEEL, 4),
+                new TagStack(ItemTags.create(ResLocation("forge", "pipes/copper"))),
+                new ComparableStack(ModItems.MOTOR.get())
+        }, new AnvilOutput(new ItemStack(ModBlocks.MACHINE_ROCKMILL.get()))).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new TagStack(ModItemTags.ANY_CONCRETE, 2),
+                new ComparableStack(ModBlocks.STEEL_SCAFFOLD_STEEL.get(), 8),
+                new ComparableStack(ModItems.PLATE_POLYMER.get(), 8),
+                new ComparableStack(ModItems.COIL_COPPER.get(), 4)
+        }, new AnvilOutput(new ItemStack(ModBlocks.RED_PYLON_LARGE.get()))).setTier(2));
+
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new TagStack(ModItemTags.ANY_PLASTIC_INGOT, 4),
+                new TagStack(ModItemTags.INGOTS_COPPER, 8),
+                new TagStack(ModItemTags.PLATES_STEEL, 8),
+                new ComparableStack(ModItems.COIL_TUNGSTEN.get(), 8),
+                new ComparableStack(ModItems.CIRCUIT_BASIC.get())
+        }, new AnvilOutput(new ItemStack(ModBlocks.HEATER_ELECTRIC.get()))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new TagStack(ModItemTags.PLATES_STEEL, 4),
+                new ComparableStack(Blocks.BRICKS, 16),
+                new ComparableStack(ModBlocks.STEEL_GRATE.get(), 2)
+        }, new AnvilOutput(new ItemStack(ModBlocks.CHIMNEY_BRICK.get()))).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new TagStack(ModItemTags.PLATES_STEEL, 16),
+                new TagStack(ModItemTags.ANY_CONCRETE, 64),
+                new ComparableStack(ModBlocks.STEEL_GRATE.get(), 4),
+                new ComparableStack(ModItems.FILTER_COAL.get(), 4)
+        }, new AnvilOutput(new ItemStack(ModBlocks.CHIMNEY_INDUSTRIAL.get()))).setTier(3));
+
+        registerWireRecipe("gold", ModItems.WIRE_FINE_GOLD.get());
+        registerWireRecipe("copper", ModItems.WIRE_FINE_COPPER.get());
+        registerWireRecipe("aluminum", ModItems.WIRE_FINE_ALUMINIUM.get());
+        registerWireRecipe("lead", ModItems.WIRE_FINE_LEAD.get());
+        registerWireRecipe("tungsten", ModItems.WIRE_FINE_TUNGSTEN.get());
+        registerWireRecipe("steel", ModItems.WIRE_FINE_STEEL.get());
+        registerWireRecipe("red_copper", ModItems.WIRE_FINE_RED_COPPER.get());
+        registerWireRecipe("magnetized_tungsten", ModItems.WIRE_FINE_MAGNETIZED_TUNGSTEN.get());
+        registerWireRecipe("schrabidium", ModItems.WIRE_FINE_SCHRABIDIUM.get());
+        registerWireRecipe("zirconium", ModItems.WIRE_FINE_ZIRCONIUM.get());
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new TagStack(ModItemTags.INGOTS_DINEUTRONIUM, 4),
+                new ComparableStack(ModBlocks.DEPTH_BRICK.get())
+        }, new AnvilOutput(new ItemStack(ModBlocks.DEPTH_DNT.get()))).setTier(1916169));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new ComparableStack(ModItems.MISSILE_DOOMSDAY_RUSTED.get()),
+                new TagStack(ModItemTags.ANY_HARDPLASTIC_INGOT, 8),
+                new ComparableStack(ModItems.PLATE_WELDED_ALUMINIUM.get(), 2),
+                new TagStack(ItemTags.create(ResLocation("forge", "billets/plutonium239")), 3)
+        }, new AnvilOutput(new ItemStack(ModItems.MISSILE_DOOMSDAY.get()))).setTier(5));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new TagStack(ItemTags.create(ResLocation("forge", "ingots/gold"))),
+                new AnvilOutput(new ItemStack(ModItems.PLATE_GOLD.get()))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new TagStack(ItemTags.create(ResLocation("forge", "ingots/gunmetal"))),
+                new AnvilOutput(new ItemStack(ModItems.PLATE_GUNMETAL.get()))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new TagStack(ItemTags.create(ResLocation("forge", "ingots/dura_steel"))),
+                new AnvilOutput(new ItemStack(ModItems.PLATE_DURA_STEEL.get()))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new TagStack(ItemTags.create(ResLocation("forge", "ingots/schrabidium"))),
+                new AnvilOutput(new ItemStack(ModItems.PLATE_SCHRABIDIUM.get()))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModItems.INGOT_COMBINE_STEEL.get()),
+                new AnvilOutput(new ItemStack(ModItems.PLATE_COMBINE_STEEL.get()))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] { new ComparableStack(ModBlocks.BRICK_CONCRETE.get(), 64),
+                new ComparableStack(Blocks.IRON_BARS, 128),
+                new ComparableStack(ModBlocks.MACHINE_CONDENSER.get(), 4) },
+                new AnvilOutput(new ItemStack(ModBlocks.MACHINE_TOWER_SMALL.get()))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] { new ComparableStack(ModBlocks.CONCRETE_SMOOTH.get(), 128),
+                new ComparableStack(ModBlocks.STEEL_SCAFFOLD_STEEL.get(), 32),
+                new ComparableStack(ModBlocks.MACHINE_CONDENSER.get(), 16),
+                new TagStack(ItemTags.create(ResLocation("forge", "pipes/steel")), 8) },
+                new AnvilOutput(new ItemStack(ModBlocks.MACHINE_TOWER_LARGE.get()))).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] { new ComparableStack(ModItems.TANK_STEEL.get(), 1),
+                new TagStack(ItemTags.create(ResLocation("forge", "plates/lead")), 2),
+                new ComparableStack(ModItems.NUCLEAR_WASTE.get(), 10) },
+                new AnvilOutput(new ItemStack(ModBlocks.YELLOW_BARREL.get()))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] { new ComparableStack(ModItems.TANK_STEEL.get(), 1),
+                new TagStack(ItemTags.create(ResLocation("forge", "plates/lead")), 2),
+                new ComparableStack(ModItems.NUCLEAR_WASTE_VITRIFIED.get(), 10) },
+                new AnvilOutput(new ItemStack(ModBlocks.VITRIFIED_BARREL.get()))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] {new ComparableStack(ModItems.NUGGET_BISMUTH.get(), 2),
+                new TagStack(ItemTags.create(ResLocation("forge", "billets/uranium238")), 2),
+                new TagStack(ModItemTags.DUSTS_NIOBIUM)},
+                new AnvilOutput(new ItemStack(ModItems.PLATE_BISMUTH.get(), 1))).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] {
+                        new TagStack(ItemTags.create(ResLocation("forge", "plates/iron")), 6),
+                        new TagStack(ItemTags.create(ResLocation("forge", "ingots/niobium")), 1),
+                        new ComparableStack(ModItems.PLATE_ARMOR_TITANIUM.get(), 1)},
+                new AnvilOutput(new ItemStack(ModItems.PLATE_ARMOR_AJR.get(), 2))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] {
+                        new TagStack(ItemTags.create(ResLocation("forge", "plates/dura_steel")), 4),
+                        new ComparableStack(ModItems.PLATE_ARMOR_TITANIUM.get(), 1),
+                        new TagStack(ItemTags.create(ResLocation("forge", "wires/tungsten")), 8)},
+                new AnvilOutput(new ItemStack(ModItems.PLATE_ARMOR_HEV.get()))).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] {
+                        new TagStack(ModItemTags.PLATES_WEAPON_STEEL, 4),
+                        new TagStack(ModItemTags.INGOTS_STARMETAL),
+                        new TagStack(ItemTags.create(ResLocation("forge", "wires/magnetized_tungsten")), 8)},
+                new AnvilOutput(new ItemStack(ModItems.PLATE_ARMOR_LUNAR.get()))).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] {
+                        new ComparableStack(ModItems.INGOT_METEORITE_FORGED.get(), 4),
+                        new TagStack(ItemTags.create(ResLocation("forge", "ingots/desh")), 1),
+                        new ComparableStack(ModItems.BILLET_YHARONITE.get(), 1)},
+                new AnvilOutput(new ItemStack(ModItems.PLATE_ARMOR_FAU.get()))).setTier(6));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] {
+                        new ComparableStack(ModItems.PLATE_DINEUTRONIUM.get(), 4),
+                        new ComparableStack(ModItems.PARTICLE_SPARKTICLE.get(), 1),
+                        new ComparableStack(ModItems.PLATE_ARMOR_FAU.get(), 6)},
+                new AnvilOutput(new ItemStack(ModItems.PLATE_ARMOR_DNT.get()))).setTier(7));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                new TagStack(ItemTags.create(ResLocation("forge", "ingots/desh")), 4),
+                new TagStack(ModItemTags.ANY_PLASTIC_DUST, 2),
+                new TagStack(ItemTags.create(ResLocation("forge", "ingots/dura_steel")), 1)
+        }, new AnvilOutput(new ItemStack(ModItems.PLATE_DESH.get(), 4))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new TagStack(ItemTags.create(ResLocation("forge", "dusts/emerald"))), new AnvilOutput(new ItemStack(Items.EMERALD))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new TagStack(ItemTags.create(ResLocation("forge", "plates/iron")), 1), new AnvilOutput(new ItemStack(ModBlocks.PLATEMETAL_BASE.get(), 4))).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModItems.COIL_COPPER.get(), 2), new AnvilOutput(new ItemStack(ModItems.COIL_COPPER_TORUS.get()))).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModItems.COIL_GOLD.get(), 2), new AnvilOutput(new ItemStack(ModItems.COIL_GOLD_TORUS.get()))).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new TagStack(ItemTags.create(ResLocation("forge", "dusts/coal"))), new AnvilOutput(new ItemStack(Items.COAL))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new TagStack(ModItemTags.DUSTS_NETHER_QUARTZ), new AnvilOutput(new ItemStack(Items.QUARTZ))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new TagStack(ItemTags.create(ResLocation("forge", "dusts/lapis"))), new AnvilOutput(new ItemStack(Items.LAPIS_LAZULI, 1))).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new TagStack(ItemTags.create(ResLocation("forge", "dusts/diamond"))), new AnvilOutput(new ItemStack(Items.DIAMOND))).setTier(3));
+
+
+        for (var cable : java.util.List.of(ModBlocks.RED_CABLE_BOX, ModBlocks.RED_CABLE_BOX_1, ModBlocks.RED_CABLE_BOX_2, ModBlocks.RED_CABLE_BOX_3, ModBlocks.RED_CABLE_BOX_4)) {
+            constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] {
+                    new TagStack(ItemTags.create(ResLocation("forge", "ingots/red_copper")), 1),
+                    new ComparableStack(ModItems.PLATE_POLYMER.get(), 1)
+            }, new AnvilOutput(new ItemStack(cable.get(), 16))).setTier(2).setOverlay(OverlayType.CONSTRUCTION));
+            constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(cable.get(), 16), new AnvilOutput[] {
+                    new AnvilOutput(new ItemStack(ModItems.INGOT_RED_COPPER.get())),
+                    new AnvilOutput(new ItemStack(ModItems.PLATE_POLYMER.get()))
+            }).setTier(2));
+        }
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] {
+                new TagStack(ModItemTags.ANY_CONCRETE, 8),
+                new ComparableStack(ModItems.INGOT_STEEL.get(), 8),
+                new ComparableStack(ModItems.PLATE_POLYMER.get(), 12),
+                new ComparableStack(ModItems.COIL_COPPER.get(), 8)
+        }, new AnvilOutput(new ItemStack(ModBlocks.SUBSTATION.get(), 2))).setTier(2));
+
 
         constructionRecipes.add(new AnvilConstructionRecipe(
                 new AStack[] {
@@ -344,8 +674,8 @@ public class AnvilRecipes{
         constructionRecipes.add(new AnvilConstructionRecipe(
                 new AStack[] {
                         new ComparableStack(Blocks.STONE_BRICKS, 4),
-                        new ComparableStack(ModItems.INGOT_FIREBRICK.get(), 4),
-                        new ComparableStack(ModItems.PLATE_COPPER.get(), 4)
+                        new ComparableStack(ModItems.INGOT_FIREBRICK.get(), 32),
+                        new ComparableStack(ModItems.PLATE_COPPER.get(), 8)
                 },
                 new AnvilOutput(new ItemStack(ModBlocks.MACHINE_BLAST_FURNACE.get()))
         ).setTier(1));
@@ -408,6 +738,16 @@ public class AnvilRecipes{
 
         constructionRecipes.add(new AnvilConstructionRecipe(
                 new AStack[] {
+                        new ComparableStack(ModItems.INGOT_RUBBER.get(), 4),
+                        new ComparableStack(Items.COPPER_INGOT, 16),
+                        new ComparableStack(ModItems.PLATE_STEEL.get(), 16),
+                        new ComparableStack(ModItems.PIPE_STEEL.get(), 3)
+                },
+                new AnvilOutput(new ItemStack(ModBlocks.HEATER_HEATEX.get()))
+        ).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new AStack[] {
                         new ComparableStack(Blocks.COBBLESTONE, 8),
                         new TagStack(ItemTags.PLANKS, 16),
                         new ComparableStack(ModItems.PLATE_COPPER.get(), 8),
@@ -461,12 +801,21 @@ public class AnvilRecipes{
 
         constructionRecipes.add(new AnvilConstructionRecipe(
                 new AStack[] {
-                        new ComparableStack(ModItems.INGOT_STEEL.get(), 4),
-                        new ComparableStack(ModItems.PLATE_COPPER.get(), 16),
+                        new TagStack(ModItemTags.INGOTS_STEEL, 4),
+                        new TagStack(ModItemTags.PLATES_COPPER, 16),
                         new ComparableStack(ModItems.PLATE_POLYMER.get(), 8)
                 },
                 new AnvilOutput(new ItemStack(ModBlocks.MACHINE_HEAT_BOILER.get()))
         ).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new AStack[] {
+                        new ComparableStack(ModItems.PLATE_CAST_STEEL.get(), 8),
+                        new ComparableStack(Items.COPPER_INGOT, 8),
+                        new TagStack(ModItemTags.ANY_PLASTIC_INGOT, 4)
+                },
+                new AnvilOutput(new ItemStack(ModBlocks.MACHINE_INDUSTRIAL_BOILER.get()))
+        ).setTier(3));
 
         constructionRecipes.add(new AnvilConstructionRecipe(
                 new AStack[] {
@@ -481,11 +830,21 @@ public class AnvilRecipes{
 
         constructionRecipes.add(new AnvilConstructionRecipe(
                 new AStack[] {
+                        new ComparableStack(ModItems.PLATE_STEEL.get(), 8),
+                        new ComparableStack(Items.IRON_INGOT, 12),
+                        new ComparableStack(Items.COPPER_INGOT, 2),
+                        new ComparableStack(ModItems.CIRCUIT_VACUUM_TUBE.get())
+                },
+                new AnvilOutput(new ItemStack(ModBlocks.MACHINE_THRESHER.get()))
+        ).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new AStack[] {
                         new TagStack(ItemTags.PLANKS, 16),
                         new ComparableStack(ModItems.PLATE_STEEL.get(), 6),
                         new ComparableStack(Items.COPPER_INGOT, 8),
                         new ComparableStack(ModItems.COIL_COPPER.get(), 4),
-                        new ComparableStack(ModItems.GEAR_LARGE.get(), 1)
+                        new ComparableStack(ModItems.GEAR_LARGE_IRON.get(), 1)
                 },
                 new AnvilOutput(new ItemStack(ModBlocks.MACHINE_STIRLING.get()))
         ).setTier(2));
@@ -496,7 +855,7 @@ public class AnvilRecipes{
                         new ComparableStack(ModItems.INGOT_BERYLLIUM.get(), 6),
                         new ComparableStack(Items.COPPER_INGOT, 8),
                         new ComparableStack(ModItems.COIL_GOLD.get(), 16),
-                        new ComparableStack(ModItems.GEAR_LARGE.get(), 1)
+                        new ComparableStack(ModItems.GEAR_LARGE_STEEL.get(), 1)
                 },
                 new AnvilOutput(new ItemStack(ModBlocks.MACHINE_STIRLING_STEEL.get()))
         ).setTier(2));
@@ -507,7 +866,7 @@ public class AnvilRecipes{
                         new ComparableStack(ModItems.PLATE_STEEL.get(), 12),
                         new ComparableStack(ModItems.SHELL_STEEL.get(), 2),
                         new ComparableStack(ModItems.COIL_COPPER.get(), 4),
-                        new ComparableStack(ModItems.GEAR_LARGE.get(), 1)
+                        new ComparableStack(ModItems.GEAR_LARGE_IRON.get(), 1)
                 },
                 new AnvilOutput(new ItemStack(ModBlocks.MACHINE_STEAM_ENGINE.get()))
         ).setTier(2));
@@ -530,6 +889,18 @@ public class AnvilRecipes{
                         new TagStack(ModItemTags.ANY_ELECTRODE, 2)
                 },
                 new AnvilOutput(new ItemStack(ModBlocks.MACHINE_ARC_WELDER.get()))
+        ).setTier(2));
+
+        boolean exp = GeneralConfig.ENABLE_EXPENSIVE_MODE;
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new AStack[] {
+                        new ComparableStack(ModItems.INGOT_STEEL.get(), 8),
+                        new ComparableStack(ModItems.PLATE_COPPER.get(), 4),
+                        new ComparableStack(ModItems.MOTOR.get(), 2),
+                        exp ? new ComparableStack(ModItems.CIRCUIT_ANALOG.get(), 2) : new ComparableStack(ModItems.CIRCUIT_VACUUM_TUBE.get(), 4)
+                },
+                new AnvilOutput(new ItemStack(ModBlocks.MACHINE_ASSEMBLY_MACHINE.get()))
         ).setTier(2));
 
         constructionRecipes.add(new AnvilConstructionRecipe(
@@ -574,19 +945,19 @@ public class AnvilRecipes{
 
 
         constructionRecipes.add(new AnvilConstructionRecipe(
-                AStack.of(ModItems.PLATE_IRON.get(), 1),
+                new TagStack(ModItemTags.PLATES_IRON, 1),
                 new AnvilOutput(new ItemStack(ModBlocks.FLUID_DUCT_BOX_SILVER.get(), 1))
         ).setTier(2).setOverlay(OverlayType.CONSTRUCTION));
         constructionRecipes.add(new AnvilConstructionRecipe(
-                AStack.of(ModItems.PLATE_IRON.get(), 1),
+                new TagStack(ModItemTags.PLATES_COPPER, 1),
                 new AnvilOutput(new ItemStack(ModBlocks.FLUID_DUCT_BOX_COPPER.get(), 1 ))
         ).setTier(2).setOverlay(OverlayType.CONSTRUCTION));
         constructionRecipes.add(new AnvilConstructionRecipe(
-                AStack.of(ModItems.PLATE_IRON.get(), 1),
+                new TagStack(ItemTags.create(ResLocation("forge", "plates/aluminium")), 1),
                 new AnvilOutput(new ItemStack(ModBlocks.FLUID_DUCT_BOX_WHITE.get(), 1 ))
         ).setTier(2).setOverlay(OverlayType.CONSTRUCTION));
         constructionRecipes.add(new AnvilConstructionRecipe(new AStack[] {
-                AStack.of(ModItems.PLATE_IRON.get(), 1),
+                new TagStack(ModItemTags.PLATES_IRON, 1),
                 new ComparableStack(ModItems.PLATE_POLYMER.get())},
                 new AnvilOutput(new ItemStack(ModBlocks.FLUID_DUCT_EXHAUST.get(), 8)))
                 .setTier(2).setOverlay(OverlayType.CONSTRUCTION));
@@ -594,161 +965,7 @@ public class AnvilRecipes{
     }
 
 
-    public static void registerGrenades() {
-        // Grenade Generic (4 шт) - из материалов
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new TagStack(ModItemTags.INGOTS_IRON, 2),
-                        new TagStack(ModItemTags.WIRE_FINE, 1),
-                        new ComparableStack(ModItems.PLATE_STEEL.get(), 1),
-                        new ComparableStack(Blocks.TNT, 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_GENERIC.get(), 4))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Strong (2 шт) - улучшенная из обычной
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_GENERIC.get(), 1),
-                        new ComparableStack(Items.GUNPOWDER, 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_STRONG.get(), 2))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Frag (2 шт) - осколочная
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_GENERIC.get(), 1),
-                        new TagStack(ItemTags.PLANKS, 8),
-                        new ComparableStack(Blocks.GRAVEL, 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_FRAG.get(), 2))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Fire (2 шт) - зажигательная
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_GENERIC.get(), 8),
-                        new ComparableStack(ItemFluidCanister.createForFluid(Fluids.NAPALM.get()), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_FIRE.get(), 8))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Gascan (8 шт) - из канистр с топливом
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ItemFluidCanister.createForFluid(Fluids.NAPALM.get()), 1),
-                        new ComparableStack(Items.FLINT, 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_GASCAN.get(), 8))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Aschrab (1 шт) - анти-шрабидиевая
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new TagStack(ModItemTags.GLASS, 2),
-                        new TagStack(ModItemTags.WIRE_FINE, 1),
-                        new ComparableStack(ModItems.PLATE_STEEL.get(), 2),
-                        new ComparableStack(ModItems.CELL_ANTI_SCHRABIDIUM.get(), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_ASCHRAB.get(), 1))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade MK2 (2 шт) - улучшенная из сильной
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_STRONG.get(), 1),
-                        new ComparableStack(Items.GUNPOWDER, 6)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_MK2.get(), 2))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-
-
-        // Grenade MIRV (1 шт) - кассетная
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_SMART.get(), 8),
-                        new ComparableStack(ModItems.GRENADE_GENERIC.get(), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_MIRV.get(), 1))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Burst (1 шт) - взрывная кассетная
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_BREACH.get(), 8),
-                        new ComparableStack(ModItems.GRENADE_GENERIC.get(), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_BURST.get(), 1))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-                // Grenade Poison (2 шт) - ядовитая
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_GENERIC.get(), 1),
-                        new ComparableStack(ModItems.POWDER_POISON.get(), 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_POISON.get(), 2))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Gas (2 шт) - газовая
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_GENERIC.get(), 1),
-                        new ComparableStack(ModItems.PELLET_GAS.get(), 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_GAS.get(), 2))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Lemon (1 шт) - лимонная
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.LEMON.get(), 1),
-                        new ComparableStack(ModItems.GRENADE_STRONG.get(), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_LEMON.get(), 1))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Smart (4 шт) - умная
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_STRONG.get(), 4),
-                        new ComparableStack(ModItems.CIRCUIT_CHIP.get(), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_SMART.get(), 4))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Breach (1 шт) - пробивная
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.GRENADE_SMART.get(), 2),
-                        new ComparableStack(ModItems.PLATE_SATURNITE.get(), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_BREACH.get(), 1))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Cloud (1 шт) - облачная
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.SULFUR.get(), 4),
-                        new ComparableStack(ModItems.POWDER_POISON.get(), 4),
-                        new ComparableStack(ModItems.POWDER_COPPER.get(), 4),
-                        new ComparableStack(ItemFluidCanister.createForFluid(Fluids.PEROXIDE.get()).getItem(), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_CLOUD.get(), 1))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Pink Cloud (1 шт) - розовое облако
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ModItems.POWDER_SPARK_MIX.get(), 2),
-                        new ComparableStack(ModItems.POWDER_MAGIC.get(), 4),
-                        new ComparableStack(ModItems.GRENADE_CLOUD.get(), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_PINK_CLOUD.get(), 1))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
+    private static void registerThrowableTools() {
         // Nuclear Waste Pearl (1 шт) - жемчужина радиоактивных отходов
         constructionRecipes.add(new AnvilConstructionRecipe(
                 new AStack[] {
@@ -756,16 +973,6 @@ public class AnvilRecipes{
                         new ComparableStack(ModBlocks.BLOCK_FALLOUT.get().asItem(), 1)
                 },
                 new AnvilOutput(new ItemStack(ModItems.NUCLEAR_WASTE_PEARL.get(), 1))
-        ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
-
-        // Grenade Kyiv (1 шт) - коктейль Молотова
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[] {
-                        new ComparableStack(ItemFluidCanister.createForFluid(Fluids.NAPALM.get()).getItem(), 1),
-                        new ComparableStack(ModItems.BOTTLE2_EMPTY.get(), 1),
-                        new ComparableStack(ModItems.RAG.get(), 1)
-                },
-                new AnvilOutput(new ItemStack(ModItems.GRENADE_KYIV.get(), 1))
         ).setTier(1).setOverlay(OverlayType.CONSTRUCTION));
 
         constructionRecipes.add(new AnvilConstructionRecipe(
@@ -781,6 +988,266 @@ public class AnvilRecipes{
 
 
     public static void registerConstructionRecycling() {
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModItems.TURRET_SENTRY_DAMAGED.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModItems.PLATE_STEEL.get(), 2)),
+                        new AnvilOutput(new ItemStack(ModItems.GUN_MECHANISM_GUNMETAL.get()))
+                }).setTier(1).setOverlay(OverlayType.RECYCLING));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModItems.TURRET_HOWARD_DAMAGED.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModItems.INGOT_STEEL.get(), 8)),
+                        new AnvilOutput(new ItemStack(ModItems.PIPE_STEEL.get(), 4)),
+                        new AnvilOutput(new ItemStack(ModItems.MOTOR.get()))
+                }).setTier(2).setOverlay(OverlayType.RECYCLING));
+
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_MODERATOR.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_BLANK.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModBlocks.BLOCK_GRAPHITE.get(), 4))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_ABSORBER.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_BLANK.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.INGOT_BORON.get(), 8))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_REFLECTOR.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_BLANK.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.NEUTRON_REFLECTOR.get(), 8))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_CONTROL.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_ABSORBER.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.INGOT_GRAPHITE.get(), 2)),
+                        new AnvilOutput(new ItemStack(ModItems.MOTOR.get(), 2))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_CONTROL_MOD.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_CONTROL.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModBlocks.BLOCK_GRAPHITE.get(), 4)),
+                        new AnvilOutput(new ItemStack(ModItems.NUGGET_BISMUTH.get(), 4))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_CONTROL_AUTO.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_CONTROL.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.CIRCUIT_ADVANCED.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.CRT_DISPLAY.get(), 1))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_ROD_REASIM.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_BLANK.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.INGOT_ZIRCONIUM.get(), 4)),
+                        new AnvilOutput(new ItemStack(ModItems.SHELL_STEEL.get(), 2))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_ROD_REASIM_MOD.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_ROD_REASIM.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModBlocks.BLOCK_GRAPHITE.get(), 4)),
+                        new AnvilOutput(new ItemStack(ModItems.INGOT_TCALLOY.get(), 4))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_OUTGASSER.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_BLANK.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModBlocks.STEEL_GRATE.get(), 6)),
+                        new AnvilOutput(new ItemStack(ModItems.TANK_STEEL.get(), 1)),
+                        new AnvilOutput(new ItemStack(Blocks.HOPPER, 1))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_STORAGE.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_BLANK.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModBlocks.CRATE_STEEL.get(), 2))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_ROD.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_BLANK.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.SHELL_STEEL.get(), 2))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_ROD_MOD.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_ROD.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModBlocks.BLOCK_GRAPHITE.get(), 4)),
+                        new AnvilOutput(new ItemStack(ModItems.NUGGET_BISMUTH.get(), 4))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_BOILER.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_BLANK.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.PIPE_COPPER.get(), 6)),
+                        new AnvilOutput(new ItemStack(ModItems.SHELL_COPPER.get(), 2))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.RBMK_COOLER.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModBlocks.RBMK_BLANK.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModBlocks.STEEL_GRATE.get(), 4)),
+                        new AnvilOutput(new ItemStack(ModItems.PLATE_POLYMER.get(), 4))
+                }).setTier(4));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.MACHINE_BAT9000.get()),
+                new AnvilOutput[]{
+                        new AnvilOutput(new ItemStack(ModItems.PLATE_WELDED_TECHNETIUM.get(), 4)),
+                        new AnvilOutput(new ItemStack(ModItems.PLATE_STEEL.get(), 16))
+                }).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModItems.RARE_EARTH_CHUNK.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModItems.FRAGMENT_BORON.get())),
+                        new AnvilOutput(new ItemStack(ModItems.FRAGMENT_BORON.get()), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.FRAGMENT_LANTHANIUM.get()), 0.1F),
+                        new AnvilOutput(new ItemStack(ModItems.FRAGMENT_COBALT.get())),
+                        new AnvilOutput(new ItemStack(ModItems.FRAGMENT_COBALT.get()), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.FRAGMENT_CERIUM.get()), 0.1F),
+                        new AnvilOutput(new ItemStack(ModItems.FRAGMENT_NEODYMIUM.get()), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.FRAGMENT_NIOBIUM.get()), 0.5F)
+                }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.HEATER_FIREBOX.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModItems.PLATE_STEEL.get(), 8)),
+                        new AnvilOutput(new ItemStack(Items.COPPER_INGOT, 6))
+                }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.RADIOREC.get()),
+                new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.PLATE_STEEL.get(), 4)),
+                new AnvilOutput(new ItemStack(ModItems.WIRE_FINE_COPPER.get(), 1)),
+                new AnvilOutput(new ItemStack(ModItems.CIRCUIT_VACUUM_TUBE.get(), 1), 0.5F),
+                new AnvilOutput(new ItemStack(ModItems.INGOT_POLYMER.get(), 1), 0.25F) }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.TAPE_RECORDER.get()),
+                new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.INGOT_STEEL.get(), 1)),
+                new AnvilOutput(new ItemStack(ModItems.INGOT_TUNGSTEN.get(), 1), 0.25F) }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.POLE_TOP.get()),
+                new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.INGOT_TUNGSTEN.get(), 3)),
+                new AnvilOutput(new ItemStack(ModItems.INGOT_RED_COPPER.get(), 1)),
+                new AnvilOutput(new ItemStack(ModItems.INGOT_BERYLLIUM.get(), 2)),
+                new AnvilOutput(new ItemStack(ModItems.INGOT_BERYLLIUM.get(), 1), 0.5F) }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.POLE_SATELLITE_RECEIVER.get()),
+                new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.INGOT_STEEL.get(), 3)),
+                new AnvilOutput(new ItemStack(ModItems.INGOT_STEEL.get(), 2), 0.5F),
+                new AnvilOutput(new ItemStack(ModItems.CIRCUIT_VACUUM_TUBE.get(), 1), 0.5F),
+                new AnvilOutput(new ItemStack(ModItems.WIRE_FINE_RED_COPPER.get(), 1)) }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.YELLOW_BARREL.get()),
+                new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.TANK_STEEL.get(), 1)),
+                new AnvilOutput(new ItemStack(ModItems.PLATE_LEAD.get(), 2)),
+                new AnvilOutput(new ItemStack(ModItems.NUCLEAR_WASTE.get(), 10)) }).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.VITRIFIED_BARREL.get()),
+                new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.TANK_STEEL.get(), 1)),
+                new AnvilOutput(new ItemStack(ModItems.PLATE_LEAD.get(), 2)),
+                new AnvilOutput(new ItemStack(ModItems.NUCLEAR_WASTE_VITRIFIED.get(), 10)) }).setTier(3));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.FUSION_HEATER.get()),
+                new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.PIPE_STEEL.get(), 4)),
+                new AnvilOutput(new ItemStack(ModItems.PIPE_COPPER.get(), 2)),
+                new AnvilOutput(new ItemStack(ModItems.CIRCUIT_ANALOG.get(), 1), 0.5F) }).setTier(1));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.FUSION_HATCH.get()),
+                new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.PIPE_STEEL.get(), 4)),
+                new AnvilOutput(new ItemStack(ModItems.PIPE_COPPER.get(), 4)),
+                new AnvilOutput(new ItemStack(ModItems.CIRCUIT_ANALOG.get(), 1), 0.75F) }).setTier(1));
+
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.DECO_COMPUTER.get()),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModItems.CRT_DISPLAY.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.SCRAP.get(), 3)),
+                        new AnvilOutput(new ItemStack(ModItems.WIRE_FINE_COPPER.get(), 4)),
+                        new AnvilOutput(new ItemStack(ModItems.CIRCUIT_PCB.get(), 2)),
+                        new AnvilOutput(new ItemStack(ModItems.CIRCUIT_VACUUM_TUBE.get(), 1), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.CIRCUIT_CAPACITOR.get(), 1), 0.75F),
+                        new AnvilOutput(new ItemStack(ModItems.CIRCUIT_CAPACITOR.get(), 1), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.CIRCUIT_ANALOG.get(), 1), 0.1F)
+                }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.DECO_CRT.get(), 1),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModItems.CRT_DISPLAY.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.SCRAP.get(), 2)),
+                        new AnvilOutput(new ItemStack(ModItems.WIRE_FINE_COPPER.get(), 2)),
+                        new AnvilOutput(new ItemStack(ModItems.WIRE_FINE_GOLD.get(), 2), 0.25F),
+                        new AnvilOutput(new ItemStack(ModItems.CIRCUIT_VACUUM_TUBE.get(), 1), 0.25F)
+                }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.DECO_TOASTER_IRON.get(), 1),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModItems.PLATE_IRON.get(), 3)),
+                        new AnvilOutput(new ItemStack(ModItems.SCRAP.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.COIL_TUNGSTEN.get(), 1)),
+                        new AnvilOutput(new ItemStack(Items.BREAD, 1), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.FUSION_CORE.get(), 1), 0.01F)
+                }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.DECO_TOASTER_STEEL.get(), 1),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModItems.PLATE_STEEL.get(), 3)),
+                        new AnvilOutput(new ItemStack(ModItems.SCRAP.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.COIL_TUNGSTEN.get(), 2)),
+                        new AnvilOutput(new ItemStack(Items.BREAD, 1), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.BATTERY_SC_RADIUM.get(), 1), 0.1F),
+                        new AnvilOutput(new ItemStack(ModItems.FUSION_CORE.get(), 1), 0.05F)
+                }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(
+                new ComparableStack(ModBlocks.DECO_TOASTER_WOOD.get(), 1),
+                new AnvilOutput[] {
+                        new AnvilOutput(new ItemStack(ModItems.POWDER_SAWDUST.get(), 4)),
+                        new AnvilOutput(new ItemStack(ModItems.SCRAP.get(), 1)),
+                        new AnvilOutput(new ItemStack(ModItems.COIL_TUNGSTEN.get(), 4)),
+                        new AnvilOutput(new ItemStack(Items.BREAD, 1), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.FUSION_CORE.get(), 1), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.FUSION_CORE.get(), 1), 0.5F),
+                        new AnvilOutput(new ItemStack(ModItems.GEM_ALEXANDRITE.get(), 1), 0.25F),
+                        new AnvilOutput(new ItemStack(ModItems.FLAME_PONY.get(), 1), 0.01F)
+                }).setTier(2));
+
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.DECO_ASBESTOS.get(), 4), new AnvilOutput[] {new AnvilOutput(new ItemStack(ModItems.INGOT_ASBESTOS.get(), 1))}).setTier(1));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModItems.GEAR_LARGE_STEEL.get(), 1), new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.PLATE_STEEL.get(), 8)), new AnvilOutput(new ItemStack(ModItems.INGOT_TITANIUM.get(), 1)) }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModItems.GEAR_LARGE_IRON.get()), new AnvilOutput[] { new AnvilOutput(new ItemStack(ModItems.PLATE_IRON.get(), 8)), new AnvilOutput(new ItemStack(Items.COPPER_INGOT, 1)) }).setTier(2));
+
+        constructionRecipes.add(new AnvilConstructionRecipe(new ComparableStack(ModBlocks.PLATEMETAL_BASE.get(), 4), new AnvilOutput[] {new AnvilOutput(new ItemStack(ModItems.PLATE_IRON.get(), 1))}).setTier(1));
+
         // Рециклинг
         constructionRecipes.add(new AnvilConstructionRecipe(
                 new ComparableStack(ModBlocks.DECO_TITANIUM.get().asItem(), 4),
@@ -867,69 +1334,23 @@ public class AnvilRecipes{
         }).setTier(2));
     }
 
-    public static void registerMolds(){
-        // GRIP (22) — 4 стальных слитка + пустой молд
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[]{
-                        new ComparableStack(ModItems.MOLD_BASE.get()),
-                        new ComparableStack(ModItems.INGOT_STEEL.get(), 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.MOLD_GRIP.get()))
-        ).setTier(2));
+    public static void registerMolds() {
+        for (var mold : List.of(ModItems.MOLD_C9, ModItems.MOLD_C50)) {
+            constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                    new ComparableStack(ModItems.MOLD_BASE.get()),
+                    new TagStack(ModItemTags.INGOTS_IRON, 2)
+            }, new AnvilOutput(new ItemStack(mold.get()))).setTier(1));
+        }
 
-        // STOCK (23) — 4 стальных слитка + пустой молд
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[]{
-                        new ComparableStack(ModItems.MOLD_BASE.get()),
-                        new ComparableStack(ModItems.INGOT_STEEL.get(), 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.MOLD_STOCK.get()))
-        ).setTier(2));
-
-        // MECHANISM (24) — 4 стальных слитка + пустой молд
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[]{
-                        new ComparableStack(ModItems.MOLD_BASE.get()),
-                        new ComparableStack(ModItems.INGOT_STEEL.get(), 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.MOLD_MECHANISM.get()))
-        ).setTier(2));
-
-        // LIGHT_BARREL (25) — 4 стальных слитка + пустой молд
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[]{
-                        new ComparableStack(ModItems.MOLD_BASE.get()),
-                        new ComparableStack(ModItems.INGOT_STEEL.get(), 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.MOLD_BARREL_LIGHT.get()))
-        ).setTier(2));
-
-        // HEAVY_BARREL (26) — 4 стальных слитка + пустой молд
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[]{
-                        new ComparableStack(ModItems.MOLD_BASE.get()),
-                        new ComparableStack(ModItems.INGOT_STEEL.get(), 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.MOLD_BARREL_HEAVY.get()))
-        ).setTier(2));
-
-        // LIGHT_RECEIVER (27) — 4 стальных слитка + пустой молд
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[]{
-                        new ComparableStack(ModItems.MOLD_BASE.get()),
-                        new ComparableStack(ModItems.INGOT_STEEL.get(), 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.MOLD_RECEIVER_LIGHT.get()))
-        ).setTier(2));
-
-        // HEAVY_RECEIVER (28) — 4 стальных слитка + пустой молд
-        constructionRecipes.add(new AnvilConstructionRecipe(
-                new AStack[]{
-                        new ComparableStack(ModItems.MOLD_BASE.get()),
-                        new ComparableStack(ModItems.INGOT_STEEL.get(), 4)
-                },
-                new AnvilOutput(new ItemStack(ModItems.MOLD_RECEIVER_HEAVY.get()))
-        ).setTier(2));
+        // Порядок соответствует вариантам 22–28 в ItemMold версии 1.7.10.
+        for (var mold : List.of(ModItems.MOLD_BARREL_LIGHT, ModItems.MOLD_BARREL_HEAVY,
+                ModItems.MOLD_RECEIVER_LIGHT, ModItems.MOLD_RECEIVER_HEAVY,
+                ModItems.MOLD_MECHANISM, ModItems.MOLD_STOCK, ModItems.MOLD_GRIP)) {
+            constructionRecipes.add(new AnvilConstructionRecipe(new AStack[]{
+                    new ComparableStack(ModItems.MOLD_BASE.get()),
+                    new TagStack(ModItemTags.INGOTS_STEEL, 4)
+            }, new AnvilOutput(new ItemStack(mold.get()))).setTier(2));
+        }
     }
 
     public static List<AnvilSmithingRecipe> getSmithing() {
@@ -937,10 +1358,7 @@ public class AnvilRecipes{
     }
 
     public static List<AnvilConstructionRecipe> getConstruction() {
-        List<AnvilConstructionRecipe> all = new ArrayList<>();
-        all.addAll(constructionRecipes);
-        all.addAll(fluidRecipes);
-        return all;
+        return new ArrayList<>(constructionRecipes);
     }
     public static void updateSmithingTiersFromConfig() {
         for(AnvilSmithingRecipe recipe : smithingRecipes) {
@@ -1072,11 +1490,6 @@ public class AnvilRecipes{
             }
         }
 
-        public AnvilSmithingRecipe(int tier, ItemStack out, AStack left, AStack right, boolean retainLeft) {
-            this(tier, out, left, right);
-            this.retainLeft = retainLeft;
-        }
-
         public AnvilSmithingRecipe(int tier, ItemStack out, AStack left, AStack right, boolean shapeless, boolean retainLeft) {
             this(tier, out, left, right);
             this.shapeless = shapeless;
@@ -1126,6 +1539,10 @@ public class AnvilRecipes{
             return output.copy();
         }
 
+        public ItemStack getOutput(ItemStack left, ItemStack right) {
+            return getSimpleOutput();
+        }
+
         public int amountConsumed(int index, boolean mirrored) {
             if (retainLeft) {
                 if (index == 0) return 0;
@@ -1142,6 +1559,111 @@ public class AnvilRecipes{
             return tier;
         }
 
+    }
+
+    private static class AnvilSmithingCyanideRecipe extends AnvilSmithingRecipe {
+        private final String foodTag;
+
+        AnvilSmithingCyanideRecipe(Item pill, String foodTag) {
+            super(1, new ItemStack(Items.BREAD), new ComparableStack(Items.BREAD), new ComparableStack(pill));
+            this.foodTag = foodTag;
+            output.getOrCreateTag().putBoolean(foodTag, true);
+        }
+
+        @Override
+        public int matchesInt(ItemStack left, ItemStack right) {
+            return left.getItem().isEdible() && doesStackMatch(right, this.right) ? 0 : -1;
+        }
+
+        @Override
+        public ItemStack getOutput(ItemStack left, ItemStack right) {
+            ItemStack result = left.copyWithCount(1);
+            result.getOrCreateTag().putBoolean(foodTag, true);
+            return result;
+        }
+    }
+
+    private static class AnvilSmithingRenameRecipe extends AnvilSmithingRecipe {
+        AnvilSmithingRenameRecipe() {
+            super(1, new ItemStack(Items.IRON_SWORD), new ComparableStack(Items.IRON_SWORD),
+                    new ComparableStack(Items.NAME_TAG, 0));
+        }
+
+        @Override public int matchesInt(ItemStack left, ItemStack right) {
+            return !left.isEmpty() && right.is(Items.NAME_TAG) && right.hasCustomHoverName() ? 0 : -1;
+        }
+
+        @Override public ItemStack getOutput(ItemStack left, ItemStack right) {
+            ItemStack result = left.copyWithCount(1);
+            Component name = right.getHoverName();
+            String legacyName = name.getString();
+            if (legacyName.contains("\\&")) {
+                name = Component.literal(legacyName.replace("\\&", "§"));
+            }
+            return result.setHoverName(name.copy());
+        }
+
+        @Override public List<ItemStack> getRight() {
+            return List.of(new ItemStack(Items.NAME_TAG).setHoverName(exampleName()));
+        }
+
+        @Override public ItemStack getSimpleOutput() {
+            return super.getSimpleOutput().setHoverName(exampleName());
+        }
+
+        private Component exampleName() {
+            return Component.translatable("hbm.anvil.rename_example");
+        }
+    }
+
+    private static class AnvilSmithingHotRecipe extends AnvilSmithingRecipe {
+        AnvilSmithingHotRecipe(int tier, ItemStack output, AStack left, AStack right) {
+            super(tier, output, left, right);
+        }
+
+        @Override
+        public boolean doesStackMatch(ItemStack input, AStack recipe) {
+            if (input.getItem() instanceof ItemHot hot && hot.getHeat(input) < 0.5D) {
+                return false;
+            }
+            if (input.getItem() instanceof ItemHotDusted
+                    && recipe instanceof ComparableStack expected && input.is(expected.item)) {
+                return input.getCount() >= expected.getStackSize()
+                        && ItemHotDusted.getStage(input) == ItemHotDusted.getStage(expected.toStack());
+            }
+            return super.doesStackMatch(input, recipe);
+        }
+
+        @Override
+        public ItemStack getOutput(ItemStack left, ItemStack right) {
+            ItemStack result = getSimpleOutput();
+            if (result.getItem() instanceof ItemHot hot
+                    && left.getItem() instanceof ItemHot leftHot
+                    && right.getItem() instanceof ItemHot rightHot) {
+                hot.heatUp(result, (leftHot.getHeat(left) + rightHot.getHeat(right)) / 2.0D);
+            }
+            return result;
+        }
+
+        @Override
+        public List<ItemStack> getLeft() {
+            return heatedDisplay(super.getLeft());
+        }
+
+        @Override
+        public List<ItemStack> getRight() {
+            return heatedDisplay(super.getRight());
+        }
+
+        private List<ItemStack> heatedDisplay(List<ItemStack> stacks) {
+            return stacks.stream().map(stack -> {
+                ItemStack display = stack.copy();
+                if (display.getItem() instanceof ItemHot hot) {
+                    hot.heatUp(display);
+                }
+                return display;
+            }).toList();
+        }
     }
 
     public static class MultiAStack extends AStack {

@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:air"
+          "name": "hbm:brick_concrete_cracked"
         }
       ],
       "rolls": 1.0

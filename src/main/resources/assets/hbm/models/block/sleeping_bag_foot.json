@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"hbm:block/sleeping_bag_canvas","fabric":"hbm:block/sleeping_bag_canvas","lining":"hbm:block/sleeping_bag_lining"},
+  "elements": [
+    {
+      "from": [1,0,0],
+      "to": [15,2,15],
+      "faces": {
+        "down": {"texture":"#fabric","uv":[1,8,15,15.5]},
+        "up": {"texture":"#fabric","uv":[1,8,15,15.5]},
+        "south": {"texture":"#fabric","uv":[1,14,15,16]},
+        "west": {"texture":"#fabric","uv":[8,14,15.5,16]},
+        "east": {"texture":"#fabric","uv":[0.5,14,8,16]}
+      }
+    },
+    {
+      "from": [2,2,0],
+      "to": [14,4,14],
+      "faces": {
+        "up": {"texture":"#fabric","uv":[2,8,14,15]},
+        "south": {"texture":"#fabric","uv":[2,12,14,14]},
+        "west": {"texture":"#fabric","uv":[8,12,15,14]},
+        "east": {"texture":"#fabric","uv":[1,12,8,14]}
+      }
+    }
+  ]
+}

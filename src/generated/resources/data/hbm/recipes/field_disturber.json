@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:gem_alexandrite"
+    },
+    "C": {
+      "item": "hbm:circuit_bismoid"
+    },
+    "I": {
+      "item": "hbm:ingot_starmetal"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "CAC",
+    "ICI"
+  ],
+  "result": {
+    "item": "hbm:field_disturber"
+  },
+  "show_notification": true
+}

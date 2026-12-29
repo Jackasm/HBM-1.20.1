@@ -1,8 +1,6 @@
 package com.hbm.tileentity.machine;
 
 import com.hbm.api.fluid.IFluidStandardReceiver;
-import com.hbm.blocks.generic.BlockNTMFlower;
-import com.hbm.blocks.generic.BlockTallPlant;
 
 import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.inventory.fluid.Fluids;
@@ -17,6 +15,7 @@ import com.hbm.util.ModDamageSource;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
@@ -24,17 +23,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -43,12 +37,13 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IBufPacketReceiver, IFluidStandardReceiver, IFluidCopiable {
+public class TileEntityMachineAutosaw extends TileEntityFieldHarvester implements IBufPacketReceiver, IFluidStandardReceiver, IFluidCopiable {
 
     public static final Set<FluidTypeHBM> acceptedFuels = new HashSet<>();
 
@@ -57,15 +52,20 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IB
         acceptedFuels.add(Fluids.ETHANOL.get());
         acceptedFuels.add(Fluids.FISHOIL.get());
         acceptedFuels.add(Fluids.HEAVYOIL.get());
+        acceptedFuels.add(Fluids.COALCREOSOTE.get());
     }
 
     public FluidTankHBM tank;
 
     public boolean isOn;
     public boolean isSuspended;
+    // После холостого взмаха выходим из всего сектора поиска ±5°.
+    private static final int MISSED_SWEEP_SKIP = 10;
     private int forceSkip;
+    private boolean cutDuringSweep;
     public float syncYaw;
     public float rotationYaw;
+    public Direction rear = Direction.SOUTH;
     public float prevRotationYaw;
     public float syncPitch;
     public float rotationPitch;
@@ -81,18 +81,19 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IB
 
     public TileEntityMachineAutosaw(BlockPos pos, BlockState state) {
         super(ModTileEntity.AUTOSAW.get(), pos, state);
-        this.tank = new FluidTankHBM(Fluids.WOODOIL.get(), 100);
+        this.tank = new FluidTankHBM(Fluids.WOODOIL.get(), FUEL_CAPACITY);
     }
 
     @Override
     public boolean canConnect(FluidTypeHBM type, Direction dir) {
-        return dir == Direction.DOWN && acceptedFuels.contains(type);
+        return acceptedFuels.contains(type);
     }
 
     public void tick() {
         if (level == null) return;
 
         if (!level.isClientSide) {
+            if (level.getGameTime() % 20 == 0) loadFuel();
             if (!isSuspended && level.getGameTime() % 20 == 0) {
                 if (tank.getFill() > 0) {
                     tank.drain(1, IFluidHandler.FluidAction.EXECUTE);
@@ -173,18 +174,12 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IB
                                 int y = worldPosition.getY() + 1;
                                 int z = worldPosition.getZ() + dz;
 
-                                BlockState bState = level.getBlockState(new BlockPos(x, y, z));
-                                Block b = bState.getBlock();
-                                if (!(bState.is(BlockTags.LOGS) ||
-                                        bState.is(BlockTags.LEAVES) ||
-                                        bState.is(BlockTags.FLOWERS) ||
-                                        bState.is(BlockTags.CROPS) ||
-                                        bState.is(BlockTags.SAPLINGS)))
-                                    continue;
+                                BlockPos target = new BlockPos(x, y, z);
+                                if (!level.hasChunkAt(target)) continue;
+                                BlockState candidate = level.getBlockState(target);
+                                if (!canSaw(candidate)) continue;
 
-                                if (shouldIgnore(level, x, y, z, b, bState))
-                                    continue;
-
+                                cutDuringSweep = false;
                                 state = 1;
                                 break outer;
                             }
@@ -209,6 +204,7 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IB
                     if (this.rotationPitch > 80) {
                         this.rotationPitch = 80;
                         state = 2;
+                        if (!cutDuringSweep) forceSkip = MISSED_SWEEP_SKIP;
                     }
                 }
 
@@ -260,184 +256,110 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IB
         }
     }
 
-    /** Anything additionally that the detector nor the blades should pick up on, like non-mature willows */
-    public static boolean shouldIgnore(Level world, int x, int y, int z, Block b, BlockState state) {
-        // Высокие растения (BlockTallPlant)
-        if (b instanceof BlockTallPlant tallPlant) {
-            BlockTallPlant.PlantVariant variant = tallPlant.getVariant();
-            if (state.hasProperty(BlockTallPlant.HALF)) {
-                DoubleBlockHalf half = state.getValue(BlockTallPlant.HALF);
-                // Игнорируем верхнюю часть зрелых растений CD2 и CD3
-                if (half == DoubleBlockHalf.UPPER) {
-                    return variant == BlockTallPlant.PlantVariant.CD2 ||
-                            variant == BlockTallPlant.PlantVariant.CD3;
-                }
-            }
-            return false;
-        }
-
-        // Обычные цветы (BlockNTMFlower)
-        if (b instanceof BlockNTMFlower flower) {
-            // CD0 и CD1 требуют воды, но это не критерий зрелости
-            // WEED — считается зрелым и игнорируется
-            return flower.getVariant() == BlockNTMFlower.FlowerVariant.WEED;
-        }
-
-        if (b instanceof IPlantable) {
-            if (b instanceof BonemealableBlock growable) {
-                return growable.isValidBonemealTarget(world, new BlockPos(x, y, z), state, world.isClientSide);
-            }
-            return true;
-        }
-
-        return false;
+    public static boolean canSaw(BlockState state) {
+        if (state.is(Blocks.BAMBOO) || state.is(Blocks.BAMBOO_SAPLING)) return false;
+        return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)
+                || state.is(Blocks.MANGROVE_ROOTS) || state.is(Blocks.MUDDY_MANGROVE_ROOTS);
     }
 
     protected void tryInteract(int x, int y, int z) {
         BlockPos pos = new BlockPos(x, y, z);
-        BlockState bState = Objects.requireNonNull(level).getBlockState(pos);
-        Block b = bState.getBlock();
-
-        if (!shouldIgnore(level, x, y, z, b, bState)) {
-            if (bState.is(BlockTags.LEAVES) ||
-                    bState.is(BlockTags.CROPS) ||
-                    bState.is(BlockTags.FLOWERS) ||
-                    bState.is(BlockTags.SAPLINGS)) {
-                cutCrop(x, y, z);
-            } else if (bState.is(BlockTags.LOGS)) {
-                fellTree(x, y, z);
-                if (state == 1) {
-                    state = 2;
-                }
-            }
-        }
-
-        // Return when hitting a wall
-        if (state == 1 && !bState.getCollisionShape(level, pos).isEmpty()) {
+        if (!level.hasChunkAt(pos)) return;
+        BlockState target = level.getBlockState(pos);
+        if (canSaw(target) && target.is(BlockTags.LOGS)) {
+            fellTree(pos);
             state = 2;
-            forceSkip = 5;
+        } else if (canSaw(target)) {
+            collectBlock(pos);
+            cutDuringSweep = true;
+        } else if (state == 1 && !target.getCollisionShape(level, pos).isEmpty()) {
+            state = 2;
+            forceSkip = MISSED_SWEEP_SKIP;
         }
     }
 
-    protected void cutCrop(int x, int y, int z) {
-        BlockPos pos = new BlockPos(x, y, z);
-        BlockPos soilPos = new BlockPos(x, y - 1, z);
-        BlockState soilState = Objects.requireNonNull(level).getBlockState(soilPos);
-
-        BlockState bState = level.getBlockState(pos);
-        Block b = bState.getBlock();
-
-        int eventData = Block.getId(bState);
-
-        if (b instanceof BlockTallPlant tallPlant) {
-            eventData += (tallPlant.getVariant().ordinal() << 12);
-        }
-
-        level.levelEvent(2001, pos, eventData);
-
-        Block replacementBlock = Blocks.AIR;
-
-        if (!level.isClientSide) {
-            List<ItemStack> drops = Block.getDrops(bState, (net.minecraft.server.level.ServerLevel) level, pos, null);
-            boolean replanted = false;
-
-            for (ItemStack drop : drops) {
-                if (!replanted && drop.getItem() instanceof IPlantable seed) {
-                    if (soilState.canSustainPlant(level, soilPos, Direction.UP, seed)) {
-                        replacementBlock = seed.getPlant(level, pos).getBlock();
-                        replanted = true;
-                        drop.shrink(1);
-                    }
-                }
-
-                float delta = 0.7F;
-                double dx = (double) (level.random.nextFloat() * delta) + (double) (1.0F - delta) * 0.5D;
-                double dy = (double) (level.random.nextFloat() * delta) + (double) (1.0F - delta) * 0.5D;
-                double dz = (double) (level.random.nextFloat() * delta) + (double) (1.0F - delta) * 0.5D;
-
-                ItemEntity entityItem = new ItemEntity(level, x + dx, y + dy, z + dz, drop);
-                entityItem.setDefaultPickUpDelay();
-                level.addFreshEntity(entityItem);
-            }
-
-            // Workaround для пшеницы
-            if (b == Blocks.WHEAT || b == Blocks.BEETROOTS || b == Blocks.POTATOES && !replanted) {
-                replacementBlock = b;
+    protected void fellTree(BlockPos start) {
+        Block trunk = level.getBlockState(start).getBlock();
+        Set<BlockPos> logs = new HashSet<>();
+        ArrayDeque<BlockPos> pending = new ArrayDeque<>();
+        logs.add(start);
+        pending.add(start);
+        while (!pending.isEmpty()) {
+            BlockPos pos = pending.removeFirst();
+            for (BlockPos candidate : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+                int distance = candidate.distManhattan(pos);
+                if (distance == 0 || distance > 2 || Math.abs(candidate.getY() - start.getY()) > 32
+                        || Math.abs(candidate.getX() - start.getX()) > 10 || Math.abs(candidate.getZ() - start.getZ()) > 10
+                        || !level.hasChunkAt(candidate) || !level.getBlockState(candidate).is(trunk)) continue;
+                BlockPos log = candidate.immutable();
+                if (logs.add(log)) pending.add(log);
             }
         }
-
-        level.setBlock(pos, replacementBlock.defaultBlockState(), 3);
+        var roots = logs.stream().filter(pos -> !logs.contains(pos.below()))
+                .toList();
+        Set<BlockPos> canopy = findCanopy(logs);
+        for (BlockPos log : logs) collectBlock(log);
+        for (BlockPos leaf : canopy) collectBlock(leaf);
+        Block sapling = getSaplingFromLog(trunk);
+        if (sapling != null) {
+            BlockState replacement = sapling.defaultBlockState();
+            for (BlockPos root : roots) {
+                if (level.isEmptyBlock(root) && replacement.canSurvive(level, root)) level.setBlockAndUpdate(root, replacement);
+            }
+        }
     }
 
-    protected void fellTree(int x, int y, int z) {
-        BlockPos downPos = new BlockPos(x, y - 1, z);
-        BlockPos furtherDownPos = new BlockPos(x, y - 2, z);
-
-        // Спускаемся к основанию дерева
-        if (Objects.requireNonNull(level).getBlockState(downPos).is(BlockTags.LOGS)) {
-            y--;
-            if (level.getBlockState(furtherDownPos).is(BlockTags.LOGS)) {
-                y--;
-            }
-        }
-
-        // Определяем тип дерева по первому бревну
-        BlockState firstLog = level.getBlockState(new BlockPos(x, y, z));
-        Block logBlock = firstLog.getBlock();
-        Block saplingType = getSaplingFromLog(logBlock);
-
-        // Удаляем все брёвна и ульи
-        for (int i = y; i < y + 10; i++) {
-            int[][] dir = new int[][]{{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-
-            for (int[] d : dir) {
-                BlockPos targetPos = new BlockPos(x + d[0], i, z + d[1]);
-                BlockState targetState = level.getBlockState(targetPos);
-
-                if (targetState.is(BlockTags.LOGS) || targetState.is(Blocks.BEE_NEST)) {
-                    level.destroyBlock(targetPos, true);
+    private Set<BlockPos> findCanopy(Set<BlockPos> felledLogs) {
+        Set<BlockPos> canopy = adjacentLeaves(felledLogs, 6);
+        Set<BlockPos> nearbyLeaves = adjacentLeaves(canopy, 5);
+        nearbyLeaves.addAll(canopy);
+        Set<BlockPos> standingLogs = new HashSet<>();
+        for (BlockPos leaf : nearbyLeaves) {
+            for (Direction side : Direction.values()) {
+                BlockPos neighbor = leaf.relative(side);
+                if (level.hasChunkAt(neighbor) && !felledLogs.contains(neighbor)
+                        && level.getBlockState(neighbor).is(BlockTags.LOGS)) {
+                    standingLogs.add(neighbor);
                 }
             }
         }
+        canopy.removeAll(adjacentLeaves(standingLogs, 6));
+        canopy.removeIf(pos -> level.getBlockState(pos).getOptionalValue(LeavesBlock.PERSISTENT).orElse(false));
+        return canopy;
+    }
 
-        // Удаляем листву, если рядом нет брёвен
-        for (int i = y - 5; i < y + 15; i++) {
-            for (int dx = -8; dx <= 8; dx++) {
-                for (int dz = -8; dz <= 8; dz++) {
-                    BlockPos targetPos = new BlockPos(x + dx, i, z + dz);
-                    BlockState targetState = level.getBlockState(targetPos);
-
-                    if (targetState.is(BlockTags.LEAVES)) {
-                        boolean hasLogNearby = false;
-
-                        // Проверяем наличие брёвен поблизости
-                        for (int lx = -2; lx <= 2; lx++) {
-                            for (int ly = -2; ly <= 2; ly++) {
-                                for (int lz = -2; lz <= 2; lz++) {
-                                    if (level.getBlockState(targetPos.offset(lx, ly, lz)).is(BlockTags.LOGS)) {
-                                        hasLogNearby = true;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-
-                        // Если рядом нет брёвен, листва исчезает
-                        if (!hasLogNearby) {
-                            level.destroyBlock(targetPos, true);
-                        }
+    private Set<BlockPos> adjacentLeaves(Set<BlockPos> start, int reach) {
+        Set<BlockPos> seen = new HashSet<>(start);
+        Set<BlockPos> leaves = new HashSet<>();
+        var ring = start;
+        for (int step = 0; step < reach && !ring.isEmpty(); step++) {
+            Set<BlockPos> next = new HashSet<>();
+            for (BlockPos pos : ring) {
+                for (Direction side : Direction.values()) {
+                    BlockPos neighbor = pos.relative(side);
+                    if (level.hasChunkAt(neighbor) && level.getBlockState(neighbor).is(BlockTags.LEAVES)
+                            && seen.add(neighbor)) {
+                        next.add(neighbor);
                     }
                 }
             }
+            leaves.addAll(next);
+            ring = next;
         }
+        return leaves;
+    }
 
-        // Сажаем саженец правильного типа
-        if (saplingType != null) {
-            BlockPos plantPos = new BlockPos(x, y, z);
-            if (saplingType.defaultBlockState().canSurvive(level, plantPos)) {
-                level.setBlock(plantPos, saplingType.defaultBlockState(), 3);
-            }
-        }
+    @Override protected int overflowPickupDelay() { return 0; }
+
+    @Override protected Direction outputDirection() {
+        return rear;
+    }
+
+    private void collectBlock(BlockPos pos) {
+        if (!(level instanceof ServerLevel server)) return;
+        BlockState state = server.getBlockState(pos);
+        var drops = Block.getDrops(state, server, pos, server.getBlockEntity(pos));
+        if (server.destroyBlock(pos, false)) drops.forEach(stack -> eject(server, stack));
     }
 
     private Block getSaplingFromLog(Block log) {
@@ -449,7 +371,9 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IB
         if (log == Blocks.DARK_OAK_LOG) return Blocks.DARK_OAK_SAPLING;
         if (log == Blocks.MANGROVE_LOG) return Blocks.MANGROVE_PROPAGULE;
         if (log == Blocks.CHERRY_LOG) return Blocks.CHERRY_SAPLING;
-        return Blocks.OAK_SAPLING; // по умолчанию
+        if (log == Blocks.CRIMSON_STEM) return Blocks.CRIMSON_FUNGUS;
+        if (log == Blocks.WARPED_STEM) return Blocks.WARPED_FUNGUS;
+        return null;
     }
 
     @Override
@@ -474,6 +398,7 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IB
     @Override
     public void load(@NotNull CompoundTag nbt) {
         super.load(nbt);
+        if (nbt.contains("rear")) rear = Direction.from3DDataValue(nbt.getInt("rear"));
         this.isOn = nbt.getBoolean("isOn");
         this.isSuspended = nbt.getBoolean("isSuspended");
         this.forceSkip = nbt.getInt("skip");
@@ -481,11 +406,13 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IB
         this.rotationPitch = nbt.getFloat("pitch");
         this.state = nbt.getInt("state");
         this.tank.readFromNBT(nbt, "t");
+        this.tank.changeTankSize(FUEL_CAPACITY);
     }
 
     @Override
     protected void saveAdditional(@NotNull CompoundTag nbt) {
         super.saveAdditional(nbt);
+        nbt.putInt("rear", rear.get3DDataValue());
         nbt.putBoolean("isOn", this.isOn);
         nbt.putBoolean("isSuspended", this.isSuspended);
         nbt.putInt("skip", this.forceSkip);

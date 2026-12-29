@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "item": "hbm:circuit_analog"
+    },
+    "P": {
+      "item": "hbm:plate_cast_copper"
+    },
+    "R": {
+      "item": "hbm:radio_torch_receiver"
+    },
+    "T": {
+      "item": "hbm:radio_torch_sender"
+    }
+  },
+  "pattern": [
+    "TAR",
+    "PAP",
+    "PAP"
+  ],
+  "result": {
+    "item": "hbm:radio_autocal"
+  },
+  "show_notification": true
+}

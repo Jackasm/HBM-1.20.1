@@ -4,10 +4,9 @@
   "cookingtime": 200,
   "experience": 1.0,
   "ingredient": {
+    "type": "hbm:variant",
     "item": "hbm:ingot_steel_dusted",
-    "nbt": {
-      "CustomModelData": 0
-    }
+    "variant": 0
   },
   "result": {
     "item": "hbm:ingot_steel_dusted",

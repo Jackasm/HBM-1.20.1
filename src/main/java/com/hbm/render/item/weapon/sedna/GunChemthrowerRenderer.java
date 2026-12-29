@@ -129,10 +129,10 @@ public class GunChemthrowerRenderer extends BaseGunRenderer {
         double z = startZ + (aimZ - startZ) * aimingProgress;
 
         float xOffset = currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND ? 3.5f : -0.5f;
-        float yOffset = 0.25F;
+
         float scale = 0.49f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:bolt_steel"
+    }
+  },
+  "pattern": [
+    "BB",
+    "B ",
+    "B "
+  ],
+  "result": {
+    "count": 2,
+    "item": "hbm:bolt_spike"
+  },
+  "show_notification": true
+}

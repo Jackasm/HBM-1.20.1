@@ -135,6 +135,9 @@ public class ModEventHandlerClient {
 
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
+        if (Minecraft.getInstance().screen instanceof com.hbm.inventory.gui.GUIWeaponTable table) {
+            table.addCompatibilityTooltip(event.getItemStack(), event.getToolTip());
+        }
         ItemStack stack = event.getItemStack();
         List<Component> tooltip = event.getToolTip();
         boolean showDetails = Screen.hasShiftDown();
@@ -200,11 +203,18 @@ public class ModEventHandlerClient {
 
                 ItemStack[] mods = ArmorModHandler.pryMods(stack);
 
-                for (int i = 0; i < 8; i++) {
+                for (int i = 0; i < ArmorModHandler.MOD_SLOTS; i++) {
 
                     if (mods[i] != null && !mods[i].isEmpty() && mods[i].getItem() instanceof ItemArmorMod armorMod) {
 
                         armorMod.addDesc(tooltip, mods[i], stack);
+                    } else if (mods[i] != null && mods[i].getItem() instanceof com.hbm.items.armor.JetpackBase) {
+                        tooltip.add(Component.literal(" - ").append(mods[i].getHoverName()).withStyle(ChatFormatting.AQUA));
+                        if (mods[i].getItem() instanceof com.hbm.items.armor.JetpackFueledBase pack) {
+                            tooltip.add(Component.literal("   " + pack.fuel.get().getLocalizedName() + ": "
+                                    + com.hbm.items.armor.JetpackFueledBase.getFuel(mods[i]) + " / " + pack.maxFuel + " mB")
+                                    .withStyle(ChatFormatting.GRAY));
+                        }
                     }
                 }
             }
@@ -214,10 +224,10 @@ public class ModEventHandlerClient {
         HazardSystem.addFullTooltip(stack, event.getEntity(), tooltip);
 
         if (event.getFlags().isAdvanced() && ClientConfig.ITEM_TOOLTIP_SHOW_OREDICT) {
-            List<String> names = ItemStackUtil.getOreDictNames(stack);
+            List<String> names = ItemStackUtil.getItemTagNames(stack);
 
             if (!names.isEmpty()) {
-                tooltip.add(Component.literal(ChatFormatting.BLUE + "Ore Dict:"));
+                tooltip.add(Component.literal(ChatFormatting.BLUE + "Item tags:"));
                 for (String s : names) {
                     tooltip.add(Component.literal(ChatFormatting.AQUA + " -" + s));
                 }

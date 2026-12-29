@@ -9,6 +9,7 @@ import com.hbm.tileentity.network.TileEntityPipeBaseNT;
 import com.hbm.util.Library;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -117,18 +118,17 @@ public class RenderFluidDuct implements BlockEntityRenderer<BlockEntity> {
 
         poseStack.pushPose();
 
-        int fullBright = 0xF000F0;
-
-        model.renderPart(poseStack, buffer, part, icon, fullBright, overlayVal);
+        model.renderPart(poseStack, buffer, part, icon, light, overlayVal);
 
         // Рендер оверлея с цветом жидкости
 
         float r = ((color >> 16) & 0xFF) / 255.0f;
         float g = ((color >> 8) & 0xFF) / 255.0f;
         float b = (color & 0xFF) / 255.0f;
-        float a = 0.4f;
-
-        model.renderPartColored(poseStack, buffer, part, overlay, light, overlayVal, r, g, b, a);
+        // Original markings are opaque, tinted by the selected fluid. A view-offset
+        // layer avoids depth fighting with the identical base geometry.
+        model.renderPartColored(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCullZOffset(overlay)),
+                part, light, overlayVal, r, g, b, 1.0f);
 
         poseStack.popPose();
     }

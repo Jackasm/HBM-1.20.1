@@ -1,13 +1,16 @@
 package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.entity.effect.EntityFireLingering;
+import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.BulletConfig;
+import com.hbm.items.weapon.GunB92;
 import com.hbm.particle.SpentCasing;
 import com.hbm.util.HBMEnums;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.RegistryObject;
 
 import static com.hbm.items.weapon.sedna.BulletConfig.*;
 import static com.hbm.items.weapon.sedna.BulletConfig.BOLT_LASER;
@@ -930,27 +933,23 @@ public class BulletConfigRegistry {
             .setThresholdNegation(10F);
 
     public static BulletConfig energy_tesla = new BulletConfig()
-            .setItem(GunFactory.EnumAmmo.CAPACITOR)
             .setCasing(ItemStack.EMPTY, 4)
             .setupDamageClass(BulletConfig.DamageClass.ELECTRIC).setBeam()
             .setSpread(0.0F).setLife(5).setRenderRotations(false).setDoesPenetrate(true)
             .setOnBeamImpact(XFactoryEnergy.LAMBDA_LIGHTNING_HIT);
 
     public static BulletConfig energy_tesla_overcharge = new BulletConfig()
-            .setItem(GunFactory.EnumAmmo.CAPACITOR_OVERCHARGE)
             .setCasing(ItemStack.EMPTY, 4)
             .setupDamageClass(BulletConfig.DamageClass.ELECTRIC).setBeam()
             .setSpread(0.0F).setLife(5).setRenderRotations(false).setDoesPenetrate(true)
             .setDamage(1.5F).setOnBeamImpact(XFactoryEnergy.LAMBDA_LIGHTNING_HIT);
 
     public static BulletConfig energy_tesla_ir = new BulletConfig()
-            .setItem(GunFactory.EnumAmmo.CAPACITOR_IR)
             .setCasing(ItemStack.EMPTY, 4)
             .setupDamageClass(BulletConfig.DamageClass.ELECTRIC).setBeam().setSpread(0.0F).setLife(5).setRenderRotations(false)
             .setDamage(0.8F).setOnBeamImpact(XFactoryEnergy.LAMBDA_LIGHTNING_SPLIT);
 
     public static BulletConfig energy_tesla_ir_sub = new BulletConfig()
-            .setItem(GunFactory.EnumAmmo.CAPACITOR_IR)
             .setupDamageClass(BulletConfig.DamageClass.ELECTRIC).setBeam()
             .setSpread(0.0F).setLife(3).setWear(3F).setRenderRotations(false).setDoesPenetrate(true)
             .setDamage(0.5F).setOnBeamImpact(BulletConfig.LAMBDA_STANDARD_BEAM_HIT);
@@ -1108,7 +1107,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_HE)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE);
 
     public static BulletConfig rocket_rpzb_heat = new BulletConfig()
@@ -1119,7 +1117,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_HEAT)
             .setDamage(0.5F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_HEAT);
 
@@ -1131,7 +1128,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_DEMO)
             .setDamage(0.75F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_DEMO);
 
@@ -1143,7 +1139,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_INC)
             .setDamage(0.75F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_INC);
 
@@ -1155,7 +1150,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_PHOSPHORUS)
             .setDamage(0.75F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_PHOSPHORUS);
 
@@ -1167,7 +1161,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STEERING_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_HE)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE);
 
     public static BulletConfig rocket_qd_heat = new BulletConfig()
@@ -1178,7 +1171,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STEERING_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_HEAT)
             .setDamage(0.5F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_HEAT);
 
@@ -1190,7 +1182,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STEERING_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_DEMO)
             .setDamage(0.75F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_DEMO);
 
@@ -1202,7 +1193,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STEERING_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_INC)
             .setDamage(0.75F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_INC);
 
@@ -1214,7 +1204,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STEERING_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_PHOSPHORUS)
             .setDamage(0.75F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_PHOSPHORUS);
 
@@ -1226,7 +1215,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_HE)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE);
 
     public static BulletConfig rocket_ml_heat = new BulletConfig()
@@ -1237,7 +1225,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_HEAT)
             .setDamage(0.5F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_HEAT);
 
@@ -1249,7 +1236,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_DEMO)
             .setDamage(0.75F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_DEMO);
 
@@ -1261,7 +1247,6 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_INC)
             .setDamage(0.75F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_INC);
 
@@ -1273,9 +1258,23 @@ public class BulletConfigRegistry {
             .setOnEntityHit(null)
             .setOnRicochet(null)
             .setOnUpdate(XFactoryRocket.LAMBDA_STANDARD_ACCELERATE)
-            .setItem(GunFactory.EnumAmmo.ROCKET_PHOSPHORUS)
             .setDamage(0.75F)
             .setOnImpact(LAMBDA_STANDARD_EXPLODE_PHOSPHORUS);
+
+    public static final BulletConfig rocket_ncrpa_steer_he = rocket_rpzb_he.clone()
+            .setLife(400).setOnUpdate(XFactoryRocket.LAMBDA_NCR_ACCELERATE);
+
+    public static final BulletConfig rocket_ncrpa_steer_heat = rocket_rpzb_heat.clone()
+            .setLife(400).setOnUpdate(XFactoryRocket.LAMBDA_NCR_ACCELERATE);
+
+    public static final BulletConfig rocket_ncrpa_steer_demo = rocket_rpzb_demo.clone()
+            .setLife(400).setOnUpdate(XFactoryRocket.LAMBDA_NCR_ACCELERATE);
+
+    public static final BulletConfig rocket_ncrpa_steer_inc = rocket_rpzb_inc.clone()
+            .setLife(400).setOnUpdate(XFactoryRocket.LAMBDA_NCR_ACCELERATE);
+
+    public static final BulletConfig rocket_ncrpa_steer_phosphorus = rocket_rpzb_phosphorus.clone()
+            .setLife(400).setOnUpdate(XFactoryRocket.LAMBDA_NCR_ACCELERATE);
 
     public static BulletConfig nuke_standard = new BulletConfig()
             .setLife(300).setVel(3F)
@@ -1552,7 +1551,28 @@ public class BulletConfigRegistry {
             .setOnImpact(XFactoryCatapult.LAMBDA_NUKE_STANDARD);
 
 
+    // Обломки Chicago Pile регистрируются с остальными снарядами на обеих сторонах.
+    public static final BulletConfig PILE_DEBRIS = new BulletConfig()
+            .setLife(200).setVel(1F).setGrav(0.1D)
+            .setOnUpdate(entity -> {
+                if (entity.level().isClientSide)
+                    com.hbm.particle.helper.FlameCreator.composeEffectClient(entity.level(),
+                            entity.getX(), entity.getY() - 0.125, entity.getZ(),
+                            com.hbm.particle.helper.FlameCreator.META_FIRE);
+            })
+            .setOnImpact((bullet, hit) -> {
+                if (!bullet.level().isClientSide) {
+                    bullet.level().explode(bullet, bullet.getX(), bullet.getY(), bullet.getZ(),
+                            5F, true, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+                    bullet.discard();
+                }
+            });
+
     public static void initLate() {
+        linkItem(rebar, ModItems.BOLT_STEEL);
+        linkItem(rocket_ff, ModAmmoItems.AMMO_ROCKET_MICRO);
+        linkItem(hell_pellet, ModItems.NUGGET_LEAD);
+        missile_launcher_laser.setItem(new ItemStack(net.minecraft.world.item.Items.REDSTONE));
         energy_lacunae.setCasing(new ItemStack(ModItems.INGOT_POLYMER.get(),2), 4 * 40);
         energy_lacunae_overcharge.setCasing(new ItemStack(ModItems.INGOT_POLYMER.get(),2), 4 * 40);
         energy_lacunae_ir.setCasing(new ItemStack(ModItems.INGOT_POLYMER.get(),2), 4 * 40);
@@ -1572,189 +1592,259 @@ public class BulletConfigRegistry {
     }
 
     public static void linkAllItems() {
-        linkItem(g12, GunFactory.EnumAmmo.G12);
-        linkItem(g12_slug, GunFactory.EnumAmmo.G12_SLUG);
-        linkItem(g12_flechette, GunFactory.EnumAmmo.G12_FLECHETTE);
-        linkItem(g12_magnum, GunFactory.EnumAmmo.G12_MAGNUM);
-        linkItem(g12_explosive, GunFactory.EnumAmmo.G12_EXPLOSIVE);
-        linkItem(g12_phosphorus, GunFactory.EnumAmmo.G12_PHOSPHORUS);
+        linkItem(g12, ModAmmoItems.AMMO_G12);
+        linkItem(g12_slug, ModAmmoItems.AMMO_G12_SLUG);
+        linkItem(g12_flechette, ModAmmoItems.AMMO_G12_FLECHETTE);
+        linkItem(g12_magnum, ModAmmoItems.AMMO_G12_MAGNUM);
+        linkItem(g12_explosive, ModAmmoItems.AMMO_G12_EXPLOSIVE);
+        linkItem(g12_phosphorus, ModAmmoItems.AMMO_G12_PHOSPHORUS);
 
-        linkItem(g12_shredder, GunFactory.EnumAmmo.G12);
-        linkItem(g12_shredder_slug, GunFactory.EnumAmmo.G12_SLUG);
-        linkItem(g12_shredder_flechette, GunFactory.EnumAmmo.G12_FLECHETTE);
-        linkItem(g12_shredder_magnum, GunFactory.EnumAmmo.G12_MAGNUM);
-        linkItem(g12_shredder_explosive, GunFactory.EnumAmmo.G12_EXPLOSIVE);
-        linkItem(g12_shredder_phosphorus, GunFactory.EnumAmmo.G12_PHOSPHORUS);
+        linkItem(g12_shredder, ModAmmoItems.AMMO_G12);
+        linkItem(g12_shredder_slug, ModAmmoItems.AMMO_G12_SLUG);
+        linkItem(g12_shredder_flechette, ModAmmoItems.AMMO_G12_FLECHETTE);
+        linkItem(g12_shredder_magnum, ModAmmoItems.AMMO_G12_MAGNUM);
+        linkItem(g12_shredder_explosive, ModAmmoItems.AMMO_G12_EXPLOSIVE);
+        linkItem(g12_shredder_phosphorus, ModAmmoItems.AMMO_G12_PHOSPHORUS);
 
-        linkItem(g12_bp, GunFactory.EnumAmmo.G12_BP);
-        linkItem(g12_bp_magnum, GunFactory.EnumAmmo.G12_BP_MAGNUM);
-        linkItem(g12_bp_slug, GunFactory.EnumAmmo.G12_BP_SLUG);
+        linkItem(g12_bp, ModAmmoItems.AMMO_G12_BP);
+        linkItem(g12_bp_magnum, ModAmmoItems.AMMO_G12_BP_MAGNUM);
+        linkItem(g12_bp_slug, ModAmmoItems.AMMO_G12_BP_SLUG);
 
-        linkItem(g10, GunFactory.EnumAmmo.G10);
-        linkItem(g10_shrapnel, GunFactory.EnumAmmo.G10_SHRAPNEL);
-        linkItem(g10_du, GunFactory.EnumAmmo.G10_DU);
-        linkItem(g10_slug, GunFactory.EnumAmmo.G10_SLUG);
-        linkItem(g10_explosive, GunFactory.EnumAmmo.G10_EXPLOSIVE);
+        linkItem(g10, ModAmmoItems.AMMO_G10);
+        linkItem(g10_shrapnel, ModAmmoItems.AMMO_G10_SHRAPNEL);
+        linkItem(g10_du, ModAmmoItems.AMMO_G10_DU);
+        linkItem(g10_slug, ModAmmoItems.AMMO_G10_SLUG);
+        linkItem(g10_explosive, ModAmmoItems.AMMO_G10_EXPLOSIVE);
 
-        linkItem(STONE, GunFactory.EnumAmmo.STONE);
-        linkItem(FLINT, GunFactory.EnumAmmo.STONE_AP);
-        linkItem(IRON, GunFactory.EnumAmmo.STONE_IRON);
-        linkItem(SHOT, GunFactory.EnumAmmo.STONE_SHOT);
+        linkItem(STONE, ModAmmoItems.AMMO_STONE);
+        linkItem(FLINT, ModAmmoItems.AMMO_STONE_AP);
+        linkItem(IRON, ModAmmoItems.AMMO_STONE_IRON);
+        linkItem(SHOT, ModAmmoItems.AMMO_STONE_SHOT);
 
-        linkItem(p9_sp, GunFactory.EnumAmmo.P9_SP);
-        linkItem(p9_fmj, GunFactory.EnumAmmo.P9_FMJ);
-        linkItem(p9_jhp, GunFactory.EnumAmmo.P9_JHP);
-        linkItem(p9_ap, GunFactory.EnumAmmo.P9_AP);
+        linkItem(p9_sp, ModAmmoItems.AMMO_P9_SP);
+        linkItem(p9_fmj, ModAmmoItems.AMMO_P9_FMJ);
+        linkItem(p9_jhp, ModAmmoItems.AMMO_P9_JHP);
+        linkItem(p9_ap, ModAmmoItems.AMMO_P9_AP);
 
-        linkItem(p22_sp, GunFactory.EnumAmmo.P22_SP);
-        linkItem(p22_fmj, GunFactory.EnumAmmo.P22_FMJ);
-        linkItem(p22_jhp, GunFactory.EnumAmmo.P22_JHP);
-        linkItem(p22_ap, GunFactory.EnumAmmo.P22_AP);
+        linkItem(p22_sp, ModAmmoItems.AMMO_P22_SP);
+        linkItem(p22_fmj, ModAmmoItems.AMMO_P22_FMJ);
+        linkItem(p22_jhp, ModAmmoItems.AMMO_P22_JHP);
+        linkItem(p22_ap, ModAmmoItems.AMMO_P22_AP);
 
-        linkItem(m357_bp, GunFactory.EnumAmmo.M357_BP);
-        linkItem(m357_sp, GunFactory.EnumAmmo.M357_SP);
-        linkItem(m357_fmj, GunFactory.EnumAmmo.M357_FMJ);
-        linkItem(m357_jhp, GunFactory.EnumAmmo.M357_JHP);
-        linkItem(m357_ap, GunFactory.EnumAmmo.M357_AP);
-        linkItem(m357_express, GunFactory.EnumAmmo.M357_EXPRESS);
+        linkItem(m357_bp, ModAmmoItems.AMMO_M357_BP);
+        linkItem(m357_sp, ModAmmoItems.AMMO_M357_SP);
+        linkItem(m357_fmj, ModAmmoItems.AMMO_M357_FMJ);
+        linkItem(m357_jhp, ModAmmoItems.AMMO_M357_JHP);
+        linkItem(m357_ap, ModAmmoItems.AMMO_M357_AP);
+        linkItem(m357_express, ModAmmoItems.AMMO_M357_EXPRESS);
 
-        linkItem(m44_bp, GunFactory.EnumAmmo.M44_BP);
-        linkItem(m44_sp, GunFactory.EnumAmmo.M44_SP);
-        linkItem(m44_fmj, GunFactory.EnumAmmo.M44_FMJ);
-        linkItem(m44_jhp, GunFactory.EnumAmmo.M44_JHP);
-        linkItem(m44_ap, GunFactory.EnumAmmo.M44_AP);
-        linkItem(m44_express, GunFactory.EnumAmmo.M44_EXPRESS);
+        linkItem(m44_bp, ModAmmoItems.AMMO_M44_BP);
+        linkItem(m44_sp, ModAmmoItems.AMMO_M44_SP);
+        linkItem(m44_fmj, ModAmmoItems.AMMO_M44_FMJ);
+        linkItem(m44_jhp, ModAmmoItems.AMMO_M44_JHP);
+        linkItem(m44_ap, ModAmmoItems.AMMO_M44_AP);
+        linkItem(m44_express, ModAmmoItems.AMMO_M44_EXPRESS);
 
-        linkItem(bmg50_sp, GunFactory.EnumAmmo.BMG50_SP);
-        linkItem(bmg50_fmj, GunFactory.EnumAmmo.BMG50_FMJ);
-        linkItem(bmg50_jhp, GunFactory.EnumAmmo.BMG50_JHP);
-        linkItem(bmg50_ap, GunFactory.EnumAmmo.BMG50_AP);
-        linkItem(bmg50_du, GunFactory.EnumAmmo.BMG50_DU);
-        linkItem(bmg50_he, GunFactory.EnumAmmo.BMG50_HE);
-        linkItem(bmg50_sm, GunFactory.EnumAmmo.BMG50_SM);
+        linkItem(bmg50_sp, ModAmmoItems.AMMO_BMG50_SP);
+        linkItem(bmg50_fmj, ModAmmoItems.AMMO_BMG50_FMJ);
+        linkItem(bmg50_jhp, ModAmmoItems.AMMO_BMG50_JHP);
+        linkItem(bmg50_ap, ModAmmoItems.AMMO_BMG50_AP);
+        linkItem(bmg50_du, ModAmmoItems.AMMO_BMG50_DU);
+        linkItem(bmg50_he, ModAmmoItems.AMMO_BMG50_HE);
+        linkItem(bmg50_sm, ModAmmoItems.AMMO_BMG50_SM);
 
-        linkItem(r556_sp, GunFactory.EnumAmmo.R556_SP);
-        linkItem(r556_fmj, GunFactory.EnumAmmo.R556_FMJ);
-        linkItem(r556_jhp, GunFactory.EnumAmmo.R556_JHP);
-        linkItem(r556_ap, GunFactory.EnumAmmo.R556_AP);
+        linkItem(r556_sp, ModAmmoItems.AMMO_R556_SP);
+        linkItem(r556_fmj, ModAmmoItems.AMMO_R556_FMJ);
+        linkItem(r556_jhp, ModAmmoItems.AMMO_R556_JHP);
+        linkItem(r556_ap, ModAmmoItems.AMMO_R556_AP);
 
-        linkItem(r556_inc_sp, GunFactory.EnumAmmo.R556_SP);
-        linkItem(r556_inc_fmj, GunFactory.EnumAmmo.R556_FMJ);
-        linkItem(r556_inc_jhp, GunFactory.EnumAmmo.R556_JHP);
-        linkItem(r556_inc_ap, GunFactory.EnumAmmo.R556_AP);
+        linkItem(r556_inc_sp, ModAmmoItems.AMMO_R556_SP);
+        linkItem(r556_inc_fmj, ModAmmoItems.AMMO_R556_FMJ);
+        linkItem(r556_inc_jhp, ModAmmoItems.AMMO_R556_JHP);
+        linkItem(r556_inc_ap, ModAmmoItems.AMMO_R556_AP);
 
-        linkItem(b75, GunFactory.EnumAmmo.B75);
-        linkItem(b75_inc, GunFactory.EnumAmmo.B75_INC);
-        linkItem(b75_exp, GunFactory.EnumAmmo.B75_EXP);
+        linkItem(b75, ModAmmoItems.AMMO_B75);
+        linkItem(b75_inc, ModAmmoItems.AMMO_B75_INC);
+        linkItem(b75_exp, ModAmmoItems.AMMO_B75_EXP);
 
-        linkItem(r762_sp, GunFactory.EnumAmmo.R762_SP);
-        linkItem(r762_fmj, GunFactory.EnumAmmo.R762_FMJ);
-        linkItem(r762_jhp, GunFactory.EnumAmmo.R762_JHP);
-        linkItem(r762_ap, GunFactory.EnumAmmo.R762_AP);
-        linkItem(r762_du, GunFactory.EnumAmmo.R762_DU);
-        linkItem(r762_he, GunFactory.EnumAmmo.R762_HE);
+        linkItem(r762_sp, ModAmmoItems.AMMO_R762_SP);
+        linkItem(r762_fmj, ModAmmoItems.AMMO_R762_FMJ);
+        linkItem(r762_jhp, ModAmmoItems.AMMO_R762_JHP);
+        linkItem(r762_ap, ModAmmoItems.AMMO_R762_AP);
+        linkItem(r762_du, ModAmmoItems.AMMO_R762_DU);
+        linkItem(r762_he, ModAmmoItems.AMMO_R762_HE);
 
-        linkItem(energy_lacunae, GunFactory.EnumAmmo.CAPACITOR);
-        linkItem(energy_lacunae_overcharge, GunFactory.EnumAmmo.CAPACITOR_OVERCHARGE);
-        linkItem(energy_lacunae_ir, GunFactory.EnumAmmo.CAPACITOR_IR);
+        linkItem(energy_lacunae, ModAmmoItems.AMMO_CAPACITOR);
+        linkItem(energy_lacunae_overcharge, ModAmmoItems.AMMO_CAPACITOR_OVERCHARGE);
+        linkItem(energy_lacunae_ir, ModAmmoItems.AMMO_CAPACITOR_IR);
 
-        linkItem(p35800, GunFactory.EnumAmmo.P35_800);
-        linkItem(p35800_bl, GunFactory.EnumAmmo.P35_800_BL);
+        linkItem(p35800, ModAmmoItems.AMMO_P35_800);
+        linkItem(p35800_bl, ModAmmoItems.AMMO_P35_800_BL);
 
-        linkItem(energy_las, GunFactory.EnumAmmo.CAPACITOR);
-        linkItem(energy_las_overcharge, GunFactory.EnumAmmo.CAPACITOR_OVERCHARGE);
-        linkItem(energy_las_ir, GunFactory.EnumAmmo.CAPACITOR_IR);
+        linkItem(energy_las, ModAmmoItems.AMMO_CAPACITOR);
+        linkItem(energy_las_overcharge, ModAmmoItems.AMMO_CAPACITOR_OVERCHARGE);
+        linkItem(energy_las_ir, ModAmmoItems.AMMO_CAPACITOR_IR);
 
-        linkItem(energy_emerald, GunFactory.EnumAmmo.CAPACITOR);
-        linkItem(energy_emerald_overcharge, GunFactory.EnumAmmo.CAPACITOR_OVERCHARGE);
-        linkItem(energy_emerald_ir, GunFactory.EnumAmmo.CAPACITOR_IR);
+        linkItem(energy_emerald, ModAmmoItems.AMMO_CAPACITOR);
+        linkItem(energy_emerald_overcharge, ModAmmoItems.AMMO_CAPACITOR_OVERCHARGE);
+        linkItem(energy_emerald_ir, ModAmmoItems.AMMO_CAPACITOR_IR);
 
-        linkItem(energy_tesla, GunFactory.EnumAmmo.CAPACITOR);
-        linkItem(energy_tesla_overcharge, GunFactory.EnumAmmo.CAPACITOR_OVERCHARGE);
-        linkItem(energy_tesla_ir, GunFactory.EnumAmmo.CAPACITOR_IR);
-        linkItem(energy_tesla_ir_sub, GunFactory.EnumAmmo.CAPACITOR_IR);
+        linkItem(energy_tesla, ModAmmoItems.AMMO_CAPACITOR);
+        linkItem(energy_tesla_overcharge, ModAmmoItems.AMMO_CAPACITOR_OVERCHARGE);
+        linkItem(energy_tesla_ir, ModAmmoItems.AMMO_CAPACITOR_IR);
+        linkItem(energy_tesla_ir_sub, ModAmmoItems.AMMO_CAPACITOR_IR);
 
-        linkItem(g26_flare, GunFactory.EnumAmmo.G26_FLARE);
-        linkItem(g26_flare_supply, GunFactory.EnumAmmo.G26_FLARE_SUPPLY);
-        linkItem(g26_flare_weapon, GunFactory.EnumAmmo.G26_FLARE_WEAPON);
-        linkItem(g40_he, GunFactory.EnumAmmo.G40_HE);
-        linkItem(g40_demo, GunFactory.EnumAmmo.G40_DEMO);
-        linkItem(g40_heat, GunFactory.EnumAmmo.G40_HEAT);
-        linkItem(g40_inc, GunFactory.EnumAmmo.G40_INC);
-        linkItem(g40_phosphorus, GunFactory.EnumAmmo.G40_PHOSPHORUS);
+        linkItem(g26_flare, ModAmmoItems.AMMO_G26_FLARE);
+        linkItem(g26_flare_supply, ModAmmoItems.AMMO_G26_FLARE_SUPPLY);
+        linkItem(g26_flare_weapon, ModAmmoItems.AMMO_G26_FLARE_WEAPON);
+        linkItem(g40_he, ModAmmoItems.AMMO_G40_HE);
+        linkItem(g40_demo, ModAmmoItems.AMMO_G40_DEMO);
+        linkItem(g40_heat, ModAmmoItems.AMMO_G40_HEAT);
+        linkItem(g40_inc, ModAmmoItems.AMMO_G40_INC);
+        linkItem(g40_phosphorus, ModAmmoItems.AMMO_G40_PHOSPHORUS);
 
-        linkItem(p45_sp, GunFactory.EnumAmmo.P45_SP);
-        linkItem(p45_ap, GunFactory.EnumAmmo.P45_AP);
-        linkItem(p45_jhp, GunFactory.EnumAmmo.P45_JHP);
-        linkItem(p45_du, GunFactory.EnumAmmo.P45_DU);
-        linkItem(p45_fmj, GunFactory.EnumAmmo.P45_FMJ);
+        linkItem(p45_sp, ModAmmoItems.AMMO_P45_SP);
+        linkItem(p45_ap, ModAmmoItems.AMMO_P45_AP);
+        linkItem(p45_jhp, ModAmmoItems.AMMO_P45_JHP);
+        linkItem(p45_du, ModAmmoItems.AMMO_P45_DU);
+        linkItem(p45_fmj, ModAmmoItems.AMMO_P45_FMJ);
 
-        linkItem(tau_uranium, GunFactory.EnumAmmo.TAU_URANIUM);
-        linkItem(tau_uranium_charge, GunFactory.EnumAmmo.TAU_URANIUM);
-        linkItem(coil_tungsten, GunFactory.EnumAmmo.COIL_TUNGSTEN);
-        linkItem(coil_ferrouranium, GunFactory.EnumAmmo.COIL_FERROURANIUM);
+        linkItem(tau_uranium, ModAmmoItems.AMMO_TAU_URANIUM);
+        linkItem(tau_uranium_charge, ModAmmoItems.AMMO_TAU_URANIUM);
+        linkItem(coil_tungsten, ModAmmoItems.AMMO_COIL_TUNGSTEN);
+        linkItem(coil_ferrouranium, ModAmmoItems.AMMO_COIL_FERROURANIUM);
 
-        linkItem(flame_diesel, GunFactory.EnumAmmo.FLAME_DIESEL);
-        linkItem(flame_napalm, GunFactory.EnumAmmo.FLAME_NAPALM);
-        linkItem(flame_gas, GunFactory.EnumAmmo.FLAME_GAS);
-        linkItem(flame_balefire, GunFactory.EnumAmmo.FLAME_BALEFIRE);
-        linkItem(flame_topaz_diesel, GunFactory.EnumAmmo.FLAME_DIESEL);
-        linkItem(flame_topaz_napalm, GunFactory.EnumAmmo.FLAME_NAPALM);
-        linkItem(flame_topaz_gas, GunFactory.EnumAmmo.FLAME_GAS);
-        linkItem(flame_topaz_balefire, GunFactory.EnumAmmo.FLAME_BALEFIRE);
-        linkItem(flame_daybreaker_diesel, GunFactory.EnumAmmo.FLAME_DIESEL);
-        linkItem(flame_daybreaker_napalm, GunFactory.EnumAmmo.FLAME_NAPALM);
-        linkItem(flame_daybreaker_gas, GunFactory.EnumAmmo.FLAME_GAS);
-        linkItem(flame_daybreaker_balefire, GunFactory.EnumAmmo.FLAME_BALEFIRE);
+        linkItem(flame_diesel, ModAmmoItems.AMMO_FLAME_DIESEL);
+        linkItem(flame_napalm, ModAmmoItems.AMMO_FLAME_NAPALM);
+        linkItem(flame_gas, ModAmmoItems.AMMO_FLAME_GAS);
+        linkItem(flame_balefire, ModAmmoItems.AMMO_FLAME_BALEFIRE);
+        linkItem(flame_topaz_diesel, ModAmmoItems.AMMO_FLAME_DIESEL);
+        linkItem(flame_topaz_napalm, ModAmmoItems.AMMO_FLAME_NAPALM);
+        linkItem(flame_topaz_gas, ModAmmoItems.AMMO_FLAME_GAS);
+        linkItem(flame_topaz_balefire, ModAmmoItems.AMMO_FLAME_BALEFIRE);
+        linkItem(flame_daybreaker_diesel, ModAmmoItems.AMMO_FLAME_DIESEL);
+        linkItem(flame_daybreaker_napalm, ModAmmoItems.AMMO_FLAME_NAPALM);
+        linkItem(flame_daybreaker_gas, ModAmmoItems.AMMO_FLAME_GAS);
+        linkItem(flame_daybreaker_balefire, ModAmmoItems.AMMO_FLAME_BALEFIRE);
 
-        linkItem(rocket_rpzb_he, GunFactory.EnumAmmo.ROCKET_HE);
-        linkItem(rocket_rpzb_heat, GunFactory.EnumAmmo.ROCKET_HEAT);
-        linkItem(rocket_rpzb_demo, GunFactory.EnumAmmo.ROCKET_DEMO);
-        linkItem(rocket_rpzb_inc, GunFactory.EnumAmmo.ROCKET_INC);
-        linkItem(rocket_rpzb_phosphorus, GunFactory.EnumAmmo.ROCKET_PHOSPHORUS);
+        linkItem(rocket_rpzb_he, ModAmmoItems.AMMO_ROCKET_HE);
+        linkItem(rocket_ncrpa_steer_he, ModAmmoItems.AMMO_ROCKET_HE);
+        linkItem(rocket_rpzb_heat, ModAmmoItems.AMMO_ROCKET_HEAT);
+        linkItem(rocket_ncrpa_steer_heat, ModAmmoItems.AMMO_ROCKET_HEAT);
+        linkItem(rocket_rpzb_demo, ModAmmoItems.AMMO_ROCKET_DEMO);
+        linkItem(rocket_ncrpa_steer_demo, ModAmmoItems.AMMO_ROCKET_DEMO);
+        linkItem(rocket_rpzb_inc, ModAmmoItems.AMMO_ROCKET_INC);
+        linkItem(rocket_ncrpa_steer_inc, ModAmmoItems.AMMO_ROCKET_INC);
+        linkItem(rocket_rpzb_phosphorus, ModAmmoItems.AMMO_ROCKET_PHOSPHORUS);
+        linkItem(rocket_ncrpa_steer_phosphorus, ModAmmoItems.AMMO_ROCKET_PHOSPHORUS);
 
-        linkItem(rocket_qd_he, GunFactory.EnumAmmo.ROCKET_HE);
-        linkItem(rocket_qd_heat, GunFactory.EnumAmmo.ROCKET_HEAT);
-        linkItem(rocket_qd_demo, GunFactory.EnumAmmo.ROCKET_DEMO);
-        linkItem(rocket_qd_inc, GunFactory.EnumAmmo.ROCKET_INC);
-        linkItem(rocket_qd_phosphorus, GunFactory.EnumAmmo.ROCKET_PHOSPHORUS);
+        linkItem(rocket_qd_he, ModAmmoItems.AMMO_ROCKET_HE);
+        linkItem(rocket_qd_heat, ModAmmoItems.AMMO_ROCKET_HEAT);
+        linkItem(rocket_qd_demo, ModAmmoItems.AMMO_ROCKET_DEMO);
+        linkItem(rocket_qd_inc, ModAmmoItems.AMMO_ROCKET_INC);
+        linkItem(rocket_qd_phosphorus, ModAmmoItems.AMMO_ROCKET_PHOSPHORUS);
 
-        linkItem(rocket_ml_he, GunFactory.EnumAmmo.ROCKET_HE);
-        linkItem(rocket_ml_heat, GunFactory.EnumAmmo.ROCKET_HEAT);
-        linkItem(rocket_ml_demo, GunFactory.EnumAmmo.ROCKET_DEMO);
-        linkItem(rocket_ml_inc, GunFactory.EnumAmmo.ROCKET_INC);
-        linkItem(rocket_ml_phosphorus, GunFactory.EnumAmmo.ROCKET_PHOSPHORUS);
+        linkItem(rocket_ml_he, ModAmmoItems.AMMO_ROCKET_HE);
+        linkItem(rocket_ml_heat, ModAmmoItems.AMMO_ROCKET_HEAT);
+        linkItem(rocket_ml_demo, ModAmmoItems.AMMO_ROCKET_DEMO);
+        linkItem(rocket_ml_inc, ModAmmoItems.AMMO_ROCKET_INC);
+        linkItem(rocket_ml_phosphorus, ModAmmoItems.AMMO_ROCKET_PHOSPHORUS);
 
-        linkItem(nuke_standard, GunFactory.EnumAmmo.NUKE_STANDARD);
-        linkItem(nuke_demo, GunFactory.EnumAmmo.NUKE_DEMO);
-        linkItem(nuke_high, GunFactory.EnumAmmo.NUKE_HIGH);
-        linkItem(nuke_tots, GunFactory.EnumAmmo.NUKE_TOTS);
-        linkItem(nuke_hive, GunFactory.EnumAmmo.NUKE_HIVE);
-        linkItem(nuke_balefire, GunFactory.EnumAmmo.NUKE_BALEFIRE);
+        linkItem(nuke_standard, ModAmmoItems.AMMO_NUKE_STANDARD);
+        linkItem(nuke_demo, ModAmmoItems.AMMO_NUKE_DEMO);
+        linkItem(nuke_high, ModAmmoItems.AMMO_NUKE_HIGH);
+        linkItem(nuke_tots, ModAmmoItems.AMMO_NUKE_TOTS);
+        linkItem(nuke_hive, ModAmmoItems.AMMO_NUKE_HIVE);
+        linkItem(nuke_balefire, ModAmmoItems.AMMO_NUKE_BALEFIRE);
 
-        linkItem(folly_sm, GunFactory.EnumAmmo.FOLLY_SM);
-        linkItem(folly_nuke, GunFactory.EnumAmmo.FOLLY_NUKE);
+        linkItem(folly_sm, ModAmmoItems.AMMO_FOLLY_SM);
+        linkItem(folly_nuke, ModAmmoItems.AMMO_FOLLY_NUKE);
 
-        linkItem(fext_co2, GunFactory.EnumAmmo.FEXT_CO2);
-        linkItem(fext_foam, GunFactory.EnumAmmo.FEXT_FOAM);
-        linkItem(fext_sand, GunFactory.EnumAmmo.FEXT_SAND);
+        linkItem(fext_co2, ModAmmoItems.AMMO_FEXT_CO2);
+        linkItem(fext_foam, ModAmmoItems.AMMO_FEXT_FOAM);
+        linkItem(fext_sand, ModAmmoItems.AMMO_FEXT_SAND);
 
-        linkItem(ct_hook, GunFactory.EnumAmmo.CT_HOOK);
-        linkItem(ct_mortar, GunFactory.EnumAmmo.CT_MORTAR);
-        linkItem(ct_mortar_charge, GunFactory.EnumAmmo.CT_MORTAR_CHARGE);
+        linkItem(ct_hook, ModAmmoItems.AMMO_CT_HOOK);
+        linkItem(ct_mortar, ModAmmoItems.AMMO_CT_MORTAR);
+        linkItem(ct_mortar_charge, ModAmmoItems.AMMO_CT_MORTAR_CHARGE);
 
-        linkItem(DGK_NORMAL, GunFactory.EnumAmmo.DGK);
-        linkItem(SHELL_240_NORMAL, GunFactory.EnumAmmo.SHELL_240_NORMAL);
-        linkItem(SHELL_240_EXPLOSIVE, GunFactory.EnumAmmo.SHELL_240_EXPLOSIVE);
-        linkItem(SHELL_240_AP, GunFactory.EnumAmmo.SHELL_240_APFSDS_T);
-        linkItem(SHELL_240_DU, GunFactory.EnumAmmo.SHELL_240_APFSDS_DU);
-        linkItem(SHELL_240_W9, GunFactory.EnumAmmo.SHELL_240_W9);
+        linkItem(DGK_NORMAL, ModAmmoItems.AMMO_DGK);
+        linkItem(SHELL_240_NORMAL, ModAmmoItems.AMMO_240_SHELL);
+        linkItem(SHELL_240_EXPLOSIVE, ModAmmoItems.AMMO_240_SHELL_EXPLOSIVE);
+        linkItem(SHELL_240_AP, ModAmmoItems.AMMO_240_SHELL_APFSDS_T);
+        linkItem(SHELL_240_DU, ModAmmoItems.AMMO_240_SHELL_APFSDS_DU);
+        linkItem(SHELL_240_W9, ModAmmoItems.AMMO_240_SHELL_W9);
 
     }
 
-    private static void linkItem(BulletConfig config, GunFactory.EnumAmmo ammoType) {
-        config.setItem(ammoType);
+    /** Привязка после регистрации Items: конфиги одного предмета остаются независимыми. */
+    private static void linkItem(BulletConfig config, RegistryObject<Item> item) {
+        config.setItem(new ItemStack(item.get()));
     }
 
 
+    public static final BulletConfig battery_socket_discharge = new BulletConfig()
+            .setupDamageClass(BulletConfig.DamageClass.ELECTRIC).setBeam().setSpread(0F).setLife(3)
+            .setThresholdNegation(20F).setArmorPiercing(0.5F).setRenderRotations(false).setDoesPenetrate(true)
+            .setOnBeamImpact((beam, hit) -> {
+                if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
+                    beam.level().destroyBlock(blockHit.getBlockPos(), false);
+                }
+                if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                    com.hbm.tileentity.storage.TileEntityBatterySocket.explodeDischarge(beam.level(), hit.getLocation());
+                }
+            });
+    // Append after the last existing config to preserve existing network IDs.
+    public static final BulletConfig rebar = new BulletConfig()
+            .setupDamageClass(DamageClass.EXPLOSIVE)
+            .setThresholdNegation(35F)
+            .setArmorPiercing(0.5F)
+            .setHeadshot(2.5F)
+            .setCasing(new SpentCasing(SpentCasing.CasingType.STRAIGHT)
+                    .setColor(SpentCasing.COLOR_CASE_BRASS).setScale(0.8F).register("rebar"));
+    public static final BulletConfig rocket_ff = new BulletConfig()
+            .setLife(300).setSelfDamageDelay(10).setVel(7F).setGrav(0D)
+            .setOnEntityHit(null).setOnRicochet(null)
+            .setOnImpact((bullet, hit) -> {
+                if (hit instanceof net.minecraft.world.phys.EntityHitResult entityHit
+                        && bullet.tickCount < 3 && entityHit.getEntity() == bullet.getOwner()) return;
+                Lego.tinyExplode(bullet, hit, 1.5F);
+                bullet.discard();
+            });
+    public static final BulletConfig hell_pellet = new BulletConfig()
+            .setupDamageClass(DamageClass.ELECTRIC)
+            .setCasing(SMALL_STEEL, 6).setVel(.5F).setSpread(.02F)
+            .setThresholdNegation(25F).setArmorPiercing(.5F).setLife(200)
+            .setCasing(CASING_762.clone().setColor(SpentCasing.COLOR_CASE_44).register("r762hell"));
+    public static final BulletConfig missile_launcher_laser = new BulletConfig()
+            .setupDamageClass(DamageClass.SUBATOMIC).setBeam().setSpread(0F).setLife(5)
+            .setRenderRotations(false).setDoesPenetrate(true)
+            .setOnBeamImpact(XFactoryRocket::laserLauncherImpact);
+    public static final BulletConfig b92_beam = new BulletConfig()
+            .setVel(4.5F).setGrav(0).setLife(100)
+            .setOnEntityHit(null).setOnRicochet(null)
+            .setOnImpact((bullet, hit) -> GunB92.detonateBeam(bullet, hit.getLocation()))
+            .setOnUpdate(entity -> {
+                if (entity instanceof EntityBulletBaseMK4 bullet && bullet.isInWater()) {
+                    GunB92.detonateBeam(bullet, bullet.position());
+                }
+            });
+
+    public static final BulletConfig GRENADE_FRAGMENT = new BulletConfig().setLife(3)
+            .setThresholdNegation(5F).setRicochetAngle(90).setRicochetCount(2);
+    public static final BulletConfig GRENADE_PELLET = new BulletConfig().setLife(100).setGrav(0.04).setVel(1.5F)
+            .setOnImpact((bullet, hit) -> {
+                if (bullet.tickCount < 2) return;
+                Lego.tinyExplode(bullet, hit, 1.5F);
+                bullet.discard();
+            });
+    public static final BulletConfig GRENADE_HEAVY_PELLET = new BulletConfig().setLife(100).setGrav(0.04).setVel(1.5F)
+            .setOnImpact((bullet, hit) -> {
+                if (bullet.tickCount < 2) return;
+                Lego.standardExplode(bullet, hit, 5F);
+                bullet.discard();
+            });
+    public static final BulletConfig GRENADE_LASER = new BulletConfig().setBeam()
+            .setupDamageClass(DamageClass.LASER).setLife(3).setRenderRotations(false)
+            .setThresholdNegation(10F).setOnBeamImpact(BulletConfig.LAMBDA_STANDARD_BEAM_HIT);
 }

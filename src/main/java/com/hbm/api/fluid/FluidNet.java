@@ -5,205 +5,108 @@ import com.hbm.uninos.NodeNet;
 import com.hbm.util.HBMEnums;
 import com.hbm.util.Tuple.Pair;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FluidNet extends NodeNet<IFluidReceiver, IFluidProvider, FluidNode> {
 
+    private static final int PRIORITY_COUNT = HBMEnums.ConnectionPriority.values().length;
+
+    protected final FluidTypeHBM type;
+
+    private record Port<T>(T participant, int minPressure, int maxPressure) {
+        boolean supports(int pressure) {
+            return minPressure <= pressure && pressure <= maxPressure;
+        }
+    }
+
     public long fluidTracker = 0L;
+
+    public FluidNet(FluidTypeHBM type) {
+        this.type = type;
+    }
 
     @Override
     public void resetTrackers() {
         this.fluidTracker = 0L;
     }
 
-    protected static final int TIMEOUT = 3000;
-    protected static long currentTime = 0;
-    protected FluidTypeHBM type;
-
-    // Provider storage by pressure
-    public long[] fluidAvailable = new long[IFluidUser.HIGHEST_VALID_PRESSURE + 1];
-    public List<Pair<IFluidProvider, Long>>[] providers = new ArrayList[IFluidUser.HIGHEST_VALID_PRESSURE + 1];
-
-    // Receiver storage by pressure and priority
-    public long[][] fluidDemand = new long[IFluidUser.HIGHEST_VALID_PRESSURE + 1][HBMEnums.ConnectionPriority.values().length];
-    public List<Pair<IFluidReceiver, Long>>[][] receivers = new ArrayList[IFluidUser.HIGHEST_VALID_PRESSURE + 1][HBMEnums.ConnectionPriority.values().length];
-    public long[] transferred = new long[IFluidUser.HIGHEST_VALID_PRESSURE + 1];
-
-    public FluidNet(FluidTypeHBM type) {
-        this.type = type;
-
-        // Initialize arrays
-        for (int i = 0; i <= IFluidUser.HIGHEST_VALID_PRESSURE; i++) {
-            providers[i] = new ArrayList<>();
-            for (int j = 0; j < HBMEnums.ConnectionPriority.values().length; j++) {
-                receivers[i][j] = new ArrayList<>();
-            }
-        }
-    }
-
     @Override
     public void tick() {
+        cleanupExpiredParticipants();
         if (getReceivers().isEmpty() || getProviders().isEmpty()) return;
 
-        currentTime = System.currentTimeMillis();
-
-        setupProviders();
-        setupReceivers();
-        transferFluid();
-
-        cleanup();
-    }
-
-    /**
-     * Collects all providers and calculates available fluid
-     */
-    private void setupProviders() {
-        // Сначала собираем провайдеров для удаления
-        List<IFluidProvider> toRemove = new ArrayList<>();
-
-        for (Map.Entry<IFluidProvider, Long> entry : getProviders().entrySet()) {
-            if (currentTime - entry.getValue() > TIMEOUT || isInvalid(entry.getKey())) {
-                toRemove.add(entry.getKey());
-            }
+        List<Port<IFluidProvider>> providers = new ArrayList<>();
+        List<Port<IFluidReceiver>> receivers = new ArrayList<>();
+        for (IFluidProvider provider : getProviders().keySet()) {
+            int[] range = provider.getProvidingPressureRange(type);
+            providers.add(new Port<>(provider, range[0], range[1]));
+        }
+        for (IFluidReceiver receiver : getReceivers().keySet()) {
+            int[] range = receiver.getReceivingPressureRange(type);
+            receivers.add(new Port<>(receiver, range[0], range[1]));
         }
 
-        // Удаляем через публичный метод
-        for (IFluidProvider provider : toRemove) {
-            removeProvider(provider);
-        }
-
-        // Теперь работаем с оставшимися провайдерами
-        for (Map.Entry<IFluidProvider, Long> entry : getProviders().entrySet()) {
-            IFluidProvider provider = entry.getKey();
-            int[] pressureRange = provider.getProvidingPressureRange(type);
-
-            for (int p = pressureRange[0]; p <= pressureRange[1]; p++) {
-                long available = Math.min(provider.getFluidAvailable(type, p), provider.getProviderSpeed(type, p));
-                providers[p].add(new Pair<>(provider, available));
-                fluidAvailable[p] += available;
-            }
+        // Заканчиваем списание на одном давлении до расчёта остатков на следующем.
+        for (int pressure = 0; pressure <= IFluidUser.HIGHEST_VALID_PRESSURE; pressure++) {
+            transferAtPressure(pressure, providers, receivers);
         }
     }
 
-    /**
-     * Collects all receivers and calculates demand
-     */
-    private void setupReceivers() {
-        // Собираем получателей для удаления
-        List<IFluidReceiver> toRemove = new ArrayList<>();
+    private void transferAtPressure(int pressure, List<Port<IFluidProvider>> providers,
+                                    List<Port<IFluidReceiver>> receivers) {
+        List<Pair<IFluidProvider, Long>> activeProviders = new ArrayList<>();
+        long available = 0;
+        for (Port<IFluidProvider> port : providers) {
+            if (!port.supports(pressure)) continue;
+            IFluidProvider provider = port.participant();
+            long limit = Math.min(provider.getFluidAvailable(type, pressure), provider.getProviderSpeed(type, pressure));
+            if (limit <= 0) continue;
+            activeProviders.add(new Pair<>(provider, limit));
+            available = addCapacity(available, limit);
+        }
+        if (available == 0) return;
 
-        for (Map.Entry<IFluidReceiver, Long> entry : getReceivers().entrySet()) {
-            if (currentTime - entry.getValue() > TIMEOUT || isInvalid(entry.getKey())) {
-                toRemove.add(entry.getKey());
-            }
+        List<List<Pair<IFluidReceiver, Long>>> groups = new ArrayList<>(PRIORITY_COUNT);
+        long[] demands = new long[PRIORITY_COUNT];
+        for (int i = 0; i < PRIORITY_COUNT; i++) groups.add(new ArrayList<>());
+        for (Port<IFluidReceiver> port : receivers) {
+            if (!port.supports(pressure)) continue;
+            IFluidReceiver receiver = port.participant();
+            long demand = Math.min(receiver.getDemand(type, pressure), receiver.getReceiverSpeed(type, pressure));
+            if (demand <= 0) continue;
+            int priority = receiver.getFluidPriority().ordinal();
+            groups.get(priority).add(new Pair<>(receiver, demand));
+            demands[priority] = addCapacity(demands[priority], demand);
         }
 
-        // Удаляем через публичный метод
-        for (IFluidReceiver receiver : toRemove) {
-            removeReceiver(receiver);
-        }
-
-        // Работаем с оставшимися
-        for (Map.Entry<IFluidReceiver, Long> entry : getReceivers().entrySet()) {
-            IFluidReceiver receiver = entry.getKey();
-            int[] pressureRange = receiver.getReceivingPressureRange(type);
-
-            for (int p = pressureRange[0]; p <= pressureRange[1]; p++) {
-                long required = Math.min(receiver.getDemand(type, p), receiver.getReceiverSpeed(type, p));
-                int priority = receiver.getFluidPriority().ordinal();
-                receivers[p][priority].add(new Pair<>(receiver, required));
-                fluidDemand[p][priority] += required;
-            }
-        }
-    }
-
-    /**
-     * Distributes fluid from providers to receivers
-     */
-    private void transferFluid() {
-        long[] received = new long[IFluidUser.HIGHEST_VALID_PRESSURE + 1];
-        long[] unaccounted = new long[IFluidUser.HIGHEST_VALID_PRESSURE + 1];
-
-        for (int p = 0; p <= IFluidUser.HIGHEST_VALID_PRESSURE; p++) {
-            long totalAvailable = fluidAvailable[p];
-
-            // Process priorities from highest to lowest
-            for (int priority = HBMEnums.ConnectionPriority.values().length - 1; priority >= 0; priority--) {
-                long demand = fluidDemand[p][priority];
-                if (demand <= 0) continue;
-
-                long toTransfer = Math.min(demand, totalAvailable);
-                if (toTransfer <= 0) continue;
-
-                long priorityReceived = 0;
-
-                // Distribute weighted by demand
-                for (Pair<IFluidReceiver, Long> entry : receivers[p][priority]) {
-                    double weight = (double) entry.value() / (double) demand;
-                    long toSend = (long) Math.max(toTransfer * weight, 0);
-
-                    toSend -= entry.key().transferFluid(type, p, toSend);
-                    priorityReceived += toSend;
-                    fluidTracker += toSend;
+        long remaining = available;
+        for (int priority = PRIORITY_COUNT - 1; priority >= 0 && remaining > 0; priority--) {
+            long demand = demands[priority];
+            long groupBudget = Math.min(remaining, demand);
+            for (Pair<IFluidReceiver, Long> entry : groups.get(priority)) {
+                if (groupBudget == 0) break;
+                long offered = share(groupBudget, entry.value(), demand);
+                if (offered > 0) {
+                    long accepted = offered - entry.key().transferFluid(type, pressure, offered);
+                    groupBudget -= accepted;
+                    remaining -= accepted;
                 }
-
-                received[p] += priorityReceived;
-                totalAvailable -= priorityReceived;
-            }
-
-            unaccounted[p] = received[p];
-        }
-
-        // Deduct from providers proportionally
-        for (int p = 0; p <= IFluidUser.HIGHEST_VALID_PRESSURE; p++) {
-            if (fluidAvailable[p] == 0 || providers[p].isEmpty()) continue;
-
-            for (Pair<IFluidProvider, Long> entry : providers[p]) {
-                double weight = (double) entry.value() / (double) fluidAvailable[p];
-                long toUse = (long) Math.max(received[p] * weight, 0);
-                entry.key().useUpFluid(type, p, toUse);
-                unaccounted[p] -= toUse;
+                demand = Math.max(0, demand - entry.value());
             }
         }
 
-        // Handle rounding errors by randomly assigning remaining fluid
-        for (int p = 0; p <= IFluidUser.HIGHEST_VALID_PRESSURE; p++) {
-            int iterations = 100;
-            while (iterations-- > 0 && unaccounted[p] > 0 && !providers[p].isEmpty()) {
-                Pair<IFluidProvider, Long> selected = providers[p].get(RANDOM.nextInt(providers[p].size()));
-                IFluidProvider provider = selected.key();
-
-                long toUse = Math.min(unaccounted[p], provider.getFluidAvailable(type, p));
-                provider.useUpFluid(type, p, toUse);
-                unaccounted[p] -= toUse;
-            }
+        long received = available - remaining;
+        long remainingCapacity = available;
+        long toDebit = received;
+        for (Pair<IFluidProvider, Long> entry : activeProviders) {
+            if (toDebit == 0) break;
+            long debit = share(toDebit, entry.value(), remainingCapacity);
+            if (debit > 0) entry.key().useUpFluid(type, pressure, debit);
+            toDebit -= debit;
+            remainingCapacity = Math.max(0, remainingCapacity - entry.value());
         }
-    }
 
-    /**
-     * Clears temporary storage for the next tick
-     */
-    public void cleanup() {
-        for (int p = 0; p <= IFluidUser.HIGHEST_VALID_PRESSURE; p++) {
-            fluidAvailable[p] = 0;
-            providers[p].clear();
-            transferred[p] = 0;
-
-            for (int priority = 0; priority < HBMEnums.ConnectionPriority.values().length; priority++) {
-                fluidDemand[p][priority] = 0;
-                receivers[p][priority].clear();
-            }
-        }
-    }
-
-    @Override
-    public boolean isValid() {
-        return true;
-    }
-
-    @Override
-    public void destroy() {
-        super.destroy();
-        // Additional cleanup if needed
+        fluidTracker += received;
     }
 }

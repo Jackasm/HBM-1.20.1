@@ -39,11 +39,6 @@ public class MachineFractionTower extends BlockDummyable implements ILookOverlay
         super(properties);
     }
 
-    @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
@@ -64,11 +59,6 @@ public class MachineFractionTower extends BlockDummyable implements ILookOverlay
     @Override
     public int getZOffset() {
         return -1;
-    }
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
     }
 
     @Override

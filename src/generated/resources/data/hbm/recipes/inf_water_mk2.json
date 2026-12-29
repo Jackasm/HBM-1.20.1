@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:inf_water"
+    },
+    "P": {
+      "item": "hbm:pipe_steel"
+    },
+    "T": {
+      "item": "hbm:shell_steel"
+    }
+  },
+  "pattern": [
+    "BPB",
+    "PTP",
+    "BPB"
+  ],
+  "result": {
+    "item": "hbm:inf_water_mk2"
+  },
+  "show_notification": true
+}

@@ -221,10 +221,9 @@ public class GunMAS36Renderer extends BaseGunRenderer {
             xOffset = 1.5f;
         }
 
-        float yOffset = 0.25F;
         float scale = 0.375f; // Масштаб как в оригинале
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

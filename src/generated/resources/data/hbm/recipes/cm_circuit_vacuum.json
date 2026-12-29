@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "hbm:ingot_steel"
+    },
+    "M": {
+      "item": "hbm:circuit_vacuum_tube"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IMI",
+    " I "
+  ],
+  "result": {
+    "item": "hbm:cm_circuit_vacuum"
+  },
+  "show_notification": true
+}

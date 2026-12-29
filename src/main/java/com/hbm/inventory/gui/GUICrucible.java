@@ -4,8 +4,12 @@ import com.hbm.inventory.container.ContainerCrucible;
 import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.Mats.MaterialStack;
 import com.hbm.inventory.material.NTMMaterial.SmeltingBehavior;
+import com.hbm.inventory.recipes.CrucibleRecipes;
+import com.hbm.inventory.recipes.CrucibleRecipes.CrucibleRecipe;
+import com.hbm.items.ModItems;
 import com.hbm.tileentity.machine.TileEntityCrucible;
 import com.hbm.util.RefStrings;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -26,7 +30,10 @@ import static com.hbm.util.ResLocation.ResLocation;
 public class GUICrucible extends AbstractContainerScreen<ContainerCrucible> {
 
     private static final ResourceLocation TEXTURE = ResLocation(RefStrings.MODID, "textures/gui/machine/gui_crucible.png");
+    private static final int RECIPE_X = 106;
+    private static final int RECIPE_Y = 80;
     private final TileEntityCrucible crucible;
+    private ChemicalPlantRecipeSelector selector;
 
     public GUICrucible(ContainerCrucible container, Inventory playerInv, Component title) {
         super(container, playerInv, title);
@@ -36,10 +43,89 @@ public class GUICrucible extends AbstractContainerScreen<ContainerCrucible> {
     }
 
     @Override
+    protected void init() {
+        super.init();
+        if (selector != null) selector.init(minecraft, width, height);
+    }
+
+    private void openSelector() {
+        CrucibleRecipe current = menu.getSelectedRecipe();
+        String selected = current == null ? "" : current.getInternalName();
+        selector = new ChemicalPlantRecipeSelector(new ArrayList<>(CrucibleRecipes.recipes), selected, null, chosen -> {
+            selector = null;
+            if (!chosen.equals(selected)) {
+                CrucibleRecipe recipe = CrucibleRecipes.byName(chosen);
+                int button = CrucibleRecipes.recipes.indexOf(recipe) + 1;
+                if (minecraft != null && minecraft.gameMode != null) {
+                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
+                }
+            }
+        });
+        selector.init(minecraft, width, height);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (selector != null) selector.tick();
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        if (selector != null) return selector.mouseClicked(x, y, button);
+        if (button == 0 && isInside(RECIPE_X, RECIPE_Y, 18, 18, x, y)) {
+            openSelector();
+            return true;
+        }
+        return super.mouseClicked(x, y, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double x, double y, int button) {
+        return selector != null ? selector.mouseReleased(x, y, button) : super.mouseReleased(x, y, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        return selector != null ? selector.mouseDragged(x, y, button, dx, dy) : super.mouseDragged(x, y, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double delta) {
+        return selector != null ? selector.mouseScrolled(x, y, delta) : super.mouseScrolled(x, y, delta);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        return selector != null ? selector.keyPressed(key, scan, modifiers) : super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char character, int modifiers) {
+        return selector != null ? selector.charTyped(character, modifiers) : super.charTyped(character, modifiers);
+    }
+
+    @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTicks);
+        if (selector != null) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 400);
+            selector.render(graphics, mouseX, mouseY, partialTicks);
+            graphics.pose().popPose();
+            return;
+        }
         this.renderTooltip(graphics, mouseX, mouseY);
+        if (isInside(RECIPE_X, RECIPE_Y, 18, 18, mouseX, mouseY)) {
+            CrucibleRecipe recipe = menu.getSelectedRecipe();
+            if (recipe == null) {
+                graphics.renderTooltip(font, Component.translatable("gui.hbm.assembly_machine.select")
+                        .withStyle(ChatFormatting.YELLOW), mouseX, mouseY);
+            } else {
+                graphics.renderTooltip(font, recipe.print(), Optional.empty(), mouseX, mouseY);
+            }
+        }
 
         // Waste stack tooltip
         drawStackInfo(graphics, crucible.wasteStack, mouseX, mouseY, 16, 17);
@@ -47,13 +133,13 @@ public class GUICrucible extends AbstractContainerScreen<ContainerCrucible> {
         drawStackInfo(graphics, crucible.recipeStack, mouseX, mouseY, 61, 17);
 
         // Progress tooltip
-        if (isHovering(125, 81, 34, 7, mouseX, mouseY)) {
+        if (isInside(125, 81, 34, 7, mouseX, mouseY)) {
             String text = String.format(Locale.US, "%,d", crucible.progress) + " / " + String.format(Locale.US, "%,d", TileEntityCrucible.processTime) + "TU";
             graphics.renderTooltip(font, Component.literal(text), mouseX, mouseY);
         }
 
         // Heat tooltip
-        if (isHovering(125, 90, 34, 7, mouseX, mouseY)) {
+        if (isInside(125, 90, 34, 7, mouseX, mouseY)) {
             String text = String.format(Locale.US, "%,d", crucible.heat) + " / " + String.format(Locale.US, "%,d", TileEntityCrucible.maxHeat) + "TU";
             graphics.renderTooltip(font, Component.literal(text), mouseX, mouseY);
         }
@@ -82,6 +168,15 @@ public class GUICrucible extends AbstractContainerScreen<ContainerCrucible> {
         if (!crucible.recipeStack.isEmpty()) drawStack(graphics, crucible.recipeStack, TileEntityCrucible.recipeZCapacity, 62, 97);
         // Waste stack
         if (!crucible.wasteStack.isEmpty()) drawStack(graphics, crucible.wasteStack, TileEntityCrucible.wasteZCapacity, 17, 97);
+
+        int recipeX = leftPos + RECIPE_X + 1;
+        int recipeY = topPos + RECIPE_Y + 1;
+        CrucibleRecipe recipe = menu.getSelectedRecipe();
+        if (recipe == null) {
+            graphics.renderFakeItem(ModItems.TEMPLATE_FOLDER.get().getDefaultInstance(), recipeX, recipeY);
+        } else {
+            ChemicalPlantRecipeSelector.renderRecipeIcon(graphics, recipe, recipeX, recipeY);
+        }
     }
 
     private void drawStackInfo(GuiGraphics graphics, List<MaterialStack> stack, int mouseX, int mouseY, int x, int y) {
@@ -100,7 +195,7 @@ public class GUICrucible extends AbstractContainerScreen<ContainerCrucible> {
             ).withStyle(net.minecraft.ChatFormatting.YELLOW));
         }
 
-        if (isHovering(x, y, 36, 81, mouseX, mouseY)) {
+        if (isInside(x, y, 36, 81, mouseX, mouseY)) {
             graphics.renderTooltip(font, list, java.util.Optional.empty(), mouseX, mouseY);
         }
     }
@@ -132,7 +227,7 @@ public class GUICrucible extends AbstractContainerScreen<ContainerCrucible> {
         }
     }
 
-    private boolean isHovering(int x, int y, int w, int h, int mouseX, int mouseY) {
+    private boolean isInside(int x, int y, int w, int h, double mouseX, double mouseY) {
         return mouseX >= leftPos + x && mouseX < leftPos + x + w && mouseY >= topPos + y && mouseY < topPos + y + h;
     }
 }

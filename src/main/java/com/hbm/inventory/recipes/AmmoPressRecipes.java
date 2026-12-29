@@ -32,7 +32,7 @@ public class AmmoPressRecipes {
         TagStack smokeless = new TagStack(ModItemTags.ANY_SMOKELESS_DUST);
         TagStack he = new TagStack(ModItemTags.ANY_HIGHEXPLOSIVE);
         ComparableStack wp = new ComparableStack(ModItems.INGOT_PHOSPHORUS.get());
-        ComparableStack rp = new ComparableStack(ModItems.POWDER_FIRE.get());
+        ComparableStack rp = new ComparableStack(ModItems.POWDER_RED_PHOSPHORUS.get());
         ComparableStack pipe = new ComparableStack(ModItems.PIPE_STEEL.get());
         ComparableStack smokeful = new ComparableStack(Items.GUNPOWDER);
         ComparableStack rocket = new ComparableStack(ModItems.ROCKET_FUEL.get());
@@ -557,6 +557,12 @@ public class AmmoPressRecipes {
                 new ItemStack(ModAmmoItems.AMMO_FLAME_NAPALM.get(), 1),
                 null, sPlate, null,
                 null, napalm, null,
+                null, sPlate, null
+        ));
+        recipes.add(new AmmoPressRecipe(
+                new ItemStack(ModAmmoItems.AMMO_FLAME_NAPALM.get(), 1),
+                null, sPlate, null,
+                null, new ComparableStack(ModItems.CANISTER_NAPALM.get()), null,
                 null, sPlate, null
         ));
         recipes.add(new AmmoPressRecipe(

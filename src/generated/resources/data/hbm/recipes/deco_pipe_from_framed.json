@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "hbm:deco_pipe_framed"
+    }
+  ],
+  "result": {
+    "item": "hbm:deco_pipe"
+  }
+}

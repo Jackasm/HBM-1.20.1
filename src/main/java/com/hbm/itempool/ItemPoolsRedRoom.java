@@ -4,6 +4,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.items.ModGunItems;
 import com.hbm.items.ModItems;
 import com.hbm.items.ModToolItems;
+import net.minecraft.world.item.ItemStack;
 
 import static com.hbm.itempool.ItemPoolHelper.weighted;
 
@@ -23,8 +24,7 @@ public class ItemPoolsRedRoom {
                 .add(weighted(ModItems.ARMOR_POLISH.get(), 1, 1, 10))
                 .add(weighted(ModItems.BANDAID.get(), 1, 1, 10))
                 .add(weighted(ModItems.SERUM.get(), 1, 1, 10))
-                //TODO QUARTZ_PLUTONIUM FLASK_INFUSION
-                //.add(weighted(ModItems.QUARTZ_PLUTONIUM.get(), 1, 1, 10))
+                .add(weighted(ModItems.QUARTZ_PLUTONIUM.get(), 1, 1, 10))
                 .add(weighted(ModItems.MORNING_GLORY.get(), 1, 1, 10))
                 .add(weighted(ModItems.SPIDER_MILK.get(), 1, 1, 10))
                 .add(weighted(ModItems.INK.get(), 1, 1, 10))
@@ -38,7 +38,7 @@ public class ItemPoolsRedRoom {
                 .add(weighted(ModToolItems.STARMETAL_SWORD.get(), 1, 1, 5))
                 .add(weighted(ModItems.GEM_ALEXANDRITE.get(), 1, 1, 5))
                 .add(weighted(ModItems.CRACKPIPE.get(), 1, 1, 5))
-                //.add(weighted(ModItems.FLASK_INFUSION.get(), 1, 1, 5))
+                .add(weighted(ModItems.FLASK_INFUSION_SHIELD.get(), 1, 1, 5))
                 .add(weighted(ModBlocks.BOXCAR.get().asItem(), 1, 1, 5))
                 .add(weighted(ModItems.BOOK_OF_.get(), 1, 1, 5))
                 // Tier 3 (weight 1)
@@ -53,10 +53,12 @@ public class ItemPoolsRedRoom {
                 .add(weighted(ModItems.CLAY_TABLET.get(), 1, 1, 10));
 
         // ==================== BLACK PART ====================
+        ItemStack secretFolder = new ItemStack(ModItems.BLUEPRINT_FOLDER.get());
+        secretFolder.getOrCreateTag().putInt("folderTier", 2);
         new ItemPool(POOL_BLACK_PART)
                 .add(weighted(ModItems.ITEM_SECRET_SELENIUM_STEEL.get(), 4, 4, 10))
                 .add(weighted(ModItems.ITEM_SECRET_CONTROLLER.get(), 1, 1, 10))
                 .add(weighted(ModItems.ITEM_SECRET_CANISTER.get(), 1, 1, 10))
-                .add(weighted(ModItems.BLUEPRINT_FOLDER.get(), 1, 1, 1));
+                .add(weighted(secretFolder, 1, 1, 1));
     }
 }

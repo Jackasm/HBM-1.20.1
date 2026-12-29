@@ -5,6 +5,7 @@ import com.hbm.tileentity.IBufPacketReceiver;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.TileEntityLoadedBase;
 import io.netty.buffer.ByteBuf;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -12,7 +13,6 @@ import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -155,7 +155,7 @@ public class TileEntityMachineTeleporter extends TileEntityLoadedBase implements
         ServerLevel prevWorld = player.server.getLevel(player.level().dimension());
         ServerLevel newWorld = player.server.getLevel(net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.DIMENSION,
-                new ResourceLocation("minecraft:overworld")
+                ResLocation.parse("minecraft:overworld")
         ));
 
         // Ищем мир по хешу измерения

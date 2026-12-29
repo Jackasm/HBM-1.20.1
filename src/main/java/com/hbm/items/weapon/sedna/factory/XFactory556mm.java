@@ -79,7 +79,7 @@ public class XFactory556mm {
             case EQUIP -> new BusAnimation()
                     .addBus("EQUIP", new BusAnimationSequence()
                             .addPos(45, 0, 0, 0)
-                            .addPos(0, 0, 0, 500, IType.SIN_FULL));
+                            .addPos(0, 0, 0, WeaponModManager.hasUpgrade(stack, 0, WeaponModManager.NO_STOCK) ? 250 : 500, IType.SIN_FULL));
             case CYCLE -> new BusAnimation()
                     .addBus("BOLT", new BusAnimationSequence()
                             .addPos(0, 0, 0, 20)

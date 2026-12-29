@@ -85,12 +85,14 @@ public class TileEntityMachineRTG extends TileEntityMachineBase implements MenuP
     public void serialize(ByteBuf buf) {
         super.serialize(buf);
         buf.writeLong(power);
+        buf.writeInt(heat);
     }
 
     @Override
     public void deserialize(ByteBuf buf) {
         super.deserialize(buf);
         power = buf.readLong();
+        heat = buf.readInt();
     }
 
     @Override

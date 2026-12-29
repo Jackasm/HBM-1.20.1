@@ -7,6 +7,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -27,8 +28,13 @@ public class AnvilConstructionRecipeWrapper implements HBMRecipeWrapper {
         }
     }
 
+    void drawTier(net.minecraft.client.gui.GuiGraphics graphics) {
+        AnvilJeiTiers.draw(graphics, recipe.tierLower, recipe.tierUpper);
+    }
+
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull IFocusGroup focuses) {
+        AnvilJeiTiers.addSlot(builder, recipe.tierLower, recipe.tierUpper);
         // Определяем количество рядов (rows) по последнему занятому слоту
         int maxIndex = -1;
         for (int i = 0; i < inputsVariants.size(); i++) {
@@ -62,9 +68,23 @@ public class AnvilConstructionRecipeWrapper implements HBMRecipeWrapper {
                     .addItemStacks(variants);
         }
 
-        // Выходной предмет (первый выход)
-        ItemStack output = recipe.output.get(0).stack.copy();
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 116, 35)
-                .addItemStack(output);
+        // Каждый результат разборки — отдельный выход, в том числе повторные предметы с шансом.
+        int outputCount = recipe.output.size();
+        if (outputCount == 0) return;
+        int outputCols = Math.min(3, outputCount);
+        int outputRows = (outputCount + outputCols - 1) / outputCols;
+        int outputX = 124 - (outputCols * 18) / 2 + 1;
+        int outputY = 43 - (outputRows * 18) / 2 + 1;
+        for (int i = 0; i < outputCount; i++) {
+            var output = recipe.output.get(i);
+            var slot = builder.addSlot(RecipeIngredientRole.OUTPUT,
+                    outputX + (i % outputCols) * 18, outputY + (i / outputCols) * 18)
+                    .addItemStack(output.stack.copy());
+            if (outputCount > 1) slot.setStandardSlotBackground();
+            if (output.chance < 1F) {
+                slot.addTooltipCallback((view, tooltip) -> tooltip.add(
+                        Component.literal(Math.round(output.chance * 100F) + "%")));
+            }
+        }
     }
 }

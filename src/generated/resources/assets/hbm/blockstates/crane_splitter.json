@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,right_half=false": {
+      "model": "hbm:block/crane_splitter",
+      "y": 90
+    },
+    "facing=east,right_half=true": {
+      "model": "hbm:block/crane_splitter",
+      "y": 90
+    },
+    "facing=north,right_half=false": {
+      "model": "hbm:block/crane_splitter"
+    },
+    "facing=north,right_half=true": {
+      "model": "hbm:block/crane_splitter"
+    },
+    "facing=south,right_half=false": {
+      "model": "hbm:block/crane_splitter",
+      "y": 180
+    },
+    "facing=south,right_half=true": {
+      "model": "hbm:block/crane_splitter",
+      "y": 180
+    },
+    "facing=west,right_half=false": {
+      "model": "hbm:block/crane_splitter",
+      "y": 270
+    },
+    "facing=west,right_half=true": {
+      "model": "hbm:block/crane_splitter",
+      "y": 270
+    }
+  }
+}

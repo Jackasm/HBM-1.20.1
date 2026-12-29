@@ -6,7 +6,7 @@
         "items": [
           {
             "items": [
-              "hbm:capacitor_gold"
+              "hbm:battery_pack_capacitor_gold"
             ]
           }
         ]

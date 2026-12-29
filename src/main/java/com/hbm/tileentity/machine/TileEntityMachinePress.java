@@ -1,5 +1,7 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.inventory.MachineStorageInventory;
+import com.hbm.items.ModItems;
 import com.hbm.inventory.container.ContainerMachinePress;
 import com.hbm.inventory.recipes.PressRecipes;
 import com.hbm.tileentity.ModTileEntity;
@@ -36,7 +38,9 @@ import javax.annotation.Nonnull;
 
 import static com.hbm.util.ResLocation.ResLocation;
 
-public class TileEntityMachinePress extends TileEntityMachineBase implements MenuProvider{
+public class TileEntityMachinePress extends TileEntityMachineBase implements MenuProvider, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.PRESS; }
+
 
     public int speed = 0;
     public static final int maxSpeed = 400;
@@ -116,6 +120,13 @@ public class TileEntityMachinePress extends TileEntityMachineBase implements Men
             };
         }
     };
+
+    private final MachineStorageInventory storage = new MachineStorageInventory(4,
+            stack -> stack.is(ModItems.UPGRADE_STORAGE.get()), this::setChanged);
+
+    public MachineStorageInventory getStorage() {
+        return storage;
+    }
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -226,7 +237,15 @@ public class TileEntityMachinePress extends TileEntityMachineBase implements Men
         boolean canProcess = canProcess();
 
         if(burnTime > 0 && (canProcess || isRetracting)) {
-            speed = Math.min(maxSpeed, speed + 2);
+            boolean preheated = false;
+            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+                if (level.getBlockState(worldPosition.relative(direction)).is(com.hbm.blocks.ModBlocks.PRESS_PREHEATER.get())) {
+                    preheated = true;
+                    break;
+                }
+            }
+            // Сохраняем разгон порта (+2), подогреватель ускоряет его вчетверо, как в эталоне.
+            speed = Math.min(maxSpeed, speed + (preheated ? 8 : 2));
         } else {
             speed = Math.max(0, speed - 2);
         }
@@ -384,6 +403,11 @@ public class TileEntityMachinePress extends TileEntityMachineBase implements Men
     public void dropInventoryItems(Level level, BlockPos pos) {
         if (level.isClientSide) return;
 
+        for (int i = 0; i < storage.getSlots(); i++) {
+            ItemStack stack = storage.getStackInSlot(i);
+            if (!stack.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+        }
+
         for (int i = 0; i < inventory.getSlots(); i++) {
             ItemStack stack = inventory.getStackInSlot(i);
             if (!stack.isEmpty()) {
@@ -407,6 +431,7 @@ public class TileEntityMachinePress extends TileEntityMachineBase implements Men
     protected void saveAdditional(@NotNull CompoundTag tag) {
         super.saveAdditional(tag);
         tag.put("inventory", inventory.serializeNBT());
+        tag.put("auxStorage", storage.serializeNBT());
         tag.putInt("speed", speed);
         tag.putInt("burnTime", burnTime);
         tag.putInt("press", press);
@@ -418,6 +443,7 @@ public class TileEntityMachinePress extends TileEntityMachineBase implements Men
     public void load(@NotNull CompoundTag tag) {
         super.load(tag);
         inventory.deserializeNBT(tag.getCompound("inventory"));
+        storage.deserializeNBT(tag.getCompound("auxStorage"));
         speed = tag.getInt("speed");
         burnTime = tag.getInt("burnTime");
         press = tag.getInt("press");

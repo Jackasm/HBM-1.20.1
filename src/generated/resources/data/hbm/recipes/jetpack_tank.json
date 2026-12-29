@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:bolt_steel"
+    },
+    "K": {
+      "type": "hbm:fluid_tank",
+      "fluid": "kerosene"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    }
+  },
+  "pattern": [
+    " S ",
+    "BKB",
+    " S "
+  ],
+  "result": {
+    "item": "hbm:jetpack_tank"
+  },
+  "show_notification": true
+}

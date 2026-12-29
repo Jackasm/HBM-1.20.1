@@ -22,13 +22,10 @@ import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class ItemModTesla extends ItemArmorMod {
-
-    private List<double[]> targets = new ArrayList<>();
+public class ItemModTesla extends ItemArmorMod implements IRenderableMod {
 
     @OnlyIn(Dist.CLIENT)
     private ModelBackTesla modelTesla;
@@ -49,22 +46,18 @@ public class ItemModTesla extends ItemArmorMod {
     public void modUpdate(LivingEntity entity, ItemStack armor) {
         if (entity.level().isClientSide) return;
         if (!(entity instanceof Player player)) return;
-        if (!ArmorFSB.hasFSBArmorIgnoreCharge(player)) return;
+        if (!ArmorFSB.hasFSBArmor(player)) return;
         if (!(armor.getItem() instanceof ArmorFSBPowered)) return;
 
         double x = entity.getX();
         double y = entity.getY() + 1.25;
         double z = entity.getZ();
 
-        this.targets = TileEntityTesla.zap(entity.level(), x, y, z, 5, entity);
+        List<double[]> targets = TileEntityTesla.zap(entity.level(), x, y, z, 5, entity);
 
-        if (this.targets != null && !this.targets.isEmpty() && entity.getRandom().nextInt(5) == 0) {
+        if (targets != null && !targets.isEmpty() && entity.getRandom().nextInt(5) == 0) {
             armor.hurtAndBreak(1, entity, p -> {});
         }
-    }
-
-    public List<double[]> getTargets() {
-        return targets;
     }
 
     @Override
@@ -83,6 +76,18 @@ public class ItemModTesla extends ItemArmorMod {
                 return new BackTeslaItemRenderer();
             }
         });
+    }
+
+    @Override
+    @OnlyIn(Dist.CLIENT)
+    public HumanoidModel<?> getRenderModel(ItemStack mod, LivingEntity entity) {
+        return getArmorModel(entity);
+    }
+
+    @Override
+    @OnlyIn(Dist.CLIENT)
+    public net.minecraft.resources.ResourceLocation getRenderTexture(ItemStack mod, LivingEntity entity) {
+        return ModelBackTesla.TEXTURE;
     }
 
     @OnlyIn(Dist.CLIENT)

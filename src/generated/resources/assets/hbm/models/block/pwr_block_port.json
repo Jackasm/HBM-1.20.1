@@ -1,0 +1,8 @@
+{
+  "loader": "hbm:ct_geometry",
+  "textures": {
+    "fallback": "hbm:block/pwr_casing_blank",
+    "particle": "hbm:block/pwr_casing_blank",
+    "texture": "hbm:block/pwr_casing_port_ct"
+  }
+}

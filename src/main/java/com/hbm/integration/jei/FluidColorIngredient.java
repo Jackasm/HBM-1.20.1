@@ -157,6 +157,38 @@ public class FluidColorIngredient {
         }
     }
 
+    /** Шкала бака в карточке JEI с заполнением снизу вверх. */
+    public static final class TankRenderer extends Renderer {
+        private final int width;
+        private final int height;
+        private final int capacity;
+
+        public TankRenderer(int width, int height, int capacity) {
+            this.width = width;
+            this.height = height;
+            this.capacity = capacity;
+        }
+
+        @Override public int getWidth() { return width; }
+        @Override public int getHeight() { return height; }
+
+        @Override
+        public void render(@NotNull GuiGraphics graphics, @Nullable FluidColorIngredient ingredient) {
+            if (ingredient == null || ingredient.getAmount() <= 0) return;
+            int fill = (int) Math.max(1, Math.min(height, (long) ingredient.getAmount() * height / capacity));
+            int top = height - fill;
+            int color = ingredient.getColor();
+            if (ingredient.getTexture() == null) {
+                graphics.fill(0, top, width, height, 0xFF000000 | color);
+                return;
+            }
+
+            graphics.setColor(((color >> 16) & 255) / 255F, ((color >> 8) & 255) / 255F, (color & 255) / 255F, 1F);
+            graphics.blit(ingredient.getTexture(), 0, top, 0, 0, width, fill, width, height);
+            graphics.setColor(1F, 1F, 1F, 1F);
+        }
+    }
+
     // Helper
     public static class Helper implements IIngredientHelper<FluidColorIngredient> {
 
@@ -172,7 +204,8 @@ public class FluidColorIngredient {
 
         @Override
         public @NotNull String getUniqueId(FluidColorIngredient ingredient, mezz.jei.api.ingredients.subtypes.@NotNull UidContext context) {
-            return "fluid_color_" + ingredient.getRegistryName() + "_" + ingredient.getAmount();
+            // Объём относится к рецепту: поиск жидкости должен находить и 250, и 1000 мБ.
+            return "fluid_color_" + ingredient.getRegistryName();
         }
 
         @Override

@@ -12,6 +12,7 @@
     "hbm:nugget_cobalt",
     "hbm:nugget_zirconium",
     "hbm:nugget_silicon",
-    "hbm:nugget_osmiridium"
+    "hbm:nugget_osmiridium",
+    "hbm:nugget_australium"
   ]
 }

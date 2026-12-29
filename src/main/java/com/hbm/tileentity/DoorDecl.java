@@ -110,6 +110,54 @@ public abstract class DoorDecl {
 
     // ==================== Двери ====================
 
+    public static final DoorDecl TRANSITION_SEAL = new DoorDecl() {
+        @Override public int timeToOpen() { return 480; }
+        @Override public int[][] getDoorOpenRanges() { return new int[][] {{-9, 2, 0, 20, 20, 1}}; }
+        @Override public int[] getDimensions() { return new int[] {23, 0, 0, 0, 13, 12}; }
+        @Override public AABB getBlockBound(int x, int y, int z, boolean open, boolean forCollision) {
+            return super.getBlockBound(x, y, z, open && y >= 2 && y < 22 && x >= -9 && x <= 10, forCollision);
+        }
+        @Override public SoundEvent getOpenSoundStart() { return ModSounds.DOOR_TRANSITION_SEAL_OPEN.get(); }
+        @Override public float getSoundVolume() { return 6; }
+
+        @Override public IRenderDoors getSEDNARenderer() {
+            return com.hbm.render.tileentity.door.RenderTransitionSeal.INSTANCE;
+        }
+
+        @Override public BusAnimation getBusAnimation(byte state, byte skinIndex) {
+            if (state == TileEntityDoorGeneric.STATE_OPENING) return new BusAnimation()
+                    .addBus("DOOR", new BusAnimationSequence().setPos(0, 0, 0).addPos(0, 1, 0, 24_000));
+            if (state == TileEntityDoorGeneric.STATE_CLOSING) return new BusAnimation()
+                    .addBus("DOOR", new BusAnimationSequence().setPos(0, 1, 0).addPos(0, 0, 0, 24_000));
+            return null;
+        }
+    };
+
+    public static final DoorDecl VERTICAL_BLAST_DOOR = new DoorDecl() {
+        @Override public int timeToOpen() { return 100; }
+        @Override public int[][] getDoorOpenRanges() { return new int[][] {{0, 1, 0, 5, 1, 1}}; }
+        @Override public int[] getDimensions() { return new int[] {6, 0, 0, 0, 0, 0}; }
+        @Override public AABB getBlockBound(int x, int y, int z, boolean open, boolean forCollision) {
+            return super.getBlockBound(x, y, z, open && y > 0 && y < 6, forCollision);
+        }
+        @Override public SoundEvent getOpenSoundStart() { return ModSounds.REACTOR_START.get(); }
+        @Override public SoundEvent getOpenSoundEnd() { return ModSounds.DOOR_SLIDING_DOOR_OPENED.get(); }
+        @Override public SoundEvent getCloseSoundEnd() { return ModSounds.DOOR_SLIDING_DOOR_SHUT.get(); }
+        @Override public float getSoundVolume() { return 0.5F; }
+
+        @Override public IRenderDoors getSEDNARenderer() {
+            return com.hbm.render.tileentity.door.RenderVerticalBlastDoor.INSTANCE;
+        }
+
+        @Override public BusAnimation getBusAnimation(byte state, byte skinIndex) {
+            if (state == TileEntityDoorGeneric.STATE_OPENING) return new BusAnimation()
+                    .addBus("DOOR", new BusAnimationSequence().setPos(0, 0, 0).addPos(0, 1, 0, 5_000));
+            if (state == TileEntityDoorGeneric.STATE_CLOSING) return new BusAnimation()
+                    .addBus("DOOR", new BusAnimationSequence().setPos(0, 1, 0).addPos(0, 0, 0, 5_000));
+            return null;
+        }
+    };
+
     public static final DoorDecl SLIDE_DOOR = new DoorDecl() {
         @Override public SoundEvent getOpenSoundEnd() { return ModSounds.DOOR_SLIDING_DOOR_OPENED.get(); }
         @Override public SoundEvent getCloseSoundEnd() { return ModSounds.DOOR_SLIDING_DOOR_SHUT.get(); }

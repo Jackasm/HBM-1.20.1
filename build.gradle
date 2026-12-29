@@ -10,6 +10,7 @@ plugins {
 mixin {
     add sourceSets.main, 'hbm.refmap.json'
     config 'hbm.mixins.json'
+    config 'hbm.embeddium.mixins.json'
 }
 
 // ---- Идентичность сборки (#168) ----
@@ -156,14 +157,6 @@ tasks.named('processResources', ProcessResources).configure {
         expand buildProperties
     }
 
-    // Дефолт рубильника аддонов: dev-сборка включает, релизная передаёт
-    // -Paddons_default_enabled=false, чтобы необкатанные фичи не уехали игрокам.
-    var addonsDefault = (findProperty('addons_default_enabled') ?: 'true').toString()
-    inputs.property('addons_default_enabled', addonsDefault)
-    filesMatching('hbm-addons-defaults.properties') {
-        expand addons_default_enabled: addonsDefault
-    }
-
     // Хеш-кэш датагена лежит в src/generated/resources/.cache (в .gitignore) и
     // не нужен игре. Без исключения он уезжает в jar: артефакт перестаёт быть
     // воспроизводимым — SHA меняется после любого прогона runData.
@@ -190,7 +183,35 @@ tasks.named('jar', Jar).configure {
     // Один вход — один jar: две сборки из одного коммита совпадают по SHA-256.
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+    doLast {
+        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { archive ->
+            def refmapEntry = archive.getEntry('hbm.refmap.json')
+            def mixinEntry = archive.getEntry('hbm.mixins.json')
+            if (refmapEntry == null || mixinEntry == null) {
+                throw new GradleException('В JAR отсутствует конфигурация миксинов HBM или её refmap.')
+            }
+
+            def parser = new groovy.json.JsonSlurper()
+            def refmap = archive.getInputStream(refmapEntry).withCloseable { parser.parse(it) }
+            def config = archive.getInputStream(mixinEntry).withCloseable { parser.parse(it) }
+            def missing = ((config.mixins ?: []) + (config.client ?: []) + (config.server ?: [])).findAll { name ->
+                def className = (config['package'] + '.' + name).replace('.', '/')
+                !refmap.mappings?.get(className)
+            }
+            if (!missing.isEmpty()) {
+                throw new GradleException('В refmap релизного JAR отсутствуют записи для миксинов: ' + missing.join(', '))
+            }
+        }
+    }
     finalizedBy 'reobfJar'
+}
+
+tasks.named('compileJava', JavaCompile).configure {
+    // Refmap общий для всех миксинов. При частичной компиляции Mixin AP видит только часть классов.
+    options.incremental = false
+    // MixinGradle создаёт эти файлы во временной папке JavaCompile. Без явных outputs
+    // Gradle восстанавливает из кэша только классы, а JAR получает старый refmap или ни одного.
+    outputs.files(new File(temporaryDir, 'hbm.refmap.json'), new File(temporaryDir, 'compileJava-mappings.tsrg'))
 }
 
 tasks.withType(JavaCompile).configureEach {

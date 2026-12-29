@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "hbm:deco/steel_beam"
+    }
+  },
+  "pattern": [
+    "S S",
+    "S S",
+    "S S"
+  ],
+  "result": {
+    "count": 64,
+    "item": "hbm:rail_narrow"
+  },
+  "show_notification": true
+}

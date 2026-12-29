@@ -1,219 +1,161 @@
 package com.hbm.sound;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.lang.ref.WeakReference;
+
 @OnlyIn(Dist.CLIENT)
-public class ClientAudioWrapper implements AudioWrapper{
-
-    private LoopedSound soundInstance;
-    private int keepAlive = 0;
-    private boolean doesRepeat = true;
-
-    public ClientAudioWrapper() {
-        // Пустой конструктор для серверной части
-    }
+public class ClientAudioWrapper implements AudioWrapper {
+    private final SoundEvent sound;
+    private LoopedSound instance;
+    private WeakReference<ClientLevel> world;
+    private boolean started;
+    private boolean repeat = true;
+    private int timeout = 10;
+    private float x, y, z;
+    private float volume, range, pitch;
 
     public ClientAudioWrapper(SoundEvent sound, float x, float y, float z, float volume, float range, float pitch) {
-
-
-        if (sound != null) {
-            this.soundInstance = new LoopedSound(sound, SoundSource.PLAYERS, volume, pitch, x, y, z, true, range);
-        }
+        this.sound = sound;
+        updatePosition(x, y, z);
+        updateVolume(volume);
+        updateRange(range);
+        updatePitch(pitch);
     }
 
-    public void setKeepAlive(int keepAlive) {
-        this.keepAlive = keepAlive;
-        if (soundInstance != null) {
-            soundInstance.setKeepAlive(keepAlive);
-        }
+    @Override
+    public void setKeepAlive(int ticks) {
+        timeout = ticks;
+        if (instance != null) instance.remainingTicks = ticks;
     }
 
+    @Override
     public void keepAlive() {
-        if (soundInstance != null) {
-            soundInstance.resetKeepAlive();
+        if (started) {
+            startSound();
+            if (instance != null) instance.remainingTicks = timeout;
         }
     }
 
+    @Override
     public void updatePosition(float x, float y, float z) {
-        if (soundInstance != null) {
-            soundInstance.updatePosition(x, y, z);
-        }
+        this.x = x;
+        this.y = y;
+        this.z = z;
     }
 
-    public void updateVolume(float volume) {
-        if (soundInstance != null) {
-            soundInstance.updateVolume(volume);
-        }
+    @Override public void updateVolume(float volume) { this.volume = volume; }
+    @Override public void updateRange(float range) { this.range = Math.max(0F, range); }
+    @Override public void updatePitch(float pitch) { this.pitch = pitch; }
+    @Override public float getVolume() { return instance == null ? volume : instance.getBaseVolume(); }
+    @Override public float getRange() { return range; }
+    @Override public float getPitch() { return instance == null ? pitch : instance.getPitch(); }
+
+    @Override
+    public void setDoesRepeat(boolean repeat) {
+        this.repeat = repeat;
     }
 
-    public void updateRange(float range) {
-        if (soundInstance != null) {
-            soundInstance.updateRange(range);
-        }
-    }
-
-    public void updatePitch(float pitch) {
-        if (soundInstance != null) {
-            soundInstance.updatePitch(pitch);
-        }
-    }
-
-    public float getVolume() {
-        return soundInstance != null ? soundInstance.getVolume() : 0F;
-    }
-
-    public float getRange() {
-        return 16F; // или другая логика вычисления
-    }
-
-    public float getPitch() {
-        return soundInstance != null ? soundInstance.getPitch() : 1F;
-    }
-
-    public void setDoesRepeat(boolean repeats) {
-        this.doesRepeat = repeats;
-        if (soundInstance != null) {
-            soundInstance.setLooping(repeats);
-        }
-    }
-
+    @Override
     public void startSound() {
-        if (soundInstance != null) {
-            Minecraft.getInstance().getSoundManager().play(soundInstance);
-        }
+        Minecraft client = Minecraft.getInstance();
+        if (sound == null || client.level == null || isPlaying()) return;
+        if (world == null) world = new WeakReference<>(client.level);
+        if (world.get() != client.level) return;
+
+        discardInstance();
+        started = true;
+        instance = new LoopedSound();
+        client.getSoundManager().play(instance);
     }
 
+    @Override
     public void stopSound() {
-        if (soundInstance != null) {
-            soundInstance.stopSound();
+        started = false;
+        discardInstance();
+    }
+
+    private void discardInstance() {
+        if (instance != null) {
+            instance.finish();
+            Minecraft.getInstance().getSoundManager().stop(instance);
+            instance = null;
         }
     }
 
+    @Override
     public boolean isPlaying() {
-        return soundInstance != null && !soundInstance.isStopped();
+        return instance != null && instance.canPlaySound()
+                && Minecraft.getInstance().getSoundManager().isActive(instance);
     }
 
-    @OnlyIn(Dist.CLIENT)
-    private static class LoopedSound extends AbstractTickableSoundInstance {
-        private int keepAliveTimer = 10;
-        private int initialKeepAlive = 10;
-        private boolean isStoppedFlag = false;
-        private float maxRange;
+    private boolean isInCurrentWorld() {
+        Minecraft client = Minecraft.getInstance();
+        return client.level != null && world != null && world.get() == client.level;
+    }
 
-        // Текущие значения для плавной интерполяции
-        private float targetX, targetY, targetZ;
-        private float targetVolume, targetPitch;
+    static float attenuate(float volume, float range, double distance) {
+        if (range <= 0F) return distance == 0D ? volume : 0F;
+        return volume * Mth.clamp(1F - (float) (distance / range), 0F, 1F);
+    }
 
-        public LoopedSound(SoundEvent sound, SoundSource category, float volume, float pitch, double x, double y, double z, boolean looping, float range) {
-            super(sound, category, SoundInstance.createUnseededRandom());
-            this.volume = volume;
-            this.pitch = pitch;
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.looping = looping; // Устанавливаем protected поле looping - это допустимо внутри класса
-            this.delay = 0;
-            this.attenuation = Attenuation.LINEAR;
-            this.maxRange = range;
+    private final class LoopedSound extends AbstractTickableSoundInstance {
+        private int remainingTicks = timeout;
 
-            // Инициализация целевых значений
-            this.targetX = (float) x;
-            this.targetY = (float) y;
-            this.targetZ = (float) z;
-            this.targetVolume = volume;
-            this.targetPitch = pitch;
+        private LoopedSound() {
+            super(ClientAudioWrapper.this.sound, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
+            this.x = ClientAudioWrapper.this.x;
+            this.y = ClientAudioWrapper.this.y;
+            this.z = ClientAudioWrapper.this.z;
+            this.volume = ClientAudioWrapper.this.volume;
+            this.pitch = ClientAudioWrapper.this.pitch;
+            // Затухание рассчитывается в getVolume, чтобы дальность можно было менять на ходу.
+            this.attenuation = Attenuation.NONE;
         }
 
         @Override
         public void tick() {
-            if (this.isStoppedFlag) {
+            if (!isInCurrentWorld()) {
+                stop();
                 return;
             }
-            this.keepAliveTimer = this.initialKeepAlive;
-            // Плавная интерполяция позиции
-            if (Math.abs(this.x - targetX) > 0.01) {
-                this.x = this.x + (targetX - (float) this.x) * 0.2;
+            advancePlayback();
+        }
+
+        private void advancePlayback() {
+            if (remainingTicks >= 0 && remainingTicks-- <= 1) {
+                stop();
+                return;
             }
-            if (Math.abs(this.y - targetY) > 0.01) {
-                this.y = this.y + (targetY - (float) this.y) * 0.2;
-            }
-            if (Math.abs(this.z - targetZ) > 0.01) {
-                this.z = this.z + (targetZ - (float) this.z) * 0.2;
-            }
-
-            // Плавная интерполяция громкости
-            if (Math.abs(this.volume - targetVolume) > 0.001) {
-                this.volume = this.volume + (targetVolume - this.volume) * 0.2f;
-            }
-
-            // Плавная интерполяция тона
-            if (Math.abs(this.pitch - targetPitch) > 0.001) {
-                this.pitch = this.pitch + (targetPitch - this.pitch) * 0.2f;
-            }
-
-            // Проверка keepAlive
-            if (keepAliveTimer > 0) {
-                keepAliveTimer--;
-            } else if (keepAliveTimer == 0) {
-                this.stopSound();
-            }
+            x = Mth.lerp(0.2D, x, ClientAudioWrapper.this.x);
+            y = Mth.lerp(0.2D, y, ClientAudioWrapper.this.y);
+            z = Mth.lerp(0.2D, z, ClientAudioWrapper.this.z);
+            volume = Mth.lerp(0.2F, volume, ClientAudioWrapper.this.volume);
+            pitch = Mth.lerp(0.2F, pitch, ClientAudioWrapper.this.pitch);
         }
 
-        public void setKeepAlive(int keepAlive) {
-            this.initialKeepAlive = keepAlive;
-            this.keepAliveTimer = keepAlive;
-        }
-
-        public void resetKeepAlive() {
-            this.keepAliveTimer = this.initialKeepAlive;
-        }
-
-        public void updatePosition(float x, float y, float z) {
-            this.targetX = x;
-            this.targetY = y;
-            this.targetZ = z;
-        }
-
-        public void updateVolume(float volume) {
-            this.targetVolume = volume;
-        }
-
-        public void updateRange(float range) {
-            // Диапазон можно настроить через attenuation
-            this.attenuation = Attenuation.LINEAR;
-        }
-
-        public void updatePitch(float pitch) {
-            this.targetPitch = pitch;
-        }
-
-        public void setLooping(boolean looping) {
-            this.looping = looping; // Устанавливаем protected поле looping - это допустимо внутри класса
-        }
-
+        @Override
         public float getVolume() {
-            return this.volume;
+            var listener = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            return attenuate(volume, range, Math.sqrt(listener.distanceToSqr(x, y, z)));
         }
 
-        public float getPitch() {
-            return this.pitch;
-        }
+        private float getBaseVolume() { return volume; }
+        @Override public float getPitch() { return pitch; }
+        @Override public boolean isLooping() { return repeat && !isStopped(); }
+        @Override public boolean canStartSilent() { return true; }
+        @Override public boolean canPlaySound() { return !isStopped() && isInCurrentWorld(); }
 
-        public void stopSound() {
-            if (!this.isStoppedFlag) {
-                this.isStoppedFlag = true;
-                super.stop();
-            }
-        }
-
-        public boolean isStopped() {
-            return this.isStoppedFlag || super.isStopped();
+        private void finish() {
+            stop();
         }
     }
 }

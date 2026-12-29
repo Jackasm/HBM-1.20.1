@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "part=air_in": {
+      "model": "hbm:block/pile_in"
+    },
+    "part=air_out": {
+      "model": "hbm:block/pile_out"
+    },
+    "part=channel": {
+      "model": "hbm:block/pile"
+    },
+    "part=control": {
+      "model": "hbm:block/pile_control"
+    },
+    "part=control_end": {
+      "model": "hbm:block/pile"
+    },
+    "part=core": {
+      "model": "hbm:block/pile_core"
+    },
+    "part=dummy": {
+      "model": "hbm:block/pile"
+    },
+    "part=edge": {
+      "model": "hbm:block/pile"
+    },
+    "part=fuel_in": {
+      "model": "hbm:block/pile_in"
+    },
+    "part=fuel_out": {
+      "model": "hbm:block/pile_out"
+    }
+  }
+}

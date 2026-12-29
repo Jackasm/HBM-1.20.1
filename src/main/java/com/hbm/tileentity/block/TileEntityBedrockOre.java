@@ -4,6 +4,7 @@ import com.hbm.inventory.FluidStackHBM;
 import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModItems;
+import com.hbm.items.special.ItemBedrockOreBase;
 import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.ModTileEntity;
 import net.minecraft.core.BlockPos;
@@ -42,9 +43,12 @@ public class TileEntityBedrockOre extends BlockEntity {
         }
 
         if (this.resource.isEmpty()) {
-            this.resource = new ItemStack(ModItems.POWDER_IRON.get());
+            // Пустое месторождение восстанавливаем по плотности чанка новой системы.
+            this.resource = new ItemStack(ModItems.BEDROCK_ORE_BASE.get());
+            ItemBedrockOreBase.setOreAmount(this.resource, worldPosition.getX(), worldPosition.getZ());
         }
 
+        this.acidRequirement = null;
         if (nbt.contains("fluid")) {
             FluidTypeHBM type = Fluids.fromID(nbt.getInt("fluid"));
             if (type != Fluids.NONE.get()) {

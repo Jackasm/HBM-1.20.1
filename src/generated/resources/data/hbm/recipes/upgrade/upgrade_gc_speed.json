@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:coil_gold"
+    },
+    "M": {
+      "item": "hbm:motor"
+    },
+    "N": {
+      "item": "hbm:ingot_niobium"
+    },
+    "R": {
+      "item": "hbm:ingot_rubber"
+    },
+    "U": {
+      "item": "hbm:upgrade/upgrade_template"
+    }
+  },
+  "pattern": [
+    "GNG",
+    "RUR",
+    "GMG"
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_gc_speed"
+  },
+  "show_notification": true
+}

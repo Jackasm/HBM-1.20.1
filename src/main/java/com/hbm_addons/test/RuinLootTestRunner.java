@@ -2,9 +2,9 @@ package com.hbm_addons.test;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.datagen.worldgen.structure.pieces.ConformingNBTStructurePiece;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -80,7 +80,7 @@ public class RuinLootTestRunner extends TestRunner {
         clearArea(PLACED, 12, 14, 12);
 
         StructureTemplate template = server.getStructureManager()
-                .getOrCreate(new ResourceLocation("hbm", RUIN));
+                .getOrCreate(ResLocation.ResLocation(RUIN));
         Vec3i size = template.getSize();
 
         int[] heights = new int[size.getX() * size.getZ()];
@@ -107,16 +107,6 @@ public class RuinLootTestRunner extends TestRunner {
                 : template.filterBlocks(PLACED, settings, ModBlocks.WAND_LOOT.get())) {
             lootPositions.add(info.pos());
             if (level.getBlockState(info.pos()).is(ModBlocks.WAND_LOOT.get())) placedLoot++;
-        }
-    }
-
-    private void clearArea(BlockPos center, int rx, int ry, int rz) {
-        for (int dx = -rx; dx <= rx; dx++) {
-            for (int dy = -1; dy <= ry; dy++) {
-                for (int dz = -rz; dz <= rz; dz++) {
-                    level.setBlock(center.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
-                }
-            }
         }
     }
 

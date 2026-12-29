@@ -80,10 +80,9 @@ public class GunCoilgunRenderer extends BaseGunRenderer {
         }
         z = z + 1;
 
-        float yOffset = -0.2F;
         float scale = 0.75f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
 
         // Дополнительный поворот для катушечной пушки
         poseStack.mulPose(Axis.YP.rotationDegrees(-90));

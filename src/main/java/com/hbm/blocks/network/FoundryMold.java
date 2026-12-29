@@ -33,6 +33,9 @@ public class FoundryMold extends FoundryCastingBase {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level level, @NotNull BlockState state,
                                                                   @NotNull BlockEntityType<T> type) {
+        // Клиент только показывает синхронизированное состояние: тик на клиенте
+        // охлаждал формы и создавал биллеты, которых нет на сервере.
+        if (level.isClientSide) return null;
         if (type == ModTileEntity.FOUNDRY_MOLD.get()) {
             return (lvl, pos, st, tile) -> {
                 if (tile instanceof TileEntityFoundryMold mold) {

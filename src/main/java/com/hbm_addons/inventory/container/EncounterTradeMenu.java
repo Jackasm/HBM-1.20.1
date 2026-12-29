@@ -1,6 +1,7 @@
 package com.hbm_addons.inventory.container;
 
 import com.hbm_addons.entity.mob.EntityEncounterVillager;
+import com.hbm_addons.config.AddonConfig;
 import com.hbm_addons.main.AddonMenus;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -145,7 +146,7 @@ public class EncounterTradeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(@NotNull Player player) {
-        return mob != null && mob.isAlive() && mob.distanceToSqr(player) < 64.0;
+        return AddonConfig.enableEncounters && mob != null && mob.isAlive() && mob.distanceToSqr(player) < 64.0;
     }
 
     @Override
@@ -156,6 +157,7 @@ public class EncounterTradeMenu extends AbstractContainerMenu {
 
     /** Открыть GUI. Вызывается из моба. Безопасно для dedicated server. */
     public static void openFor(Player player, EntityEncounterVillager mob) {
+        if (!AddonConfig.enableEncounters) return;
         if (player instanceof ServerPlayer sp) {
             NetworkHooks.openScreen(sp,
                     new SimpleMenuProvider(
@@ -176,7 +178,7 @@ public class EncounterTradeMenu extends AbstractContainerMenu {
 
         // Панель обмена моба — только если моб жив
         if (mob != null && mob.isAlive()) {
-            returnItemsToContainer(mobTradePanel, mob.getLootInventory());
+            returnItemsToContainer(mobTradePanel, mob.getLootInventory(), mob);
         } else {
             // Моб мёртв или деспавн — предметы уходят игроку (либо дропаются)
             returnItemsToPlayer(mobTradePanel, player);
@@ -222,7 +224,7 @@ public class EncounterTradeMenu extends AbstractContainerMenu {
     }
 
     /** Возврат предметов из панели в контейнер моба; лишнее — выбрасывается. */
-    private static void returnItemsToContainer(Container from, Container to) {
+    private static void returnItemsToContainer(Container from, Container to, EntityEncounterVillager mob) {
         for (int i = 0; i < from.getContainerSize(); i++) {
             ItemStack stack = from.getItem(i);
             if (stack.isEmpty()) continue;
@@ -237,10 +239,9 @@ public class EncounterTradeMenu extends AbstractContainerMenu {
                 }
             }
 
-            // Не влезло — дропаем от лица сущности. Упрощённо — в мир.
+            // При закрытии меню не теряем товары, если инвентарь моба заполнен.
             if (!remaining.isEmpty()) {
-                // Если хочешь — можно ItemEntity спавнить.
-                // Пока просто игнорируем или дропаем рядом с игроком.
+                mob.spawnAtLocation(remaining);
             }
         }
     }

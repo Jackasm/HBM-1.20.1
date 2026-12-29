@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "path=2": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 0
+    },
+    "path=3": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 180
+    },
+    "path=4": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 270
+    },
+    "path=5": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 90
+    },
+    "path=6": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 0
+    },
+    "path=7": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 180
+    },
+    "path=8": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 270
+    },
+    "path=9": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 90
+    },
+    "path=10": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 0
+    },
+    "path=11": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 180
+    },
+    "path=12": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 270
+    },
+    "path=13": {
+      "model": "hbm:block/conveyor_chute_vertical",
+      "y": 90
+    }
+  }
+}

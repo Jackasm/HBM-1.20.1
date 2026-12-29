@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "hbm:block/rbmk/rbmk_boiler"
+      }
+    },
+    {
+      "apply": {
+        "model": "hbm:block/rbmk/rbmk_boiler_lid_opaque"
+      },
+      "when": {
+        "lid": "opaque"
+      }
+    },
+    {
+      "apply": {
+        "model": "hbm:block/rbmk/rbmk_boiler_lid_glass"
+      },
+      "when": {
+        "lid": "glass"
+      }
+    }
+  ]
+}

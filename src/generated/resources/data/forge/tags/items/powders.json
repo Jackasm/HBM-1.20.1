@@ -36,6 +36,7 @@
     "hbm:powder_dura_steel",
     "hbm:powder_desh",
     "hbm:powder_magnetized_tungsten",
-    "hbm:powder_flux"
+    "hbm:powder_flux",
+    "hbm:powder_australium"
   ]
 }

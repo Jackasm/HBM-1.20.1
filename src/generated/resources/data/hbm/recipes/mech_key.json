@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:coin_maskman"
+    },
+    "K": {
+      "item": "hbm:key"
+    },
+    "M": {
+      "item": "hbm:ingot_meteorite_forged"
+    }
+  },
+  "pattern": [
+    "MCM",
+    "MKM",
+    "MMM"
+  ],
+  "result": {
+    "item": "hbm:mech_key"
+  },
+  "show_notification": true
+}

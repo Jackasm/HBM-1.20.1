@@ -9,6 +9,7 @@
     "hbm:ingot_bismuth_bronze",
     "hbm:ingot_arsenic_bronze",
     "hbm:ingot_magnetized_tungsten",
-    "hbm:ingot_gunmetal"
+    "hbm:ingot_gunmetal",
+    "hbm:ingot_australium"
   ]
 }

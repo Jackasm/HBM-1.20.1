@@ -26,6 +26,7 @@ public class NetworksBlocksTestRunner extends TestRunner {
     private static final BlockPos DETECTOR = new BlockPos(324, 120, 320);
 
     private boolean placed = false;
+    private int placedAt;
     private boolean switchOn = false;
     private boolean ok = true;
 
@@ -42,11 +43,21 @@ public class NetworksBlocksTestRunner extends TestRunner {
     public boolean tick(MinecraftServer server) {
         tickCount++;
 
+        if (tickCount == 1) {
+            TestChunks.force(level, CABLE.getX() >> 4, CABLE.getZ() >> 4);
+            return false;
+        }
         if (!placed) {
+            if (!level.isPositionEntityTicking(CABLE)) {
+                if (tickCount < 200) return false;
+                expect("network_chunk_ticking", false);
+                finish(false);
+                return true;
+            }
             placed = true;
+            placedAt = tickCount;
             progress("placing_blocks");
             // Мир стенда переживает прогоны: сначала сносим старые блоки и их BE.
-            TestChunks.force(level, 20, 20);
             for (BlockPos pos : new BlockPos[]{CABLE, WIRE, DIODE, SWITCH, BATTERY, DETECTOR}) {
                 level.removeBlock(pos, false);
             }
@@ -54,12 +65,12 @@ public class NetworksBlocksTestRunner extends TestRunner {
             level.setBlockAndUpdate(WIRE, ModBlocks.RED_WIRE_COATED.get().defaultBlockState());
             level.setBlockAndUpdate(DIODE, ModBlocks.CABLE_DIODE.get().defaultBlockState());
             level.setBlockAndUpdate(SWITCH, ModBlocks.CABLE_SWITCH.get().defaultBlockState());
-            level.setBlockAndUpdate(BATTERY, ModBlocks.MACHINE_BATTERY.get().defaultBlockState());
+            TestBatterySocket.receiver(level, BATTERY, net.minecraft.core.Direction.NORTH);
             level.setBlockAndUpdate(DETECTOR, ModBlocks.CABLE_DETECTOR.get().defaultBlockState());
             return false;
         }
 
-        if (!switchOn && tickCount >= 10) {
+        if (!switchOn && tickCount - placedAt >= 10) {
             switchOn = true;
             progress("switch_on");
             BlockState on = ModBlocks.CABLE_SWITCH.get().defaultBlockState()
@@ -73,7 +84,7 @@ public class NetworksBlocksTestRunner extends TestRunner {
             return false;
         }
 
-        if (tickCount < 40) return false;
+        if (tickCount - placedAt < 40) return false;
 
         EnergyNode cable = EnergyNodespace.getNode(level, CABLE);
         EnergyNode wire = EnergyNodespace.getNode(level, WIRE);
@@ -93,7 +104,7 @@ public class NetworksBlocksTestRunner extends TestRunner {
         // поэтому общая сеть доказывает, что диод в цепи, а не просто «узел есть».
         expect("diode_net_shared",
                 diode != null && cable != null && diode.getNet() != null && diode.getNet() == cable.getNet());
-        expect("battery_type", level.getBlockEntity(BATTERY) instanceof com.hbm.tileentity.storage.TileEntityMachineBattery);
+        expect("battery_type", level.getBlockEntity(BATTERY) instanceof com.hbm.tileentity.storage.TileEntityBatterySocket);
         expect("cable_type", level.getBlockEntity(CABLE) instanceof TileEntityCableBaseNT);
 
         // Пять узлов цепи (кабель, провод, диод, рубильник, детектор) должны сойтись в одну сеть.

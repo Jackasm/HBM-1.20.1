@@ -3,7 +3,6 @@ package com.hbm.items.block;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.generic.BlockResourceStone.EnumStoneType;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -16,17 +15,10 @@ public class ItemBlockResourceStone extends BlockItem {
     }
 
     @Override
-    public @NotNull Component getName(@NotNull ItemStack stack) {
-        int type = getType(stack);
-        EnumStoneType stoneType = EnumStoneType.values()[Math.abs(type) % EnumStoneType.values().length];
-        return Component.translatable("block.hbm.stone_resource")
-                .append(" ")
-                .append(Component.translatable("block.hbm.stone_resource_type_" + stoneType.name().toLowerCase()));
-    }
-
-    @Override
     public @NotNull String getDescriptionId(@NotNull ItemStack stack) {
-        return "block.hbm.stone_resource";
+        var types = EnumStoneType.values();
+        var type = types[(int) (Math.abs((long) getType(stack)) % types.length)];
+        return "block.hbm.stone_resource_type_" + type.getSerializedName();
     }
 
     public static int getType(ItemStack stack) {

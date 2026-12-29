@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:barbed_wire"
+    },
+    "C": {
+      "item": "hbm:powder_yellowcake"
+    },
+    "I": {
+      "item": "hbm:nuclear_waste"
+    }
+  },
+  "pattern": [
+    "BCB",
+    "CIC",
+    "BCB"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:barbed_wire_ultradeath"
+  },
+  "show_notification": true
+}

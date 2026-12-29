@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.inventory.AutomationItemHandler;
 import com.hbm.api.energy.IBatteryItem;
 import com.hbm.api.energy.IEnergyReceiver;
 import com.hbm.blocks.machine.MachineElectricFurnace;
@@ -35,7 +36,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 
-public class TileEntityMachineElectricFurnace extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IUpgradeInfoProvider {
+public class TileEntityMachineElectricFurnace extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IUpgradeInfoProvider, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.SMELTING; }
+
 
     public long power = 0;
     public int progress = 0;
@@ -46,7 +49,7 @@ public class TileEntityMachineElectricFurnace extends TileEntityMachineBase impl
 
     public static final long MAX_POWER = 100000;
 
-    public UpgradeManagerNT upgradeManager = new UpgradeManagerNT();
+    public UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
     private final ItemStackHandler inventory = new ItemStackHandler(4) {
         @Override
@@ -71,7 +74,9 @@ public class TileEntityMachineElectricFurnace extends TileEntityMachineBase impl
         }
     };
 
-    private final LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private final IItemHandler automation = new AutomationItemHandler(inventory, (slot, stack) -> slot == 2);
+    private LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private LazyOptional<IItemHandler> automationCap = LazyOptional.of(() -> automation);
 
     public TileEntityMachineElectricFurnace(BlockPos pos, BlockState state) {
         super(ModTileEntity.MACHINE_ELECTRIC_FURNACE.get(), pos, state);
@@ -318,7 +323,7 @@ public class TileEntityMachineElectricFurnace extends TileEntityMachineBase impl
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return inventoryCap.cast();
+            return (side == null ? inventoryCap : automationCap).cast();
         }
         return super.getCapability(cap, side);
     }
@@ -327,5 +332,13 @@ public class TileEntityMachineElectricFurnace extends TileEntityMachineBase impl
     public void invalidateCaps() {
         super.invalidateCaps();
         inventoryCap.invalidate();
+        automationCap.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        inventoryCap = LazyOptional.of(() -> inventory);
+        automationCap = LazyOptional.of(() -> automation);
     }
 }

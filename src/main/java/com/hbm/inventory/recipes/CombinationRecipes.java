@@ -3,9 +3,12 @@ package com.hbm.inventory.recipes;
 import com.hbm.inventory.FluidStackHBM;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.recipes.common.ComparableStack;
-import com.hbm.items.DictFrame;
+import com.hbm.items.ItemEnumMulti;
 import com.hbm.items.ModItemTags;
 import com.hbm.items.ModItems;
+import com.hbm.items.special.ItemBedrockOreNew;
+import com.hbm.items.special.ItemBedrockOreNew.BedrockOreGrade;
+import com.hbm.items.special.ItemBedrockOreNew.BedrockOreType;
 import com.hbm.util.HBMEnums;
 import com.hbm.util.Tuple;
 import com.hbm.util.Tuple.*;
@@ -50,7 +53,7 @@ public class CombinationRecipes {
         recipes.put(new ComparableStack(ModItems.POWDER_LIMESTONE.get()), new Pair<>(new ItemStack(ModItems.POWDER_CALCIUM.get()), new FluidStackHBM(Fluids.CARBONDIOXIDE.get(), 50)));
 
         recipes.put(ModItemTags.ANY_LOG, new Pair<>(new ItemStack(Items.CHARCOAL), new FluidStackHBM(Fluids.WOODOIL.get(), 250)));
-        recipes.put(ModItemTags.ANY_SAPLING, new Pair<>(DictFrame.fromOne(ModItems.POWDER_ASH.get(), HBMEnums.EnumAshType.WOOD), new FluidStackHBM(Fluids.WOODOIL.get(), 50)));
+        recipes.put(ModItemTags.ANY_SAPLING, new Pair<>(ItemEnumMulti.stackFromEnum(ModItems.POWDER_ASH.get(), HBMEnums.EnumAshType.WOOD), new FluidStackHBM(Fluids.WOODOIL.get(), 50)));
         recipes.put(new ComparableStack(ModItems.BRIQUETTE_WOOD.get()),
                 new Pair<>(new ItemStack(Items.CHARCOAL), new FluidStackHBM(Fluids.WOODOIL.get(), 500)));
 
@@ -65,6 +68,27 @@ public class CombinationRecipes {
 
         recipes.put(new ComparableStack(Items.SUGAR_CANE), new Pair<>(new ItemStack(Items.SUGAR, 2), new FluidStackHBM(Fluids.ETHANOL.get(), 50)));
         recipes.put(new ComparableStack(Items.CLAY_BALL), new Pair<>(new ItemStack(Items.BRICK, 1), null));
+
+        // Original HBM combination furnace: roasting of all six new bedrock ore families.
+        // Every roasting operation yields 50 mB vitriol.
+        for (BedrockOreType type : BedrockOreType.values()) {
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.BASE, type)),
+                    new Pair<>(ItemBedrockOreNew.make(BedrockOreGrade.BASE_ROASTED, type),
+                            new FluidStackHBM(Fluids.VITRIOL.get(), 50)));
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY, type)),
+                    new Pair<>(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_ROASTED, type),
+                            new FluidStackHBM(Fluids.VITRIOL.get(), 50)));
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.SULFURIC_BYPRODUCT, type)),
+                    new Pair<>(ItemBedrockOreNew.make(BedrockOreGrade.SULFURIC_ROASTED, type),
+                            new FluidStackHBM(Fluids.VITRIOL.get(), 50)));
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.SOLVENT_BYPRODUCT, type)),
+                    new Pair<>(ItemBedrockOreNew.make(BedrockOreGrade.SOLVENT_ROASTED, type),
+                            new FluidStackHBM(Fluids.VITRIOL.get(), 50)));
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.RAD_BYPRODUCT, type)),
+                    new Pair<>(ItemBedrockOreNew.make(BedrockOreGrade.RAD_ROASTED, type),
+                            new FluidStackHBM(Fluids.VITRIOL.get(), 50)));
+        }
+
 
     }
 
@@ -125,7 +149,7 @@ public class CombinationRecipes {
         }
 
         // 3. Проверка по строковым ключам (старая логика)
-        String[] dictKeys = getOreDictKeys(stack);
+        String[] dictKeys = getItemTagKeys(stack);
         for (String key : dictKeys) {
             if (recipes.containsKey(key)) {
                 Tuple.Pair<ItemStack, FluidStackHBM> out = recipes.get(key);
@@ -157,7 +181,7 @@ public class CombinationRecipes {
         return null;
     }
 
-    private static String[] getOreDictKeys(ItemStack stack) {
+    private static String[] getItemTagKeys(ItemStack stack) {
         List<String> keys = new ArrayList<>();
 
         stack.getTags().forEach(tag -> keys.add(tag.location().toString()));

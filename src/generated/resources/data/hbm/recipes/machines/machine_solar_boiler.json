@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:black_dye"
+    },
+    "H": {
+      "item": "hbm:shell_steel"
+    },
+    "S": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    "SHS",
+    "DHD",
+    "SHS"
+  ],
+  "result": {
+    "item": "hbm:machines/machine_solar_boiler"
+  },
+  "show_notification": true
+}

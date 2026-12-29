@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:conveyor_regular"
+    },
+    "C": {
+      "item": "minecraft:stone_bricks"
+    },
+    "P": {
+      "item": "hbm:part_generic_piston_pneumatic"
+    }
+  },
+  "pattern": [
+    "C C",
+    "P P",
+    "CBC"
+  ],
+  "result": {
+    "item": "hbm:crane_grabber"
+  },
+  "show_notification": true
+}

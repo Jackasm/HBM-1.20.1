@@ -89,7 +89,12 @@ public class HorsePronter {
     }
 
     public static void pront(PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(tex_demohorse));
+        renderHorseWithTexture(poseStack, buffer, tex_demohorse, packedLight, packedOverlay);
+    }
+
+    public static void renderHorseWithTexture(PoseStack poseStack, MultiBufferSource buffer,
+                                              ResourceLocation texture, int packedLight, int packedOverlay) {
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(texture));
 
         poseStack.pushPose();
         // Включаем отсечение граней
@@ -140,9 +145,4 @@ public class HorsePronter {
         poseStack.popPose();
     }
 
-    public static void renderHorseWithTexture(PoseStack poseStack, MultiBufferSource buffer,
-                                              ResourceLocation texture, int packedLight, int packedOverlay) {
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(texture));
-        pront(poseStack, buffer, packedLight, packedOverlay);
-    }
 }

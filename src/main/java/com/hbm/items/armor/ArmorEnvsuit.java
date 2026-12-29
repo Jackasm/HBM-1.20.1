@@ -61,6 +61,8 @@ public class ArmorEnvsuit extends ArmorFSBPowered {
 
                 int slotIndex = slot.getIndex();
                 if (slotIndex >= 0 && slotIndex < 4) {
+                    models[slotIndex].setEntity(living);
+                    models[slotIndex].young = living.isBaby();
                     return models[slotIndex];
                 }
                 return defaultModel;
@@ -70,17 +72,6 @@ public class ArmorEnvsuit extends ArmorFSBPowered {
                 return new ArmorEnvsuitItemsRenderer();
             }
         });
-    }
-
-    @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        Multimap<Attribute, AttributeModifier> multimap = HashMultimap.create();
-
-        if (slot == EquipmentSlot.CHEST && this == ModArmorItems.ENVSUIT_CHESTPLATE.get()) {
-            multimap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_UUID, "SQUIRREL SPEED", 0.1, AttributeModifier.Operation.ADDITION));
-        }
-
-        return multimap;
     }
 
     @Override
@@ -94,13 +85,6 @@ public class ArmorEnvsuit extends ArmorFSBPowered {
 
         // Скорость при спринте
         if (ArmorFSB.hasFSBArmor(player)) {
-            if (player.isSprinting()) {
-                Objects.requireNonNull(player.getAttribute(Attributes.MOVEMENT_SPEED)).addTransientModifier(
-                        new AttributeModifier(SPEED_UUID, "SQUIRREL SPEED", 0.1, AttributeModifier.Operation.ADDITION));
-            } else {
-                Objects.requireNonNull(player.getAttribute(Attributes.MOVEMENT_SPEED)).removeModifier(SPEED_UUID);
-            }
-
             // Под водой
             if (player.isInWater()) {
                 if (!level.isClientSide) {

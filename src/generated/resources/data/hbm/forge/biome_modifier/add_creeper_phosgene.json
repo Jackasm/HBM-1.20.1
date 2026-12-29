@@ -5,5 +5,5 @@
   "entity_type": "hbm:creeper_phosgene",
   "max_count": 1,
   "min_count": 1,
-  "weight": 50
+  "weight": 5
 }

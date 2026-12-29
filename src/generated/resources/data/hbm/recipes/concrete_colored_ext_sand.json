@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "1": {
+      "item": "minecraft:yellow_dye"
+    },
+    "2": {
+      "item": "minecraft:gray_dye"
+    },
+    "C": {
+      "item": "hbm:concrete_smooth"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "1 2",
+    "CCC"
+  ],
+  "result": {
+    "count": 6,
+    "item": "hbm:concrete_colored_ext_sand"
+  },
+  "show_notification": true
+}

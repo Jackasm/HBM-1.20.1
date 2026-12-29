@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -60,8 +59,8 @@ public class TileEntityFoundryOutlet extends TileEntityFoundryBase {
 
         if (hit.getType() != HitResult.Type.BLOCK) return false;
 
-        BlockEntity te = level.getBlockEntity(hit.getBlockPos());
-        if (te instanceof ICrucibleAcceptor acc) {
+        // Блок мультиблока сам делегирует приём расплава в ядро.
+        if (level.getBlockState(hit.getBlockPos()).getBlock() instanceof ICrucibleAcceptor acc) {
             return acc.canAcceptPartialPour(level, hit.getBlockPos(), hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, Direction.UP, stack);
         }
         return false;
@@ -78,11 +77,13 @@ public class TileEntityFoundryOutlet extends TileEntityFoundryBase {
 
         if (hit.getType() != HitResult.Type.BLOCK) return stack;
 
-        BlockEntity te = level.getBlockEntity(hit.getBlockPos());
-        if (te instanceof ICrucibleAcceptor acc) {
+        // Блок мультиблока сам делегирует приём расплава в ядро.
+        if (level.getBlockState(hit.getBlockPos()).getBlock() instanceof ICrucibleAcceptor acc) {
+            if (!acc.canAcceptPartialPour(level, hit.getBlockPos(), hit.getLocation().x,
+                    hit.getLocation().y, hit.getLocation().z, Direction.UP, stack)) return stack;
             MaterialStack didPour = acc.pour(level, hit.getBlockPos(), hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, Direction.UP, stack);
 
-            if (didPour != null) {
+            if (didPour == null || didPour.amount < stack.amount) {
                 Direction dir = side.getOpposite();
                 CompoundTag data = new CompoundTag();
                 data.putString("type", "foundry");

@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 public class ItemRepairKit extends Item {
 
     public ItemRepairKit(int dura) {
-        super(new Properties().stacksTo(1).durability(dura - 1));
+        super(new Properties().stacksTo(1).durability(dura));
     }
 
     @Override
@@ -29,7 +29,7 @@ public class ItemRepairKit extends Item {
 
         boolean didSomething = false;
 
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+        for (int i = 0; i < 9; i++) {
             ItemStack item = player.getInventory().getItem(i);
 
             if (!item.isEmpty() && item.getItem() instanceof GunItem gun) {

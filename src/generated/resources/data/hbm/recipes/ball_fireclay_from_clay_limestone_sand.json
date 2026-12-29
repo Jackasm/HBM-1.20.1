@@ -9,7 +9,9 @@
       "item": "minecraft:clay_ball"
     },
     {
-      "item": "hbm:stone_resource_limestone"
+      "type": "hbm:variant",
+      "item": "hbm:stone_resource",
+      "variant": 4
     },
     {
       "item": "minecraft:sand"

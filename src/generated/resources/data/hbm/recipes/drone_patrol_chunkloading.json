@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbm:drone_patrol"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "pattern": [
+    "E",
+    "D"
+  ],
+  "result": {
+    "item": "hbm:drone_patrol_chunkloading"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "I": {
+      "item": "hbm:plate_copper"
+    },
+    "W": {
+      "item": "hbm:coil_tungsten"
+    }
+  },
+  "pattern": [
+    "G",
+    "W",
+    "I"
+  ],
+  "result": {
+    "count": 3,
+    "item": "hbm:circuit_numitron"
+  },
+  "show_notification": true
+}

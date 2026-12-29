@@ -7,6 +7,7 @@ import com.hbm.uninos.INetworkProvider;
 import com.hbm.uninos.networkproviders.FluidNetProvider;
 import com.hbm.util.HBMEnums;
 import com.hbm.util.RefStrings;
+import com.hbm.util.ResLocation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -273,6 +274,6 @@ public class FluidTypeHBM extends FluidType {
         if (path.startsWith("textures/")) {
             path = path.substring("textures/".length());
         }
-        return new ResourceLocation(texture.getNamespace(), path);
+        return ResLocation.ResLocation(texture.getNamespace(), path);
     }
 }

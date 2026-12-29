@@ -9,30 +9,21 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class MachineAmmoPress extends BlockDummyable {
 
     public MachineAmmoPress(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected int getGuiID() {
-        return 0;
     }
 
     @Nullable
@@ -90,33 +81,5 @@ public class MachineAmmoPress extends BlockDummyable {
     @Override
     public int getZOffset() {
         return 0;
-    }
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-    public List<AABB> getHighlightBoxes(BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions();
-
-        double minX = -dim[4];
-        double maxX = dim[5] + 1;
-        double minY = -dim[1];
-        double maxY = dim[0] + 1;
-        double minZ = -dim[2];
-        double maxZ = dim[3] + 1;
-
-        switch (rotation) {
-            case NORTH -> boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            case SOUTH -> boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            case WEST -> boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            case EAST -> boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            default -> boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-        }
-
-        return boxes;
     }
 }

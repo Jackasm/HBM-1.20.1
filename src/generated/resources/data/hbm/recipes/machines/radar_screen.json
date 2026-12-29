@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_basic"
+    },
+    "P": {
+      "tag": "hbm:any_plastic"
+    },
+    "R": {
+      "item": "hbm:crt_display"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "SRS",
+    "PCP"
+  ],
+  "result": {
+    "item": "hbm:machines/radar_screen"
+  },
+  "show_notification": true
+}

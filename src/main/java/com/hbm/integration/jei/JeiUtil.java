@@ -2,7 +2,6 @@ package com.hbm.integration.jei;
 
 import com.hbm.inventory.recipes.common.AStack;
 import com.hbm.inventory.recipes.common.ComparableStack;
-import com.hbm.inventory.recipes.common.OreDictStack;
 import com.hbm.inventory.recipes.common.TagStack;
 import com.hbm.items.ItemEnumMulti;
 import com.hbm.util.RefStrings;
@@ -31,20 +30,10 @@ public class JeiUtil {
                 result.add(stack);
             }
         }
-        else if (aStack instanceof OreDictStack ore) {
-            List<ItemStack> stacks = ore.toStacks();
-            int requiredSize = aStack.getStackSize();
-            for (ItemStack stack : stacks) {
-                ItemStack copy = stack.copy();
-                copy.setCount(requiredSize);
-                result.add(copy);
-            }
-            if (result.size() > 5) result = result.subList(0, 5);
-        }
         else if (aStack instanceof TagStack tagStack) {
             TagKey<Item> tag = tagStack.tag;
             var items = Objects.requireNonNull(ForgeRegistries.ITEMS.tags()).getTag(tag);
-            int requiredSize = tagStack.stacksize;
+            int requiredSize = tagStack.getStackSize();
             for (Item item : items) {
                 if (item instanceof ItemEnumMulti<?> multi) {
                     // Разворачиваем все enum-варианты

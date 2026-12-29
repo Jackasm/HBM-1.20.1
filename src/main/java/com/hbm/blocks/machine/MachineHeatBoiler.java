@@ -24,7 +24,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -62,17 +61,17 @@ public class MachineHeatBoiler extends BlockDummyable implements ILookOverlay, I
         }
     }
 
+    /**
+     * Демонтаж: целый котёл отдаёт себя, разбитый {@code hasExploded} — запчасти
+     * вместо машины. Результат выбирается по состоянию BE на момент сноса.
+     */
     @Override
-    protected void handleDrops(Level level, BlockPos pos, BlockState state) {
-        BlockEntity be = level.getBlockEntity(pos);
-
-        if (be instanceof TileEntityHeatBoiler boiler && boiler.hasExploded) {
-            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(),
-                    new ItemStack(ModItems.INGOT_STEEL.get(), 4));
-            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(),
+    public List<ItemStack> getMachineDrops(Level level, BlockPos corePos, BlockState coreState, @Nullable BlockEntity coreBe) {
+        if (coreBe instanceof TileEntityHeatBoiler boiler && boiler.hasExploded) {
+            return List.of(new ItemStack(ModItems.INGOT_STEEL.get(), 4),
                     new ItemStack(ModItems.PLATE_COPPER.get(), 8));
-        } else Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(),
-                new ItemStack(ModItems.MACHINE_HEAT_BOILER.get(), 1));
+        }
+        return List.of(new ItemStack(ModItems.MACHINE_HEAT_BOILER.get()));
     }
 
     @Nullable
@@ -148,29 +147,12 @@ public class MachineHeatBoiler extends BlockDummyable implements ILookOverlay, I
     }
 
     @Override
-    protected void fillSpace(LevelAccessor level, BlockPos pos, BlockPos corePos, Direction dir) {
-        super.fillSpace(level, pos, corePos, dir);
-
-        int x = corePos.getX();
-        int y = corePos.getY();
-        int z = corePos.getZ();
-
-        Direction rot = dir.getClockWise();
-
-        // Добавляем экстра-блоки
-        makeExtra(level, new BlockPos(x + rot.getStepX(), y, z + rot.getStepZ()));
-        makeExtra(level, new BlockPos(x - rot.getStepX(), y, z - rot.getStepZ()));
-        makeExtra(level, new BlockPos(x, y + 3, z));
-    }
-
-    @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
+    public int[][] getAllPorts(Direction facing) {
+        return new int[][] {
+                {1, 0, 0, Direction.EAST.get3DDataValue()},
+                {-1, 0, 0, Direction.WEST.get3DDataValue()},
+                {0, 3, 0, Direction.UP.get3DDataValue()}
+        };
     }
 
     public static Block.Properties createProperties() {
@@ -181,39 +163,6 @@ public class MachineHeatBoiler extends BlockDummyable implements ILookOverlay, I
                 .sound(SoundType.METAL)
                 .pushReaction(PushReaction.DESTROY)
                 .requiresCorrectToolForDrops();
-    }
-
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions(); // {3, 0, 1, 1, 1, 1}
-
-        double minX = -dim[4]; // -1
-        double maxX = dim[5] + 1; // 2
-        double minY = -dim[1]; // 0
-        double maxY = dim[0] + 1; // 4
-        double minZ = -dim[2]; // -1
-        double maxZ = dim[3] + 1; // 2
-
-        switch (rotation) {
-            case NORTH:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case SOUTH:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case WEST:
-                boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case EAST:
-                boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            default:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-        }
-
-        return boxes;
     }
 
     @Override

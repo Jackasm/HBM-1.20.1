@@ -1,5 +1,7 @@
 package com.hbm.items;
 
+import com.hbm.datagen.models.ItemModelFormat;
+import com.hbm.datagen.models.ItemModelType;
 import com.hbm.items.weapon.sedna.*;
 import com.hbm.items.weapon.sedna.factory.*;
 import com.hbm.items.weapon.sedna.impl.GunChargeThrower;
@@ -43,10 +45,22 @@ public class ModGunItems {
 
     private static final Map<String, RegistryObject<Item>> GUN_REGISTRY = new HashMap<>();
 
-    public static RegistryObject<Item> registerGun(String name, Supplier<Item> supplier) {
+    public static final Map<RegistryObject<Item>, ItemModelType> GUN_MODELS = new java.util.LinkedHashMap<>();
+    public static final Map<RegistryObject<Item>, Object[]> GUN_MODEL_DATA = new java.util.LinkedHashMap<>();
+
+    /**
+     * Регистрация оружия: по умолчанию OBJ-модель по registry path. Вариант с общей
+     * OBJ-моделью передаёт путь явно через {@code modelData} (#304).
+     */
+    public static RegistryObject<Item> registerGun(String name, Supplier<Item> supplier, Object... modelData) {
         RegistryObject<Item> item = ITEMS.register(name, supplier);
         ItemRegistryHelper.addWeaponToTab(name, item);
         GUN_REGISTRY.put(name, item);
+        GUN_MODELS.put(item, ItemModelType.OBJ_ITEM);
+        Object[] data = new Object[modelData.length + 1];
+        data[0] = ItemModelFormat.LEGACY_EXACT;
+        System.arraycopy(modelData, 0, data, 1, modelData.length);
+        GUN_MODEL_DATA.put(item, data);
         return item;
     }
 
@@ -82,6 +96,31 @@ public class ModGunItems {
             rocket_ml_inc,
             rocket_ml_phosphorus
     };
+
+    public static final RegistryObject<Item> GUN_PA_MELEE = registerController("weapon/gun_pa_melee",
+            () -> new GunItem(GunItem.WeaponQuality.UTILITY, XFactoryPA.meleeConfig())
+                    .setNameMutator(stack -> "item.hbm.weapon.gun_pa_melee"));
+
+    public static final RegistryObject<Item> GUN_PA_RANGED = registerRangedController();
+
+    private static RegistryObject<Item> registerRangedController() {
+        String name = "weapon/gun_pa_ranged";
+        RegistryObject<Item> item = ITEMS.register(name,
+                () -> new GunItem(GunItem.WeaponQuality.UTILITY, XFactoryPA.rangedConfig())
+                        .setNameMutator(stack -> "item.hbm.weapon.gun_pa_ranged"));
+        ItemRegistryHelper.addWeaponToTab(name, item);
+        GUN_REGISTRY.put(name, item);
+        GUN_MODELS.put(item, ItemModelType.GENERATED);
+        return item;
+    }
+
+    private static RegistryObject<Item> registerController(String name, Supplier<Item> supplier) {
+        RegistryObject<Item> item = ITEMS.register(name, supplier);
+        ItemRegistryHelper.addWeaponToTab(name, item);
+        GUN_REGISTRY.put(name, item);
+        GUN_MODELS.put(item, ItemModelType.BUILTIN_ENTITY);
+        return item;
+    }
 
     public static final RegistryObject<Item> GUN_PEPPERBOX = registerGun("weapon/gun_pepperbox",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -135,7 +174,7 @@ public class ModGunItems {
                 .anim(XFactory12ga.LAMBDA_MARESLEG_SHORT_ANIMS)
                 .orchestra(Orchestras.ORCHESTRA_MARESLEG_SHORT))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_maresleg_broken")
-    );
+    , "models/item/weapon/gun_maresleg.obj");
 
     public static final RegistryObject<Item> GUN_LIBERATOR = registerGun("weapon/gun_liberator",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -203,7 +242,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
                 .anim(LAMBDA_SEXY_ANIMS)
                 .orchestra(Orchestras.ORCHESTRA_SHREDDER_SEXY))
-    );
+    , "models/item/weapon/gun_autoshotgun_shredder.obj");
 
     public static final RegistryObject<Item> GUN_AUTOSHOTGUN_SHREDDER = registerGun("weapon/gun_autoshotgun_shredder",
             () -> new GunItem(GunItem.WeaponQuality.B_SIDE, new GunConfig()
@@ -221,7 +260,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
                 .anim(LAMBDA_SHREDDER_ANIMS)
                 .orchestra(Orchestras.ORCHESTRA_SHREDDER))
-    );
+    , "models/item/weapon/gun_autoshotgun.obj");
 
     public static final RegistryObject<Item> GUN_DOUBLE_BARREL = registerGun("weapon/gun_double_barrel",
             () -> new GunItem(GunItem.WeaponQuality.SPECIAL, new GunConfig()
@@ -331,6 +370,22 @@ public class ModGunItems {
                 .setNameMutator(XFactory9mm.LAMBDA_NAME_UZI)
     );
 
+    public static final RegistryObject<Item> GUN_STAR_F = registerGun("weapon/gun_star_f",
+            () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
+                .dura(375).draw(15).inspect(38).crosshair(Crosshair.CIRCLE)
+                .smoke(XFactory22lr.LAMBDA_SMOKE_STAR_F)
+                .rec(new Receiver(0)
+                    .dmg(12.5F).delay(5).dry(17).spread(0.01F).reload(40).jam(32)
+                    .sound(ModSounds.FIRE_STAR_F.get(), 1F, 1F)
+                    .mag(new MagazineFullReload(0, 15).addConfigs(p22_sp, p22_fmj, p22_jhp, p22_ap))
+                    .offset(1, -0.0625 * 1.5, -0.1875D)
+                    .setupStandardFire().recoil(XFactory22lr.LAMBDA_RECOIL_STAR_F))
+                .setupStandardConfiguration()
+                .anim(XFactory22lr.LAMBDA_STAR_F_ANIMS).orchestra(Orchestras.ORCHESTRA_STAR_F))
+                .setNameMutator(stack -> com.hbm.items.weapon.sedna.mods.WeaponModManager.hasUpgrade(stack, 0,
+                        com.hbm.items.weapon.sedna.mods.WeaponModManager.SILENCER)
+                        ? "item.hbm.weapon.gun_star_f_silenced" : "item.hbm.weapon.gun_star_f"));
+
     public static final RegistryObject<Item> GUN_AM180 = registerGun("weapon/gun_am180",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
                 .dura(177 * 25).draw(15).inspect(38).crosshair(Crosshair.L_CIRCLE)
@@ -357,12 +412,12 @@ public class ModGunItems {
                 .sound(ModSounds.FIRE_PISTOL.get(), 1.0F, 1.0F)
                 .mag(new MagazineFullReload(0, 6)
                 .addConfigs(m357_bp, m357_sp, m357_fmj, m357_jhp, m357_ap, m357_express))
-                .offset(0.75, -0.0625, -0.3125D)
+                .offset(0.75, 0, 0)
                 .setupStandardFire().recoil(XFactory357.LAMBDA_RECOIL_ATLAS))
                 .setupStandardConfiguration()
                 .anim(XFactory357.LAMBDA_ATLAS_ANIMS).orchestra(Orchestras.ORCHESTRA_ATLAS))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_light_revolver")
-    );
+    , "models/item/weapon/gun_bio_revolver.obj");
 
     public static final RegistryObject<Item> GUN_LIGHT_REVOLVER_ATLAS = registerGun("weapon/gun_light_revolver_atlas",
             () -> new GunItem(GunItem.WeaponQuality.B_SIDE, new GunConfig()
@@ -372,12 +427,12 @@ public class ModGunItems {
                 .sound(ModSounds.FIRE_PISTOL.get(), 1.0F, 1.0F)
                 .mag(new MagazineFullReload(0, 6)
                 .addConfigs(m357_bp, m357_sp, m357_fmj, m357_jhp, m357_ap, m357_express))
-                .offset(0.75, -0.0625, -0.3125D)
+                .offset(0.75, 0, 0)
                 .setupStandardFire().recoil(XFactory357.LAMBDA_RECOIL_ATLAS))
                 .setupStandardConfiguration()
                 .anim(XFactory357.LAMBDA_ATLAS_ANIMS).orchestra(Orchestras.ORCHESTRA_ATLAS))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_light_revolver_atlas")
-    );
+    , "models/item/weapon/gun_bio_revolver.obj");
 
     public static final RegistryObject<Item> GUN_HENRY = registerGun("weapon/gun_henry",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -406,7 +461,21 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(LAMBDA_HENRY_ANIMS).orchestra(Orchestras.ORCHESTRA_HENRY))
 				.setNameMutator(stack -> "item.hbm.weapon.gun_henry_lincoln")
-    );
+    , "models/item/weapon/gun_henry.obj");
+
+    public static final RegistryObject<Item> GUN_HENRY_COUNTER = registerGun("weapon/gun_henry_counter",
+            () -> new com.hbm.items.weapon.sedna.impl.ItemGunCounter(GunItem.WeaponQuality.CORRUPTED, new GunConfig()
+                .dura(30_000).draw(15).inspect(23).reloadSequential(true).crosshair(Crosshair.L_CIRCUMFLEX)
+                .smoke(Lego.LAMBDA_STANDARD_SMOKE)
+                .rec(new Receiver(0)
+                    .dmg(50F).spreadHipfire(0F).delay(20).reload(25, 11, 14, 8).jam(45)
+                    .sound(ModSounds.WEAPON_FIRE_RIFLE.get(), 1.0F, 0.75F)
+                    .mag(new MagazineSingleReload(0, 14).addConfigs(rebar))
+                    .offset(0.75, -0.0625, -0.1875D)
+                    .setupStandardFire().recoil(LAMBDA_RECOIL_HENRY))
+                .setupStandardConfiguration()
+                .anim(LAMBDA_HENRY_ANIMS).orchestra(Orchestras.ORCHESTRA_HENRY)),
+            "models/item/weapon/gun_henry.obj");
 
     public static final RegistryObject<Item> GUN_HEAVY_REVOLVER = registerGun("weapon/gun_heavy_revolver",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -420,7 +489,7 @@ public class ModGunItems {
 				.anim(LAMBDA_NOPIP_ANIMS).orchestra(Orchestras.ORCHESTRA_NOPIP))
                 .setNameMutator(LAMBDA_NAME_NOPIP)
 				.setNameMutator(stack -> "item.hbm.weapon.gun_heavy_revolver")
-    );
+    , "models/item/weapon/gun_lilmac.obj");
 
     public static final RegistryObject<Item> GUN_HEAVY_REVOLVER_LILMAC = registerGun("weapon/gun_heavy_revolver_lilmac",
             () -> new GunItem(GunItem.WeaponQuality.LEGENDARY, new GunConfig()
@@ -434,7 +503,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(LAMBDA_LILMAC_ANIMS).orchestra(Orchestras.ORCHESTRA_NOPIP))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_heavy_revolver_lilmac")
-    );
+    , "models/item/weapon/gun_lilmac.obj");
 
     public static final RegistryObject<Item> GUN_HEAVY_REVOLVER_PROTEGE = registerGun("weapon/gun_heavy_revolver_protege",
             () -> new GunItem(GunItem.WeaponQuality.LEGENDARY, new GunConfig()
@@ -447,7 +516,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(LAMBDA_LILMAC_ANIMS).orchestra(Orchestras.ORCHESTRA_NOPIP))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_heavy_revolver_protege")
-    );
+    , "models/item/weapon/gun_lilmac.obj");
 
     public static final RegistryObject<Item> GUN_HANGMAN = registerGun("weapon/gun_hangman",
             () -> new GunItem(GunItem.WeaponQuality.LEGENDARY, new GunConfig()
@@ -488,7 +557,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(LAMBDA_AMAT_ANIMS).orchestra(Orchestras.ORCHESTRA_AMAT))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_amat_subtlety")
-    );
+    , "models/item/weapon/gun_amat.obj");
 
     public static final RegistryObject<Item> GUN_AMAT_PENANCE = registerGun("weapon/gun_amat_penance",
             () -> new GunItem(GunItem.WeaponQuality.LEGENDARY, new GunConfig()
@@ -502,7 +571,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(LAMBDA_AMAT_ANIMS).orchestra(Orchestras.ORCHESTRA_AMAT))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_amat_penance")
-    );
+    , "models/item/weapon/gun_amat.obj");
 
     public static final RegistryObject<Item> GUN_M2 = registerGun("weapon/gun_m2",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -541,7 +610,7 @@ public class ModGunItems {
                 .setupStandardConfiguration().ps(Lego.LAMBDA_STANDARD_CLICK_SECONDARY)
 				.anim(LAMBDA_G3_ANIMS).orchestra(Orchestras.ORCHESTRA_G3))
 				.setNameMutator(LAMBDA_NAME_G3)
-    );
+    , "models/item/weapon/gun_g3.obj");
 
     public static final RegistryObject<Item> GUN_STG77 = registerGun("weapon/gun_stg77",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -597,6 +666,21 @@ public class ModGunItems {
                 .setNameMutator(stack -> "item.hbm.weapon.gun_minigun")
     );
 
+    public static final RegistryObject<Item> GUN_MINIGUN_HELL = registerGun("weapon/gun_minigun_hell",
+            () -> new GunItem(GunItem.WeaponQuality.CORRUPTED, new GunConfig()
+                .dura(500_000).draw(20).inspect(20).crosshair(Crosshair.L_CIRCLE)
+                .smoke(XFactory762mm.LAMBDA_SMOKE)
+                .rec(new Receiver(0)
+                    .dmg(25F).delay(2).auto(true).dry(15).spread(.01F)
+                    .sound(WEAPON_FIRE_CALSHOOT.get(), 1F, 1.5F)
+                    .mag(new MagazineBelt().addConfigs(hell_pellet))
+                    .offset(1, -.0625 * 2.5, -.25)
+                    .setupStandardFire().recoil(LAMBDA_RECOIL_MINIGUN))
+                .setupStandardConfiguration()
+                .anim(LAMBDA_MINIGUN_ANIMS).orchestra(Orchestras.ORCHESTRA_MINIGUN))
+                .setNameMutator(stack -> "item.hbm.weapon.gun_minigun_hell"),
+            "models/item/weapon/gun_minigun.obj");
+
     public static final RegistryObject<Item> GUN_MINIGUN_LACUNAE = registerGun("weapon/gun_minigun_lacunae",
             () -> new GunItem(GunItem.WeaponQuality.LEGENDARY, new GunConfig()
 				.dura(50_000).draw(20).inspect(20).crosshair(Crosshair.L_CIRCLE)
@@ -609,7 +693,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(LAMBDA_MINIGUN_ANIMS).orchestra(Orchestras.ORCHESTRA_MINIGUN))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_minigun_lacunae")
-    );
+    , "models/item/weapon/gun_minigun.obj");
 
     public static final RegistryObject<Item> GUN_MAS36 = registerGun("weapon/gun_mas36",
             () -> new GunItem(GunItem.WeaponQuality.LEGENDARY, new GunConfig()
@@ -674,7 +758,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(XFactoryEnergy.LAMBDA_LASER_PISTOL).orchestra(Orchestras.ORCHESTRA_LASER_PISTOL))
 				.setNameMutator(stack -> "item.hbm.weapon.gun_laser_pistol_pew_pew")
-    );
+    , "models/item/weapon/gun_laser_pistol.obj");
 
     public static final RegistryObject<Item> GUN_LASER_PISTOL_MORNING_GLORY = registerGun("weapon/gun_laser_pistol_morning_glory",
             () -> new GunItem(GunItem.WeaponQuality.LEGENDARY, new GunConfig()
@@ -687,7 +771,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(XFactoryEnergy.LAMBDA_LASER_PISTOL).orchestra(Orchestras.ORCHESTRA_LASER_PISTOL))
 				.setNameMutator(stack -> "item.hbm.weapon.gun_laser_pistol_morning_glory")
-    );
+    , "models/item/weapon/gun_laser_pistol.obj");
 
     public static final RegistryObject<Item> GUN_LASRIFLE = registerGun("weapon/gun_lasrifle",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -714,6 +798,19 @@ public class ModGunItems {
 				.anim(XFactory40mm.LAMBDA_FLAREGUN_ANIMS).orchestra(Orchestras.ORCHESTRA_FLAREGUN))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_flaregun")
     );
+
+    public static final RegistryObject<Item> GUN_MK108 = registerGun("weapon/gun_mk108",
+            () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
+                .dura(5_000).draw(20).inspect(65).crosshair(Crosshair.L_CIRCUMFLEX).hideCrosshair(false)
+                .rec(new Receiver(0)
+                    .dmg(25F).delay(10).auto(true).dryfireAfterAuto(true).reload(135).jam(25)
+                    .sound(ModSounds.FIRE_MK108.get(), 1F, 1F)
+                    .mag(new MagazineFullReload(0, 30).addConfigs(g40_he, g40_heat, g40_demo, g40_inc, g40_phosphorus))
+                    .offset(.75, -.125, -.125)
+                    .setupStandardFire().recoil(XFactory40mm.LAMBDA_RECOIL_MK108))
+                .setupStandardConfiguration()
+                .anim(XFactory40mm.LAMBDA_MK108_ANIMS).orchestra(Orchestras.ORCHESTRA_MK108))
+                .setNameMutator(stack -> "item.hbm.weapon.gun_mk108"));
 
     public static final RegistryObject<Item> GUN_CONGOLAKE = registerGun("weapon/gun_congolake",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -785,7 +882,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(XFactoryFlamer.LAMBDA_FLAMER_ANIMS).orchestra(Orchestras.ORCHESTRA_FLAMER))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_flamer")
-    );
+    , "models/item/weapon/gun_flamethrower.obj");
 
     public static final RegistryObject<Item> GUN_FLAMER_TOPAZ = registerGun("weapon/gun_flamer_topaz",
             () -> new GunItem(GunItem.WeaponQuality.B_SIDE, new GunConfig()
@@ -798,7 +895,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(XFactoryFlamer.LAMBDA_FLAMER_ANIMS).orchestra(Orchestras.ORCHESTRA_FLAMER))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_flamer_topaz")
-    );
+    , "models/item/weapon/gun_flamethrower.obj");
 
     public static final RegistryObject<Item> GUN_FLAMER_DAYBREAKER = registerGun("weapon/gun_flamer_daybreaker",
             () -> new GunItem(GunItem.WeaponQuality.LEGENDARY, new GunConfig()
@@ -811,7 +908,7 @@ public class ModGunItems {
                 .setupStandardConfiguration()
 				.anim(XFactoryFlamer.LAMBDA_FLAMER_ANIMS).orchestra(Orchestras.ORCHESTRA_FLAMER_DAYBREAKER))
                 .setNameMutator(stack -> "item.hbm.weapon.gun_flamer_daybreaker")
-    );
+    , "models/item/weapon/gun_flamethrower.obj");
 
     public static final RegistryObject<Item> GUN_CHEMTHROWER = registerGun("weapon/gun_chemthrower",
             () -> new ItemGunChemthrower(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -852,6 +949,19 @@ public class ModGunItems {
 				.setNameMutator(stack -> "item.hbm.weapon.gun_stinger")
     );
 
+    public static final RegistryObject<Item> GUN_FLIEGERFAUST = registerGun("weapon/gun_fliegerfaust",
+            () -> new GunItem(GunItem.WeaponQuality.SPECIAL, new GunConfig()
+                .dura(225).draw(7).inspect(40).crosshair(Crosshair.L_CIRCUMFLEX)
+                .rec(new Receiver(0)
+                    .dmg(15F).spread(.015F).spreadHipfire(.015F).auto(true).delay(4).reload(85).jam(60)
+                    .sound(ModSounds.ROCKET_FLAME.get(), 1F, 1F)
+                    .mag(new MagazineFullReload(0, 9).addConfigs(rocket_ff))
+                    .offset(1, -.0625 * 1.5, -.1875).offsetScoped(1, -.0625 * 1.5, -.125)
+                    .setupStandardFire().recoil(LAMBDA_RECOIL_ROCKET))
+                .setupStandardConfiguration().ps(LAMBDA_FLIEGERFAUST_SECONDARY)
+                .anim(LAMBDA_FLIEGERFAUST_ANIMS).orchestra(Orchestras.ORCHESTRA_FLIEGERFAUST))
+                .setNameMutator(stack -> "item.hbm.weapon.gun_fliegerfaust"));
+
     public static final RegistryObject<Item> GUN_QUADRO = registerGun("weapon/gun_quadro",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
 				.dura(400).draw(7).inspect(40).crosshair(Crosshair.L_CIRCUMFLEX).hideCrosshair(true)
@@ -877,6 +987,20 @@ public class ModGunItems {
 				.anim(LAMBDA_MISSILE_LAUNCHER_ANIMS).orchestra(Orchestras.ORCHESTRA_MISSILE_LAUNCHER))
 				.setNameMutator(stack -> "item.hbm.weapon.gun_missile_launcher")
     );
+
+    public static final RegistryObject<Item> GUN_MISSILE_LAUNCHER_LASER = registerGun("weapon/gun_missile_launcher_laser",
+            () -> new GunItem(GunItem.WeaponQuality.CORRUPTED, new GunConfig()
+                .dura(50_000).draw(20).inspect(40).crosshair(Crosshair.L_CIRCUMFLEX).hideCrosshair(false)
+                .rec(new Receiver(0)
+                    .dmg(75F).spreadHipfire(0F).delay(20).reload(48).jam(33)
+                    .sound(WEAPON_FIRE_RPG.get(), 1F, 2F)
+                    .mag(new MagazineFullReload(0, 20).addConfigs(missile_launcher_laser))
+                    .offset(1, -.0625 * 1.5, -.1875)
+                    .setupStandardFire().recoil(LAMBDA_RECOIL_ROCKET))
+                .setupStandardConfiguration().pp(LAMBDA_MISSILE_LAUNCHER_PRIMARY_PRESS)
+                .anim(LAMBDA_MISSILE_LAUNCHER_ANIMS).orchestra(Orchestras.ORCHESTRA_MISSILE_LAUNCHER))
+                .setNameMutator(stack -> "item.hbm.weapon.gun_missile_launcher_laser"),
+            "models/item/weapon/gun_missile_launcher.obj");
 
     public static final RegistryObject<Item> GUN_FATMAN = registerGun("weapon/gun_fatman",
             () -> new GunItem(GunItem.WeaponQuality.A_SIDE, new GunConfig()
@@ -932,6 +1056,9 @@ public class ModGunItems {
                 .setNameMutator(stack -> "item.hbm.weapon.gun_charge_thrower")
     );
 
+
+    public static final RegistryObject<Item> GUN_DRILL = registerGun("weapon/gun_drill",
+            () -> DrillConfig.create().setNameMutator(stack -> "item.hbm.weapon.gun_drill"));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

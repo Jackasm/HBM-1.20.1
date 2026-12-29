@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbm:powder_desh"
+    },
+    "K": {
+      "item": "hbm:key"
+    },
+    "P": {
+      "item": "hbm:plate_gold"
+    },
+    "T": {
+      "item": "hbm:tools/screwdriver"
+    }
+  },
+  "pattern": [
+    "PKP",
+    "DTD",
+    "PKP"
+  ],
+  "result": {
+    "item": "hbm:key_kit"
+  },
+  "show_notification": true
+}

@@ -19,6 +19,8 @@ public class ModStructureTypes {
 
     public static final RegistryObject<StructureType<AtomStructure>> ATOM =
             STRUCTURE_TYPES.register("atom", () -> () -> AtomStructure.CODEC);
+    public static final RegistryObject<StructureType<MeteorDungeonStructure>> METEOR_DUNGEON =
+            STRUCTURE_TYPES.register("meteor_dungeon", () -> () -> MeteorDungeonStructure.CODEC);
 
     public static final RegistryObject<StructureType<OreCaveStructure>> ORE_CAVE =
             STRUCTURE_TYPES.register("ore_cave", () -> () -> OreCaveStructure.CODEC);

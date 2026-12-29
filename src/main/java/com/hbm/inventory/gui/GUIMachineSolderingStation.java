@@ -90,9 +90,6 @@ public class GUIMachineSolderingStation extends AbstractContainerScreen<Containe
             graphics.blit(TEXTURE, leftPos + 156, topPos + 4, 176, 52, 9, 12);
         }
 
-        // Upgrade info panel button
-        graphics.blit(TEXTURE, leftPos + 78, topPos + 67, 176, 64, 8, 8);
-
         // Tank
         solderer.tank.renderTank(graphics, leftPos + 35, topPos + 79, 34, 16, 1);
     }

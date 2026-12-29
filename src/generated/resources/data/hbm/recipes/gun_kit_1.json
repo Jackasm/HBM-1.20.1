@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "hbm:rubber_ingots"
+    },
+    {
+      "type": "hbm:fluid_tank",
+      "fluid": "woodoil"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "item": "hbm:gun_kit_1"
+  }
+}

@@ -17,7 +17,15 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
 
-public class ArmorRPA extends ArmorFSBPowered {
+public class ArmorRPA extends ArmorFSBPowered implements IPAWeaponsProvider {
+
+    private static final ArmorRPAMelee MELEE = new ArmorRPAMelee();
+
+    @Override public IPAWeaponsProvider.Melee melee(net.minecraft.world.entity.player.Player player) {
+        if (!ArmorFSB.hasFSBArmorIgnoreCharge(player)) return null;
+        for (ItemStack armor : player.getArmorSlots()) if (!(armor.getItem() instanceof ArmorRPA)) return null;
+        return MELEE;
+    }
 
     @OnlyIn(Dist.CLIENT)
     private ModelArmorRPA[] models;
@@ -45,6 +53,8 @@ public class ArmorRPA extends ArmorFSBPowered {
 
                 int slotIndex = slot.getIndex();
                 if (slotIndex >= 0 && slotIndex < 4) {
+                    models[slotIndex].setEntity(living);
+                    models[slotIndex].young = living.isBaby();
                     return models[slotIndex];
                 }
                 return defaultModel;
@@ -59,7 +69,11 @@ public class ArmorRPA extends ArmorFSBPowered {
 
     @Override
     public @NotNull String getArmorTexture(ItemStack stack, net.minecraft.world.entity.Entity entity, EquipmentSlot slot, String type) {
-        //Заглушка
-        return "hbm:textures/models/thegadget3.png";
+        String part = switch (slot) {
+            case HEAD -> "helmet";
+            case CHEST -> "chest";
+            default -> "leg";
+        };
+        return "hbm:textures/models/armor/rpa_" + part + ".png";
     }
 }

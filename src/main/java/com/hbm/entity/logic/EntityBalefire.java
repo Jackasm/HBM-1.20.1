@@ -48,7 +48,7 @@ public class EntityBalefire extends EntityExplosionChunkloading {
         super.tick();
 
         if (!level().isClientSide)
-            loadChunk(new BlockPos((int) Math.floor(getX() / 16D), (int) Math.floor(getY()), (int) Math.floor(getZ() / 16D)));
+            loadChunk(blockPosition());
 
         if (!this.did) {
 

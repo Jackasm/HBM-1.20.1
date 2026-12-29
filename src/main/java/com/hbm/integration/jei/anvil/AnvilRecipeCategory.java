@@ -54,6 +54,7 @@ public class AnvilRecipeCategory implements IRecipeCategory<HBMRecipeWrapper> {
     public void draw(@NotNull HBMRecipeWrapper recipe, @NotNull mezz.jei.api.gui.ingredient.IRecipeSlotsView recipeSlotsView,
                      @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         this.background.draw(guiGraphics);
+        if (recipe instanceof AnvilRecipeWrapper wrapper) wrapper.drawTier(guiGraphics);
     }
 
     @Override
@@ -63,7 +64,7 @@ public class AnvilRecipeCategory implements IRecipeCategory<HBMRecipeWrapper> {
 
     @Override
     public int getHeight() {
-        return 86;
+        return AnvilJeiTiers.HEIGHT;
     }
 
     @Override

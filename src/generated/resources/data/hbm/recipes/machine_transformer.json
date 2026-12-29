@@ -9,10 +9,10 @@
       "item": "hbm:ingot_red_copper"
     },
     "M": {
-      "item": "hbm:coil_advanced_alloy"
+      "item": "hbm:coil_copper"
     },
     "S": {
-      "tag": "forge:ingots/iron"
+      "item": "minecraft:iron_ingot"
     }
   },
   "pattern": [

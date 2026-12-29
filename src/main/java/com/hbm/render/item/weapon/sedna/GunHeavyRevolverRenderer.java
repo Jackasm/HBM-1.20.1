@@ -227,10 +227,10 @@ public class GunHeavyRevolverRenderer extends BaseGunRenderer {
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
             xOffset = 0.7f;
         }
-        float yOffset = 0.35F;
+
         float scale = 0.125f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

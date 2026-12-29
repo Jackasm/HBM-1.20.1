@@ -2,6 +2,9 @@ package com.hbm.inventory.gui;
 
 import com.hbm.inventory.container.ContainerWeaponTable;
 import com.hbm.items.weapon.sedna.GunItem;
+import com.hbm.items.weapon.sedna.mods.WeaponModManager;
+import net.minecraft.ChatFormatting;
+import java.util.List;
 import com.hbm.render.item.weapon.sedna.BaseGunRenderer;
 import com.hbm.render.item.weapon.sedna.RegistryGunRender;
 import com.hbm.util.RefStrings;
@@ -54,11 +57,38 @@ public class GUIWeaponTable extends AbstractContainerScreen<ContainerWeaponTable
         }
     }
 
+    public void addCompatibilityTooltip(ItemStack stack, List<Component> tooltip) {
+        ItemStack gun = menu.getGun();
+        if (gun.isEmpty() || !WeaponModManager.isRegisteredMod(stack)) return;
+        int index = menu.index;
+        if (index < 0 || index >= menu.getConfigCount()) return;
+
+        String key;
+        ChatFormatting color;
+        var mod = WeaponModManager.getModFromStack(gun, stack, index);
+        if (!WeaponModManager.isApplicable(gun, stack, index, false)) {
+            key = "hbm.weapon_mod.incompatible";
+            color = ChatFormatting.RED;
+        } else if (WeaponModManager.getInstalledMods(gun, index).contains(mod)) {
+            key = "hbm.weapon_mod.installed";
+            color = ChatFormatting.YELLOW;
+        } else if (!WeaponModManager.isApplicable(gun, stack, index, true)) {
+            key = "hbm.weapon_mod.conflict";
+            color = ChatFormatting.RED;
+        } else {
+            key = "hbm.weapon_mod.compatible";
+            color = ChatFormatting.GREEN;
+        }
+        tooltip.add(Component.translatable(key, gun.getHoverName()).withStyle(color));
+        return;
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         // Кнопка переключения конфигурации
-        if (isHovering(26, 111, 7, 10, mouseX, mouseY)) {
-            menu.nextIndex();
+        if (button == 0 && menu.getConfigCount() > 1 && isHovering(26, 111, 7, 10, mouseX, mouseY)) {
+            if (minecraft != null && minecraft.gameMode != null)
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -78,7 +108,7 @@ public class GUIWeaponTable extends AbstractContainerScreen<ContainerWeaponTable
 
         // Индикатор текущей конфигурации
         int configs = menu.getConfigCount();
-        if (configs > 0) {
+        if (configs > 0 && menu.index >= 0 && menu.index < configs) {
             graphics.blit(TEXTURE, leftPos + 35, topPos + 112, 176 + 6 * menu.index, 0, 6, 8);
         }
 
@@ -96,13 +126,10 @@ public class GUIWeaponTable extends AbstractContainerScreen<ContainerWeaponTable
 
         // Рендер через кастомный рендерер оружия
         BaseGunRenderer renderGun = RegistryGunRender.getRenderer(gun.getItem());
+        if (renderGun == null) { poseStack.popPose(); return; }
 
         RenderSystem.enableBlend();
         RenderSystem.enableCull();
-
-        poseStack.pushPose();
-        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(180));
-        poseStack.popPose();
 
         poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) yaw));
         poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees((float) pitch));

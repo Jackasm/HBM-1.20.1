@@ -6,8 +6,8 @@ import com.hbm.blocks.generic.BlockPlushie;
 import com.hbm.blocks.generic.BlockSnowglobe;
 import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.inventory.fluid.Fluids;
-import com.hbm.inventory.gui.GUIScreenBobmazon.Offer;
-import com.hbm.inventory.gui.GUIScreenBobmazon.Requirement;
+import com.hbm.items.BobmazonOffer.Offer;
+import com.hbm.items.BobmazonOffer.Requirement;
 import com.hbm.items.block.ItemPlushie;
 import com.hbm.items.block.ItemSnowglobe;
 import com.hbm.items.fluid.ItemFluidBarrel;
@@ -27,7 +27,7 @@ public class BobmazonOfferFactory {
     public static List<Offer> standard = new ArrayList<>();
     public static List<Offer> special = new ArrayList<>();
 
-    public static void init() {
+    public static synchronized void init() {
         standard.clear();
         special.clear();
 
@@ -43,8 +43,11 @@ public class BobmazonOfferFactory {
         standard.add(new Offer(blueprintFolder(0, 1), Requirement.ASSEMBLY, 64));
         standard.add(new Offer(blueprintFolder(1, 1), Requirement.OIL, 256));
 
+        standard.add(new Offer(new ItemStack(ModItems.VENDING_MACHINE_SODA.get()), Requirement.CHEMICS, 64));
+        standard.add(new Offer(new ItemStack(ModItems.VENDING_MACHINE_OBAMNA.get()), Requirement.CHEMICS, 64));
+
         // plants
-        standard.add(new Offer(new ItemStack(Blocks.OAK_SAPLING, 1), Requirement.STEEL, 12, 9));
+        standard.add(new Offer(new ItemStack(Blocks.JUNGLE_SAPLING, 1), Requirement.STEEL, 12, 9));
         standard.add(new Offer(new ItemStack(ModBlocks.PLANT_FLOWER_FOXGLOVE.get().asItem(), 1), Requirement.STEEL, 16, 5));
         standard.add(new Offer(new ItemStack(ModBlocks.PLANT_FLOWER_TOBACCO.get().asItem(), 1), Requirement.STEEL, 16, 9));
         standard.add(new Offer(new ItemStack(ModBlocks.PLANT_FLOWER_NIGHTSHADE.get().asItem(), 1), Requirement.STEEL, 16, 3));
@@ -125,27 +128,24 @@ public class BobmazonOfferFactory {
         special.add(new Offer(new ItemStack(ModItems.EUPHEMIUM_KIT.get(), 1), Requirement.HIDDEN, 64));
 
         special.add(new Offer(ItemKitCustom.create("Fusion Man", "For the nuclear physicist on the go", 0xff00ff, 0x800080,
-                //TODO Сделать эти блоки и вещи
-                //new ItemStack(ModBlocks.ITER.get().asItem()),
-                //new ItemStack(ModBlocks.PLASMA_HEATER.get().asItem()),
-                //new ItemStack(ModItems.FUSION_SHIELD_VAPORWAVE.get()),
+                new ItemStack(ModItems.FUSION_KLYSTRON.get()),
+                new ItemStack(ModItems.FUSION_TORUS.get()),
+                new ItemStack(ModItems.FUSION_MHDT.get()),
+                new ItemStack(ModBlocks.MACHINE_INTAKE.get().asItem(), 3),
                 ItemBattery.getFullBattery(ModItems.BATTERY_SPARK.get()),
-                //new ItemStack(ModBlocks.MACHINE_CHEMPLANT.get().asItem(), 10),
+                new ItemStack(ModBlocks.MACHINE_CHEMICAL_FACTORY.get().asItem(), 4),
                 new ItemStack(ModBlocks.MACHINE_FLUIDTANK.get().asItem(), 8),
-               // new ItemStack(ModBlocks.RED_WIRE_COATED.get().asItem(), 64),
+                new ItemStack(ModBlocks.RED_WIRE_COATED.get().asItem(), 64),
                 new ItemStack(ModBlocks.RED_CABLE.get().asItem(), 64),
                 barrels(Fluids.DEUTERIUM.get(), 64),
                 barrels(Fluids.TRITIUM.get(), 64),
-                barrels(Fluids.XENON.get(), 64),
-                barrels(Fluids.MERCURY.get(), 64),
-                //new ItemStack(ModBlocks.RED_PYLON_LARGE.get().asItem(), 8),
-                //new ItemStack(ModBlocks.SUBSTATION.get().asItem(), 4),
-                //new ItemStack(ModBlocks.RED_PYLON.get().asItem(), 16),
+                barrels(Fluids.PERFLUOROMETHYL.get(), 64),
+                new ItemStack(ModItems.RED_PYLON_LARGE.get(), 8),
+                new ItemStack(ModBlocks.SUBSTATION.get().asItem(), 4),
                 new ItemStack(ModBlocks.RED_CONNECTOR.get().asItem(), 64),
                 new ItemStack(ModItems.WIRING_RED_COPPER.get(), 1),
-                //new ItemStack(ModBlocks.MACHINE_CHUNGUS.get().asItem(), 1),
-                //new ItemStack(ModBlocks.MACHINE_LARGE_TURBINE.get().asItem(), 3),
-                //new ItemStack(ModItems.TEMPLATE_FOLDER.get(), 1),
+                new ItemStack(ModBlocks.MACHINE_CHUNGUS.get().asItem(), 3),
+                new ItemStack(ModItems.TEMPLATE_FOLDER.get(), 1),
                 new ItemStack(Items.PAPER, 64),
                 new ItemStack(Items.BLUE_DYE, 64)
         ), Requirement.HIDDEN, 64));
@@ -167,7 +167,7 @@ public class BobmazonOfferFactory {
 
         special.add(new Offer(ItemKitNBT.create(
                 new ItemStack(ModToolItems.ROD_OF_DISCORD.get()).setHoverName(Component.translatable("hbm.text.cock_joke")),
-                conserveStack(5, 64).setHoverName(Component.translatable("hbm.text.class_a_horse_semen")),
+                ItemEnumMulti.stackFromEnum(ModItems.CANNED_CONSERVE.get(), com.hbm.items.food.ItemConserve.EnumFoodType.JIZZ, 64).setHoverName(Component.translatable("hbm.text.class_a_horse_semen")),
                 new ItemStack(ModToolItems.PIPE_LEAD.get()).setHoverName(Component.translatable("hbm.text.get_nutted_dumbass")),
                 new ItemStack(ModItems.GEM_ALEXANDRITE.get())
         ).setHoverName(Component.translatable("hbm.text.the_nut_bucket")), Requirement.HIDDEN, 64));
@@ -184,12 +184,19 @@ public class BobmazonOfferFactory {
         ).setHoverName(Component.translatable("hbm.text.frenchie_s_reward")), Requirement.HIDDEN, 32));
     }
 
-    public static List<Offer> getOffers(ItemStack stack) {
+    public static synchronized List<Offer> getOffers(ItemStack stack) {
+        if (standard.isEmpty()) init();
         if (stack != null) {
             if (stack.getItem() == ModItems.BOBMAZON.get()) return standard;
             if (stack.getItem() == ModItems.BOBMAZON_HIDDEN.get()) return special;
         }
         return null;
+    }
+
+    public static ItemStack heldCatalog(net.minecraft.world.entity.player.Player player) {
+        ItemStack main = player.getMainHandItem();
+        if (main.is(ModItems.BOBMAZON.get()) || main.is(ModItems.BOBMAZON_HIDDEN.get())) return main;
+        return player.getOffhandItem();
     }
 
     private static ItemStack barrels(FluidTypeHBM fluid, int count) {
@@ -212,13 +219,8 @@ public class BobmazonOfferFactory {
 
     private static ItemStack blueprintFolder(int meta, int count) {
         ItemStack stack = new ItemStack(ModItems.BLUEPRINT_FOLDER.get(), count);
-        stack.setDamageValue(meta);
+        stack.getOrCreateTag().putInt("folderTier", meta);
         return stack;
     }
 
-    private static ItemStack conserveStack(int meta, int count) {
-        ItemStack stack = new ItemStack(ModItems.CANNED_CONSERVE.get(), count);
-        stack.setDamageValue(meta);
-        return stack;
-    }
 }

@@ -1,7 +1,40 @@
 {
   "variants": {
-    "": {
+    "facing=east,active=false": {
+      "model": "hbm:block/machines/machine_electric_furnace",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=east,active=true": {
+      "model": "hbm:block/machines/machine_electric_furnace_active",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=north,active=false": {
       "model": "hbm:block/machines/machine_electric_furnace"
+    },
+    "facing=north,active=true": {
+      "model": "hbm:block/machines/machine_electric_furnace_active"
+    },
+    "facing=south,active=false": {
+      "model": "hbm:block/machines/machine_electric_furnace",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=south,active=true": {
+      "model": "hbm:block/machines/machine_electric_furnace_active",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west,active=false": {
+      "model": "hbm:block/machines/machine_electric_furnace",
+      "uvlock": true,
+      "y": 270
+    },
+    "facing=west,active=true": {
+      "model": "hbm:block/machines/machine_electric_furnace_active",
+      "uvlock": true,
+      "y": 270
     }
   }
 }

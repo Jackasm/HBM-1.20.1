@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="./releases"><img src="https://img.shields.io/badge/release-0.1.3-c8a800?style=flat-square" alt="Release 0.1.3"></a>
+  <a href="https://github.com/Jackasm/HBM-1.20.1/releases/latest"><img src="https://img.shields.io/badge/release-0.2.0-c8a800?style=flat-square" alt="Release 0.2.0"></a>
   <img src="https://img.shields.io/badge/Minecraft-1.20.1-3fb950?style=flat-square" alt="Minecraft 1.20.1">
-  <img src="https://img.shields.io/badge/Forge-47.4.10-e08c3a?style=flat-square" alt="Forge 47.4.10">
+  <img src="https://img.shields.io/badge/Forge-47.4.28-e08c3a?style=flat-square" alt="Forge 47.4.28">
   <img src="https://img.shields.io/badge/Java-17-4a7fd4?style=flat-square" alt="Java 17">
   <img src="https://img.shields.io/badge/license-GPL--3.0-8b949e?style=flat-square" alt="GPL-3.0">
 </p>
@@ -16,24 +16,57 @@
 
 ---
 
-# Welcome to the Facility
+# HBM's Nuclear Tech Mod — Minecraft 1.20.1
 
-In ordinary Minecraft, you build a house, plant potatoes, and try to survive the night.
+**From your first anvil to your own nuclear facility.**
 
-In **HBM's Nuclear Tech Mod**, you build a factory, master nuclear technology, and eventually discover that the potatoes growing next to your reactor are the least of your problems.
+In ordinary Minecraft, you build a house, plant potatoes, and try to survive the night. In HBM, you build a factory, master nuclear technology, and eventually discover that the potatoes growing next to your reactor are the least of your problems.
 
-There are reactors, centrifuges, chemical processing, weapons, radiation, and abandoned places that no sane person would enter even for double pay. But you didn't come here to make sensible decisions.
+**HBM NTM 1.20.1** is an unofficial port of HBM's Nuclear Tech Mod from Minecraft 1.7.10 to a modern version of the game (Forge). It's an industrial sandbox with deep technological progression, research, radiation, an extensive arsenal, and a world filled with the remnants of other people's experiments.
 
-**This is an unofficial port of HBM's Nuclear Tech Mod from Minecraft 1.7.10 to 1.20.1.** The goal is to bring the original's familiar systems, dangers, and personality to a modern version of the game. Development is ongoing.
+Our goal is to preserve the original's character, mechanics, models, textures, and sounds while adapting them to Minecraft 1.20.1.
 
-> [!WARNING]
-> **This facility has not passed inspection.** The port launches and generates worlds, but a complete survival playthrough has not yet been verified. Some mechanics may be unfinished, and bugs are to be expected. Back up your worlds. A backup is the only thing guaranteed to survive a failed experiment.
+**[Download the mod](https://github.com/Jackasm/HBM-1.20.1/releases/latest)** · [Installation](#installation) · [Report an issue](https://github.com/Jackasm/HBM-1.20.1/issues)
 
 ---
 
-## Field Reconnaissance
+## What awaits you
 
-Three places nobody invited you to visit. The door is open, though.
+### ⚙ Industry and automation
+
+It all starts with an *anvil* and a few iron ingots. Before long, you've got your own *power plant*, an *oil refinery*, and a production line whose purpose you can barely explain even to yourself.
+
+Ore moves along *conveyors*, *cranes* sort your cargo, fluids flow through *pipes*, and machines make parts for other machines. Power, pneumatic, and radio networks tie it all together into one industrial complex.
+
+> *You wanted to automate production to free up some time. Now you have three factories, seven production lines, and you last slept on Thursday. You think.*
+
+### ☢ Nuclear technology
+
+At the heart of HBM are not just generators, but reactor complexes with distinct fuel cycles, operating principles, cooling systems, and controls.
+
+The port includes the **RBMK, PWR, ZIRNOX, WATZ, and Chicago Pile**. Advanced technologies also include a **fusion complex** and a modular **particle accelerator**.
+
+Build multiblock installations, connect them to your factory, and monitor their performance. Reaching full power is far from an engineer's only concern.
+
+> *A good reactor has power in reserve. A good engineer has gas mask filters in reserve.*
+
+### ☢ Radiation and the environment
+
+Radiation accumulates in your body and contaminates the environment. Radioactive materials, accidents, and hazardous areas call for the right equipment, protective clothing, and careful attention to your surroundings.
+
+Dosimeters, Geiger counters, shielding, and protective equipment are part of gameplay progression, not just decoration.
+
+> *If the counter suddenly goes quiet, don't celebrate just yet. It might be digamma.*
+
+### 🔫 The arsenal
+
+HBM features dozens of weapons, a wide range of ammunition, and weapon modifications. Hazmat suits and powered armor with features such as VATS, thermal vision, and jetpacks help you survive the least hospitable places. Turrets, missile systems, and a variety of explosive devices are also available.
+
+> *You can get further with a kind word and a gun than with a kind word alone. And we've got nukes, too.*
+
+### 🌍 A world abandoned without explanation
+
+Explore abandoned factories, bunkers, laboratories, military facilities, crashed aircraft and ships, submerged structures, and the meteorite dungeon. Look for rare resources and loot, encounter new creatures, and decide whether going back for what you left in the ruins is really worth it.
 
 <table>
 <tr>
@@ -52,104 +85,68 @@ Three places nobody invited you to visit. The door is open, though.
 </tr>
 </table>
 
-*Click an image to see the full-size screenshot.*
+*Click an image to see the full-size view.*
 
-## Recommended Mods
-
-The mod runs without them. With them, you spend your time building production lines instead of trying to remember a recipe and figure out where you are.
-
-| Mod | Why | Who |
-| :--- | :--- | :--- |
-| **JEI** (Just Enough Items) | every recipe and use in one window | everyone |
-| **JourneyMap** | world map and waypoints: structures get found, bases don't get lost | everyone |
-| **Oculus** + **Embeddium** | shaders and faster rendering; install as a pair | if your PC can take it |
-
-All of these are client-side Forge mods for 1.20.1, dropped into `.minecraft/mods` as usual; the server doesn't need them. Shader packs go separately, into `shaderpacks`.
-
-*Tested with JEI 15.20.0.127, JourneyMap 6.0.0, Oculus 1.8.0, Embeddium 0.3.31.*
-
-## What You'll Be Doing Here
-
-### ☢ Radiation. You Can't See It. It Can See You.
-
-Your Geiger counter starts clicking. Your dosimeter shows numbers you'd rather not know. Radiation passes through barriers, builds up in your body, and can contaminate the ground.
-
-A concrete wall holds the field back, but it doesn't save you: the field is three-dimensional and goes around it, over the top and underneath. A sealed shell works better — still not a free pass. Protective gear, proper measurements, and caution will do more for you than bravery.
-
-*If the counter suddenly goes quiet, don't celebrate just yet. Check the battery first.*
-
-### ⚙ Industry. It All Started with One Ingot.
-
-Ore needs processing. Materials need separating. Chemicals need making. Then come assembly lines, power generation, and logistics. Centrifuges and production lines won't run on good intentions; every step up demands more resources and infrastructure.
-
-Eventually, you'll have an industrial empire of your own. And a remarkably long list of things that can go wrong with it.
-
-### 🔫 The Arsenal. For When Negotiations Break Down.
-
-The **Sedna** system brings **12 calibers** and **more than 80 types of ammunition**. Powered armor comes with **VATS**, thermal vision, and a jetpack. Hazmat suits let you work in places where regular clothing is a poor long-term investment.
-
-There are warheads, too — from relatively simple ones to those you'll have to assemble yourself.
-
-*The surrounding countryside will usually know your assembly was successful before you can take a screenshot.*
-
-### 🌫 A World Abandoned Without Explanation
-
-**39 generated structures**: bunkers, military silos, laboratories, crashed ships, towers, installations in the badlands, and wreckage. On the surface, underground, and beneath the oceans.
-
-You won't always know who built these places, why they left, or what's still inside. You could just walk past.
-
-But then why did you bring so much ammunition?
-
----
-
-## The Numbers, Straight from the Report
-
-**755** block states · **2,677** item models · **1,347** recipes · **39** structures.
-
-These figures describe the content that has been ported — **not a guarantee that every progression chain is fully playable**. Development continues.
+> *If the lights are still on in an abandoned laboratory, perhaps the word “abandoned” is a little premature.*
 
 ## Installation
 
-**Requirements:**
-- Minecraft **1.20.1**
-- **Forge 47.4.10** or newer for Minecraft 1.20.1
-- **Java 17**
+| Requirement | Version |
+| :--- | :--- |
+| Minecraft Java Edition | 1.20.1 |
+| Forge | 47.4.28 (recommended; used in development) |
+| Java | 17 |
 
 1. Install Forge for Minecraft 1.20.1.
-2. Download the current `hbm-1.20.1-*.jar` from [Releases](https://github.com/Jackasm/HbmNuclearTech-1.20.1/releases).
+2. Download the release JAR from the [public Releases page](https://github.com/Jackasm/HBM-1.20.1/releases).
 3. Place the JAR in your `.minecraft/mods` folder.
 4. Launch Minecraft using your Forge profile.
 
-**A note from Asset Protection:** Back up any world you care about before loading it. We only issue a second warning to people who survived the first.
+The mod is intended for single-player and dedicated Forge servers. When playing on a server, install the same HBM version on both the client and the server.
 
-## For Developers
+> [!IMPORTANT]
+> Back up existing worlds before adding the mod or updating it. We recommend starting a new world to experience its world generation.
 
-You'll need **JDK 17**. To build from source:
+### Recommended mods
+
+| Mod | Why |
+| :--- | :--- |
+| **JEI** (Just Enough Items) | Item recipes and uses; especially helpful for industrial progression |
+| **JourneyMap** | Maps and waypoints for world exploration |
+| **Embeddium**, optionally **Oculus** | Rendering optimization and shader support |
+
+These are optional client-side Forge mods for 1.20.1. If you encounter visual issues, try reproducing them without shaders or additional rendering mods.
+
+## Feedback
+
+Found a bug, a missing recipe, or a difference from the original? [Open an issue](https://github.com/Jackasm/HBM-1.20.1/issues).
+
+Include your HBM, Minecraft, and Forge versions, steps to reproduce the issue, and what you expected versus what happened. For crashes, attach a crash report or `latest.log` (with personal information removed). A screenshot is helpful for visual issues.
+
+## For developers
+
+The source code is available in the [public repository](https://github.com/Jackasm/HBM-1.20.1). You'll need JDK 17.
 
 ```bash
-git clone https://github.com/Jackasm/HbmNuclearTech-1.20.1.git
-cd HbmNuclearTech-1.20.1
+git clone https://github.com/Jackasm/HBM-1.20.1.git
+cd HBM-1.20.1
 ./gradlew build
 ```
 
-On Windows, use `gradlew.bat build`. The resulting JAR will be in `build/libs`. If necessary, regenerate data with `./gradlew runData`.
+On Windows, use `gradlew.bat` instead of `./gradlew`. Build artifacts are located in `build/libs`. Run `./gradlew runData` to regenerate data.
 
-## Credits
+## Credits and license
 
-The original **HBM's Nuclear Tech Mod** was created by **Bobcat**, with contributions from **Alcater**, **Drillgon200**, and many others. The original models, textures, sounds, and design are their work.
+The original [HBM's Nuclear Tech Mod](https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT) was created by **Bobcat (Dr. Hbm)** with contributions from **Alcater**, **Drillgon200**, and many others. We thank the original team for the world, mechanics, models, textures, sounds, and years of work that made HBM possible.
 
-The unofficial port to Minecraft 1.20.1 is developed by **Jackasm**.
+The unofficial Minecraft 1.20.1 port is developed by **Jackasm**.
 
-## License
+This port is distributed under the **GNU GPL-3.0**, as is the original. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for attribution, the origin of assets, and information on third-party material.
 
-The original mod is distributed under **GPL-3.0**. This port retains the same license; see [LICENSE](LICENSE) for details.
-
-This is an **unofficial project** and is neither affiliated with nor endorsed by the original mod's creators. For the original HBM's Nuclear Tech Mod experience, play the Minecraft 1.7.10 version.
+This project is neither affiliated with nor endorsed by the original mod's creators or Mojang.
 
 ---
 
-> **Safety Department Reminder**
->
-> Just because the facility is quiet doesn't mean everything is fine.
+> **Safety Department reminder:** just because the facility is quiet doesn't mean everything is fine.
 >
 > **Have a safe shift.**

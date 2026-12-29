@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:plate_saturnite"
+    },
+    "P": {
+      "item": "hbm:motor"
+    },
+    "U": {
+      "item": "hbm:upgrade/upgrade_ejector_2"
+    }
+  },
+  "pattern": [
+    " C ",
+    "PUP",
+    " C "
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_ejector_3"
+  },
+  "show_notification": true
+}

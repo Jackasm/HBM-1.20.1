@@ -27,6 +27,8 @@ public class FoundrySlagtap extends FoundryOutlet {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level level, @NotNull BlockState state,
                                                                   @NotNull BlockEntityType<T> type) {
+        // Клиент только показывает синхронизированное состояние.
+        if (level.isClientSide) return null;
         if (type == ModTileEntity.FOUNDRY_SLAGTAP.get()) {
             return (lvl, pos, st, tile) -> {
                 if (tile instanceof TileEntityFoundrySlagtap slagtap) {

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "type": "forge:nbt",
+      "count": 1,
+      "item": "hbm:storage/crate_steel"
+    },
+    "I": {
+      "item": "hbm:ingot_titanium"
+    },
+    "L": {
+      "item": "hbm:circuit_vacuum_tube"
+    }
+  },
+  "pattern": [
+    " L ",
+    "ICI",
+    " I "
+  ],
+  "result": {
+    "item": "hbm:mass_storage_0"
+  },
+  "show_notification": true
+}

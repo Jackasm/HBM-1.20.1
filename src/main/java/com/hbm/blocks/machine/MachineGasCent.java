@@ -109,11 +109,6 @@ public class MachineGasCent extends BlockDummyable implements ILookOverlay, IToo
     }
 
     @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-    @Override
     public boolean onScrew(Level level, Player player, BlockPos pos, Direction side, float fX, float fY, float fZ, ToolType tool) {
         if (tool != ToolType.SCREWDRIVER) return false;
         if (level.isClientSide) return true;
@@ -137,41 +132,4 @@ public class MachineGasCent extends BlockDummyable implements ILookOverlay, IToo
                 .requiresCorrectToolForDrops();
     }
 
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions(); // {3, 0, 0, 0, 0, 0} - высота 3 блока
-
-        double minX = -dim[4]; // 0
-        double maxX = dim[5] + 1; // 1
-        double minY = -dim[1]; // 0
-        double maxY = dim[0] + 1; // 4 (высота 3 блока + 1)
-        double minZ = -dim[2]; // 0
-        double maxZ = dim[3] + 1; // 1
-
-        switch(rotation) {
-            case NORTH:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case SOUTH:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case WEST:
-                boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case EAST:
-                boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            default:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-        }
-
-        return boxes;
-    }
-
-    @Override
-    protected int getGuiID() {
-        return 0;
-    }
 }

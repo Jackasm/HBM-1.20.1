@@ -35,10 +35,12 @@ public class TileEntitySolarMirror extends TileEntityTickingBase {
                 return;
             }
 
-            int sun = level.getBrightness(net.minecraft.world.level.LightLayer.SKY, worldPosition)
+            // Sample above the full-block mirror so it cannot shade its own sensor.
+            BlockPos skyPos = worldPosition.above();
+            int sun = level.getBrightness(net.minecraft.world.level.LightLayer.SKY, skyPos)
                     - level.getSkyDarken() - 11;
 
-            if (sun <= 0 || !level.canSeeSky(worldPosition.above())) {
+            if (sun <= 0 || !level.canSeeSky(skyPos)) {
                 isOn = false;
                 return;
             }
@@ -48,7 +50,7 @@ public class TileEntitySolarMirror extends TileEntityTickingBase {
             BlockEntity te = level.getBlockEntity(new BlockPos(tX, tY - 1, tZ));
 
             if (te instanceof TileEntitySolarBoiler boiler) {
-                boiler.heat += sun;
+                boiler.receiveSunlight(sun);
             }
         } else {
             BlockEntity te = level.getBlockEntity(new BlockPos(tX, tY - 1, tZ));

@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
@@ -24,6 +25,7 @@ public class EntityProcessorStandard implements IEntityProcessor {
     protected IEntityRangeMutator range;
     protected ICustomDamageHandler damage;
     protected boolean allowSelfDamage = false;
+    private boolean useBlockExposure;
 
     @Override
     public HashMap<Player, Vec3> process(ExplosionVNT explosion, Level world, double x, double y, double z, float size) {
@@ -56,8 +58,7 @@ public class EntityProcessorStandard implements IEntityProcessor {
                 if(distance != 0.0D) {
                     Vec3 direction = delta.normalize();
 
-                    // Плотность блоков (упрощенная)
-                    double density = 1.0D; // Можно реализовать более сложную логику
+                    double density = useBlockExposure ? Explosion.getSeenPercent(explosionPos, entity) : 1.0D;
                     double knockback = (1.0D - Math.sqrt(distanceScaled)) * density;
 
                     DamageSource source = explosion.exploder != null ?
@@ -100,6 +101,11 @@ public class EntityProcessorStandard implements IEntityProcessor {
 
     public float calculateDamage(double distanceScaled, double density, double knockback, float size) {
         return (float) ((int) ((knockback * knockback + knockback) / 2.0D * 8.0D * size + 1.0D));
+    }
+
+    public EntityProcessorStandard withBlockExposure() {
+        useBlockExposure = true;
+        return this;
     }
 
     public EntityProcessorStandard withRangeMod(float mod) {

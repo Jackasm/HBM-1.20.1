@@ -6,7 +6,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -17,11 +16,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
 
 public class ItemModNightVision extends ItemArmorMod {
-
-    private static final String NIGHT_VISION_ACTIVE_NBT_KEY = "ITEM_MOD_NV_ACTIVE";
 
     public ItemModNightVision(Properties properties) {
         super(ArmorModHandler.HELMET_ONLY, true, false, false, false, properties);
@@ -42,31 +38,40 @@ public class ItemModNightVision extends ItemArmorMod {
                 .withStyle(ChatFormatting.YELLOW));
     }
 
-    @Override
-    public void modUpdate(LivingEntity entity, ItemStack armor) {
-        if (!entity.level().isClientSide && entity instanceof Player player &&
-                armor.getItem() instanceof ArmorFSBPowered && ArmorFSB.hasFSBArmor(player)) {
+    private static final java.util.Map<Player, MobEffectInstance> OWNED = new java.util.WeakHashMap<>();
+    private static final int DURATION = 220;
 
-            HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(player);
-            if (props != null && props.isHudEnabled()) {
-                // 15 seconds to make less flickering if the client lags
-                entity.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 15 * 20, 0));
+    /** Called once per server tick even if the helmet or attachment has been removed. */
+    public static void tickPlayer(Player player) {
+        if (player.level().isClientSide) return;
+        ItemStack armor = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        ItemStack mod = ArmorModHandler.pryMod(armor, ArmorModHandler.HELMET_ONLY);
+        var props = HbmPlayerProps.getData(player);
+        boolean active = mod.getItem() instanceof ItemModNightVision
+                && armor.getItem() instanceof ArmorFSBPowered
+                && ArmorFSB.hasFSBArmor(player) && props != null && props.isHudEnabled();
 
-                if (!armor.hasTag()) {
-                    armor.getOrCreateTag();
-                }
-                if (!armor.getOrCreateTag().contains(NIGHT_VISION_ACTIVE_NBT_KEY)) {
-                    armor.getOrCreateTag().putBoolean(NIGHT_VISION_ACTIVE_NBT_KEY, true);
-                }
+        MobEffectInstance owned = OWNED.get(player);
+        MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
+        if (owned != null && (current != owned || current.getDuration() > DURATION || current.getAmplifier() != 0)) {
+            OWNED.remove(player);
+            owned = null;
+        }
+        if (!active) {
+            if (owned != null) player.removeEffect(MobEffects.NIGHT_VISION);
+            OWNED.remove(player);
+            return;
+        }
 
-                if (entity.getRandom().nextInt(100) == 0) {
-                    armor.hurtAndBreak(1, entity, e -> {});
-                }
-            } else if (armor.hasTag() && Objects.requireNonNull(armor.getTag()).contains(NIGHT_VISION_ACTIVE_NBT_KEY)) {
-                // Disable night vision if it was the armor mod that applied it
-                entity.removeEffect(MobEffects.NIGHT_VISION);
-                armor.getTag().remove(NIGHT_VISION_ACTIVE_NBT_KEY);
-            }
+        if (current == null) {
+            MobEffectInstance effect = new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false);
+            if (player.addEffect(effect)) OWNED.put(player, player.getEffect(MobEffects.NIGHT_VISION));
+        } else if (owned != null && current.getDuration() <= 210) {
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false));
+        }
+
+        if (!player.getAbilities().instabuild && player.getRandom().nextInt(200) == 0) {
+            armor.hurtAndBreak(1, player, e -> {});
         }
     }
 }

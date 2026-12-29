@@ -119,18 +119,10 @@ public class ItemToolAbilityFueled extends ItemToolAbility implements IFillableI
     }
 
     @Override
-    public void setDamage(ItemStack stack, int damage) {
-        setFill(stack, Math.max(getFill(stack) - damage * consumption, 0));
-    }
-
-    @Override
-    public boolean isDamageable(@NotNull ItemStack stack) {
-        return true;
-    }
-
-    @Override
-    public int getMaxDamage(@NotNull ItemStack stack) {
-        return 1;
+    protected void consumeUse(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
+        if (!(entity instanceof net.minecraft.world.entity.player.Player player) || !player.getAbilities().instabuild) {
+            setFill(stack, getFill(stack) - consumption);
+        }
     }
 
     public int getFill(ItemStack stack) {
@@ -144,7 +136,7 @@ public class ItemToolAbilityFueled extends ItemToolAbility implements IFillableI
 
     public void setFill(ItemStack stack, int fill) {
         CompoundTag tag = stack.getOrCreateTag();
-        tag.putInt("fuel", Math.min(fill, maxFuel));
+        tag.putInt("fuel", Math.max(0, Math.min(fill, maxFuel)));
     }
 
     public int getMaxFill(ItemStack stack) {

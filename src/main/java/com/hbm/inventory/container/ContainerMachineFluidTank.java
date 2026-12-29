@@ -23,7 +23,7 @@ public class ContainerMachineFluidTank extends AbstractContainerMenu {
         this.tank = te;
         this.data = te.getContainerData();
 
-        IItemHandler handler = te.getItemHandler();
+        IItemHandler handler = te.getInventory();
 
         // Слоты для жидкости (используем SlotItemHandler)
         this.addSlot(new SlotItemHandler(handler, 0, 8, 17));      // вход для жидкости
@@ -64,20 +64,11 @@ public class ContainerMachineFluidTank extends AbstractContainerMenu {
                 }
             } else {
                 // Из инвентаря в слоты танка
-                // Проверяем, можно ли положить предмет в слоты 0-3 или 4-5
+                // 0/1 — идентификатор, 2/3 — вход жидкости, 4/5 — выход жидкости.
                 if (slotStack.getItem() instanceof IItemFluidIdentifier) {
-                    // Сначала пробуем в слоты идентификаторов (4-5)
-                    if (!this.moveItemStackTo(slotStack, 4, 6, false)) {
-                        // Если не получилось, пробуем в слоты для жидкостей (0-3)
-                        if (!this.moveItemStackTo(slotStack, 0, 4, false)) {
-                            return ItemStack.EMPTY;
-                        }
-                    }
+                    if (!this.moveItemStackTo(slotStack, 0, 1, false)) return ItemStack.EMPTY;
                 } else {
-                    // Обычные предметы только в слоты 0-3
-                    if (!this.moveItemStackTo(slotStack, 0, 4, false)) {
-                        return ItemStack.EMPTY;
-                    }
+                    if (!this.moveItemStackTo(slotStack, 2, 3, false)) return ItemStack.EMPTY;
                 }
             }
 

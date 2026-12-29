@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "I": {
+      "item": "hbm:circuit_vacuum_tube"
+    },
+    "R": {
+      "item": "minecraft:redstone_torch"
+    }
+  },
+  "pattern": [
+    "G",
+    "R",
+    "I"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:radio_torch_counter"
+  },
+  "show_notification": true
+}

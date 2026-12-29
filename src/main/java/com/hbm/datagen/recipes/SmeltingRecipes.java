@@ -3,9 +3,11 @@ package com.hbm.datagen.recipes;
 import com.google.gson.JsonObject;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.datagen.recipes.ingredient.ScrapPlasticIngredient;
+import com.hbm.inventory.recipes.OreClusterRecipes;
 import com.hbm.items.ModItems;
 import com.hbm.items.ModToolItems;
 import com.hbm.items.special.ItemHot;
+import com.hbm.datagen.recipes.ingredient.VariantIngredient;
 import com.hbm.util.RefStrings;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -102,7 +104,7 @@ public class SmeltingRecipes {
         addSmeltingRecipe(writer, ModBlocks.ORE_METEOR_IRON.get().asItem(), Items.IRON_INGOT, 10.0F, has, 16);
         addSmeltingRecipe(writer, ModBlocks.ORE_METEOR_COPPER.get().asItem(), Items.COPPER_INGOT, 10.0F, has, 16);
         addSmeltingRecipe(writer, ModBlocks.ORE_METEOR_ALUMINIUM.get().asItem(), ModItems.CHUNK_ORE_CRYOLITE.get(), 10.0F, has, 16);
-        addSmeltingRecipe(writer, ModBlocks.ORE_METEOR_RARE_EARTH.get().asItem(), ModItems.CHUNK_ORE_RARE.get(), 10.0F, has, 16);
+        addSmeltingRecipe(writer, ModBlocks.ORE_METEOR_RARE_EARTH.get().asItem(), ModItems.RARE_EARTH_CHUNK.get(), 10.0F, has, 16);
         addSmeltingRecipe(writer, ModBlocks.ORE_METEOR_COBALT.get().asItem(), ModItems.INGOT_COBALT.get(), 10.0F, has, 4);
 
         addSmeltingRecipe(writer, ModBlocks.ORE_GNEISS_IRON.get().asItem(), Items.IRON_INGOT, 5.0F, has);
@@ -209,7 +211,7 @@ public class SmeltingRecipes {
         addSmeltingRecipe(writer, ModItems.CRYSTAL_SCHRARANIUM.get(), ModItems.NUGGET_SCHRABIDIUM.get(), 2.0F, has, 2);
         addSmeltingRecipe(writer, ModItems.CRYSTAL_SCHRABIDIUM.get(), ModItems.INGOT_SCHRABIDIUM.get(), 2.0F, has, 2);
         addSmeltingRecipe(writer, ModItems.CRYSTAL_RARE.get(), ModItems.POWDER_DESH_MIX.get(), 2.0F, has);
-        addSmeltingRecipe(writer, ModItems.CRYSTAL_PHOSPHORUS.get(), ModItems.POWDER_FIRE.get(), 2.0F, has, 6);
+        addSmeltingRecipe(writer, ModItems.CRYSTAL_PHOSPHORUS.get(), ModItems.POWDER_RED_PHOSPHORUS.get(), 2.0F, has, 6);
         addSmeltingRecipe(writer, ModItems.CRYSTAL_LITHIUM.get(), ModItems.LITHIUM.get(), 2.0F, has, 2);
         addSmeltingRecipe(writer, ModItems.CRYSTAL_COBALT.get(), ModItems.INGOT_COBALT.get(), 2.0F, has, 2);
         addSmeltingRecipe(writer, ModItems.CRYSTAL_STARMETAL.get(), ModItems.INGOT_STARMETAL.get(), 2.0F, has, 2);
@@ -229,19 +231,12 @@ public class SmeltingRecipes {
 
         addSmeltingIngredient(writer, ScrapPlasticIngredient.of(), ModItems.INGOT_POLYMER.get(), 0.1F, has);
 
-        /* TODO плавка бедроковой руды
-        for(EnumBedrockOre ore : EnumBedrockOre.values()) {
-			int i = ore.ordinal();
-			GameRegistry.addSmelting(new ItemStack(ModItems.ore_bedrock, 1, i), new ItemStack(Blocks.cobblestone, 16), 0.1F);
-		}
-         */
-
         for (int i = 0; i < 10; i++) {
             ItemStack input = new ItemStack(ModItems.INGOT_STEEL_DUSTED.get());
             input.getOrCreateTag().putInt("CustomModelData", i);
 
             ItemStack output = input.copy();
-            output.getOrCreateTag().putInt("heat", ((ItemHot) ModItems.INGOT_STEEL_DUSTED.get()).maxHeat);
+            output.getOrCreateTag().putInt("heat", ((ItemHot) output.getItem()).getMaxHeat(output));
 
             addHotSmeltingStack(writer, input, output, 1.0F, has);
         }
@@ -254,6 +249,14 @@ public class SmeltingRecipes {
 
     private static void addSmeltingRecipe(Consumer<FinishedRecipe> writer, Item input, Item output, float experience,
                                           Function<Item, InventoryChangeTrigger.TriggerInstance> has, int count) {
+        writeSmeltingRecipe(writer, input, output, experience, count);
+        OreClusterRecipes.forEachAlias((crystal, cluster) -> {
+            if (input == crystal) writeSmeltingRecipe(writer, cluster, output, experience, count);
+        });
+    }
+
+    private static void writeSmeltingRecipe(Consumer<FinishedRecipe> writer, Item input, Item output,
+                                            float experience, int count) {
         String inputName = input.getDescriptionId().replace("block.hbm.", "").replace("item.hbm.", "");
         String outputName = output.getDescriptionId().replace("block.hbm.", "").replace("item.hbm.", "");
 
@@ -379,14 +382,8 @@ public class SmeltingRecipes {
                 JsonObject ingredient = new JsonObject();
                 ingredient.addProperty("item", BuiltInRegistries.ITEM.getKey(input.getItem()).toString());
 
-                if (input.hasTag()) {
-                    JsonObject nbt = new JsonObject();
-                    if (Objects.requireNonNull(input.getTag()).contains("CustomModelData")) {
-                        nbt.addProperty("CustomModelData", input.getTag().getInt("CustomModelData"));
-                    }
-                    if (nbt.size() > 0) {
-                        ingredient.add("nbt", nbt);
-                    }
+                if (input.hasTag() && input.getTag().contains("CustomModelData")) {
+                    ingredient = new VariantIngredient(input.getItem(), VariantIngredient.variant(input)).toJson();
                 }
                 json.add("ingredient", ingredient);
 

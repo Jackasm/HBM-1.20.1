@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:ingot_boron"
+    },
+    "C": {
+      "item": "hbm:circuit_analog"
+    },
+    "D": {
+      "item": "hbm:deco_rbmk"
+    },
+    "G": {
+      "tag": "forge:glass_panes"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "DGD",
+    "DCD"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_console"
+  },
+  "show_notification": true
+}

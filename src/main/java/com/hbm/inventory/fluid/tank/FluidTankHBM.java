@@ -34,6 +34,7 @@ public class FluidTankHBM implements IFluidTank, IFluidHandler {
     private int pressure;
 
     static {
+        loadingHandlers.add(new FluidLoaderBarrel());
         loadingHandlers.add(new FluidLoaderStandard());
         loadingHandlers.add(new FluidLoaderFillableItem());
         loadingHandlers.add(new FluidLoaderInfinite());
@@ -70,7 +71,7 @@ public class FluidTankHBM implements IFluidTank, IFluidHandler {
 
     public boolean setType(int in, int out, ItemStack[] slots, ItemStackHandler handler) {
 
-        if(!slots[in].isEmpty() && slots[in].getItem() instanceof IItemFluidIdentifier id) {
+        if(slots[in] != null && !slots[in].isEmpty() && slots[in].getItem() instanceof IItemFluidIdentifier id) {
 
             if(in == out) {
                 FluidTypeHBM newType = id.getType(null, BlockPos.ZERO, slots[in]);
@@ -99,6 +100,13 @@ public class FluidTankHBM implements IFluidTank, IFluidHandler {
     public int getPressure()
     {
         return pressure;
+    }
+
+    /** Давление в танке. Ставит компрессор и сетевое хозяйство; отрицательным не бывает. */
+    public FluidTankHBM withPressure(int pressure) {
+        if (this.pressure != pressure) this.setFill(0);
+        this.pressure = Math.max(0, pressure);
+        return this;
     }
 
     public FluidTypeHBM getTankType() {

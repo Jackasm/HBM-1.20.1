@@ -58,11 +58,6 @@ public class MachineCrystallizer extends BlockDummyable {
     }
 
     @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
-    @Override
     @Nullable
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         if (isCore(state)) {
@@ -137,11 +132,6 @@ public class MachineCrystallizer extends BlockDummyable {
     }
 
     @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-    @Override
     public int getZOffset() {
         return -1;
     }
@@ -167,27 +157,4 @@ public class MachineCrystallizer extends BlockDummyable {
 
     }
 
-    public List<AABB> getHighlightBoxes(BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions();
-        int o = getZOffset();
-
-        double minX = -dim[4];
-        double maxX = dim[5] + 1;
-        double minY = -dim[1];
-        double maxY = dim[0] + 1;
-        double minZ = -dim[2];
-        double maxZ = dim[3] + 1;
-
-        // Для кристаллизатора размеры: {5, 0, 1, 1, 1, 1}
-        // minY=0, maxY=6, minZ=-1, maxZ=2
-
-        switch (rotation) {
-            case WEST, EAST -> boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            default -> boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-        }
-
-        return boxes;
-    }
 }

@@ -52,6 +52,7 @@ public class FluidDuctBox extends FluidDuctBase implements IBlockMulti, ILookOve
 
     // Текстуры для разных материалов и конфигураций
     public static final Map<Integer, ResourceLocation> TEXTURE_STRAIGHT = new HashMap<>();
+    public static final Map<Integer, ResourceLocation> TEXTURE_JUNCTION = new HashMap<>();
     public static final Map<Integer, ResourceLocation> TEXTURE_END = new HashMap<>();
 
 
@@ -60,6 +61,7 @@ public class FluidDuctBox extends FluidDuctBase implements IBlockMulti, ILookOve
     static {
         for (int i = 0; i < materials.length; i++) {
             TEXTURE_STRAIGHT.put(i, ResLocation(RefStrings.MODID, "textures/block/storage/fluid_duct_box_" + materials[i] + "_straight.png"));
+            TEXTURE_JUNCTION.put(i, ResLocation(RefStrings.MODID, "textures/block/storage/fluid_duct_box_" + materials[i] + "_junction.png"));
             TEXTURE_END.put(i, ResLocation(RefStrings.MODID, "textures/block/storage/fluid_duct_box_" + materials[i] + "_end.png"));
         }
     }
@@ -157,12 +159,16 @@ public class FluidDuctBox extends FluidDuctBase implements IBlockMulti, ILookOve
     }
 
     public boolean canConnectTo(BlockGetter world, BlockPos pos, Direction dir, FluidTypeHBM type) {
-        return Library.canConnectFluid(world, pos.relative(dir), dir.getOpposite(), type);
+        return Library.canConnectFluid(world, pos.relative(dir), dir, type);
     }
 
     public ResourceLocation getStraightTexture(BlockState state) {
         int material = state.getValue(MATERIAL);
         return TEXTURE_STRAIGHT.getOrDefault(material, TEXTURE_STRAIGHT.get(0));
+    }
+
+    public ResourceLocation getJunctionTexture(BlockState state) {
+        return TEXTURE_JUNCTION.getOrDefault(state.getValue(MATERIAL), TEXTURE_JUNCTION.get(0));
     }
 
     public ResourceLocation getEndTexture(BlockState state) {

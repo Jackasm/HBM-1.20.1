@@ -58,6 +58,8 @@ public class ArmorTrenchmaster extends ArmorFSB implements IAttackHandler, IDama
 
                 int slotIndex = slot.getIndex();
                 if (slotIndex >= 0 && slotIndex < 4) {
+                    models[slotIndex].setEntity(living);
+                    models[slotIndex].young = living.isBaby();
                     return models[slotIndex];
                 }
                 return defaultModel;
@@ -108,8 +110,7 @@ public class ArmorTrenchmaster extends ArmorFSB implements IAttackHandler, IDama
         if (player == null) return false;
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
         if (!helmet.isEmpty()) {
-            ItemStack[] mods = ArmorModHandler.pryMods(helmet);
-            ItemStack helmetMod = mods[ArmorModHandler.HELMET_ONLY];
+            ItemStack helmetMod = ArmorModHandler.pryMod(helmet, ArmorModHandler.HELMET_ONLY);
             return !helmetMod.isEmpty() && helmetMod.getItem() == ModItems.CARD_AOS.get();
         }
         return false;
@@ -117,7 +118,11 @@ public class ArmorTrenchmaster extends ArmorFSB implements IAttackHandler, IDama
 
     @Override
     public @NotNull String getArmorTexture(ItemStack stack, net.minecraft.world.entity.Entity entity, EquipmentSlot slot, String type) {
-        //Заглушка
-        return "hbm:textures/models/thegadget3.png";
+        String part = switch (slot) {
+            case HEAD -> "helmet";
+            case CHEST -> "chest";
+            default -> "leg";
+        };
+        return "hbm:textures/models/armor/trenchmaster_" + part + ".png";
     }
 }

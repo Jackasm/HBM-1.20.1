@@ -70,6 +70,10 @@ public class HBMEnums {
         HIGHEST
     }
 
+    public enum EnumBacteriaType { AGAR, ANTHRAX_INERT, ANTHRAX_DEAD, ANTHRAX_MUTATED }
+
+    public enum EnumFuelAdditive { ANTIKNOCK, DEICER }
+
     public enum EnumAshType {
         WOOD,
         COAL,
@@ -78,6 +82,8 @@ public class HBMEnums {
         SOOT,
         FULLERENE
     }
+
+    public enum StarComponent { CHIPSET, CPU, RAM, CARD }
 
     public enum ScrapType {
         //GENERAL BOARD

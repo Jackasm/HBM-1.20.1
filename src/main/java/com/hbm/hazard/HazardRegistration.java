@@ -1,6 +1,7 @@
 package com.hbm.hazard;
 
 import com.hbm.blocks.ModBlocks;
+import com.hbm.config.GeneralConfig;
 import com.hbm.items.ModItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -22,6 +23,7 @@ public class HazardRegistration {
     public static final float ac227 = 30.0F;
     public static final float th232 = 0.1F;
     public static final float thf = 1.75F;
+    public static final float uzh = 0.125F;
     public static final float u = 0.35F;
     public static final float u233 = 5.0F;
     public static final float u235 = 1.0F;
@@ -98,7 +100,10 @@ public class HazardRegistration {
         registerBlocks();
         registerWaste();
         registerRTGPellets();
+        registerSilexMaterials();
         registerPileRods();
+        registerPWRFuel();
+        registerWatzPellets();
         registerDebris();
         registerSpecialItems();
         registerAsbestos();
@@ -154,7 +159,7 @@ public class HazardRegistration {
         HazardBuilder.ofItem(ModItems.INGOT_U238).rad(u238 * ingot).register();
         HazardBuilder.ofItem(ModItems.INGOT_URANIUM_FUEL).rad(uf * ingot).register();
 
-        HazardBuilder.ofItem(ModItems.INGOT_THORIUM).rad(th232 * ingot).register();
+        HazardBuilder.ofItem(ModItems.INGOT_TH232).rad(th232 * ingot).register();
         HazardBuilder.ofItem(ModItems.INGOT_THORIUM_FUEL).rad(thf * ingot).register();
 
         HazardBuilder.ofItem(ModItems.INGOT_PLUTONIUM).rad(pu * ingot).register();
@@ -367,6 +372,7 @@ public class HazardRegistration {
         HazardBuilder.ofBlock(ModBlocks.BLOCK_WASTE_VITRIFIED).rad(wstv * block).register();
         // Паритет с эталоном (#198): эти блоки радиоактивны в 1.7.10, в порте записей не было.
         HazardBuilder.ofBlock(ModBlocks.ANCIENT_SCRAP).rad(150F).register();
+        HazardBuilder.ofBlock(ModBlocks.BLOCK_CORIUM).rad(150F).register();
         HazardBuilder.ofBlock(ModBlocks.BLOCK_CORIUM_COBBLE).rad(150F).register();
         HazardBuilder.ofBlock(ModBlocks.YELLOW_BARREL).rad(wst * ingot * 10F).register();
         HazardBuilder.ofBlock(ModBlocks.BLOCK_LITHIUM).hydro(block).register();
@@ -404,7 +410,64 @@ public class HazardRegistration {
         HazardBuilder.ofItem(ModItems.NUCLEAR_WASTE_TINY).rad(wst * nugget).register();
         HazardBuilder.ofItem(ModItems.TRINITITE).rad(trn * ingot).register();
         HazardBuilder.ofItem(ModItems.ANCIENT_SCRAP).rad(150F).register();
+        HazardBuilder.ofItem(ModItems.BLOCK_CORIUM).rad(150F).register();
         HazardBuilder.ofItem(ModItems.BLOCK_CORIUM_COBBLE).rad(150F).register();
+    }
+
+    /** Опасности новых материалов переработки с исходными коэффициентами. */
+    private static void registerSilexMaterials() {
+        registerSilexPellet(ModItems.RBMK_PELLET_UEU.get(), u * billet, wst * billet * 20F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_MEU.get(), uf * billet, wst * billet * 21.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_HEU233.get(), u233 * billet, wst * billet * 31F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_HEU235.get(), u235 * billet, wst * billet * 30F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_UZH.get(), uzh * billet, wst * billet * 20F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_THMEU.get(), thf * billet, wst * billet * 17.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_LEP.get(), puf * billet, wst * billet * 25F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_MEP.get(), purg * billet, wst * billet * 30F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_HEP239.get(), pu239 * billet, wst * billet * 32.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_HEP241.get(), pu241 * billet, wst * billet * 35F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_MEN.get(), npf * billet, wst * billet * 22.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_HEN.get(), np237 * billet, wst * billet * 30F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_MOX.get(), mox * billet, wst * billet * 25.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_LES.get(), saf * billet, wst * billet * 24.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_MES.get(), saf * billet, wst * billet * 30F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_HES.get(), saf * billet, wst * billet * 50F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_LEAUS.get(), 0F, wst * billet * 37.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_HEAUS.get(), 0F, wst * billet * 32.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_PO210BE.get(), pobe * billet, pobe * billet * 0.1F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_RA226BE.get(), rabe * billet, rabe * billet * 0.4F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_PU238BE.get(), pube * billet, wst * 1.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_BALEFIRE_GOLD.get(), au198 * billet, bf * billet * 0.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_FLASHLEAD.get(), pb209 * 1.25F * billet, pb209 * nugget * 0.05F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_BALEFIRE.get(), bf * billet, bf * billet * 100F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_ZFB_BISMUTH.get(), pu241 * billet * 0.1F, wst * billet * 5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_ZFB_PU241.get(), pu239 * billet * 0.1F, wst * billet * 7.5F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_ZFB_AM_MIX.get(), pu241 * billet * 0.1F, wst * billet * 10F, 0F, 0F);
+        registerSilexPellet(ModItems.RBMK_PELLET_DRX.get(), bf * billet, bf * billet * 100F, 0F, 1F/24F);
+        HazardBuilder.ofItem(ModItems.NUCLEAR_WASTE_LONG).rad(5F).register();
+        HazardBuilder.ofItem(ModItems.NUCLEAR_WASTE_LONG_TINY).rad(0.5F).register();
+        HazardBuilder.ofItem(ModItems.NUCLEAR_WASTE_SHORT).rad(30F).hot(5F).register();
+        HazardBuilder.ofItem(ModItems.NUCLEAR_WASTE_SHORT_TINY).rad(3F).hot(5F).register();
+        HazardBuilder.ofItem(ModItems.NUCLEAR_WASTE_LONG_DEPLETED).rad(0.5F).register();
+        HazardBuilder.ofItem(ModItems.NUCLEAR_WASTE_LONG_DEPLETED_TINY).rad(0.05F).register();
+        HazardBuilder.ofItem(ModItems.NUCLEAR_WASTE_SHORT_DEPLETED).rad(3F).register();
+        HazardBuilder.ofItem(ModItems.NUCLEAR_WASTE_SHORT_DEPLETED_TINY).rad(0.3F).register();
+    }
+
+    private static void registerSilexPellet(Item item, float base, float depleted, float blinding, float digamma) {
+        HazardData data = new HazardData();
+        data.addEntry(new HazardEntry(HazardRegistry.RADIATION, base).addMod(
+                new com.hbm.hazard.modifier.HazardModifier() {
+                    @Override public float modify(net.minecraft.world.item.ItemStack stack,
+                            net.minecraft.world.entity.LivingEntity holder, float value) {
+                        int variant = com.hbm.items.machine.ItemSilexMaterial.variant(stack);
+                        float result = value + (depleted - value) * ((variant % 5) / 4F);
+                        return result + (variant >= 5 ? xe135 * nugget : 0F);
+                    }
+                }));
+        if (blinding > 0) data.addEntry(new HazardEntry(HazardRegistry.BLINDING, blinding));
+        if (digamma > 0) data.addEntry(new HazardEntry(HazardRegistry.DIGAMMA, digamma));
+        HazardSystem.register(item, data);
     }
 
     private static void registerRTGPellets() {
@@ -428,11 +491,44 @@ public class HazardRegistration {
         HazardBuilder.ofItem(ModItems.PELLET_RTG_DEPLETED_ZIRCONIUM).rad(0.1F).register();
     }
 
+    private static void registerPWRFuel() {
+        float[] levels = {uf * billet * 2, u233 * billet * 2, u235 * billet * 2,
+                npf * billet * 2, np237 * billet * 2, mox * billet * 2,
+                purg * billet * 2, pu239 * billet * 2, pu241 * billet * 2,
+                amrg * billet * 2, am242 * billet * 2, sa326 * billet * 2,
+                sa327 * billet * 2, amrg * billet, pu241 * billet};
+        for (com.hbm.items.machine.PWRFuel fuel : com.hbm.items.machine.PWRFuel.values()) {
+            float rad = levels[fuel.ordinal()];
+            HazardSystem.register(fuel.fresh(), new HazardData().addEntry(HazardRegistry.RADIATION, rad));
+            HazardSystem.register(fuel.hot(), new HazardData().addEntry(HazardRegistry.RADIATION, rad * 10)
+                    .addEntry(HazardRegistry.HOT, 5));
+            HazardSystem.register(fuel.spent(), new HazardData().addEntry(HazardRegistry.RADIATION, rad * 10));
+        }
+    }
+
+    /** Gameplay inventory hazards; spent variants share one registry item. */
+    private static void registerWatzPellets() {
+        HazardBuilder.ofItem(ModItems.WATZ_PELLET_SCHRABIDIUM).rad(sa326 * billet).register();
+        HazardBuilder.ofItem(ModItems.WATZ_PELLET_HES).rad(sa326 * billet).register();
+        HazardBuilder.ofItem(ModItems.WATZ_PELLET_MES).rad(saf * billet).register();
+        HazardBuilder.ofItem(ModItems.WATZ_PELLET_LES).rad(saf * billet).register();
+        HazardBuilder.ofItem(ModItems.WATZ_PELLET_HEN).rad(np237 * billet).register();
+        HazardBuilder.ofItem(ModItems.WATZ_PELLET_MEU).rad(uf * billet).register();
+        HazardBuilder.ofItem(ModItems.WATZ_PELLET_MEP).rad(puf * billet).register();
+        HazardBuilder.ofItem(ModItems.WATZ_PELLET_DU).rad(u238 * billet).register();
+        HazardBuilder.ofItem(ModItems.WATZ_PELLET_DEPLETED).rad(wst * billet).register();
+    }
+
     private static void registerPileRods() {
-        HazardBuilder.ofItem(ModItems.PILE_ROD_URANIUM).rad(u * billet * 3).register();
-        HazardBuilder.ofItem(ModItems.PILE_ROD_PU239).rad(purg * billet + pu239 * billet + u * billet).register();
-        HazardBuilder.ofItem(ModItems.PILE_ROD_PLUTONIUM).rad(purg * billet * 2 + u * billet).register();
-        HazardBuilder.ofItem(ModItems.PILE_ROD_SOURCE).rad(rabe * billet * 3).register();
+        HazardBuilder.ofItem(ModItems.PILE_MK2_ROD_RA226BE).rad(rabe * billet * 3).register();
+        HazardBuilder.ofItem(ModItems.PILE_MK2_ROD_PO210BE).rad(pobe * billet * 3).register();
+        HazardBuilder.ofItem(ModItems.PILE_MK2_ROD_NU).rad(u * billet * 3).register();
+        HazardBuilder.ofItem(ModItems.PILE_MK2_ROD_RGP).rad(purg * billet * 3).register();
+        HazardBuilder.ofItem(ModItems.PILE_MK2_ROD_PU239).rad(pu239 * billet * 3).register();
+        HazardBuilder.ofItem(ModItems.PILE_MK2_ROD_WASTE).rad(wst * billet * 3).register();
+        HazardBuilder.ofItem(ModItems.PILE_MK2_ROD_THORIUM).rad(th232 * billet * 3).register();
+        HazardBuilder.ofItem(ModItems.PILE_MK2_ROD_THORIUM_FUEL).rad(thf * billet * 3).register();
+
     }
 
     private static void registerDebris() {
@@ -450,6 +546,7 @@ public class HazardRegistration {
         HazardBuilder.ofItem(ModItems.EGG_BALEFIRE).rad(bf * ingot).register();
         HazardBuilder.ofItem(ModItems.CELL_TRITIUM).rad(0.001F).register();
         HazardBuilder.ofItem(ModItems.CELL_SAS3).rad(sas3).blinding(60F).register();
+        HazardBuilder.ofItem(ModItems.DEMON_CORE_OPEN).rad(5F).register();
         HazardBuilder.ofItem(ModItems.DEMON_CORE_CLOSED).rad(100_000F).register();
         HazardBuilder.ofItem(ModItems.SOLID_FUEL_BF).rad(1000).register();
         HazardBuilder.ofItem(ModItems.SOLID_FUEL_PRESTO_BF).rad(2000).register();

@@ -2,16 +2,13 @@ package com.hbm.entity.missile;
 
 import com.hbm.entity.ModEntities;
 import com.hbm.explosion.ExplosionLarge;
-import com.hbm.network.PacketDispatcher;
+import com.hbm.main.MainRegistry;
 import com.hbm.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -27,11 +24,8 @@ public class EntityBobmazon extends Entity {
 
     public ItemStack payload;
 
-    private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(EntityBobmazon.class, EntityDataSerializers.INT);
-
     public EntityBobmazon(EntityType<?> entityType, Level level) {
         super(entityType, level);
-        this.setSize(1.0F, 3.0F);
     }
 
     public EntityBobmazon(Level level) {
@@ -40,27 +34,21 @@ public class EntityBobmazon extends Entity {
 
     @Override
     protected void defineSynchedData() {
-        this.getEntityData().define(STATE, 0);
+        // Нет изменяемых синхронизируемых параметров.
     }
 
     @Override
     public void tick() {
+        super.tick();
         this.setDeltaMovement(0, -0.5, 0);
 
-        this.xOld = this.getX();
-        this.yOld = this.getY();
-        this.zOld = this.getZ();
-        this.xo = this.getX();
-        this.yo = this.getY();
-        this.zo = this.getZ();
-
         for (int i = 0; i < 4; i++) {
-            // Проверка блока ВНУТРИ шаттла (как в оригинале: posY + 1)
-            BlockPos pos = BlockPos.containing(this.getX() - 0.5, this.getY() + 1, this.getZ() - 0.5);
+            // Проверяем центр нижней части ракеты, не соседний блок.
+            BlockPos pos = BlockPos.containing(getX(), getY(), getZ());
             BlockState blockState = level().getBlockState(pos);
 
             // Приземление: любой не-воздух (включая жидкости)
-            if (!blockState.isAir() && !level().isClientSide && this.getEntityData().get(STATE) != 1) {
+            if ((!blockState.isAir() || getY() <= level().getMinBuildHeight()) && !level().isClientSide) {
                 ExplosionLarge.spawnParticles(level(), this.getX(), this.getY() + 1, this.getZ(), 50);
 
                 // Звук из мода
@@ -69,13 +57,13 @@ public class EntityBobmazon extends Entity {
                         SoundSource.PLAYERS, 10.0F, 0.5F + this.random.nextFloat() * 0.1F);
 
                 if (payload != null && !payload.isEmpty()) {
-                    ItemEntity pack = new ItemEntity(level(), this.getX(), this.getY() + 2, this.getZ(), payload);
+                    ItemEntity pack = new ItemEntity(level(), this.getX(), Math.max(this.getY() + 2, level().getMinBuildHeight() + 2), this.getZ(), payload);
                     pack.setDeltaMovement(0, 0, 0);
                     level().addFreshEntity(pack);
                 }
 
                 this.discard();
-                break;
+                return;
             }
 
             this.setPos(this.getX() + this.getDeltaMovement().x,
@@ -93,7 +81,7 @@ public class EntityBobmazon extends Entity {
             data.putDouble("posY", this.getY() + 1);
             data.putDouble("posZ", this.getZ());
 
-            PacketDispatcher.sendAuxParticleNT(data, this.getX(), this.getY() + 1, this.getZ(), this);
+            MainRegistry.proxy.effectNT(data);
         }
     }
 
@@ -122,8 +110,4 @@ public class EntityBobmazon extends Entity {
         return distance < 500000;
     }
 
-    private void setSize(float width, float height) {
-        this.setBoundingBox(this.getBoundingBox().setMinX(-width / 2).setMinY(0).setMinZ(-width / 2)
-                .setMaxX(width / 2).setMaxY(height).setMaxZ(width / 2));
-    }
 }

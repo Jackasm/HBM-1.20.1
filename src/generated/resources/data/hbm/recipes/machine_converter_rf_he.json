@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": {
+      "item": "hbm:ingot_steel"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "item": "hbm:wire_red_copper"
+    }
+  },
+  "pattern": [
+    "RRR",
+    "WWW",
+    "III"
+  ],
+  "result": {
+    "item": "hbm:machine_converter_rf_he"
+  },
+  "show_notification": true
+}

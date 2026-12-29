@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "hbm:rod_quad_empty"
+    },
+    "Z": {
+      "item": "hbm:ingot_zirconium"
+    }
+  },
+  "pattern": [
+    "ZRZ",
+    "Z Z",
+    "ZRZ"
+  ],
+  "result": {
+    "item": "hbm:rbmk_fuel_empty"
+  },
+  "show_notification": true
+}

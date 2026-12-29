@@ -103,6 +103,9 @@ public abstract class BlockGasBase extends Block {
 
     @Override
     public void tick(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull RandomSource random) {
+        if (state.getValue(GLOWING) && !com.hbm.blocks.TemporaryLightBlock.isClaimed(level, pos)) {
+            setGlowing(level, pos, false);
+        }
         if (!tryMove(level, pos, getFirstDirection(level, pos))) {
             if (!tryMove(level, pos, getSecondDirection(level, pos))) {
                 level.scheduleTick(pos, this, getDelay(level));
@@ -125,12 +128,11 @@ public abstract class BlockGasBase extends Block {
         BlockPos targetPos = pos.relative(dir);
         BlockState targetState = level.getBlockState(targetPos);
         BlockState currentState = level.getBlockState(pos);
-        boolean wasGlowing = currentState.getValue(GLOWING);
 
         if (targetState.isAir() || (targetState.getBlock() instanceof BlockGasBase && targetState.getValue(REPLACEABLE))) {
             level.removeBlock(pos, false);
             level.setBlock(targetPos, this.defaultBlockState()
-                    .setValue(GLOWING, wasGlowing)
+                    .setValue(GLOWING, false)
                     .setValue(REPLACEABLE, true), 3);
             level.scheduleTick(targetPos, this, getDelay(level));
             return true;

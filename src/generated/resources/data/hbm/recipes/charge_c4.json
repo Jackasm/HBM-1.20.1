@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "hbm:stick_c4"
+    },
+    {
+      "item": "hbm:stick_c4"
+    },
+    {
+      "item": "hbm:stick_c4"
+    },
+    {
+      "item": "hbm:duct_tape"
+    }
+  ],
+  "result": {
+    "item": "hbm:charge_c4"
+  }
+}

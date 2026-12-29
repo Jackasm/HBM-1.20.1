@@ -1,10 +1,11 @@
 package com.hbm.inventory.recipes;
 
-import com.hbm.items.DictFrame;
+import com.hbm.items.ItemEnumMulti;
 import com.hbm.items.ModToolItems;
 import com.hbm.util.HBMEnums;
 import com.hbm.items.ModItemTags;
 import com.hbm.items.ModItems;
+import com.hbm.items.machine.ItemStamp;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -86,8 +87,11 @@ public class PressRecipes {
         if (stampName.contains("plate")) return StampType.PLATE;
         if (stampName.contains("wire")) return StampType.WIRE;
         if (stampName.contains("circuit")) return StampType.CIRCUIT;
-        if (stampName.contains("stamp_9")) return StampType.C9;
-        if (stampName.contains("stamp_50")) return StampType.C50;
+        if (stamp.getItem() instanceof ItemStamp die) {
+            if (die.getStampType() == ItemStamp.StampType.C9) return StampType.C9;
+            if (die.getStampType() == ItemStamp.StampType.C50) return StampType.C50;
+        }
+
         if (stampName.contains("stamp_book")) return StampType.BOOK;
         if (stampName.contains("printing")) {
             // Определяем конкретный printing stamp
@@ -184,9 +188,9 @@ public class PressRecipes {
                 new ItemStack(ModItems.CASING_SMALL.get(), 4));
         addRecipe(StampType.C50, ForgeRegistries.ITEMS.getKey(ModItems.PLATE_GUNMETAL.get()),
                 new ItemStack(ModItems.CASING_LARGE.get(), 2));
-        addRecipe(StampType.C9, ForgeRegistries.ITEMS.getKey(ModItems.PLATE_STEEL.get()),
+        addRecipe(StampType.C9, ForgeRegistries.ITEMS.getKey(ModItems.PLATE_WEAPON_STEEL.get()),
                 new ItemStack(ModItems.CASING_SMALL_STEEL.get(), 4));
-        addRecipe(StampType.C50, ForgeRegistries.ITEMS.getKey(ModItems.PLATE_STEEL.get()),
+        addRecipe(StampType.C50, ForgeRegistries.ITEMS.getKey(ModItems.PLATE_WEAPON_STEEL.get()),
                 new ItemStack(ModItems.CASING_LARGE_STEEL.get(), 2));
 
         // === PRINTING STAMP RECIPES ===
@@ -196,7 +200,7 @@ public class PressRecipes {
         // Страницы
         for(int i = 1; i <= 8; i++) {
             addRecipe(StampType.valueOf("PRINTING" + i), ForgeRegistries.ITEMS.getKey(Items.PAPER),
-                    DictFrame.fromOne(ModItems.PAGE_OF.get(), HBMEnums.EnumPages.values()[i-1]));
+                    ItemEnumMulti.stackFromEnum(ModItems.PAGE_OF.get(), HBMEnums.EnumPages.values()[i-1]));
         }
     }
 

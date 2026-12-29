@@ -3,6 +3,7 @@ package com.hbm_addons.entity.mob;
 import com.hbm.entity.mob.ai.EntityAIFireGun;
 import com.hbm.entity.mob.ai.EntityAINearestAttackableTargetNT;
 import com.hbm_addons.entity.ai.EncounterGoal;
+import com.hbm_addons.config.AddonConfig;
 import com.hbm_addons.inventory.container.EncounterTradeMenu;
 import com.hbm_addons.handler.EncounterReputation;
 import com.hbm_addons.util.EncounterPools;
@@ -69,6 +70,7 @@ public class EntityEncounterVillager extends Villager {
 
     @Override
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+        if (!AddonConfig.enableEncounters) return InteractionResult.PASS;
         if (this.isHostile()) {
             return super.mobInteract(player, hand);
         }

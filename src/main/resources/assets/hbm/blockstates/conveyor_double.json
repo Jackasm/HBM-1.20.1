@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "path=2": {
+      "model": "hbm:block/conveyor_double_straight",
+      "y": 0
+    },
+    "path=3": {
+      "model": "hbm:block/conveyor_double_straight",
+      "y": 180
+    },
+    "path=4": {
+      "model": "hbm:block/conveyor_double_straight",
+      "y": 270
+    },
+    "path=5": {
+      "model": "hbm:block/conveyor_double_straight",
+      "y": 90
+    },
+    "path=6": {
+      "model": "hbm:block/conveyor_double_left",
+      "y": 0
+    },
+    "path=7": {
+      "model": "hbm:block/conveyor_double_left",
+      "y": 180
+    },
+    "path=8": {
+      "model": "hbm:block/conveyor_double_left",
+      "y": 270
+    },
+    "path=9": {
+      "model": "hbm:block/conveyor_double_left",
+      "y": 90
+    },
+    "path=10": {
+      "model": "hbm:block/conveyor_double_right",
+      "y": 0
+    },
+    "path=11": {
+      "model": "hbm:block/conveyor_double_right",
+      "y": 180
+    },
+    "path=12": {
+      "model": "hbm:block/conveyor_double_right",
+      "y": 270
+    },
+    "path=13": {
+      "model": "hbm:block/conveyor_double_right",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "item": "hbm:ingot_australium"
+    },
+    "C": {
+      "item": "hbm:powder_yellowcake"
+    },
+    "G": {
+      "item": "hbm:block_thorium"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    },
+    "P": {
+      "item": "hbm:photo_panel"
+    },
+    "S": {
+      "item": "hbm:tools/steel_shovel"
+    }
+  },
+  "pattern": [
+    "CGC",
+    "PSP",
+    "IAI"
+  ],
+  "result": {
+    "item": "hbm:weapon/memespoon"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,114 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "rotation": 90,
+          "texture": "#straight",
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ]
+        },
+        "east": {
+          "texture": "#straight"
+        },
+        "north": {
+          "texture": "#tr"
+        },
+        "south": {
+          "texture": "#tl"
+        }
+      },
+      "from": [
+        3.0,
+        3.0,
+        3.0
+      ],
+      "to": [
+        13.0,
+        13.0,
+        13.0
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#straight"
+        },
+        "north": {
+          "texture": "#tr"
+        },
+        "south": {
+          "texture": "#tl"
+        },
+        "up": {
+          "rotation": 90,
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#end"
+        }
+      },
+      "from": [
+        3.0,
+        13.0,
+        3.0
+      ],
+      "to": [
+        13.0,
+        16.0,
+        13.0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "rotation": 90,
+          "texture": "#straight",
+          "uv": [
+            3.0,
+            0.0,
+            13.0,
+            3.0
+          ]
+        },
+        "north": {
+          "texture": "#tr"
+        },
+        "south": {
+          "texture": "#tl"
+        },
+        "up": {
+          "rotation": 90,
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#end"
+        }
+      },
+      "from": [
+        0.0,
+        3.0,
+        3.0
+      ],
+      "to": [
+        3.0,
+        13.0,
+        13.0
+      ]
+    }
+  ],
+  "textures": {
+    "bl": "hbm:block/boxduct_cable_curve_bl",
+    "br": "hbm:block/boxduct_cable_curve_br",
+    "end": "hbm:block/boxduct_cable_end_1",
+    "junction": "hbm:block/boxduct_cable_junction",
+    "particle": "hbm:block/boxduct_cable_junction",
+    "straight": "hbm:block/boxduct_cable_straight",
+    "tl": "hbm:block/boxduct_cable_curve_tl",
+    "tr": "hbm:block/boxduct_cable_curve_tr"
+  }
+}

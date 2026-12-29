@@ -16,6 +16,7 @@ public class ContainerCrateIron extends AbstractContainerMenu {
 
     public final TileEntityCrateIron crate;
     private final Inventory playerInv;
+    private final int firstPlayerSlot;
 
     public ContainerCrateIron(int id, Inventory inv, TileEntityCrateIron crate) {
         super(ModContainers.CRATE_IRON.get(), id);
@@ -37,6 +38,8 @@ public class ContainerCrateIron extends AbstractContainerMenu {
                 addSlot(new SlotItemHandler(handler, slotIndex, x, y));
             }
         }
+
+        firstPlayerSlot = slots.size();
 
         // Инвентарь игрока (3 ряда x 9 колонок)
         for (int row = 0; row < 3; row++) {
@@ -78,16 +81,10 @@ public class ContainerCrateIron extends AbstractContainerMenu {
             ItemStack slotStack = slot.getItem();
             stack = slotStack.copy();
 
-            // Ящик: 0-35, Инвентарь: 36-71, Хотбар: 72-80
-            if (index < 36) {
-                if (!moveItemStackTo(slotStack, 36, 81, true)) {
-                    return ItemStack.EMPTY;
-                }
-            } else {
-                if (!moveItemStackTo(slotStack, 0, 36, false)) {
-                    return ItemStack.EMPTY;
-                }
-            }
+            boolean moved = index < firstPlayerSlot
+                    ? moveItemStackTo(slotStack, firstPlayerSlot, slots.size(), true)
+                    : moveItemStackTo(slotStack, 0, firstPlayerSlot, false);
+            if (!moved) return ItemStack.EMPTY;
 
             if (slotStack.isEmpty()) {
                 slot.set(ItemStack.EMPTY);

@@ -66,8 +66,7 @@ public abstract class GenericRecipes<T extends GenericRecipe> extends Serializab
 
     /** Adds a recipe to an auto switch group (recipe can switch based on first solid input) */
     public void addToGroup(String group, GenericRecipe recipe) {
-        List<GenericRecipe> list = autoSwitchGroups.get(group);
-        if(list == null) list = new ArrayList<>();
+        List<GenericRecipe> list = autoSwitchGroups.computeIfAbsent(group, key -> new ArrayList<>());
         list.add(recipe);
         autoSwitchGroups.put(group, list);
     }
@@ -110,6 +109,7 @@ public abstract class GenericRecipes<T extends GenericRecipe> extends Serializab
         if(this.hasPower()) recipe.setPower(obj.get("power").getAsLong());
 
         if(obj.has("icon")) recipe.setIcon(readItemStack(obj.get("icon").getAsJsonArray()));
+        if(obj.has("preferFluidOutput") && obj.get("preferFluidOutput").getAsBoolean()) recipe.preferFluidOutput();
         if(obj.has("named") && obj.get("named").getAsBoolean()) recipe.setNamed();
         if(obj.has("blueprintpool")) recipe.setPools(obj.get("blueprintpool").getAsString().split(":"));
         if(obj.has("nameWrapper")) recipe.setNameWrapper(obj.get("nameWrapper").getAsString());
@@ -161,6 +161,7 @@ public abstract class GenericRecipes<T extends GenericRecipe> extends Serializab
             writeItemStack(recipe.icon, writer);
         }
 
+        if(recipe.preferFluidOutput) writer.name("preferFluidOutput").value(true);
         if(recipe.customLocalization) writer.name("named").value(true);
         if(recipe.nameWrapper != null) writer.name("nameWrapper").value(recipe.nameWrapper);
         if(recipe.blueprintPools != null && recipe.blueprintPools.length > 0) writer.name("blueprintpool").value(String.join(":", recipe.blueprintPools));
@@ -317,9 +318,9 @@ public abstract class GenericRecipes<T extends GenericRecipe> extends Serializab
 
         @Override
         public void deserialize(JsonArray array) {
-            for(JsonElement element : array) {
+            for (int i = 1; i < array.size(); i++) {
                 ChanceOutput output = new ChanceOutput();
-                output.deserialize(element.getAsJsonArray());
+                output.deserialize(array.get(i).getAsJsonArray());
                 pool.add(output);
             }
         }

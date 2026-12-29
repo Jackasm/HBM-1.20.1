@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "hbm:plate_welded_copper"
+    },
+    "S": {
+      "tag": "hbm:rubber_ingots"
+    }
+  },
+  "pattern": [
+    "P",
+    "P",
+    "S"
+  ],
+  "result": {
+    "count": 2,
+    "item": "hbm:storage/pipe_anchor_pneumatic"
+  },
+  "show_notification": true
+}

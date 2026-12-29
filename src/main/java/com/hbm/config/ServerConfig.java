@@ -5,6 +5,9 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public class ServerConfig {
 
     // Конфигурационные значения
+    public static ForgeConfigSpec.IntValue AUTOCAL_MAX_CLOCK;
+    public static ForgeConfigSpec.IntValue MAX_BUFFER_LENGTH;
+    public static ForgeConfigSpec.IntValue MAX_STACK_SIZE;
     public static ForgeConfigSpec.BooleanValue damageCompatibilityMode;
     public static ForgeConfigSpec.DoubleValue mineApDamage;
     public static ForgeConfigSpec.DoubleValue mineHeDamage;
@@ -12,7 +15,6 @@ public class ServerConfig {
     public static ForgeConfigSpec.DoubleValue mineNukeDamage;
     public static ForgeConfigSpec.DoubleValue mineNavalDamage;
     public static ForgeConfigSpec.BooleanValue taintTrails;
-    public static ForgeConfigSpec.BooleanValue crateOpenHeld;
     public static ForgeConfigSpec.BooleanValue crateKeepContents;
     public static ForgeConfigSpec.IntValue itemHazardDropTickrate;
 
@@ -24,7 +26,6 @@ public class ServerConfig {
     public static float MINE_NUKE_DAMAGE = 100F;
     public static float MINE_NAVAL_DAMAGE = 60F;
     public static boolean TAINT_TRAILS = true; //по умолчанию false
-    public static boolean CRATE_OPEN_HELD = true;
     public static boolean CRATE_KEEP_CONTENTS = true;
     public static int ITEM_HAZARD_DROP_TICKRATE = 2;
 
@@ -33,6 +34,12 @@ public class ServerConfig {
 
         BUILDER.comment("HBM Nuclear Tech Mod Server Configuration")
                 .push("server");
+
+        BUILDER.push("autocal");
+        AUTOCAL_MAX_CLOCK = BUILDER.defineInRange("maxClock", 20, 1, 100);
+        MAX_BUFFER_LENGTH = BUILDER.defineInRange("maxBufferLength", 256, 1, 1024);
+        MAX_STACK_SIZE = BUILDER.defineInRange("maxStackSize", 256, 1, 1024);
+        BUILDER.pop();
 
         BUILDER.comment("Damage system settings")
                 .push("damage");
@@ -75,10 +82,6 @@ public class ServerConfig {
                 .comment("Enable taint trails from contaminated entities")
                 .define("taintTrails", false);
 
-        crateOpenHeld = BUILDER
-                .comment("Allow opening crates while holding them")
-                .define("crateOpenHeld", true);
-
         crateKeepContents = BUILDER
                 .comment("Keep crate contents when broken")
                 .define("crateKeepContents", true);
@@ -108,7 +111,6 @@ public class ServerConfig {
         MINE_NUKE_DAMAGE = mineNukeDamage.get().floatValue();
         MINE_NAVAL_DAMAGE = mineNavalDamage.get().floatValue();
         TAINT_TRAILS = taintTrails.get();
-        CRATE_OPEN_HELD = crateOpenHeld.get();
         CRATE_KEEP_CONTENTS = crateKeepContents.get();
         ITEM_HAZARD_DROP_TICKRATE = itemHazardDropTickrate.get();
     }
@@ -140,10 +142,6 @@ public class ServerConfig {
 
     public static boolean getTaintTrails() {
         return TAINT_TRAILS;
-    }
-
-    public static boolean getCrateOpenHeld() {
-        return CRATE_OPEN_HELD;
     }
 
     public static boolean getCrateKeepContents() {

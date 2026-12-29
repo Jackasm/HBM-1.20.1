@@ -1,0 +1,3 @@
+newmtl frame
+Kd 1 1 1
+map_Kd hbm:block/tape_drive

@@ -40,7 +40,7 @@ public class BlockSmolder extends Block {
 
     @Override
     public @NotNull ItemStack getCloneItemStack(@NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull BlockState state) {
-        return new ItemStack(ModItems.POWDER_FIRE.get());
+        return new ItemStack(ModItems.POWDER_RED_PHOSPHORUS.get());
     }
 
     @Override

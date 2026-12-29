@@ -37,3 +37,16 @@ Until 30.10.2026 the repository carried an incorrect license statement: `LICENSE
 Unlicense (public-domain dedication) and `mod_license` was set to `All Rights Reserved`. Neither
 is valid for a derivative of a GPL-3.0 work. The mistake is corrected from this commit onward;
 already published builds keep the files they were shipped with.
+
+## Title screen artwork
+
+Атомная станция (`scene_0.png`) и зимняя военная база (`scene_1.png`) — исходные
+игровые кадры с шейдерами, предоставленные владельцем проекта для задачи #529.
+Лесная башня (`scene_2.png`) — иллюстрация, созданная с помощью OpenAI Image
+Generation по игровому кадру владельца.
+
+## Музыка главного меню
+
+Оригинальный трек Jackasm. Исходник предоставлен автором в файле
+`take-1-take-1.wav`. Игровой ресурс `assets/hbm/sounds/music/title.ogg`
+распространяется по GPL-3.0 с разрешения автора.

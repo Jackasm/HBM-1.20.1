@@ -5,6 +5,7 @@ import com.hbm.datagen.worldgen.structure.cleanup.CleanablePiece;
 import com.hbm.datagen.worldgen.structure.cleanup.TemplateLayout;
 import com.hbm.datagen.worldgen.structure.pieces.ConformingNBTStructurePiece;
 import com.hbm.datagen.worldgen.structure.pieces.NBTStructurePiece;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -367,7 +368,7 @@ public class StructuresScanTestRunner extends TestRunner {
 
     private boolean emptyOutcomesRegistered() {
         var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
-        var set = sets.get(new ResourceLocation("hbm", "overworld_set"));
+        var set = sets.get(ResLocation.ResLocation("overworld_set"));
         if (set == null) return false;
         return set.structures().stream().anyMatch(entry -> entry.structure().unwrapKey()
                 .map(key -> key.location().getPath().startsWith("nothing"))
@@ -376,7 +377,7 @@ public class StructuresScanTestRunner extends TestRunner {
 
     private boolean gridIs12x4() {
         var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
-        var set = sets.get(new ResourceLocation("hbm", "overworld_set"));
+        var set = sets.get(ResLocation.ResLocation("overworld_set"));
         if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement placement)) return false;
         return placement.spacing() == 12 && placement.separation() == 4;
     }

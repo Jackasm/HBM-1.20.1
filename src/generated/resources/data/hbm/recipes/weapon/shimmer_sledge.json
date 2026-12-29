@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:shimmer_handle"
+    },
+    "H": {
+      "item": "hbm:shimmer_head"
+    }
+  },
+  "pattern": [
+    "H",
+    "G",
+    "G"
+  ],
+  "result": {
+    "item": "hbm:weapon/shimmer_sledge"
+  },
+  "show_notification": true
+}

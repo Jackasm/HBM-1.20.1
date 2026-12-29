@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_advanced"
+    },
+    "L": {
+      "item": "hbm:plate_lead"
+    },
+    "M": {
+      "item": "hbm:magnetron"
+    }
+  },
+  "pattern": [
+    "LML",
+    "LCL",
+    "LML"
+  ],
+  "result": {
+    "item": "hbm:emp_bomb"
+  },
+  "show_notification": true
+}

@@ -1,6 +1,7 @@
 package com.hbm.items.fluid;
 
 import com.hbm.blocks.conduit.ConduitBlock;
+import com.hbm_addons.config.AddonConfig;
 import com.hbm.blocks.network.BlockCable;
 import com.hbm.blocks.network.FluidDuctStandard;
 import com.hbm.inventory.fluid.FluidTypeHBM;
@@ -72,7 +73,7 @@ public class ItemFluidDuct extends BlockItem {
         BlockPos pos = context.getClickedPos();
         Player player = context.getPlayer();
 
-        if (player != null && player.isShiftKeyDown()) {
+        if (AddonConfig.enableCombinedConduits && player != null && player.isShiftKeyDown()) {
             BlockState state = level.getBlockState(pos);
             Block block = state.getBlock();
 

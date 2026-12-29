@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_copper_plate": {
+    "has_polymer": {
       "conditions": {
         "items": [
           {
             "items": [
-              "hbm:plate_copper"
+              "hbm:plate_polymer"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_copper_plate",
+      "has_polymer",
       "has_the_recipe"
     ]
   ],

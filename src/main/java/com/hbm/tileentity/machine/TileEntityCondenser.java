@@ -34,10 +34,16 @@ public class TileEntityCondenser extends TileEntityLoadedBase
     public static int outputTankSize = 100;
 
     public TileEntityCondenser(BlockPos pos, BlockState state) {
-        super(ModTileEntity.CONDENSER.get(), pos, state);
-        tanks = new FluidTankHBM[2];
-        tanks[0] = new FluidTankHBM(Fluids.SPENTSTEAM.get(), inputTankSize);
-        tanks[1] = new FluidTankHBM(Fluids.WATER.get(), outputTankSize);
+        this(ModTileEntity.CONDENSER.get(), pos, state, inputTankSize, outputTankSize);
+    }
+
+    protected TileEntityCondenser(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+                                  BlockPos pos, BlockState state, int inputCapacity, int outputCapacity) {
+        super(type, pos, state);
+        tanks = new FluidTankHBM[] {
+                new FluidTankHBM(Fluids.SPENTSTEAM.get(), inputCapacity),
+                new FluidTankHBM(Fluids.WATER.get(), outputCapacity)
+        };
     }
 
     // === IConfigurableMachine ===
@@ -84,9 +90,19 @@ public class TileEntityCondenser extends TileEntityLoadedBase
             postConvert(convert);
         }
 
-        this.subscribeToAllAround(tanks[0].getTankType(), this);
-        for (Direction dir : Direction.values()) {
-            this.tryProvide(tanks[1], level, worldPosition.relative(dir), dir);
+        BlockState state = level.getBlockState(worldPosition);
+        if (state.getBlock() instanceof com.hbm.blocks.BlockDummyable machine) {
+            // Multiblock cores are enclosed; all fluid exchange happens at outer proxy ports.
+            for (com.hbm.util.Library.PosDir port : machine.getPortConnections(
+                    worldPosition, state.getValue(com.hbm.blocks.BlockDummyable.FACING))) {
+                this.trySubscribe(tanks[0].getTankType(), level, port.pos(), port.dir());
+                this.tryProvide(tanks[1], level, port.pos(), port.dir());
+            }
+        } else {
+            this.subscribeToAllAround(tanks[0].getTankType(), this);
+            for (Direction dir : Direction.values()) {
+                this.tryProvide(tanks[1], level, worldPosition.relative(dir), dir);
+            }
         }
 
         networkPackNT(150);

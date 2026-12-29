@@ -72,7 +72,7 @@ public class ArmorBJJetpack extends ArmorBJ {
 
         // Проверяем, что предмет в слоте нагрудника
         boolean isInChestSlot = slotIndex == 38;
-        if (!isInChestSlot) return;
+        if (!isInChestSlot || player.isSleeping() || !JetpackBase.canFly(player)) return;
 
         HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(player);
         if (props == null) return;

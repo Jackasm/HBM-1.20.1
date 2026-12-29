@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "hbm:coil_copper"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    },
+    "S": {
+      "tag": "forge:cobblestone"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "CCW",
+    "IIW",
+    "  S"
+  ],
+  "result": {
+    "count": 2,
+    "item": "hbm:red_pylon_medium_wood"
+  },
+  "show_notification": true
+}

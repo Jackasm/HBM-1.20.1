@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:block_graphite"
+    },
+    "R": {
+      "item": "hbm:rbmk/rbmk_blank"
+    }
+  },
+  "pattern": [
+    " G ",
+    "GRG",
+    " G "
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_moderator"
+  },
+  "show_notification": true
+}

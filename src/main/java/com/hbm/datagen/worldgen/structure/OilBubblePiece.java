@@ -76,6 +76,11 @@ public class OilBubblePiece extends StructurePiece {
     public void postProcess(@NotNull WorldGenLevel level, @NotNull StructureManager manager,
                             @NotNull ChunkGenerator generator, @NotNull RandomSource rand,
                             @NotNull BoundingBox box, @NotNull ChunkPos chunkPos, @NotNull BlockPos pos) {
+        generate(level, rand, box);
+    }
+
+    /** Генерация залежи без обвязки куска: тот же проход вызывают структура и фича. */
+    public void generate(WorldGenLevel level, RandomSource rand, BoundingBox box) {
 
         // Пересечение собственного бокса с боксом текущего чанка (в 1.20.1 нет BoundingBox.intersect)
         int minX = Math.max(this.boundingBox.minX(), box.minX());
@@ -102,7 +107,11 @@ public class OilBubblePiece extends StructurePiece {
                     double rSqr = dx * dx + dz * dz + dy * dy * 3.0;
 
                     if (fuzzy) {
-                        rSqr -= rand.nextDouble() * radiusSqr / 3.0;
+                        // Позиционный хеш вместо rand: одну залежь рисуют разные чанки,
+                        // и последовательность rand у них разная — на стыке был бы шов.
+                        long hash = BlockPos.asLong(x, y, z) * 0x9E3779B97F4A7C15L;
+                        double jitter = ((hash >>> 11) & 0xFFFFFL) / (double) 0xFFFFFL;
+                        rSqr -= jitter * radiusSqr / 3.0;
                     }
 
                     if (rSqr < radiusSqr) {

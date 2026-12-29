@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static com.hbm.util.ResLocation.ResLocation;
 
 public class ItemCustomMissile extends Item {
 
@@ -49,7 +48,7 @@ public class ItemCustomMissile extends Item {
 
     private static void writeToNBT(ItemStack stack, String key, Item item) {
         CompoundTag tag = stack.getOrCreateTag();
-        tag.putString(key, item.getDescriptionId().toString());
+        tag.putString(key, net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item).toString());
     }
 
     public static Item readFromNBT(ItemStack stack, String key) {
@@ -58,7 +57,10 @@ public class ItemCustomMissile extends Item {
             return null;
 
         String registryName = tag.getString(key);
-        return net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(ResLocation(registryName));
+        // Early 1.20.1 stacks stored translation keys instead of registry names.
+        if (registryName.startsWith("item.hbm.")) registryName = "hbm:" + registryName.substring(9);
+        var id = net.minecraft.resources.ResourceLocation.tryParse(registryName);
+        return id == null ? null : net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(id);
     }
 
     @Override

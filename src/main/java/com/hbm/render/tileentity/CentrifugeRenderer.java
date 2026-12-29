@@ -1,9 +1,7 @@
 package com.hbm.render.tileentity;
 
 import com.hbm.blocks.machine.MachineCentrifuge;
-import com.hbm.blocks.machine.MachineGasCent;
 import com.hbm.main.HBMResourceManager;
-import com.hbm.tileentity.machine.TileEntityMachineCentrifuge;
 import com.hbm.tileentity.machine.TileEntityMachineGasCent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -13,7 +11,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
@@ -29,32 +26,27 @@ public class CentrifugeRenderer implements BlockEntityRenderer<BlockEntity> {
         stack.pushPose();
         stack.translate(0.5D, 0, 0.5D);
 
-        Direction facing = Direction.NORTH;
-
-        if (tileEntity instanceof TileEntityMachineCentrifuge centrifuge) {
-            BlockState state = centrifuge.getBlockState();
-            facing = state.getValue(MachineCentrifuge.FACING);
-        } else if (tileEntity instanceof TileEntityMachineGasCent gasCent) {
-            BlockState state = gasCent.getBlockState();
-            facing = state.getValue(MachineGasCent.FACING);
-        }
-
-        switch (facing) {
-            case EAST -> stack.mulPose(Axis.YP.rotationDegrees(90));
-            case SOUTH -> stack.mulPose(Axis.YP.rotationDegrees(180));
-            case WEST -> stack.mulPose(Axis.YP.rotationDegrees(270));
-            default -> {}
-        }
-
-        ResourceLocation texture;
-
-        if (tileEntity instanceof TileEntityMachineGasCent) {
-            texture = HBMResourceManager.gascent_tex;
-            stack.mulPose(Axis.YP.rotationDegrees(180));
+        if (tileEntity instanceof TileEntityMachineGasCent gasCent) {
+            // The outlet on the OBJ points along +X.
+            float angle = switch (gasCent.getOutputDirection()) {
+                case NORTH -> 90F;
+                case WEST -> 180F;
+                case SOUTH -> -90F;
+                default -> 0F;
+            };
+            stack.mulPose(Axis.YP.rotationDegrees(angle));
+            ResourceLocation texture = HBMResourceManager.gascent_tex;
             HBMResourceManager.gascent.renderPart(stack, buffer, "Centrifuge", texture, light, overlay);
             HBMResourceManager.gascent.renderPart(stack, buffer, "Flag", texture, light, overlay);
         } else {
-            texture = HBMResourceManager.centrifuge_tex;
+            Direction facing = tileEntity.getBlockState().getValue(MachineCentrifuge.FACING);
+            switch (facing) {
+                case EAST -> stack.mulPose(Axis.YP.rotationDegrees(90));
+                case SOUTH -> stack.mulPose(Axis.YP.rotationDegrees(180));
+                case WEST -> stack.mulPose(Axis.YP.rotationDegrees(270));
+                default -> {}
+            }
+            ResourceLocation texture = HBMResourceManager.centrifuge_tex;
             HBMResourceManager.centrifuge.renderAll(stack, buffer, texture, light, overlay);
         }
 

@@ -44,6 +44,11 @@ public class ItemMachineUpgrade extends Item {
     @OnlyIn(Dist.CLIENT)
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level world, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
 
+        if (this == ModItems.UPGRADE_STORAGE.get()) {
+            tooltip.add(Component.translatable("hbm.text.storage_upgrade.desc"));
+            return;
+        }
+
         Screen open = Minecraft.getInstance().screen;
 
         if (open != null && open instanceof AbstractContainerScreen<?> containerScreen) {

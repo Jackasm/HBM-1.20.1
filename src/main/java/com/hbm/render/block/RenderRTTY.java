@@ -44,6 +44,7 @@ public class RenderRTTY<T extends com.hbm.tileentity.TileEntityLoadedBase>
                        @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
 
         BlockState state = te.getBlockState();
+        if (!(state.getBlock() instanceof RadioTorchBase)) return;
         Direction facing = state.getValue(RadioTorchBase.FACING);
         // Состояние on/off есть только у sender/receiver/logic; у counter,
         // reader и controller текстура одна, и lastState тут ни при чём.

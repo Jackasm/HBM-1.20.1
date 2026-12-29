@@ -31,11 +31,6 @@ public class MachineArcWelder extends BlockDummyable {
         super(properties);
     }
 
-    @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
@@ -94,11 +89,6 @@ public class MachineArcWelder extends BlockDummyable {
     }
 
     @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-    @Override
     protected void fillSpace(LevelAccessor level, BlockPos pos, BlockPos corePos, Direction dir) {
         super.fillSpace(level, pos, corePos, dir);
 
@@ -114,26 +104,4 @@ public class MachineArcWelder extends BlockDummyable {
         makeExtra(level, corePos.above(1));                     // над ядром
     }
 
-    public List<AABB> getHighlightBoxes(BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions(); // {1, 0, 1, 0, 1, 1}
-
-        double minX = -dim[4]; // -1
-        double maxX = dim[5] + 1; // 1 + 1 = 2
-        double minY = -dim[1]; // 0
-        double maxY = dim[0] + 1; // 1 + 1 = 2
-        double minZ = -dim[2]; // -1
-        double maxZ = dim[3] + 1; // 0 + 1 = 1
-
-        switch (rotation) {
-            case NORTH -> boxes.add(new AABB(minX, minY, minZ + 1, maxX, maxY, maxZ + 1).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            case SOUTH -> boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            case WEST -> boxes.add(new AABB(minZ + 1, minY, minX, maxZ + 1, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            case EAST -> boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            default -> boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-        }
-
-        return boxes;
-    }
 }

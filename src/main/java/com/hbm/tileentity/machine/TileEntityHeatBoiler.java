@@ -57,10 +57,15 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
     private ByteBuf buf;
 
     public TileEntityHeatBoiler(BlockPos pos, BlockState state) {
-        super(ModTileEntity.HEAT_BOILER.get(), pos, state);
+        this(ModTileEntity.HEAT_BOILER.get(), pos, state, 16_000);
+    }
+
+    protected TileEntityHeatBoiler(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+                                  BlockPos pos, BlockState state, int inputCapacity) {
+        super(type, pos, state);
         this.tanks = new FluidTankHBM[2];
-        this.tanks[0] = new FluidTankHBM(Fluids.WATER.get(), 16_000);
-        this.tanks[1] = new FluidTankHBM(Fluids.STEAM.get(), 16_000 * 100);
+        this.tanks[0] = new FluidTankHBM(Fluids.WATER.get(), inputCapacity);
+        this.tanks[1] = new FluidTankHBM(Fluids.STEAM.get(), inputCapacity * 100);
     }
 
     @Override
@@ -80,6 +85,7 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
                 this.setupTanks();
                 this.updateConnections();
                 this.tryPullHeat();
+                this.applyAmbientHeat();
 
                 tempBuf.writeInt(this.heat);
 
@@ -210,11 +216,11 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
         if (source != null) {
             int diff = source.getHeatStored() - this.heat;
             if (diff > 0) {
-                diff = (int) Math.ceil(diff * diffusion);
-                diff = Math.min(diff, maxHeat - this.heat);
+                diff = (int) Math.ceil(diff * getDiffusion());
+                diff = Math.min(diff, Math.max(0, getHeatCapacity() - this.heat));
                 source.useUpHeat(diff);
                 this.heat += diff;
-                if (this.heat > maxHeat) this.heat = maxHeat;
+                if (this.heat > getHeatCapacity()) this.heat = getHeatCapacity();
                 return;
             }
         }
@@ -222,6 +228,12 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
         // Остывание
         this.heat = Math.max(this.heat - Math.max(this.heat / 1000, 1), 0);
     }
+
+    protected int getHeatCapacity() { return maxHeat; }
+    protected double getDiffusion() { return diffusion; }
+    protected boolean burstsWhenFull() { return canExplode; }
+    protected void applyAmbientHeat() {}
+    protected int getHeatCost(FT_Heatable trait, FT_Heatable.HeatingStep step) { return step.heatReq; }
 
     protected void setupTanks() {
         if (tanks[0].getTankType().hasTrait(FT_Heatable.class)) {
@@ -246,13 +258,14 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
                 FT_Heatable.HeatingStep entry = trait.getFirstStep();
                 int inputOps = this.tanks[0].getFill() / entry.amountReq;
                 int outputOps = (this.tanks[1].getMaxFill() - this.tanks[1].getFill()) / entry.amountProduced;
-                int heatOps = this.heat / entry.heatReq;
+                int heatCost = getHeatCost(trait, entry);
+                int heatOps = this.heat / heatCost;
 
                 int ops = Math.min(inputOps, Math.min(outputOps, heatOps));
 
                 this.tanks[0].setFill(this.tanks[0].getFill() - entry.amountReq * ops);
                 this.tanks[1].setFill(this.tanks[1].getFill() + entry.amountProduced * ops);
-                this.heat -= entry.heatReq * ops;
+                this.heat -= heatCost * ops;
 
                 if (ops > 0 && Objects.requireNonNull(level).random.nextInt(400) == 0) {
                     level.playSound(null, worldPosition.getX() + 0.5, worldPosition.getY() + 2, worldPosition.getZ() + 0.5,
@@ -263,43 +276,47 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IBufPa
                     this.isOn = true;
                 }
 
-                if (outputOps == 0 && canExplode) {
+                if (outputOps == 0 && burstsWhenFull()) {
                     this.hasExploded = true;
-                    BlockDummyable.safeRem = true;
-                    for (int x = worldPosition.getX() - 1; x <= worldPosition.getX() + 1; x++) {
-                        for (int y = worldPosition.getY() + 2; y <= worldPosition.getY() + 3; y++) {
-                            for (int z = worldPosition.getZ() - 1; z <= worldPosition.getZ() + 1; z++) {
-                                Objects.requireNonNull(level).setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                    boolean previousSafeRem = BlockDummyable.safeRem;
+                    BlockDummyable.setSafeRem(true);
+                    try {
+                        for (int x = worldPosition.getX() - 1; x <= worldPosition.getX() + 1; x++) {
+                            for (int y = worldPosition.getY() + 2; y <= worldPosition.getY() + 3; y++) {
+                                for (int z = worldPosition.getZ() - 1; z <= worldPosition.getZ() + 1; z++) {
+                                    Objects.requireNonNull(level).setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                                }
                             }
                         }
+                        Objects.requireNonNull(level).setBlock(worldPosition.above(), Blocks.AIR.defaultBlockState(), 3);
+
+                        ExplosionVNT xnt = new ExplosionVNT(level, worldPosition.getX() + 0.5, worldPosition.getY() + 2, worldPosition.getZ() + 0.5, 5F);
+                        xnt.setEntityProcessor(new EntityProcessorStandard().withRangeMod(3F));
+                        xnt.setPlayerProcessor(new PlayerProcessorStandard());
+                        xnt.setSFX(new ExplosionEffectStandard());
+                        xnt.explode();
+
+                    } finally {
+                        BlockDummyable.setSafeRem(previousSafeRem);
                     }
-                    Objects.requireNonNull(level).setBlock(worldPosition.above(), Blocks.AIR.defaultBlockState(), 3);
-
-                    ExplosionVNT xnt = new ExplosionVNT(level, worldPosition.getX() + 0.5, worldPosition.getY() + 2, worldPosition.getZ() + 0.5, 5F);
-                    xnt.setEntityProcessor(new EntityProcessorStandard().withRangeMod(3F));
-                    xnt.setPlayerProcessor(new PlayerProcessorStandard());
-                    xnt.setSFX(new ExplosionEffectStandard());
-                    xnt.explode();
-
-                    BlockDummyable.safeRem = false;
                 }
             }
         }
     }
 
     private void updateConnections() {
-        for (Library.PosDir pos : getConPos()) {
+        for (Library.PosDir pos : getBoilerPorts()) {
             this.trySubscribe(tanks[0].getTankType(), level, pos.pos(), pos.dir());
         }
     }
 
     private void sendFluid() {
-        for (Library.PosDir pos : getConPos()) {
-            this.sendFluid(tanks[1], level, pos.pos(), pos.dir().getOpposite());
+        for (Library.PosDir pos : getBoilerPorts()) {
+            this.sendFluid(tanks[1], level, pos.pos(), pos.dir());
         }
     }
 
-    private Library.PosDir[] getConPos() {
+    protected Library.PosDir[] getBoilerPorts() {
         Direction dir = this.getBlockState().getValue(BlockDummyable.FACING).getClockWise();
         return new Library.PosDir[]{
                 new Library.PosDir(worldPosition.offset(dir.getStepX() * 2, 0, dir.getStepZ() * 2), dir),

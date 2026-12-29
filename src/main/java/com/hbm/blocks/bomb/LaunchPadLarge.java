@@ -17,6 +17,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.AABB;
@@ -48,6 +50,32 @@ public class LaunchPadLarge extends BlockDummyable implements IBomb {
     @Override
     public @NotNull VoxelShape getShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull CollisionContext context) {
         return SHAPE;
+    }
+
+    /**
+     * Площадка не занимает весь куб: без пустого отсечения соседние блоки
+     * прячут грани, будто рядом сплошной куб.
+     */
+    @Override
+    public @NotNull VoxelShape getOcclusionShape(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos) {
+        return Shapes.empty();
+    }
+
+    /**
+     * Без тикера {@code tick()} не вызывается вовсе: не заряжался аккумулятор,
+     * не переключались баки под топливо ракеты и не уезжала ракета на клиент.
+     */
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level level, @NotNull BlockState state,
+                                                                  @NotNull BlockEntityType<T> type) {
+        if (isCore(state) && type == com.hbm.tileentity.ModTileEntity.LAUNCH_PAD_LARGE.get()) {
+            return (level1, pos, state1, blockEntity) -> {
+                if (blockEntity instanceof TileEntityLaunchPadLarge launchPad) {
+                    launchPad.tick();
+                }
+            };
+        }
+        return null;
     }
 
     @Override
@@ -89,11 +117,6 @@ public class LaunchPadLarge extends BlockDummyable implements IBomb {
     @Override
     public int getZOffset() {
         return -4;
-    }
-
-    @Override
-    protected int getGuiID() {
-        return 0;
     }
 
     @Override
@@ -153,31 +176,4 @@ public class LaunchPadLarge extends BlockDummyable implements IBomb {
         makeExtra(level, extra8);
     }
 
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions(); // {0, 0, 4, 4, 4, 4}
-
-        double minX = -dim[4]; // -4
-        double maxX = dim[5] + 1; // 5
-        double minY = -dim[1]; // 0
-        double maxY = dim[0] + 1; // 1
-        double minZ = -dim[2]; // -4
-        double maxZ = dim[3] + 1; // 5
-
-        AABB box = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-
-        // Поворачиваем бокс в зависимости от направления
-        AABB rotatedBox = switch (rotation) {
-            case NORTH -> box;
-            case SOUTH -> new AABB(-box.maxX, box.minY, -box.maxZ, -box.minX, box.maxY, -box.minZ);
-            case EAST -> new AABB(box.minZ, box.minY, -box.maxX, box.maxZ, box.maxY, -box.minX);
-            case WEST -> new AABB(-box.maxZ, box.minY, box.minX, -box.minZ, box.maxY, box.maxX);
-            default -> box;
-        };
-
-        boxes.add(rotatedBox.move(corePos.getX(), corePos.getY(), corePos.getZ()));
-
-        return boxes;
-    }
 }

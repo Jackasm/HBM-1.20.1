@@ -1,0 +1,24 @@
+{
+  "type": "hbm:mass_storage_upgrade",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_advanced"
+    },
+    "M": {
+      "item": "hbm:mass_storage_1"
+    },
+    "P": {
+      "tag": "hbm:any_resistantalloy_ingot"
+    }
+  },
+  "pattern": [
+    " C ",
+    "PMP",
+    " P "
+  ],
+  "result": {
+    "item": "hbm:mass_storage_2"
+  },
+  "show_notification": true
+}

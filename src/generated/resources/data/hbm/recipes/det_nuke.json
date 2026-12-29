@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "hbm:man_core"
+    },
+    "D": {
+      "item": "hbm:det_charge"
+    },
+    "F": {
+      "item": "hbm:circuit_controller"
+    },
+    "P": {
+      "item": "hbm:neutron_reflector"
+    }
+  },
+  "pattern": [
+    "PFP",
+    "DCD",
+    "PFP"
+  ],
+  "result": {
+    "item": "hbm:det_nuke"
+  },
+  "show_notification": true
+}

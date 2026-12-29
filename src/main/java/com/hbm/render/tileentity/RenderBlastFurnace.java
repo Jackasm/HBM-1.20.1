@@ -26,51 +26,32 @@ public class RenderBlastFurnace implements BlockEntityRenderer<TileEntityBlastFu
         BlockState state = furnace.getBlockState();
         if (!(state.getBlock() instanceof MachineBlastFurnace)) return;
 
-        boolean isLit = state.getValue(MachineBlastFurnace.LIT);
         Direction facing = state.getValue(MachineBlastFurnace.FACING);
         float rotation = switch (facing) {
-            case SOUTH -> 90f;
-            case WEST -> 0f;
-            case EAST -> 180f;
-            default -> 270f;
+            case NORTH -> 90f;
+            case WEST -> 180f;
+            case SOUTH -> 270f;
+            default -> 0f;
         };
 
 
-        // Выбираем текстуру в зависимости от состояния
-        ResourceLocation furnaceTex = isLit ?
-                HBMResourceManager.machine_blast_furnace_lit_tex : // текстура работающей печки
-                HBMResourceManager.machine_blast_furnace_tex; // текстура выключенной печки
+        ResourceLocation furnaceTex = HBMResourceManager.machine_blast_furnace_tex;
 
-        // Рисуем печку
         poseStack.pushPose();
         poseStack.translate(0.5, 0, 0.5);
         poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(rotation));
 
+        if (furnace.tilted) {
+            poseStack.translate(0, -0.25, 0);
+            poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(10));
+            poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(5));
+        }
+
         HFRWavefrontObject furnaceModel = HBMResourceManager.blast_furnace;
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(furnaceTex));
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(furnaceTex));
         furnaceModel.renderAll(poseStack, consumer, packedLight, packedOverlay);
         poseStack.popPose();
 
-        // Если есть расширение, рисуем его сверху
-        if (furnace.hasExtension) {
-            poseStack.pushPose();
-            poseStack.translate(0.5, 1, 0.5);
-            poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(rotation));
-
-            ResourceLocation extension = isLit ?
-                    HBMResourceManager.difurnace_top_on_alt :
-                    HBMResourceManager.difurnace_top_off_alt;
-
-            HBMResourceManager.difurnace_extension.renderPart(poseStack, buffer, "Top",
-                    extension, packedLight, packedOverlay);
-            // Bottom
-            HBMResourceManager.difurnace_extension.renderPart(poseStack, buffer, "Bottom",
-                    HBMResourceManager.brick_fire, packedLight, packedOverlay);
-            // Side
-            HBMResourceManager.difurnace_extension.renderPart(poseStack, buffer, "Side",
-                    HBMResourceManager.difurnace_extension_tex, packedLight, packedOverlay);
-            poseStack.popPose();
-        }
     }
 
     @Override

@@ -164,7 +164,7 @@ public class FluidDuctStandard extends FluidDuctBase implements IBlockMulti, ILo
     }
 
     public boolean canConnectTo(BlockGetter world, BlockPos pos, Direction dir, FluidTypeHBM type) {
-        return Library.canConnectFluid(world, pos.relative(dir), dir.getOpposite(), type);
+        return Library.canConnectFluid(world, pos.relative(dir), dir, type);
     }
 
     /**

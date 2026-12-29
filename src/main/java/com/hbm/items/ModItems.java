@@ -1,9 +1,12 @@
 package com.hbm.items;
 
+import com.hbm.items.weapon.ItemGrenadeUniversal;
 import com.hbm.api.block.IToolable;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.network.BlockConveyor;
 import com.hbm.blocks.generic.*;
 import com.hbm.config.VersatileConfig;
+import com.hbm.datagen.models.ItemModelFormat;
 import com.hbm.datagen.models.ItemModelType;
 import com.hbm.entity.ModEntities;
 import com.hbm.interfaces.ICustomWarhead;
@@ -26,6 +29,10 @@ import com.hbm.util.RefStrings;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
+import com.hbm.items.machine.ItemRBMKFuel;
+import com.hbm.items.machine.ItemRBMKFuel.BurnCurve;
+import com.hbm.items.machine.ItemRBMKFuel.DepletionCurve;
+import com.hbm.items.machine.ItemRBMKFuel.NeutronSpeed;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +43,9 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -77,6 +86,47 @@ public class ModItems {
         }
         return item;
     }
+
+    // Direct BlockItems for commands, testing and block pick; the existing
+    // conveyor_* construction tools remain separate items.
+    // Deliberately omitted from creative tabs, matching original HBM.
+    public static final RegistryObject<Item> CONVEYOR_BLOCK = register("conveyor",
+            () -> new BlockItem(ModBlocks.CONVEYOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CONVEYOR_EXPRESS_BLOCK = register("conveyor_express_block",
+            () -> new BlockItem(ModBlocks.CONVEYOR_EXPRESS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CONVEYOR_DOUBLE_BLOCK = register("conveyor_double_block",
+            () -> new BlockItem(ModBlocks.CONVEYOR_DOUBLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CONVEYOR_TRIPLE_BLOCK = register("conveyor_triple_block",
+            () -> new BlockItem(ModBlocks.CONVEYOR_TRIPLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CONVEYOR_LIFT_BLOCK = register("conveyor_lift",
+            () -> new BlockItem(ModBlocks.CONVEYOR_LIFT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CONVEYOR_CHUTE_BLOCK = register("conveyor_chute",
+            () -> new BlockItem(ModBlocks.CONVEYOR_CHUTE.get(), new Item.Properties()));
+
+    // Crane blocks are placeable items, distinct from conveyor construction wands.
+    public static final RegistryObject<Item> CRANE_PARTITIONER = register(MACHINE_TAB, "crane_partitioner",
+            () -> new ItemCranePartitioner(ModBlocks.CRANE_PARTITIONER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> CRANE_SPLITTER = register(MACHINE_TAB, "crane_splitter",
+            () -> new ItemCraneSplitter(ModBlocks.CRANE_SPLITTER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> CRANE_UNBOXER = register(MACHINE_TAB, "crane_unboxer",
+            () -> new ItemCraneUnboxer(ModBlocks.CRANE_UNBOXER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> CRANE_BOXER = register(MACHINE_TAB, "crane_boxer",
+            () -> new ItemCraneBoxer(ModBlocks.CRANE_BOXER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> CRANE_ROUTER = register(MACHINE_TAB, "crane_router",
+            () -> new ItemCraneRouter(ModBlocks.CRANE_ROUTER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> CRANE_GRABBER = register(MACHINE_TAB, "crane_grabber",
+            () -> new ItemCraneGrabber(ModBlocks.CRANE_GRABBER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> CRANE_INSERTER = register(MACHINE_TAB, "crane_inserter",
+            () -> new ItemCraneInserter(ModBlocks.CRANE_INSERTER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> CRANE_EXTRACTOR = register(MACHINE_TAB, "crane_extractor",
+            () -> new ItemCraneExtractor(ModBlocks.CRANE_EXTRACTOR.get(), new Item.Properties()));
 
     // ================================================== РУДЫ И БЛОКИ (модель уже есть)================================================
 
@@ -156,8 +206,6 @@ public class ModItems {
             () -> new BlockItem(ModBlocks.ORE_THORIUM.get(), new Item.Properties()));
     public static final RegistryObject<Item> ORE_THORIUM_DEEPSLATE = register(BLOCK_TAB, "ore_thorium_deepslate",
             () -> new BlockItem(ModBlocks.ORE_THORIUM_DEEPSLATE.get(), new Item.Properties()));
-    public static final RegistryObject<Item> STONE_RESOURCE_LIMESTONE = register(BLOCK_TAB, "stone_resource_limestone",
-            () -> new BlockItem(ModBlocks.STONE_RESOURCE_LIMESTONE.get(), new Item.Properties()));
     public static final RegistryObject<Item> STONE_GNEISS = register(BLOCK_TAB, "stone_gneiss",
             () -> new BlockItem(ModBlocks.STONE_GNEISS.get(), new Item.Properties()));
     public static final RegistryObject<Item> STONE_RESOURCE = register("stone_resource",
@@ -286,6 +334,13 @@ public class ModItems {
             () -> new BlockItem(ModBlocks.METEOR_POLISHED.get(), new Item.Properties()));
     public static final RegistryObject<Item> METEOR_BRICK = register(BLOCK_TAB, "meteor_brick",
             () -> new BlockItem(ModBlocks.METEOR_BRICK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> METEOR_BRICK_MOSSY = register(BLOCK_TAB, "meteor_brick_mossy",
+            () -> new BlockItem(ModBlocks.METEOR_BRICK_MOSSY.get(), new Item.Properties()));
+    public static final RegistryObject<Item> METEOR_BRICK_CRACKED = register(BLOCK_TAB, "meteor_brick_cracked",
+            () -> new BlockItem(ModBlocks.METEOR_BRICK_CRACKED.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> METEOR_BRICK_CHISELED = register(BLOCK_TAB, "meteor_brick_chiseled",
+            () -> new BlockItem(ModBlocks.METEOR_BRICK_CHISELED.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> REINFORCED_STONE = register(BLOCK_TAB, "reinforced_stone",
             () -> new BlockItem(ModBlocks.REINFORCED_STONE.get(), new Item.Properties()));
@@ -394,7 +449,7 @@ public class ModItems {
     public static final RegistryObject<Item> POWDER_FLUX = register(PARTS_TAB, "powder_flux",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> POWDER_FIRE = register(PARTS_TAB, "powder_red_phosphorus",
+    public static final RegistryObject<Item> POWDER_RED_PHOSPHORUS = register(PARTS_TAB, "powder_red_phosphorus",
             () -> new FuelItem(new Item.Properties(), 6400), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> NITRA = register(PARTS_TAB, "nitra",
@@ -427,7 +482,17 @@ public class ModItems {
     public static final RegistryObject<Item> POWDER_NEPTUNIUM = register(PARTS_TAB, "powder_neptunium",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
+    // Original Chemical Plant materials; recipes are registered separately.
+    public static final RegistryObject<Item> POWDER_COLTAN = register(PARTS_TAB, "powder_coltan",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> GEM_TANTALIUM = register(PARTS_TAB, "gem_tantalium",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PLATE_ALCLAD = register(PARTS_TAB, "plate_alclad",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> POWDER_NIOBIUM = register(PARTS_TAB, "powder_niobium",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> POWDER_IMPURE_OSMIRIDIUM = register(PARTS_TAB, "powder_impure_osmiridium",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> POWDER_TEKTITE = register(PARTS_TAB, "powder_tektite",
@@ -529,6 +594,9 @@ public class ModItems {
     public static final RegistryObject<Item> POWDER_MAGIC = register(PARTS_TAB, "powder_magic",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> POWDER_COLTAN_ORE = register(PARTS_TAB, "powder_coltan_ore",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> POWDER_POISON = register(PARTS_TAB, "powder_poison",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
@@ -624,6 +692,10 @@ public class ModItems {
 
     public static final RegistryObject<Item> POWDER_ACTINIUM_TINY = register(PARTS_TAB, "powder_tiny_actinium",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED_TINY);
+
+    public static final RegistryObject<Item> FUEL_ADDITIVE = register(CONTROL_TAB, "fuel_additive",
+            () -> new ItemEnumMulti<>(new Item.Properties(), HBMEnums.EnumFuelAdditive.class, true),
+            ItemModelType.ENUM_ITEM, HBMEnums.EnumFuelAdditive.class);
 
     public static final RegistryObject<Item> POWDER_ASH = register("powder_ash",
             () -> new ItemEnumMulti(new Item.Properties(), HBMEnums.EnumAshType.class, true),
@@ -818,6 +890,9 @@ public class ModItems {
     public static final RegistryObject<Item> INGOT_TITANIUM = register(PARTS_TAB, "ingot_titanium",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> INGOT_TUNGSTEN_CARBIDE = register(PARTS_TAB, "ingot_tungsten_carbide",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> INGOT_TUNGSTEN = register(PARTS_TAB, "ingot_tungsten",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
@@ -857,8 +932,6 @@ public class ModItems {
     public static final RegistryObject<Item> INGOT_PLUTONIUM = register(PARTS_TAB, "ingot_plutonium",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> INGOT_THORIUM = register(PARTS_TAB, "ingot_thorium",
-            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> INGOT_DESH = register(PARTS_TAB, "ingot_desh",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
@@ -1525,6 +1598,9 @@ public class ModItems {
     public static final RegistryObject<Item> BIOMASS = register(PARTS_TAB, "biomass",
             () -> new FuelItem(new Item.Properties(), 400), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> BIO_WAFER = register(PARTS_TAB, "bio_wafer",
+            () -> new ItemLemon(ItemLemon.createFoodProperties(4, 2F)), ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> BIOMASS_COMPRESSED = register(PARTS_TAB, "biomass_compressed",
             () -> new FuelItem(new Item.Properties(), 800), ItemModelType.GENERATED);
 
@@ -1534,6 +1610,13 @@ public class ModItems {
     public static final RegistryObject<Item> BRIQUETTE_LIGNITE = register(PARTS_TAB, "briquette_lignite",
             () -> new FuelItem(new Item.Properties(), 1600), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> BRIQUETTE_PEAT = register(PARTS_TAB, "briquette_peat",
+            () -> new FuelItem(new Item.Properties(), 1200), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> BACTERIA = register(PARTS_TAB, "bacteria",
+            () -> new ItemEnumMulti<>(new Item.Properties(), HBMEnums.EnumBacteriaType.class, true),
+            ItemModelType.ENUM_ITEM, HBMEnums.EnumBacteriaType.class);
+
     public static final RegistryObject<Item> BRIQUETTE_WOOD = register(PARTS_TAB, "briquette_wood",
             () -> new FuelItem(new Item.Properties(), 400), ItemModelType.GENERATED);
 
@@ -1542,6 +1625,9 @@ public class ModItems {
 
     public static final RegistryObject<Item> COKE_LIGNITE = register(PARTS_TAB, "coke_lignite",
             () -> new FuelItem(new Item.Properties(), 32000), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> INGOT_MUD = register(PARTS_TAB, "ingot_mud",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> COKE_PETROLEUM = register(PARTS_TAB, "coke_petroleum",
             () -> new FuelItem(new Item.Properties(), 32000), ItemModelType.GENERATED);
@@ -1654,15 +1740,15 @@ public class ModItems {
     public static final RegistryObject<Item> STAMP_BOOK = register(CONTROL_TAB, "stamp_book",
             () -> new ItemStamp(0, ItemStamp.StampType.PRINTING1, new Item.Properties()), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> MACHINE_EPRESS_ITEM = register(MACHINE_TAB, "machines/machine_epress",
+            () -> new MachineEPressItem(ModBlocks.MACHINE_EPRESS.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+
     public static final RegistryObject<Item> MACHINE_PRESS_ITEM = register(MACHINE_TAB, "machines/press",
             () -> new MachinePressItem(ModBlocks.MACHINE_PRESS.get(), new Item.Properties()));
     
     public static final RegistryObject<Item> MACHINE_BLAST_FURNACE = register(MACHINE_TAB, "machines/machine_blast_furnace",
             () -> new ItemBlastFurnace(ModBlocks.MACHINE_BLAST_FURNACE.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> MACHINE_BLAST_FURNACE_EXTENSION =
-            register(MACHINE_TAB, "machines/machine_difurnace_extension",
-            () -> new ItemDiFurnaceExtension(new Item.Properties()), ItemModelType.OBJ_ITEM, "models/block/machines/machine_difurnace_extension");
 
 
     public static final RegistryObject<Item> ANVIL_IRON = register(MACHINE_TAB, "machines/anvil_iron",
@@ -1689,8 +1775,6 @@ public class ModItems {
             () -> new SimpleOBJItem(ModBlocks.ANVIL_OSMIRIDIUM.get(), new Item.Properties()));
     public static final RegistryObject<Item> ANVIL_MURKY = register(MACHINE_TAB, "machines/anvil_murky",
             () -> new SimpleOBJItem(ModBlocks.ANVIL_MURKY.get(), new Item.Properties()));
-    public static final RegistryObject<Item> BARREL_IRON = register(MACHINE_TAB, "storage/barrel_iron",
-            () -> new BarrelItem(ModBlocks.BARREL_IRON.get(), new Item.Properties()));
     public static final RegistryObject<Item> BARREL_STEEL = register(MACHINE_TAB, "storage/barrel_steel",
             () -> new BarrelItem(ModBlocks.BARREL_STEEL.get(), new Item.Properties()));
     public static final RegistryObject<Item> BARREL_ANTIMATTER = register(MACHINE_TAB, "storage/barrel_antimatter",
@@ -1742,6 +1826,79 @@ public class ModItems {
 
     public static final RegistryObject<Item> FRACTION_SPACER = register(MACHINE_TAB, "machines/fraction_spacer",
             () -> new ItemFractionSpacer(ModBlocks.FRACTION_SPACER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_COKER_ITEM = register(MACHINE_TAB, "machines/machine_coker",
+            () -> new com.hbm.items.machine.MachineCokerItem(ModBlocks.MACHINE_COKER.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_LIQUEFACTOR_ITEM = register(MACHINE_TAB, "machines/machine_liquefactor",
+            () -> new com.hbm.items.machine.MachineLiquefactorItem(ModBlocks.MACHINE_LIQUEFACTOR.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_MIXER_ITEM = register(MACHINE_TAB, "machines/machine_mixer",
+            () -> new com.hbm.items.machine.MachineMixerItem(ModBlocks.MACHINE_MIXER.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_COMPRESSOR_COMPACT_ITEM = register(MACHINE_TAB, "machines/machine_compressor_compact",
+            () -> new com.hbm.items.machine.MachineCompressorCompactItem(ModBlocks.MACHINE_COMPRESSOR_COMPACT.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_SOLIDIFIER_ITEM = register(MACHINE_TAB, "machines/machine_solidifier",
+            () -> new com.hbm.items.machine.MachineSolidifierItem(ModBlocks.MACHINE_SOLIDIFIER.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_FEL_ITEM = register(MACHINE_TAB, "machines/machine_fel",
+            () -> new com.hbm.items.machine.FELBlockItem(ModBlocks.MACHINE_FEL.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_SILEX_ITEM = register(MACHINE_TAB, "machines/machine_silex",
+            () -> new com.hbm.items.machine.SILEXBlockItem(ModBlocks.MACHINE_SILEX.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_WOOD_BURNER_ITEM = register(MACHINE_TAB, "machines/machine_wood_burner",
+            () -> new com.hbm.items.machine.WoodBurnerBlockItem(ModBlocks.MACHINE_WOOD_BURNER.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_COMBUSTION_ENGINE_ITEM = register(MACHINE_TAB, "machines/machine_combustion_engine",
+            () -> new com.hbm.items.machine.CombustionEngineBlockItem(ModBlocks.MACHINE_COMBUSTION_ENGINE.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_ORBUS_ITEM = register(MACHINE_TAB, "machines/machine_orbus",
+            () -> new com.hbm.items.machine.OrbusBlockItem(ModBlocks.MACHINE_ORBUS.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_ANNIHILATOR = register(MACHINE_TAB, "machines/annihilator",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.MACHINE_ANNIHILATOR.get(),
+                    new Item.Properties(), "annihilator"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> MACHINE_DEUTERIUM_TOWER = register(MACHINE_TAB, "machines/deuterium_tower",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.MACHINE_DEUTERIUM_TOWER.get(),
+                    new Item.Properties(), "deuterium_tower"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> MACHINE_DEUTERIUM_EXTRACTOR = register(MACHINE_TAB, "machines/deuterium_extractor",
+            () -> new BlockItem(ModBlocks.MACHINE_DEUTERIUM_EXTRACTOR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_BAT9000 = register("machines/bat9000",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.MACHINE_BAT9000.get(),
+                    new Item.Properties(), "bat9000"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> MACHINE_BIGASSTANK_ITEM = register(MACHINE_TAB, "machines/machine_bigasstank",
+            () -> new com.hbm.items.machine.BigAssTankBlockItem(ModBlocks.MACHINE_BIGASSTANK.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_EXPOSURE_CHAMBER_ITEM = register(MACHINE_TAB, "machines/machine_exposure_chamber",
+            () -> new com.hbm.items.machine.ExposureChamberBlockItem(ModBlocks.MACHINE_EXPOSURE_CHAMBER.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_MINING_LASER_ITEM = register(MACHINE_TAB, "machines/machine_mining_laser",
+            () -> new com.hbm.items.machine.MiningLaserBlockItem(ModBlocks.MACHINE_MINING_LASER.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_RADIOLYSIS_ITEM = register(MACHINE_TAB, "machines/machine_radiolysis",
+            () -> new com.hbm.items.machine.RadiolysisBlockItem(ModBlocks.MACHINE_RADIOLYSIS.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_PUREX_ITEM = register(MACHINE_TAB, "machines/machine_purex",
+            () -> new com.hbm.items.machine.PUREXBlockItem(ModBlocks.MACHINE_PUREX.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_SUPERCOMPUTER_ITEM = register(MACHINE_TAB, "machines/machine_supercomputer",
+            () -> new com.hbm.items.machine.MachineSuperComputerItem(ModBlocks.MACHINE_SUPERCOMPUTER.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> MACHINE_FRACKING_TOWER = register(MACHINE_TAB, "machines/machine_fracking_tower",
+            () -> new com.hbm.items.machine.MachineFrackingTowerItem(ModBlocks.MACHINE_FRACKING_TOWER.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> MACHINE_INTAKE = register(MACHINE_TAB, "machines/machine_intake",
+            () -> new com.hbm.items.machine.MachineIntakeItem(ModBlocks.MACHINE_INTAKE.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> MACHINE_FLARE = register(MACHINE_TAB, "machines/machine_flare",
+            () -> new com.hbm.items.machine.MachineGasFlareItem(ModBlocks.MACHINE_FLARE.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+
     public static final RegistryObject<Item> MACHINE_FRACTION_TOWER = register(MACHINE_TAB, "machines/machine_fraction_tower",
             () -> new ItemMachineFractionTower(ModBlocks.MACHINE_FRACTION_TOWER.get(), new Item.Properties()));
 
@@ -1751,9 +1908,12 @@ public class ModItems {
             "fluid_canister_base", "fluid_canister_overlay");
 
     public static final RegistryObject<Item> GAS_TANK = register("gas_tank",
-            () -> new ItemGasTank(new Item.Properties().stacksTo(1)),
+            () -> new ItemGasTank(new Item.Properties().stacksTo(16)),
             ItemModelType.GENERATED_LAYERED,
             "gas_tank_base", "gas_tank_overlay");
+
+    public static final RegistryObject<Item> CANISTER_NAPALM = register(PARTS_TAB, "canister_napalm",
+            () -> new Item(new Item.Properties().craftRemainder(FLUID_CANISTER.get())), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> DISPERSER_CANISTER = register("disperser_canister",
             () -> new ItemDisperser(new Item.Properties()), ItemModelType.GENERATED_LAYERED,
@@ -1767,7 +1927,7 @@ public class ModItems {
             () -> new ItemFluidTankLead(new Item.Properties()), ItemModelType.GENERATED_LAYERED,
             "fluid_tank_lead_base", "fluid_tank_lead_overlay");
 
-    public static final RegistryObject<Item> FLUID_IDENTIFIER = register("fluid_identifier",
+    public static final RegistryObject<Item> FLUID_IDENTIFIER = register(TEMPLATE_TAB, "fluid_identifier",
             () -> new ItemFluidID(new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED_LAYERED,
             "fluid_identifier_base", "fluid_identifier_overlay");
@@ -1962,8 +2122,11 @@ public class ModItems {
     public static final RegistryObject<Item> AMMO_BAG_INFINITE = register(WEAPON_TAB, "ammo_bag_infinite",
             () -> new ItemAmmoBag(), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> CONTAINMENT_BOX = register(CONSUMABLE_TAB, "containment_box",
+            ItemContainmentBox::new, ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> CASING_BAG = register(WEAPON_TAB, "casing_bag",
-            () -> new ItemAmmoBag(), ItemModelType.GENERATED);
+            () -> new ItemCasingBag(), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> AMMO_BAG = register(WEAPON_TAB, "ammo_bag",
             () -> new ItemAmmoBag(), ItemModelType.GENERATED);
@@ -2037,94 +2200,109 @@ public class ModItems {
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> STICK_DYNAMITE = register(WEAPON_TAB, "weapon/grenade/stick_dynamite",
-            () -> new ItemGrenade(new Item.Properties(), 3));
-    public static final RegistryObject<Item> GRENADE_GENERIC = register(WEAPON_TAB, "weapon/grenade/grenade_generic",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_STRONG = register(WEAPON_TAB, "weapon/grenade/grenade_strong",
-            () -> new ItemGrenade(new Item.Properties(), 5));
-    public static final RegistryObject<Item> GRENADE_FRAG = register(WEAPON_TAB, "weapon/grenade/grenade_frag",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_FIRE = register(WEAPON_TAB, "weapon/grenade/grenade_fire",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_SHRAPNEL = register(WEAPON_TAB, "weapon/grenade/grenade_shrapnel",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_CLUSTER = register(WEAPON_TAB, "weapon/grenade/grenade_cluster",
-            () -> new ItemGrenade(new Item.Properties(), 5));
-    public static final RegistryObject<Item> GRENADE_FLARE = register(WEAPON_TAB, "weapon/grenade/grenade_flare",
-            () -> new ItemGrenade(new Item.Properties(), 0));
-    public static final RegistryObject<Item> GRENADE_ELECTRIC = register(WEAPON_TAB, "weapon/grenade/grenade_electric",
-            () -> new ItemGrenade(new Item.Properties(), 5));
-    public static final RegistryObject<Item> GRENADE_POISON = register(WEAPON_TAB, "weapon/grenade/grenade_poison",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_GAS = register(WEAPON_TAB, "weapon/grenade/grenade_gas",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_PULSE = register(WEAPON_TAB, "weapon/grenade/grenade_pulse",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_PLASMA = register(WEAPON_TAB, "weapon/grenade/grenade_plasma",
-            () -> new ItemGrenade(new Item.Properties(), 5));
-    public static final RegistryObject<Item> GRENADE_TAU = register(WEAPON_TAB, "weapon/grenade/grenade_tau",
-            () -> new ItemGrenade(new Item.Properties(), 5));
-    public static final RegistryObject<Item> GRENADE_SCHRABIDIUM = register(WEAPON_TAB, "weapon/grenade/grenade_schrabidium",
-            () -> new ItemGrenade(new Item.Properties(), 7));
-    public static final RegistryObject<Item> GRENADE_LEMON = register(WEAPON_TAB, "weapon/grenade/grenade_lemon",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_GASCAN = register(WEAPON_TAB, "weapon/grenade/grenade_gascan",
-            () -> new ItemGrenade(new Item.Properties(), -1));
-    public static final RegistryObject<Item> GRENADE_MK2 = register(WEAPON_TAB, "weapon/grenade/grenade_mk2",
-            () -> new ItemGrenade(new Item.Properties(), 5));
-    public static final RegistryObject<Item> GRENADE_ASCHRAB = register(WEAPON_TAB, "weapon/grenade/grenade_aschrab",
-            () -> new ItemGrenade(new Item.Properties(), -1));
-    public static final RegistryObject<Item> GRENADE_NUKE = register(WEAPON_TAB, "weapon/grenade/grenade_nuke",
-            () -> new ItemGrenade(new Item.Properties(), -1));
-    public static final RegistryObject<Item> GRENADE_NUCLEAR = register(WEAPON_TAB, "weapon/grenade/grenade_nuclear",
-            () -> new ItemGrenade(new Item.Properties(), 7));
-    public static final RegistryObject<Item> GRENADE_ZOMG = register(WEAPON_TAB, "weapon/grenade/grenade_zomg",
-            () -> new ItemGrenade(new Item.Properties(), 7));
-    public static final RegistryObject<Item> GRENADE_BLACK_HOLE = register(WEAPON_TAB, "weapon/grenade/grenade_black_hole",
-            () -> new ItemGrenade(new Item.Properties(), 7));
-    public static final RegistryObject<Item> GRENADE_CLOUD = register(WEAPON_TAB, "weapon/grenade/grenade_cloud",
-            () -> new ItemGrenade(new Item.Properties(), -1));
-    public static final RegistryObject<Item> GRENADE_PINK_CLOUD = register(WEAPON_TAB, "weapon/grenade/grenade_pink_cloud",
-            () -> new ItemGrenade(new Item.Properties(), -1));
-    public static final RegistryObject<Item> GRENADE_IF_GENERIC = register(WEAPON_TAB, "weapon/grenade/grenade_if_generic",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_IF_HE = register(WEAPON_TAB, "weapon/grenade/grenade_if_he",
-            () -> new ItemGrenade(new Item.Properties(), 5));
-    public static final RegistryObject<Item> GRENADE_IF_BOUNCY = register(WEAPON_TAB, "weapon/grenade/grenade_if_bouncy",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_IF_STICKY = register(WEAPON_TAB, "weapon/grenade/grenade_if_sticky",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_IF_IMPACT = register(WEAPON_TAB, "weapon/grenade/grenade_if_impact",
-            () -> new ItemGrenade(new Item.Properties(), -1));
-    public static final RegistryObject<Item> GRENADE_IF_INCENDIARY = register(WEAPON_TAB, "weapon/grenade/grenade_if_incendiary",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_IF_TOXIC = register(WEAPON_TAB, "weapon/grenade/grenade_if_toxic",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_IF_CONCUSSION = register(WEAPON_TAB, "weapon/grenade/grenade_if_concussion",
-            () -> new ItemGrenade(new Item.Properties(), 4));
-    public static final RegistryObject<Item> GRENADE_IF_BRIMSTONE = register(WEAPON_TAB, "weapon/grenade/grenade_if_brimstone",
-            () -> new ItemGrenade(new Item.Properties(), 5));
-    public static final RegistryObject<Item> GRENADE_IF_MYSTERY = register(WEAPON_TAB, "weapon/grenade/grenade_if_mystery",
-            () -> new ItemGrenade(new Item.Properties(), 5));
-    public static final RegistryObject<Item> GRENADE_IF_SPARK = register(WEAPON_TAB, "weapon/grenade/grenade_if_spark",
-            () -> new ItemGrenade(new Item.Properties(), 7));
-    public static final RegistryObject<Item> GRENADE_IF_HOPWIRE = register(WEAPON_TAB, "weapon/grenade/grenade_if_hopwire",
-            () -> new ItemGrenade(new Item.Properties(), 7));
-    public static final RegistryObject<Item> GRENADE_IF_NULL = register(WEAPON_TAB, "weapon/grenade/grenade_if_null",
-            () -> new ItemGrenade(new Item.Properties(), 7));
-    public static final RegistryObject<Item> GRENADE_SMART = register(WEAPON_TAB, "weapon/grenade/grenade_smart",
-            () -> new ItemGrenade(new Item.Properties(), -1));
-    public static final RegistryObject<Item> GRENADE_MIRV = register(WEAPON_TAB, "weapon/grenade/grenade_mirv",
-            () -> new ItemGrenade(new Item.Properties(), 1));
-    public static final RegistryObject<Item> GRENADE_BREACH = register(WEAPON_TAB, "weapon/grenade/grenade_breach",
-            () -> new ItemGrenade(new Item.Properties(), -1));
-    public static final RegistryObject<Item> GRENADE_BURST = register(WEAPON_TAB, "weapon/grenade/grenade_burst",
-            () -> new ItemGrenade(new Item.Properties(), 1));
-    public static final RegistryObject<Item> GRENADE_KYIV = register(WEAPON_TAB, "grenade_kyiv",
+            () -> new ItemGrenade(new Item.Properties(), 3), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_SHELL = register(PARTS_TAB, "grenade_shell",
+            () -> new ItemEnumMulti<>(new Item.Properties(), ItemGrenadeUniversal.Shell.class, true),
+            ItemModelType.ENUM_ITEM, ItemGrenadeUniversal.Shell.class);
+    public static final RegistryObject<Item> GRENADE_FILLING = register(PARTS_TAB, "grenade_filling",
+            () -> new ItemEnumMulti<>(new Item.Properties(), ItemGrenadeUniversal.Filling.class, true),
+            ItemModelType.ENUM_ITEM, ItemGrenadeUniversal.Filling.class);
+    public static final RegistryObject<Item> GRENADE_FUZE = register(PARTS_TAB, "grenade_fuze",
+            () -> new ItemEnumMulti<>(new Item.Properties(), ItemGrenadeUniversal.Fuze.class, true),
+            ItemModelType.ENUM_ITEM, ItemGrenadeUniversal.Fuze.class);
+    public static final RegistryObject<Item> GRENADE_EXTRA = register(PARTS_TAB, "grenade_extra",
+            () -> new ItemEnumMulti<>(new Item.Properties(), ItemGrenadeUniversal.Extra.class, true),
+            ItemModelType.ENUM_ITEM, ItemGrenadeUniversal.Extra.class);
+    public static final RegistryObject<Item> GRENADE_UNIVERSAL = register(WEAPON_TAB, "grenade_universal",
+            () -> new ItemGrenadeUniversal(new Item.Properties().stacksTo(4)), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> GRENADE_GENERIC = register("weapon/grenade/grenade_generic",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_STRONG = register("weapon/grenade/grenade_strong",
+            () -> new ItemGrenade(new Item.Properties(), 5), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_FRAG = register("weapon/grenade/grenade_frag",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_FIRE = register("weapon/grenade/grenade_fire",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_SHRAPNEL = register("weapon/grenade/grenade_shrapnel",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_CLUSTER = register("weapon/grenade/grenade_cluster",
+            () -> new ItemGrenade(new Item.Properties(), 5), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_FLARE = register("weapon/grenade/grenade_flare",
+            () -> new ItemGrenade(new Item.Properties(), 0), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_ELECTRIC = register("weapon/grenade/grenade_electric",
+            () -> new ItemGrenade(new Item.Properties(), 5), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_POISON = register("weapon/grenade/grenade_poison",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_GAS = register("weapon/grenade/grenade_gas",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_PULSE = register("weapon/grenade/grenade_pulse",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_PLASMA = register("weapon/grenade/grenade_plasma",
+            () -> new ItemGrenade(new Item.Properties(), 5), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_TAU = register("weapon/grenade/grenade_tau",
+            () -> new ItemGrenade(new Item.Properties(), 5), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_SCHRABIDIUM = register("weapon/grenade/grenade_schrabidium",
+            () -> new ItemGrenade(new Item.Properties(), 7), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_LEMON = register("weapon/grenade/grenade_lemon",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_GASCAN = register("weapon/grenade/grenade_gascan",
+            () -> new ItemGrenade(new Item.Properties(), -1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_MK2 = register("weapon/grenade/grenade_mk2",
+            () -> new ItemGrenade(new Item.Properties(), 5), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_ASCHRAB = register("weapon/grenade/grenade_aschrab",
+            () -> new ItemGrenade(new Item.Properties(), -1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_NUKE = register("weapon/grenade/grenade_nuke",
+            () -> new ItemGrenade(new Item.Properties(), -1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_NUCLEAR = register("weapon/grenade/grenade_nuclear",
+            () -> new ItemGrenade(new Item.Properties(), 7), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_ZOMG = register("weapon/grenade/grenade_zomg",
+            () -> new ItemGrenade(new Item.Properties(), 7), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_BLACK_HOLE = register("weapon/grenade/grenade_black_hole",
+            () -> new ItemGrenade(new Item.Properties(), 7), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_CLOUD = register("weapon/grenade/grenade_cloud",
+            () -> new ItemGrenade(new Item.Properties(), -1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_PINK_CLOUD = register("weapon/grenade/grenade_pink_cloud",
+            () -> new ItemGrenade(new Item.Properties(), -1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_GENERIC = register("weapon/grenade/grenade_if_generic",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_HE = register("weapon/grenade/grenade_if_he",
+            () -> new ItemGrenade(new Item.Properties(), 5), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_BOUNCY = register("weapon/grenade/grenade_if_bouncy",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_STICKY = register("weapon/grenade/grenade_if_sticky",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_IMPACT = register("weapon/grenade/grenade_if_impact",
+            () -> new ItemGrenade(new Item.Properties(), -1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_INCENDIARY = register("weapon/grenade/grenade_if_incendiary",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_TOXIC = register("weapon/grenade/grenade_if_toxic",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_CONCUSSION = register("weapon/grenade/grenade_if_concussion",
+            () -> new ItemGrenade(new Item.Properties(), 4), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_BRIMSTONE = register("weapon/grenade/grenade_if_brimstone",
+            () -> new ItemGrenade(new Item.Properties(), 5), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_MYSTERY = register("weapon/grenade/grenade_if_mystery",
+            () -> new ItemGrenade(new Item.Properties(), 5), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_SPARK = register("weapon/grenade/grenade_if_spark",
+            () -> new ItemGrenade(new Item.Properties(), 7), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_HOPWIRE = register("weapon/grenade/grenade_if_hopwire",
+            () -> new ItemGrenade(new Item.Properties(), 7), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_IF_NULL = register("weapon/grenade/grenade_if_null",
+            () -> new ItemGrenade(new Item.Properties(), 7), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_SMART = register("weapon/grenade/grenade_smart",
+            () -> new ItemGrenade(new Item.Properties(), -1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_MIRV = register("weapon/grenade/grenade_mirv",
+            () -> new ItemGrenade(new Item.Properties(), 1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_BREACH = register("weapon/grenade/grenade_breach",
+            () -> new ItemGrenade(new Item.Properties(), -1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_BURST = register("weapon/grenade/grenade_burst",
+            () -> new ItemGrenade(new Item.Properties(), 1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    public static final RegistryObject<Item> GRENADE_KYIV = register("grenade_kyiv",
             () -> new ItemGrenade(new Item.Properties(), -1),
             ItemModelType.GENERATED);
     public static final RegistryObject<Item> NUCLEAR_WASTE_PEARL = register(PARTS_TAB, "nuclear_waste_pearl",
-            () -> new ItemGrenade(new Item.Properties(), -1));
+            () -> new ItemGrenade(new Item.Properties(), -1), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
 
     public static final RegistryObject<Item> TRINITITE = register("trinitite",
             () -> new ItemNuclearWaste(new Item.Properties().stacksTo(64)), ItemModelType.GENERATED);
@@ -2156,9 +2334,6 @@ public class ModItems {
     public static final RegistryObject<Item> FRAGMENT_BORON = register(PARTS_TAB, "fragment_boron",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> CHUNK_ORE_RARE = register(PARTS_TAB, "chunk_ore_rare",
-            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
-
     public static final RegistryObject<Item> CHUNK_ORE_MALACHITE = register(PARTS_TAB, "chunk_ore_malachite",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
@@ -2166,6 +2341,9 @@ public class ModItems {
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> CHUNK_ORE_MOONSTONE = register(PARTS_TAB, "chunk_ore_moonstone",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> CHUNK_ORE_ILMENITE = register(PARTS_TAB, "chunk_ore_ilmenite",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> FALLOUT = register(PARTS_TAB, "fallout",
@@ -2193,6 +2371,30 @@ public class ModItems {
             () -> new ItemInfiniteFluid(new Item.Properties(), null, 1_000_000_000), ItemModelType.GENERATED);
     public static final RegistryObject<Item> INF_WATER_MK2 = register(PARTS_TAB, "inf_water_mk2",
             () -> new ItemInfiniteFluid(new Item.Properties(), null, 500), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> PIPE_ANCHOR_PNEUMATIC = register(MACHINE_TAB, "storage/pipe_anchor_pneumatic",
+            () -> new com.hbm.items.machine.ItemPipeAnchor(ModBlocks.PIPE_ANCHOR_PNEUMATIC.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PNEUMATIC_TUBE = register(MACHINE_TAB, "storage/pneumatic_tube",
+            () -> new BlockItem(ModBlocks.PNEUMATIC_TUBE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PNEUMATIC_TUBE_PAINTABLE = register(MACHINE_TAB, "storage/pneumatic_tube_paintable",
+            () -> new BlockItem(ModBlocks.PNEUMATIC_TUBE_PAINTABLE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PNEUMATIC_STORAGE_ACCESS = register(MACHINE_TAB, "storage/pneumatic_storage_access",
+            () -> new BlockItem(ModBlocks.PNEUMATIC_STORAGE_ACCESS.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PNEUMATIC_STORAGE_IMPORTER = register(MACHINE_TAB, "storage/pneumatic_storage_importer",
+            () -> new BlockItem(ModBlocks.PNEUMATIC_STORAGE_IMPORTER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PNEUMATIC_STORAGE_EXPORTER = register(MACHINE_TAB, "storage/pneumatic_storage_exporter",
+            () -> new BlockItem(ModBlocks.PNEUMATIC_STORAGE_EXPORTER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PNEUMATIC_STORAGE_MONO = register(MACHINE_TAB, "storage/pneumatic_storage_mono",
+            () -> new BlockItem(ModBlocks.PNEUMATIC_STORAGE_MONO.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PNEUMATIC_STORAGE_CLUTTER = register(MACHINE_TAB, "storage/pneumatic_storage_clutter",
+            () -> new BlockItem(ModBlocks.PNEUMATIC_STORAGE_CLUTTER.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> FLUID_DUCT = register(MACHINE_TAB, "storage/fluid_duct",
             () -> new ItemFluidDuct(ModBlocks.FLUID_DUCT.get(), new Item.Properties()));
@@ -2226,6 +2428,9 @@ public class ModItems {
 
     public static final RegistryObject<Item> UPGRADE_TEMPLATE = register(CONTROL_TAB, "upgrade/upgrade_template",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> UPGRADE_STORAGE = register(CONTROL_TAB, "upgrade/upgrade_storage",
+            () -> new ItemMachineUpgrade(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "upgrade_storage");
 
     public static final RegistryObject<Item> UPGRADE_SPEED_1 = register(CONTROL_TAB, "upgrade/upgrade_speed_1",
             () -> new ItemMachineUpgrade(new Item.Properties(), ItemMachineUpgrade.UpgradeType.SPEED, 1), ItemModelType.GENERATED);
@@ -2281,6 +2486,24 @@ public class ModItems {
     public static final RegistryObject<Item> UPGRADE_OVERDRIVE_3 = register(CONTROL_TAB, "upgrade/upgrade_overdrive_3",
             () -> new ItemMachineUpgrade(new Item.Properties(), ItemMachineUpgrade.UpgradeType.OVERDRIVE, 3), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> UPGRADE_EJECTOR_1 = register(CONTROL_TAB, "upgrade/upgrade_ejector_1",
+            () -> new ItemMachineUpgrade(new Item.Properties(), ItemMachineUpgrade.UpgradeType.SPECIAL, 1), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> UPGRADE_EJECTOR_2 = register(CONTROL_TAB, "upgrade/upgrade_ejector_2",
+            () -> new ItemMachineUpgrade(new Item.Properties(), ItemMachineUpgrade.UpgradeType.SPECIAL, 2), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> UPGRADE_EJECTOR_3 = register(CONTROL_TAB, "upgrade/upgrade_ejector_3",
+            () -> new ItemMachineUpgrade(new Item.Properties(), ItemMachineUpgrade.UpgradeType.SPECIAL, 3), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> UPGRADE_STACK_1 = register(CONTROL_TAB, "upgrade/upgrade_stack_1",
+            () -> new ItemMachineUpgrade(new Item.Properties(), ItemMachineUpgrade.UpgradeType.SPECIAL, 1), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> UPGRADE_STACK_2 = register(CONTROL_TAB, "upgrade/upgrade_stack_2",
+            () -> new ItemMachineUpgrade(new Item.Properties(), ItemMachineUpgrade.UpgradeType.SPECIAL, 2), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> UPGRADE_STACK_3 = register(CONTROL_TAB, "upgrade/upgrade_stack_3",
+            () -> new ItemMachineUpgrade(new Item.Properties(), ItemMachineUpgrade.UpgradeType.SPECIAL, 3), ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> UPGRADE_RADIUS = register(CONTROL_TAB, "upgrade/upgrade_radius",
             () -> new ItemMachineUpgrade(new Item.Properties().stacksTo(16)), ItemModelType.GENERATED);
 
@@ -2310,6 +2533,9 @@ public class ModItems {
 
     public static final RegistryObject<Item> UPGRADE_5G = register(CONTROL_TAB, "upgrade/upgrade_5g",
             () -> new ItemMachineUpgrade(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> UPGRADE_MUFFLER = register(CONTROL_TAB, "upgrade/upgrade_muffler",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> SOLID_FUEL = register(PARTS_TAB, "solid_fuel",
             () -> new FuelItem(new Item.Properties(), 3200), ItemModelType.GENERATED);
@@ -2346,6 +2572,8 @@ public class ModItems {
 
     public static final RegistryObject<Item> HEATER_OILBURNER = register(MACHINE_TAB, "machines/heater_oilburner",
             () -> new HeaterOilburnerItem(ModBlocks.HEATER_OILBURNER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> HEATER_HEATEX = register(MACHINE_TAB, "machines/heater_heatex",
+            () -> new HeaterHeatexItem(ModBlocks.HEATER_HEATEX.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> SCREWDRIVER = register(CONTROL_TAB, "tools/screwdriver",
             () -> new ItemTooling(IToolable.ToolType.SCREWDRIVER, 100), ItemModelType.GENERATED);
@@ -2456,6 +2684,12 @@ public class ModItems {
             () -> new SawmillItem(ModBlocks.MACHINE_SAWMILL.get(), new Item.Properties()));
     public static final RegistryObject<Item> MACHINE_HEAT_BOILER = register(MACHINE_TAB, "machines/heat_boiler",
             () -> new BoilerItem(ModBlocks.MACHINE_HEAT_BOILER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_INDUSTRIAL_BOILER = register(MACHINE_TAB, "machines/industrial_boiler",
+            () -> new IndustrialBoilerItem(ModBlocks.MACHINE_INDUSTRIAL_BOILER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_THRESHER = register(MACHINE_TAB, "machines/thresher",
+            () -> new ThresherItem(ModBlocks.MACHINE_THRESHER.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+
     public static final RegistryObject<Item> MACHINE_AUTOSAW = register(MACHINE_TAB, "machines/autosaw",
             () -> new AutosawItem(ModBlocks.MACHINE_AUTOSAW.get(), new Item.Properties()));
 
@@ -2585,22 +2819,98 @@ public class ModItems {
             () -> new MachineDieselItem(ModBlocks.MACHINE_DIESEL.get(), new Item.Properties()));
     public static final RegistryObject<Item> MACHINE_GAS_CENT = register(MACHINE_TAB, "machines/machine_gas_cent",
             () -> new MachineCentrifugeItem(ModBlocks.MACHINE_GAS_CENT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_HEPHAESTUS = register(MACHINE_TAB, "machines/machine_hephaestus",
+            () -> new OilMachineBlockItem(ModBlocks.MACHINE_HEPHAESTUS.get(), new Item.Properties(), OilMachineBlockItem.Type.HEPHAESTUS));
+    public static final RegistryObject<Item> MACHINE_REFINERY = register(MACHINE_TAB, "machines/machine_refinery",
+            () -> new OilMachineBlockItem(ModBlocks.MACHINE_REFINERY.get(), new Item.Properties(), OilMachineBlockItem.Type.REFINERY));
+    public static final RegistryObject<Item> MACHINE_CATALYTIC_CRACKER = register(MACHINE_TAB, "machines/machine_catalytic_cracker",
+            () -> new OilMachineBlockItem(ModBlocks.MACHINE_CATALYTIC_CRACKER.get(), new Item.Properties(), OilMachineBlockItem.Type.CATALYTIC_CRACKER));
+    public static final RegistryObject<Item> MACHINE_PUMPJACK = register(MACHINE_TAB, "machines/machine_pumpjack",
+            () -> new OilMachineBlockItem(ModBlocks.MACHINE_PUMPJACK.get(), new Item.Properties(), OilMachineBlockItem.Type.PUMPJACK));
+    public static final RegistryObject<Item> MACHINE_OIL_WELL = register(MACHINE_TAB, "machines/machine_oil_well",
+            () -> new OilMachineBlockItem(ModBlocks.MACHINE_OIL_WELL.get(), new Item.Properties(), OilMachineBlockItem.Type.OIL_WELL));
+    public static final RegistryObject<Item> MACHINE_VACUUM_DISTILL = register(MACHINE_TAB, "machines/machine_vacuum_distill",
+            () -> new OilMachineBlockItem(ModBlocks.MACHINE_VACUUM_DISTILL.get(), new Item.Properties(), OilMachineBlockItem.Type.VACUUM_DISTILL));
+    public static final RegistryObject<Item> MACHINE_HYDROTREATER = register(MACHINE_TAB, "machines/machine_hydrotreater",
+            () -> new OilMachineBlockItem(ModBlocks.MACHINE_HYDROTREATER.get(), new Item.Properties(), OilMachineBlockItem.Type.HYDROTREATER));
+    public static final RegistryObject<Item> MACHINE_CATALYTIC_REFORMER = register(MACHINE_TAB, "machines/machine_catalytic_reformer",
+            () -> new OilMachineBlockItem(ModBlocks.MACHINE_CATALYTIC_REFORMER.get(), new Item.Properties(), OilMachineBlockItem.Type.CATALYTIC_REFORMER));
+    public static final RegistryObject<Item> MACHINE_ELECTROLYSER = register(MACHINE_TAB, "machines/machine_electrolyser",
+            () -> new com.hbm.items.machine.ItemMachineElectrolyser(ModBlocks.MACHINE_ELECTROLYSER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_ARC_FURNACE_LARGE = register(MACHINE_TAB, "machines/machine_arc_furnace",
+            () -> new com.hbm.items.machine.ItemMachineArcFurnace(ModBlocks.MACHINE_ARC_FURNACE_LARGE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_PYRO_OVEN = register(MACHINE_TAB, "machines/machine_pyro_oven",
+            () -> new com.hbm.items.machine.ItemMachinePyroOven(ModBlocks.MACHINE_PYRO_OVEN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_EXCAVATOR = register(MACHINE_TAB, "machines/machine_excavator",
+            () -> new ItemExcavator(ModBlocks.MACHINE_EXCAVATOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_ORE_SLOPPER = register(MACHINE_TAB, "machines/machine_ore_slopper",
+            () -> new com.hbm.items.machine.MachineOreSlopperItem(ModBlocks.MACHINE_ORE_SLOPPER.get(), new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
     public static final RegistryObject<Item> MACHINE_CENTRIFUGE = register(MACHINE_TAB, "machines/machine_centrifuge",
             () -> new MachineCentrifugeItem(ModBlocks.MACHINE_CENTRIFUGE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_COMPRESSOR = register(MACHINE_TAB, "machines/machine_compressor",
+            () -> new OilMachineBlockItem(ModBlocks.MACHINE_COMPRESSOR.get(), new Item.Properties(), OilMachineBlockItem.Type.COMPRESSOR));
+    public static final RegistryObject<Item> PA_BEAMLINE = register(MACHINE_TAB, "machines/pa_beamline",
+            () -> new com.hbm.items.machine.ParticleAcceleratorItem(ModBlocks.PA_BEAMLINE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PA_SOURCE = register(MACHINE_TAB, "machines/pa_source",
+            () -> new com.hbm.items.machine.ParticleAcceleratorItem(ModBlocks.PA_SOURCE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PA_RFC = register(MACHINE_TAB, "machines/pa_rfc",
+            () -> new com.hbm.items.machine.ParticleAcceleratorItem(ModBlocks.PA_RFC.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PA_QUADRUPOLE = register(MACHINE_TAB, "machines/pa_quadrupole",
+            () -> new com.hbm.items.machine.ParticleAcceleratorItem(ModBlocks.PA_QUADRUPOLE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PA_DIPOLE = register(MACHINE_TAB, "machines/pa_dipole",
+            () -> new com.hbm.items.machine.ParticleAcceleratorItem(ModBlocks.PA_DIPOLE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PA_DETECTOR = register(MACHINE_TAB, "machines/pa_detector",
+            () -> new com.hbm.items.machine.ParticleAcceleratorItem(ModBlocks.PA_DETECTOR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_CYCLOTRON = register(MACHINE_TAB, "machines/machine_cyclotron",
+            () -> new MachineCyclotronItem(ModBlocks.MACHINE_CYCLOTRON.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_PRECASS = register(MACHINE_TAB, "machines/machine_precass",
+            () -> new com.hbm.items.machine.MachinePrecAssItem(ModBlocks.MACHINE_PRECASS.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_ASSEMBLY_MACHINE = register(MACHINE_TAB, "machines/machine_assembly_machine",
+            () -> new com.hbm.items.machine.MachineAssemblyMachineItem(ModBlocks.MACHINE_ASSEMBLY_MACHINE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_ASSEMBLY_FACTORY = register(MACHINE_TAB, "machines/machine_assembly_factory",
+            () -> new com.hbm.items.machine.MachineAssemblyFactoryItem(ModBlocks.MACHINE_ASSEMBLY_FACTORY.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_CHEMICAL_FACTORY = register(MACHINE_TAB, "machines/machine_chemical_factory",
+            () -> new com.hbm.items.machine.MachineChemicalFactoryItem(ModBlocks.MACHINE_CHEMICAL_FACTORY.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_CHEMICAL_PLANT = register(MACHINE_TAB, "machines/machine_chemical_plant",
+            () -> new com.hbm.items.machine.MachineChemicalPlantItem(ModBlocks.MACHINE_CHEMICAL_PLANT.get(), new Item.Properties()));
     public static final RegistryObject<Item> MACHINE_CRYSTALLIZER = register(MACHINE_TAB, "machines/machine_crystallizer",
             () -> new MachineCrystallizerItem(ModBlocks.MACHINE_CRYSTALLIZER.get(), new Item.Properties()));
     public static final RegistryObject<Item> SPOTLIGHT_INCANDESCENT_ITEM = register(MACHINE_TAB, "spotlight_incandescent",
-            () -> new SimpleOBJItem(ModBlocks.SPOTLIGHT_INCANDESCENT.get(), new Item.Properties()));
+            () -> new ItemSpotlight(ModBlocks.SPOTLIGHT_INCANDESCENT.get(), new Item.Properties()));
     public static final RegistryObject<Item> SPOTLIGHT_INCANDESCENT_OFF_ITEM = register(MACHINE_TAB, "spotlight_incandescent_off",
-            () -> new SimpleOBJItem(ModBlocks.SPOTLIGHT_INCANDESCENT_OFF.get(), new Item.Properties()));
+            () -> new ItemSpotlight(ModBlocks.SPOTLIGHT_INCANDESCENT_OFF.get(), new Item.Properties()));
+    public static final java.util.Map<net.minecraft.world.item.DyeColor, RegistryObject<Item>> COLORED_LAMP_ITEMS = registerColoredLampItems();
+
+    private static java.util.Map<net.minecraft.world.item.DyeColor, RegistryObject<Item>> registerColoredLampItems() {
+        // Не трогаем ModBlocks в статическом инициализаторе: иначе ModBlocks грузится
+        // внутри ModItems и его лут-таблицы видят ещё не заполненные поля ModItems.
+        // Реестр блоков читается лениво, при создании предмета.
+        var items = new java.util.EnumMap<net.minecraft.world.item.DyeColor, RegistryObject<Item>>(net.minecraft.world.item.DyeColor.class);
+        for (net.minecraft.world.item.DyeColor color : net.minecraft.world.item.DyeColor.values()) {
+            items.put(color, register(MACHINE_TAB, "spotlight_incandescent_" + color.getName(),
+                    () -> new ItemSpotlight(ModBlocks.COLORED_LAMPS.get(color).get(), new Item.Properties())));
+        }
+        return java.util.Collections.unmodifiableMap(items);
+    }
+
     public static final RegistryObject<Item> SPOTLIGHT_FLUORO_ITEM = register(MACHINE_TAB, "spotlight_fluoro",
-            () -> new SimpleOBJItem(ModBlocks.SPOTLIGHT_FLUORO.get(), new Item.Properties()));
+            () -> new ItemSpotlight(ModBlocks.SPOTLIGHT_FLUORO.get(), new Item.Properties()));
     public static final RegistryObject<Item> SPOTLIGHT_FLUORO_OFF_ITEM = register(MACHINE_TAB, "spotlight_fluoro_off",
-            () -> new SimpleOBJItem(ModBlocks.SPOTLIGHT_FLUORO_OFF.get(), new Item.Properties()));
+            () -> new ItemSpotlight(ModBlocks.SPOTLIGHT_FLUORO_OFF.get(), new Item.Properties()));
     public static final RegistryObject<Item> SPOTLIGHT_HALOGEN_ITEM = register(MACHINE_TAB, "spotlight_halogen",
-            () -> new SimpleOBJItem(ModBlocks.SPOTLIGHT_HALOGEN.get(), new Item.Properties()));
+            () -> new ItemSpotlight(ModBlocks.SPOTLIGHT_HALOGEN.get(), new Item.Properties()));
     public static final RegistryObject<Item> SPOTLIGHT_HALOGEN_OFF_ITEM = register(MACHINE_TAB, "spotlight_halogen_off",
-            () -> new SimpleOBJItem(ModBlocks.SPOTLIGHT_HALOGEN_OFF.get(), new Item.Properties()));
+            () -> new ItemSpotlight(ModBlocks.SPOTLIGHT_HALOGEN_OFF.get(), new Item.Properties()));
     public static final RegistryObject<Item> FLOODLIGHT_ITEM = register(MACHINE_TAB, "floodlight",
             () -> new SimpleOBJItem(ModBlocks.FLOODLIGHT.get(), new Item.Properties()));
     public static final RegistryObject<Item> CARGO_CONTAINER = register(MACHINE_TAB, "storage/cargo_container",
@@ -2617,6 +2927,42 @@ public class ModItems {
             () -> new MachineStirlingItem(ModBlocks.MACHINE_STIRLING_CREATIVE.get(), new Item.Properties()));
     public static final RegistryObject<Item> MACHINE_STEAM_ENGINE_ITEM = register(MACHINE_TAB, "machines/machine_steam_engine",
             () -> new MachineSteamEngineItem(ModBlocks.MACHINE_STEAM_ENGINE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_INDUSTRIAL_TURBINE_ITEM = register(MACHINE_TAB, "machines/machine_industrial_turbine",
+            () -> new com.hbm.items.machine.MachineIndustrialTurbineItem(ModBlocks.MACHINE_INDUSTRIAL_TURBINE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_TURBOFAN_ITEM = register(MACHINE_TAB, "machines/machine_turbofan",
+            () -> new com.hbm.items.machine.MachineTurbofanItem(ModBlocks.MACHINE_TURBOFAN.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_STRAND_CASTER_ITEM = register(MACHINE_TAB, "machines/machine_strand_caster",
+            () -> new com.hbm.items.machine.MachineStrandCasterItem(ModBlocks.MACHINE_STRAND_CASTER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_RADGEN_ITEM = register(MACHINE_TAB, "machines/machine_radgen",
+            () -> new com.hbm.items.machine.MachineRadGenItem(ModBlocks.MACHINE_RADGEN.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_FORCEFIELD_ITEM = register(MACHINE_TAB, "machines/machine_forcefield",
+            () -> new com.hbm.items.machine.MachineForceFieldItem(ModBlocks.MACHINE_FORCEFIELD.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY, "machines/machine_forcefield_base");
+
+    public static final RegistryObject<Item> MACHINE_RADAR_LARGE_ITEM = register(MACHINE_TAB, "machines/machine_radar_large",
+            () -> new com.hbm.items.machine.MachineRadarLargeItem(ModBlocks.MACHINE_RADAR_LARGE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> LAUNCH_PAD_LAMBDA = register(MACHINE_TAB, "machines/launch_pad_lambda",
+            () -> new BlockItem(ModBlocks.LAUNCH_PAD_LAMBDA.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> LAUNCH_PAD_SOYUZ = register(MACHINE_TAB, "machines/launch_pad_soyuz",
+            () -> new BlockItem(ModBlocks.LAUNCH_PAD_SOYUZ.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_SATLINK_ITEM = register(MACHINE_TAB, "machines/machine_satlink",
+            () -> new com.hbm.items.machine.MachineSatLinkItem(ModBlocks.MACHINE_SATLINK.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_LARGE_TURBINE_ITEM = register(MACHINE_TAB, "machines/machine_large_turbine",
+            () -> new com.hbm.items.machine.MachineLargeTurbineItem(ModBlocks.MACHINE_LARGE_TURBINE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_CHUNGUS_ITEM = register(MACHINE_TAB, "machines/machine_chungus",
+            () -> new com.hbm.items.machine.MachineChungusItem(ModBlocks.MACHINE_CHUNGUS.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_TURBINEGAS_ITEM = register(MACHINE_TAB, "machines/machine_turbinegas",
+            () -> new com.hbm.items.machine.MachineTurbineGasItem(ModBlocks.MACHINE_TURBINEGAS.get(), new Item.Properties()));
     public static final RegistryObject<Item> RED_CONNECTOR = register(MACHINE_TAB,"network/red_connector",
                     () -> new ItemConnectorRedWire(ModBlocks.RED_CONNECTOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> FOUNDRY_MOLD = register(MACHINE_TAB,"network/foundry_mold",
@@ -2625,6 +2971,8 @@ public class ModItems {
             () -> new ItemFoundryBasin(ModBlocks.FOUNDRY_BASIN.get(), new Item.Properties()));
     public static final RegistryObject<Item> FOUNDRY_CHANNEL = register(MACHINE_TAB,"network/foundry_channel",
             () -> new ItemFoundryChannel(ModBlocks.FOUNDRY_CHANNEL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FOUNDRY_TANK = register(MACHINE_TAB,"network/foundry_tank",
+            () -> new ItemFoundryTank(ModBlocks.FOUNDRY_TANK.get(), new Item.Properties()));
     public static final RegistryObject<Item> FOUNDRY_OUTLET = register(MACHINE_TAB,"network/foundry_outlet",
             () -> new ItemFoundryOutlet(ModBlocks.FOUNDRY_OUTLET.get(), new Item.Properties()));
     public static final RegistryObject<Item> FOUNDRY_SLAGTAP = register(MACHINE_TAB,"network/foundry_slagtap",
@@ -2671,6 +3019,18 @@ public class ModItems {
 
     public static final RegistryObject<Item> CREEPER_VOLATILE_SPAWN_EGG = register(CONSUMABLE_TAB, "creeper_volatile_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.CREEPER_VOLATILE, 0xCD5C5C, 0x8B3A3A, new Item.Properties()),
+            ItemModelType.SPAWN_EGG);
+
+    public static final RegistryObject<Item> CYBER_CRAB_SPAWN_EGG = register(CONSUMABLE_TAB, "cyber_crab_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.CYBER_CRAB, 0x484B4E, 0xC83228, new Item.Properties()),
+            ItemModelType.SPAWN_EGG);
+
+    public static final RegistryObject<Item> TESLA_CRAB_SPAWN_EGG = register(CONSUMABLE_TAB, "tesla_crab_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.TESLA_CRAB, 0x34383F, 0x83CFFF, new Item.Properties()),
+            ItemModelType.SPAWN_EGG);
+
+    public static final RegistryObject<Item> TAINT_CRAB_SPAWN_EGG = register(CONSUMABLE_TAB, "taint_crab_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.TAINT_CRAB, 0x4C355A, 0xCE58C8, new Item.Properties()),
             ItemModelType.SPAWN_EGG);
 
     public static final RegistryObject<Item> FBI_SPAWN_EGG = register(CONSUMABLE_TAB, "fbi_spawn_egg",
@@ -2810,6 +3170,9 @@ public class ModItems {
     public static final RegistryObject<Item> ANCIENT_SCRAP = register(BLOCK_TAB, "ancient_scrap",
             () -> new BlockItem(ModBlocks.ANCIENT_SCRAP.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> BLOCK_CORIUM = register(BLOCK_TAB, "block_corium",
+            () -> new BlockItem(ModBlocks.BLOCK_CORIUM.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> BLOCK_CORIUM_COBBLE = register(BLOCK_TAB, "block_corium_cobble",
             () -> new BlockItem(ModBlocks.BLOCK_CORIUM_COBBLE.get(), new Item.Properties()));
 
@@ -2844,7 +3207,7 @@ public class ModItems {
             () -> new BlockItem(ModBlocks.BRICK_JUNGLE_OOZE.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> BRICK_JUNGLE_MYSTIC = register(BLOCK_TAB, "brick_jungle_mystic",
-            () -> new BlockItem(ModBlocks.ORE_COLTAN.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.BRICK_JUNGLE_MYSTIC.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> ORE_NETHER_COBALT = register(BLOCK_TAB, "ore_nether_cobalt",
             () -> new BlockItem(ModBlocks.ORE_NETHER_COBALT.get(), new Item.Properties()));
@@ -3024,6 +3387,9 @@ public class ModItems {
     public static final RegistryObject<Item> BRICK_CONCRETE_BROKEN = register(BLOCK_TAB, "brick_concrete_broken",
             () -> new BlockItem(ModBlocks.BRICK_CONCRETE_BROKEN.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> BRICK_CONCRETE_CRACKED = register(BLOCK_TAB, "brick_concrete_cracked",
+            () -> new BlockItem(ModBlocks.BRICK_CONCRETE_CRACKED.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> BALEFIRE = register(BLOCK_TAB, "balefire",
             () -> new BlockItem(ModBlocks.BALEFIRE.get(), new Item.Properties()));
 
@@ -3059,6 +3425,33 @@ public class ModItems {
 
     public static final RegistryObject<Item> BLOCK_ELECTRICAL_SCRAP = register(BLOCK_TAB, "block_electrical_scrap",
             () -> new BlockItem(ModBlocks.BLOCK_ELECTRICAL_SCRAP.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> FUSION_TORUS = register(MACHINE_TAB, "machines/fusion_torus",
+            () -> new com.hbm.items.machine.FusionMachineItem(ModBlocks.FUSION_TORUS.get(), new Item.Properties(), "torus", "torus", 0.035F), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> FUSION_KLYSTRON = register(MACHINE_TAB, "machines/fusion_klystron",
+            () -> new com.hbm.items.machine.FusionMachineItem(ModBlocks.FUSION_KLYSTRON.get(), new Item.Properties(), "klystron", "klystron", 0.12F), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> FUSION_KLYSTRON_CREATIVE = register(MACHINE_TAB, "machines/fusion_klystron_creative",
+            () -> new com.hbm.items.machine.FusionMachineItem(ModBlocks.FUSION_KLYSTRON_CREATIVE.get(), new Item.Properties(), "klystron", "klystron_creative", 0.12F), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> FUSION_COUPLER = register(MACHINE_TAB, "machines/fusion_coupler",
+            () -> new com.hbm.items.machine.FusionMachineItem(ModBlocks.FUSION_COUPLER.get(), new Item.Properties(), "coupler", "coupler", 0.22F), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> FUSION_COLLECTOR = register(MACHINE_TAB, "machines/fusion_collector",
+            () -> new com.hbm.items.machine.FusionMachineItem(ModBlocks.FUSION_COLLECTOR.get(), new Item.Properties(), "collector", "collector", 0.18F), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> FUSION_BOILER = register(MACHINE_TAB, "machines/fusion_boiler",
+            () -> new com.hbm.items.machine.FusionMachineItem(ModBlocks.FUSION_BOILER.get(), new Item.Properties(), "boiler", "boiler", 0.09F), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> FUSION_MHDT = register(MACHINE_TAB, "machines/fusion_mhdt",
+            () -> new com.hbm.items.machine.FusionMachineItem(ModBlocks.FUSION_MHDT.get(), new Item.Properties(), "mhdt", "mhdt", 0.065F), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> FUSION_BREEDER = register(MACHINE_TAB, "machines/fusion_breeder",
+            () -> new com.hbm.items.machine.FusionMachineItem(ModBlocks.FUSION_BREEDER.get(), new Item.Properties(), "breeder", "breeder", 0.14F), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> FUSION_PLASMA_FORGE = register(MACHINE_TAB, "machines/fusion_plasma_forge",
+            () -> new com.hbm.items.machine.FusionMachineItem(ModBlocks.FUSION_PLASMA_FORGE.get(), new Item.Properties(), "plasma_forge", "plasma_forge", 0.075F), ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> FUSION_CONDUCTOR = register(BLOCK_TAB, "fusion_conductor",
             () -> new BlockItem(ModBlocks.FUSION_CONDUCTOR.get(), new Item.Properties()));
@@ -3188,6 +3581,9 @@ public class ModItems {
     public static final RegistryObject<Item> DET_CORD = register(BLOCK_TAB, "det_cord",
             () -> new ItemDetCord(ModBlocks.DET_CORD.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> TNT_NTM = register(NUKE_TAB, "tnt_ntm",
+            () -> new BlockItem(ModBlocks.TNT_NTM.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> DET_CHARGE = register(BLOCK_TAB, "det_charge",
             () -> new BlockItem(ModBlocks.DET_CHARGE.get(), new Item.Properties()));
 
@@ -3286,6 +3682,9 @@ public class ModItems {
     public static final RegistryObject<Item> KEY = register(CONSUMABLE_TAB, "key",
             () -> new ItemKey(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> TRAPDOOR_STEEL = register(MACHINE_TAB, "trapdoor_steel",
+            () -> new BlockItem(ModBlocks.TRAPDOOR_STEEL.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> DOOR_METAL_ITEM = register(MACHINE_TAB, "door_metal",
             () -> new BlockItem(ModBlocks.DOOR_METAL.get(), new Item.Properties()));
 
@@ -3297,6 +3696,12 @@ public class ModItems {
 
     public static final RegistryObject<Item> DOOR_RED_ITEM = register(MACHINE_TAB,"door_red",
             () -> new BlockItem(ModBlocks.DOOR_RED.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> TRANSITION_SEAL = register(MACHINE_TAB, "transition_seal",
+            () -> new ItemDoorGeneric(ModBlocks.TRANSITION_SEAL.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> VERTICAL_BLAST_DOOR = register(MACHINE_TAB, "blast_door",
+            () -> new ItemDoorGeneric(ModBlocks.VERTICAL_BLAST_DOOR.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> SLIDING_BLAST_DOOR = register(MACHINE_TAB, "sliding_blast_door",
             () -> new ItemDoorGeneric(ModBlocks.SLIDING_BLAST_DOOR.get(), new Item.Properties()));
@@ -3355,7 +3760,7 @@ public class ModItems {
     public static final RegistryObject<Item> BOLT_DURA_STEEL = register(PARTS_TAB, "bolt_dura_steel",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> GEAR_LARGE = register(PARTS_TAB, "gear_large",
+    public static final RegistryObject<Item> LEGACY_GEAR_LARGE = register("gear_large",
             () -> new ItemGear(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> WIRING_RED_COPPER = register(MACHINE_TAB,"tools/wiring_red_copper",
@@ -3363,11 +3768,15 @@ public class ModItems {
 
     public static final RegistryObject<Item> SCRAPS = register("scraps",
             () -> new ItemScraps(new Item.Properties()),
-            ItemModelType.GENERATED_LAYERED,
-            "scraps", "scraps_liquid");
+            ItemModelType.PROPERTY_VARIANTS, "hbm:scrap_type",
+            new String[]{"scraps", "scraps_liquid", "scraps_additive", "scraps_bismuth"});
 
-    public static final RegistryObject<Item> CRUCIBLE_TEMPLATE = register("crucible_template",
-            () -> new ItemCrucibleTemplate(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final List<RegistryObject<Item>> SIREN_TRACKS = Arrays.stream(ItemCassette.Track.values())
+            .map(track -> register(TEMPLATE_TAB, "siren_track_" + track.id(),
+                    () -> new ItemCassette(track), ItemModelType.GENERATED_LAYERED,
+                    "cassette", "cassette_overlay"))
+            .toList();
 
     public static final RegistryObject<Item> MOLD_NUGGET = register(TEMPLATE_TAB, "mold_nugget",
             () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.NUGGET), ItemModelType.GENERATED);
@@ -3399,6 +3808,8 @@ public class ModItems {
             () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.INGOTS), ItemModelType.GENERATED);
     public static final RegistryObject<Item> MOLD_PLATES = register(TEMPLATE_TAB, "mold_plates",
             () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.PLATES), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> MOLD_PLATES_CAST = register(TEMPLATE_TAB, "mold_plates_cast",
+            () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.PLATES_CAST), ItemModelType.GENERATED);
     public static final RegistryObject<Item> MOLD_WIRES_DENSE = register(TEMPLATE_TAB, "mold_wires_dense",
             () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.WIRES_DENSE), ItemModelType.GENERATED);
     public static final RegistryObject<Item> MOLD_BLOCK = register(TEMPLATE_TAB, "mold_block",
@@ -3415,6 +3826,10 @@ public class ModItems {
             () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.MECHANISM), ItemModelType.GENERATED);
     public static final RegistryObject<Item> MOLD_STOCK = register(TEMPLATE_TAB, "mold_stock",
             () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.STOCK), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> MOLD_C9 = register(TEMPLATE_TAB, "mold_c9",
+            () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.C9), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> MOLD_C50 = register(TEMPLATE_TAB, "mold_c50",
+            () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.C50), ItemModelType.GENERATED);
     public static final RegistryObject<Item> MOLD_GRIP = register(TEMPLATE_TAB, "mold_grip",
             () -> new ItemMold(new Item.Properties(), ItemMold.MoldType.GRIP), ItemModelType.GENERATED);
 
@@ -3439,33 +3854,44 @@ public class ModItems {
     public static final RegistryObject<Item> DUCTTAPE = register(PARTS_TAB, "duct_tape",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> BATTERY_SC_URANIUM = register("battery_sc_uranium",
-            () -> new ItemSelfcharger(5, new Item.Properties().stacksTo(1)),
-            ItemModelType.GENERATED);
-
     public static final RegistryObject<Item> BATTERY_SC_TECHNETIUM = register("battery_sc_technetium",
-            () -> new ItemSelfcharger(25, new Item.Properties().stacksTo(1)),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SC_PLUTONIUM = register("battery_sc_plutonium",
-            () -> new ItemSelfcharger(100, new Item.Properties().stacksTo(1)),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SC_POLONIUM = register("battery_sc_polonium",
             () -> new ItemSelfcharger(500, new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> BATTERY_SC_PLUTONIUM = register("battery_sc_plutonium",
+            () -> new ItemSelfcharger(1000, new Item.Properties().stacksTo(1)),
+            ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> BATTERY_SC_WASTE = register("battery_sc_waste",
+            () -> new ItemSelfcharger(150, new Item.Properties().stacksTo(1)),
+            ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> BATTERY_SC_RADIUM = register("battery_sc_radium",
+            () -> new ItemSelfcharger(200, new Item.Properties().stacksTo(1)),
+            ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> BATTERY_SC_POLONIUM = register("battery_sc_polonium",
+            () -> new ItemSelfcharger(1250, new Item.Properties().stacksTo(1)),
+            ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> BATTERY_SC_COBALT = register("battery_sc_cobalt",
+            () -> new ItemSelfcharger(750, new Item.Properties().stacksTo(1)),
+            ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> BATTERY_SC_GOLD = register("battery_sc_gold",
-            () -> new ItemSelfcharger(2500, new Item.Properties().stacksTo(1)),
+            () -> new ItemSelfcharger(1500, new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> BATTERY_SC_LEAD = register("battery_sc_lead",
-            () -> new ItemSelfcharger(5000, new Item.Properties().stacksTo(1)),
+            () -> new ItemSelfcharger(2000, new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> BATTERY_SC_AMERICIUM = register("battery_sc_americium",
-            () -> new ItemSelfcharger(10000, new Item.Properties().stacksTo(1)),
+            () -> new ItemSelfcharger(2500, new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> BATTERY_SC_EMPTY = register(PARTS_TAB, "battery_sc_empty",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> BALL_TNT = register(PARTS_TAB, "ball_tnt",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
@@ -3473,6 +3899,14 @@ public class ModItems {
     public static final RegistryObject<Item> BALL_DYNAMITE = register(PARTS_TAB, "ball_dynamite",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> PISTON_SET_STEEL = register(PARTS_TAB, "piston_set_steel",
+            () -> new com.hbm.items.machine.ItemPistons(new Item.Properties(), com.hbm.items.machine.ItemPistons.EnumPistonType.STEEL), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PISTON_SET_DURA = register(PARTS_TAB, "piston_set_dura",
+            () -> new com.hbm.items.machine.ItemPistons(new Item.Properties(), com.hbm.items.machine.ItemPistons.EnumPistonType.DURA), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PISTON_SET_DESH = register(PARTS_TAB, "piston_set_desh",
+            () -> new com.hbm.items.machine.ItemPistons(new Item.Properties(), com.hbm.items.machine.ItemPistons.EnumPistonType.DESH), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PISTON_SET_STARMETAL = register(PARTS_TAB, "piston_set_starmetal",
+            () -> new com.hbm.items.machine.ItemPistons(new Item.Properties(), com.hbm.items.machine.ItemPistons.EnumPistonType.STARMETAL), ItemModelType.GENERATED);
     public static final RegistryObject<Item> PISTON_PNEUMATIC = register(PARTS_TAB, "piston_pneumatic",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
@@ -3711,6 +4145,36 @@ public class ModItems {
     public static final RegistryObject<Item> SAT_GERALD = register(MISSILE_TAB, "sat_gerald",
             () -> new ItemSatChip(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> SAT_SCIENCE = register(MISSILE_TAB, "sat_science",
+            () -> new ItemSatChip(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SAT_DETECTOR = register(MISSILE_TAB, "sat_detector",
+            () -> new ItemSatChip(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SAT_RAY_SCAN = register(MISSILE_TAB, "sat_ray_scan",
+            () -> new ItemSatChip(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SAT_SCIENCE_SENSOR = register(MISSILE_TAB, "sat_science_sensor",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SAT_SCIENCE_ASSEMBLER = register(MISSILE_TAB, "sat_science_assembler",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SAT_PRECISION_LASER = register(MISSILE_TAB, "sat_precision_laser",
+            () -> new ItemSatChip(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SAT_ASAT = register(MISSILE_TAB, "sat_asat",
+            () -> new ItemSatChip(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SAT_ASAT_AMMO = register(MISSILE_TAB, "sat_asat_ammo",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SAT_DEATH_RAY = register(MISSILE_TAB, "sat_death_ray",
+            () -> new ItemSatChip(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SAT_COORD = register(MISSILE_TAB, "sat_coord",
+            () -> new ItemSatInterface(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> SAT_CHIP = register(MISSILE_TAB, "sat_chip",
             () -> new ItemSatChip(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
 
@@ -3923,6 +4387,31 @@ public class ModItems {
     public static final RegistryObject<Item> LIGHT_RECEIVER_WEAPON_STEEL = register(PARTS_TAB, "light_receiver_weapon_steel",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
+    // Weapon Mod Calibers
+    public static final RegistryObject<Item> WEAPON_MOD_CALIBER_P9 = register(PARTS_TAB, "weapon_mod_caliber_p9",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_CALIBER_P45 = register(PARTS_TAB, "weapon_mod_caliber_p45",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_CALIBER_P22 = register(PARTS_TAB, "weapon_mod_caliber_p22",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_CALIBER_M357 = register(PARTS_TAB, "weapon_mod_caliber_m357",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_CALIBER_M44 = register(PARTS_TAB, "weapon_mod_caliber_m44",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_CALIBER_R556 = register(PARTS_TAB, "weapon_mod_caliber_r556",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_CALIBER_R762 = register(PARTS_TAB, "weapon_mod_caliber_r762",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_CALIBER_BMG50 = register(PARTS_TAB, "weapon_mod_caliber_bmg50",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
     // Weapon Mod Specials
     public static final RegistryObject<Item> WEAPON_MOD_SPECIAL_SILENCER = register(PARTS_TAB, "weapon_mod_special_silencer",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
@@ -3976,6 +4465,15 @@ public class ModItems {
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> WEAPON_MOD_SPECIAL_DOUBLOONS = register(PARTS_TAB, "weapon_mod_special_doubloons",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_MAGNET = register(PARTS_TAB, "weapon_mod_magnet",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_SIFTER = register(PARTS_TAB, "weapon_mod_sifter",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> WEAPON_MOD_CANISTERS = register(PARTS_TAB, "weapon_mod_canisters",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> WEAPON_MOD_SPECIAL_DRILL_HSS = register(PARTS_TAB, "weapon_mod_special_drill_hss",
@@ -4820,11 +5318,21 @@ public class ModItems {
     public static final RegistryObject<Item> BILLET_SILICON = register(PARTS_TAB, "billet_silicon",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> DEMON_CORE_OPEN = register(PARTS_TAB, "demon_core_open",
+            () -> new ItemDemonCore(new Item.Properties()), ItemModelType.GENERATED);
     public static final RegistryObject<Item> DEMON_CORE_CLOSED = register(PARTS_TAB, "demon_core_closed",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> ASSEMBLY_NUKE = register(PARTS_TAB, "assembly_nuke",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> GUN_B92 = register(WEAPON_TAB, "gun_b92",
+            GunB92::new, ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> GUN_B92_AMMO = register(WEAPON_TAB, "gun_b92_ammo",
+            () -> new GunB92Cell(new Item.Properties(), GUN_B92::get),
+            ItemModelType.PROPERTY_VARIANTS, "hbm:b92_cell_charge",
+            new String[]{"gun_b92_ammo", "gun_b92_ammo_alt", "gun_b92_ammo_weaponized"});
 
     public static final RegistryObject<Item> WEAPONIZED_STARBLASTER_CELL = register(WEAPON_TAB, "weaponized_starblaster_cell",
             () -> new WeaponizedCell(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
@@ -4930,6 +5438,41 @@ public class ModItems {
             () -> new TurretSentryItem(ModBlocks.TURRET_SENTRY.get(), new Item.Properties()));
     public static final RegistryObject<Item> TURRET_SENTRY_DAMAGED = ModItems.register(WEAPON_TAB, "turrets/turret_sentry_damaged",
             () -> new TurretSentryDamagedItem(ModBlocks.TURRET_SENTRY_DAMAGED.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TURRET_CHEKHOV = register(WEAPON_TAB, "turrets/turret_chekhov",
+            () -> new com.hbm.items.machine.StandardTurretItem(ModBlocks.TURRET_CHEKHOV.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TURRET_FRIENDLY = register(WEAPON_TAB, "turrets/turret_friendly",
+            () -> new com.hbm.items.machine.StandardTurretItem(ModBlocks.TURRET_FRIENDLY.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TURRET_JEREMY = register(WEAPON_TAB, "turrets/turret_jeremy",
+            () -> new com.hbm.items.machine.StandardTurretItem(ModBlocks.TURRET_JEREMY.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TURRET_TAUON = register(WEAPON_TAB, "turrets/turret_tauon",
+            () -> new com.hbm.items.machine.StandardTurretItem(ModBlocks.TURRET_TAUON.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TURRET_RICHARD = register(WEAPON_TAB, "turrets/turret_richard",
+            () -> new com.hbm.items.machine.StandardTurretItem(ModBlocks.TURRET_RICHARD.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TURRET_MAXWELL = register(WEAPON_TAB, "turrets/turret_maxwell",
+            () -> new com.hbm.items.machine.StandardTurretItem(ModBlocks.TURRET_MAXWELL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TURRET_FRITZ = register(WEAPON_TAB, "turrets/turret_fritz",
+            () -> new com.hbm.items.machine.StandardTurretItem(ModBlocks.TURRET_FRITZ.get(), new Item.Properties()));
+    public static final RegistryObject<Item> AMMO_HIMARS_STANDARD = register(CONSUMABLE_TAB, "ammo/ammo_himars_standard",
+            () -> new ItemAmmoHIMARS(new Item.Properties(), "himars_standard", false), ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> AMMO_HIMARS_STANDARD_HE = register(CONSUMABLE_TAB, "ammo/ammo_himars_standard_he",
+            () -> new ItemAmmoHIMARS(new Item.Properties(), "himars_standard_he", false), ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> AMMO_HIMARS_STANDARD_WP = register(CONSUMABLE_TAB, "ammo/ammo_himars_standard_wp",
+            () -> new ItemAmmoHIMARS(new Item.Properties(), "himars_standard_wp", false), ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> AMMO_HIMARS_STANDARD_TB = register(CONSUMABLE_TAB, "ammo/ammo_himars_standard_tb",
+            () -> new ItemAmmoHIMARS(new Item.Properties(), "himars_standard_tb", false), ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> AMMO_HIMARS_STANDARD_MINI_NUKE = register(CONSUMABLE_TAB, "ammo/ammo_himars_standard_mini_nuke",
+            () -> new ItemAmmoHIMARS(new Item.Properties(), "himars_standard_mini_nuke", false), ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> AMMO_HIMARS_STANDARD_LAVA = register(CONSUMABLE_TAB, "ammo/ammo_himars_standard_lava",
+            () -> new ItemAmmoHIMARS(new Item.Properties(), "himars_standard_lava", false), ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> AMMO_HIMARS_SINGLE_TB = register(CONSUMABLE_TAB, "ammo/ammo_himars_single_tb",
+            () -> new ItemAmmoHIMARS(new Item.Properties(), "himars_single_tb", true), ItemModelType.BUILTIN_ENTITY);
+    public static final RegistryObject<Item> AMMO_HIMARS_SINGLE = register(CONSUMABLE_TAB, "ammo/ammo_himars_single",
+            () -> new ItemAmmoHIMARS(new Item.Properties(), "himars_single", true), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> TURRET_ARTY = register(WEAPON_TAB, "turrets/turret_arty",
+            () -> new com.hbm.items.machine.StandardTurretItem(ModBlocks.TURRET_ARTY.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TURRET_HIMARS = register(WEAPON_TAB, "turrets/turret_himars",
+            () -> new com.hbm.items.machine.StandardTurretItem(ModBlocks.TURRET_HIMARS.get(), new Item.Properties()));
     public static final RegistryObject<Item> TURRET_HOWARD = register(WEAPON_TAB,"turrets/turret_howard",
             () -> new ItemBlockTurretHoward(ModBlocks.TURRET_HOWARD.get(), new Item.Properties()));
     public static final RegistryObject<Item> TURRET_HOWARD_DAMAGED = register(WEAPON_TAB,"turrets/turret_howard_damaged",
@@ -4976,6 +5519,8 @@ public class ModItems {
             () -> new BlockItem(ModBlocks.CRATE_STEEL.get(), new Item.Properties()));
     public static final RegistryObject<Item> CRATE_DESH_ITEM = ModItems.register(MACHINE_TAB, "storage/crate_desh",
             () -> new BlockItem(ModBlocks.CRATE_DESH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DFC_EMITTER = register(MACHINE_TAB, "dfc_emitter",
+            () -> new BlockItem(ModBlocks.DFC_EMITTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> CRATE_TUNGSTEN_ITEM = ModItems.register(MACHINE_TAB, "storage/crate_tungsten",
             () -> new BlockItem(ModBlocks.CRATE_TUNGSTEN.get(), new Item.Properties()));
     public static final RegistryObject<Item> CRATE_TEMPLATE_ITEM = ModItems.register(MACHINE_TAB, "storage/crate_template",
@@ -5006,6 +5551,10 @@ public class ModItems {
 
     public static final RegistryObject<Item> MUSH_BLOCK_STEM = ModItems.register(MACHINE_TAB, "mush_block_stem",
             () -> new BlockItem(ModBlocks.MUSH_BLOCK_STEM.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> NUGGET = register(CONSUMABLE_TAB, "nugget",
+            () -> new ItemLemon(ItemLemon.createFoodProperties(200, 1F)),
+            ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> LEMON = register(CONSUMABLE_TAB, "lemon",
             () -> new ItemLemon(ItemLemon.createFoodProperties(4, 0.3F)),
@@ -5094,6 +5643,18 @@ public class ModItems {
 
     public static final RegistryObject<Item> ROD_ZIRNOX_EMPTY = register(PARTS_TAB, "rod_zirnox_empty",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> PA_COIL_GOLD = register(PARTS_TAB, "pa_coil_gold",
+            () -> new ItemPACoil(new Item.Properties(), ItemPACoil.CoilType.GOLD), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> PA_COIL_NIOBIUM = register(PARTS_TAB, "pa_coil_niobium",
+            () -> new ItemPACoil(new Item.Properties(), ItemPACoil.CoilType.NIOBIUM), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> PA_COIL_BSCCO = register(PARTS_TAB, "pa_coil_bscco",
+            () -> new ItemPACoil(new Item.Properties(), ItemPACoil.CoilType.BSCCO), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> PA_COIL_CHLOROPHYTE = register(PARTS_TAB, "pa_coil_chlorophyte",
+            () -> new ItemPACoil(new Item.Properties(), ItemPACoil.CoilType.CHLOROPHYTE), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> PARTICLE_EMPTY = register(CONTROL_TAB, "particle_empty",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
@@ -5272,6 +5833,9 @@ public class ModItems {
     public static final RegistryObject<Item> BOTTLE_EMPTY = register(CONSUMABLE_TAB, "bottle_empty",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> FLASK_INFUSION_SHIELD = register(CONSUMABLE_TAB, "flask_infusion_shield",
+            () -> new ItemShieldInfusion(new Item.Properties()), ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> BOTTLE_NUKA = register(CONSUMABLE_TAB, "bottle_nuka",
             () -> new ItemEnergy(new Item.Properties().stacksTo(16))
                     .makeBottle(() -> BOTTLE_EMPTY.get(), () -> CAP_NUKA.get()),
@@ -5319,8 +5883,8 @@ public class ModItems {
             () -> new ItemEnergy(new Item.Properties().stacksTo(16)),
             ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> BATTERY_SPARK = register(CONTROL_TAB, "battery_spark",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 100000000, 2000000, 2000000),
+    public static final RegistryObject<Item> BATTERY_SPARK = register(NUKE_TAB, "battery_spark",
+            () -> new Item(new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> BATTERY_POTATO = register(CONTROL_TAB, "battery_potato",
@@ -5331,100 +5895,8 @@ public class ModItems {
             () -> new ItemPotatos(new Item.Properties().stacksTo(1), 500000, 0, 100),
             ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> BATTERY_GENERIC = register(CONTROL_TAB, "battery_generic",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 5000, 100, 100),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_ADVANCED = register(CONTROL_TAB, "battery_advanced",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 20000, 500, 500),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_LITHIUM = register(CONTROL_TAB, "battery_lithium",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 250000, 1000, 1000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SCHRABIDIUM = register(CONTROL_TAB, "battery_schrabidium",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 1000000, 5000, 5000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_TRIXITE = register(CONTROL_TAB, "battery_trixite",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 5000000, 40000, 200000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_RED_CELL = register(CONTROL_TAB, "battery_red_cell",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 15000, 100, 100),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_RED_CELL_6 = register(CONTROL_TAB, "battery_red_cell_6",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 15000 * 6, 100, 100),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_RED_CELL_24 = register(CONTROL_TAB, "battery_red_cell_24",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 15000 * 24, 100, 100),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_ADVANCED_CELL = register(CONTROL_TAB, "battery_advanced_cell",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 60000, 500, 500),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_ADVANCED_CELL_4 = register(CONTROL_TAB, "battery_advanced_cell_4",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 60000 * 4, 500, 500),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_ADVANCED_CELL_12 = register(CONTROL_TAB, "battery_advanced_cell_12",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 60000 * 12, 500, 500),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_LITHIUM_CELL = register(CONTROL_TAB, "battery_lithium_cell",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 750000, 1000, 1000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_LITHIUM_CELL_3 = register(CONTROL_TAB, "battery_lithium_cell_3",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 750000 * 3, 1000, 1000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_LITHIUM_CELL_6 = register(CONTROL_TAB, "battery_lithium_cell_6",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 750000 * 6, 1000, 1000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SCHRABIDIUM_CELL = register(CONTROL_TAB, "battery_schrabidium_cell",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 3000000, 5000, 5000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SCHRABIDIUM_CELL_2 = register(CONTROL_TAB, "battery_schrabidium_cell_2",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 3000000 * 2, 5000, 5000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SCHRABIDIUM_CELL_4 = register(CONTROL_TAB, "battery_schrabidium_cell_4",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 3000000 * 4, 5000, 5000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SPARK_CELL_6 = register(CONTROL_TAB, "battery_spark_cell_6",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 100000000L * 6L, 2000000, 2000000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SPARK_CELL_25 = register(CONTROL_TAB, "battery_spark_cell_25",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 100000000L * 25L, 2000000, 2000000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SPARK_CELL_100 = register(CONTROL_TAB, "battery_spark_cell_100",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 100000000L * 100L, 2000000, 2000000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SPARK_CELL_1000 = register(CONTROL_TAB, "battery_spark_cell_1000",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 100000000L * 1000L, 20000000, 20000000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SPARK_CELL_2500 = register(CONTROL_TAB, "battery_spark_cell_2500",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 100000000L * 2500L, 20000000, 20000000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SPARK_CELL_10000 = register(CONTROL_TAB, "battery_spark_cell_10000",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 100000000L * 10000L, 200000000, 200000000),
-            ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> BATTERY_SPARK_CELL_POWER = register(CONTROL_TAB, "battery_spark_cell_power",
-            () -> new ItemBattery(new Item.Properties().stacksTo(1), 100000000L * 1000000L, 200000000, 200000000),
+    public static final RegistryObject<Item> BATTERY_TRIXITE = register(NUKE_TAB, "battery_trixite",
+            () -> new Item(new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> CUBE_POWER = register(CONTROL_TAB, "cube_power",
@@ -5525,26 +5997,32 @@ public class ModItems {
     public static final RegistryObject<Item> METEOR_CHARM = register(WEAPON_TAB, "meteor_charm",
             () -> new ItemModCharm(), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> PILE_ROD_URANIUM = register(CONTROL_TAB, "pile_rod_uranium",
-            () -> new ItemPileRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PILE_MK2_ROD_RA226BE = register(CONTROL_TAB, "pile_rod_mk2_ra226be",
+            () -> new ItemPileRodMK2(ItemPileRodMK2.Kind.RA226BE, new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> PILE_ROD_PU239 = register(CONTROL_TAB, "pile_rod_pu239",
-            () -> new ItemPileRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PILE_MK2_ROD_PO210BE = register(CONTROL_TAB, "pile_rod_mk2_po210be",
+            () -> new ItemPileRodMK2(ItemPileRodMK2.Kind.PO210BE, new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> PILE_ROD_PLUTONIUM = register(CONTROL_TAB, "pile_rod_plutonium",
-            () -> new ItemPileRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PILE_MK2_ROD_ZR = register(CONTROL_TAB, "pile_rod_mk2_zr",
+            () -> new ItemPileRodMK2(ItemPileRodMK2.Kind.ZR, new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> PILE_ROD_SOURCE = register(CONTROL_TAB, "pile_rod_source",
-            () -> new ItemPileRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PILE_MK2_ROD_NU = register(CONTROL_TAB, "pile_rod_mk2_nu",
+            () -> new ItemPileRodMK2(ItemPileRodMK2.Kind.NU, new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> PILE_ROD_BORON = register(CONTROL_TAB, "pile_rod_boron",
-            () -> new ItemPileRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PILE_MK2_ROD_PU239 = register(CONTROL_TAB, "pile_rod_mk2_pu239",
+            () -> new ItemPileRodMK2(ItemPileRodMK2.Kind.PU239, new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> PILE_ROD_LITHIUM = register(CONTROL_TAB, "pile_rod_lithium",
-            () -> new ItemPileRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PILE_MK2_ROD_RGP = register(CONTROL_TAB, "pile_rod_mk2_rgp",
+            () -> new ItemPileRodMK2(ItemPileRodMK2.Kind.RGP, new Item.Properties()), ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> PILE_ROD_DETECTOR = register(CONTROL_TAB, "pile_rod_detector",
-            () -> new ItemPileRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PILE_MK2_ROD_WASTE = register(CONTROL_TAB, "pile_rod_mk2_waste",
+            () -> new ItemPileRodMK2(ItemPileRodMK2.Kind.WASTE, new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> PILE_MK2_ROD_THORIUM = register(CONTROL_TAB, "pile_rod_mk2_thorium",
+            () -> new ItemPileRodMK2(ItemPileRodMK2.Kind.THORIUM, new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> PILE_MK2_ROD_THORIUM_FUEL = register(CONTROL_TAB, "pile_rod_mk2_thorium_fuel",
+            () -> new ItemPileRodMK2(ItemPileRodMK2.Kind.THORIUM_FUEL, new Item.Properties()), ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> BLOCK_METEOR_TREASURE = register(BLOCK_TAB, "block_meteor_treasure",
             () -> new BlockItem(ModBlocks.BLOCK_METEOR_TREASURE.get(), new Item.Properties()));
@@ -5679,32 +6157,34 @@ public class ModItems {
             () -> new ItemModWD40(new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> PILE_BRICK = register(BLOCK_TAB, "pile_brick",
+            () -> new BlockItem(ModBlocks.PILE_BRICK.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PILE_MK2_LOADER = register(MACHINE_TAB, "pile_device_loader",
+            () -> new ItemPileDevice(ModBlocks.PILE_MK2_LOADER.get(),
+                    com.hbm.blocks.machine.pile.PileDeviceKind.LOADER, new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> PILE_MK2_VENT = register(MACHINE_TAB, "pile_device_vent",
+            () -> new ItemPileDevice(ModBlocks.PILE_MK2_VENT.get(),
+                    com.hbm.blocks.machine.pile.PileDeviceKind.VENT, new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> PILE_MK2_CONTROL = register(MACHINE_TAB, "pile_device_control",
+            () -> new ItemPileDevice(ModBlocks.PILE_MK2_CONTROL.get(),
+                    com.hbm.blocks.machine.pile.PileDeviceKind.CONTROL, new Item.Properties()),
+            ItemModelType.BUILTIN_ENTITY);
+
     public static final RegistryObject<Item> BLOCK_GRAPHITE = register(BLOCK_TAB, "block_graphite",
             () -> new BlockItem(ModBlocks.BLOCK_GRAPHITE.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BLOCK_GRAPHITE_DRILLED = register(BLOCK_TAB, "block_graphite_drilled",
-            () -> new BlockItem(ModBlocks.BLOCK_GRAPHITE_DRILLED.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BLOCK_GRAPHITE_FUEL = register(BLOCK_TAB, "block_graphite_fuel",
-            () -> new BlockItem(ModBlocks.BLOCK_GRAPHITE_FUEL.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BLOCK_GRAPHITE_PLUTONIUM = register(BLOCK_TAB, "block_graphite_plutonium",
-            () -> new BlockItem(ModBlocks.BLOCK_GRAPHITE_PLUTONIUM.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BLOCK_GRAPHITE_ROD = register(BLOCK_TAB, "block_graphite_rod",
-            () -> new BlockItem(ModBlocks.BLOCK_GRAPHITE_ROD.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BLOCK_GRAPHITE_SOURCE = register(BLOCK_TAB, "block_graphite_source",
-            () -> new BlockItem(ModBlocks.BLOCK_GRAPHITE_SOURCE.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BLOCK_GRAPHITE_LITHIUM = register(BLOCK_TAB, "block_graphite_lithium",
-            () -> new BlockItem(ModBlocks.BLOCK_GRAPHITE_LITHIUM.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BLOCK_GRAPHITE_TRITIUM = register(BLOCK_TAB, "block_graphite_tritium",
-            () -> new BlockItem(ModBlocks.BLOCK_GRAPHITE_TRITIUM.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BLOCK_GRAPHITE_DETECTOR = register(BLOCK_TAB, "block_graphite_detector",
-            () -> new BlockItem(ModBlocks.BLOCK_GRAPHITE_DETECTOR.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> SAT_MAPPER_ITEM = register(MISSILE_TAB, "sat/sat_mapper",
             () -> new SatItem(ModBlocks.SAT_MAPPER.get(), new Item.Properties()));
@@ -5729,6 +6209,11 @@ public class ModItems {
 
     public static final RegistryObject<Item> TEKTITE = register(BLOCK_TAB, "tektite",
             () -> new BlockItem(ModBlocks.TEKTITE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PRIBRIS_BURNING = register(BLOCK_TAB, "rbmk/rbmk_debris_burning",
+            () -> new BlockItem(ModBlocks.PRIBRIS_BURNING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PRIBRIS_RADIATING = register(BLOCK_TAB, "rbmk/rbmk_debris_radiating",
+            () -> new BlockItem(ModBlocks.PRIBRIS_RADIATING.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> PRIBRIS = register(BLOCK_TAB, "rbmk/rbmk_debris",
             () -> new BlockItem(ModBlocks.PRIBRIS.get(), new Item.Properties()));
@@ -5774,61 +6259,6 @@ public class ModItems {
     public static final RegistryObject<Item> DEBRIS_ELEMENT = register(CONTROL_TAB, "debris_element",
             () -> new Item(new Item.Properties()),
             ItemModelType.GENERATED);
-
-    public static final RegistryObject<Item> ORE_BEDROCK = register("ore_bedrock_raw",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_bedrock", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_CENTRIFUGED = register("ore_centrifuged",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_centrifuged", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_CLEANED = register("ore_cleaned",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_cleaned", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_SEPARATED = register("ore_separated",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_separated", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_PURIFIED = register("ore_purified",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_purified", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_NITRATED = register("ore_nitrated",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_nitrated", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_NITROCRYSTALLINE = register("ore_nitrocrystalline",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_nitrocrystalline", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_DEEPCLEANED = register("ore_deepcleaned",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_deepcleaned", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_SEARED = register("ore_seared",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_seared", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_ENRICHED = register("ore_enriched",
-            () -> new ItemBedrockOre(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_enriched", "ore_overlay");
-
-    public static final RegistryObject<Item> ORE_BYPRODUCT = register("ore_byproduct",
-            () -> new ItemByproduct(new Item.Properties()),
-            ItemModelType.ENUM_ITEM_TINTED,
-            "ore_byproduct", "ore_byproduct_overlay");
 
     public static final RegistryObject<Item> FINS_FLAT = register(PARTS_TAB, "fins_flat",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
@@ -6057,6 +6487,410 @@ public class ModItems {
                     .durability(180)),
             ItemModelType.GENERATED);
 
+
+    // RodRecipes: distinct registry identities replace legacy metadata variants.
+    public static final RegistryObject<Item> ROD_ZIRNOX_NATURAL_URANIUM = register(PARTS_TAB, "rod_zirnox_natural_uranium", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_URANIUM = register(PARTS_TAB, "rod_zirnox_uranium", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_TH232 = register(PARTS_TAB, "rod_zirnox_th232", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_THORIUM = register(PARTS_TAB, "rod_zirnox_thorium", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_MOX = register(PARTS_TAB, "rod_zirnox_mox", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_PLUTONIUM = register(PARTS_TAB, "rod_zirnox_plutonium", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_U233 = register(PARTS_TAB, "rod_zirnox_u233", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_U235 = register(PARTS_TAB, "rod_zirnox_u235", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_LES = register(PARTS_TAB, "rod_zirnox_les", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_LITHIUM = register(PARTS_TAB, "rod_zirnox_lithium", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_ZFB_MOX = register(PARTS_TAB, "rod_zirnox_zfb_mox", () -> new com.hbm.items.machine.ItemZirnoxRod(new Item.Properties()), ItemModelType.GENERATED);
+
+    // Breeding rod variants: separate registry IDs instead of damage metadata.
+    public static final RegistryObject<Item> ROD_LITHIUM = register(PARTS_TAB, "rod_lithium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_TRITIUM = register(PARTS_TAB, "rod_tritium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_CO = register(PARTS_TAB, "rod_co", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_CO60 = register(PARTS_TAB, "rod_co60", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_RA226 = register(PARTS_TAB, "rod_ra226", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_AC227 = register(PARTS_TAB, "rod_ac227", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_TH232 = register(PARTS_TAB, "rod_th232", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_THF = register(PARTS_TAB, "rod_thf", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_U235 = register(PARTS_TAB, "rod_u235", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_NP237 = register(PARTS_TAB, "rod_np237", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_U238 = register(PARTS_TAB, "rod_u238", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_PU238 = register(PARTS_TAB, "rod_pu238", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_PU239 = register(PARTS_TAB, "rod_pu239", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_RGP = register(PARTS_TAB, "rod_rgp", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_WASTE = register(PARTS_TAB, "rod_waste", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_LEAD = register(PARTS_TAB, "rod_lead", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_URANIUM = register(PARTS_TAB, "rod_uranium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_LITHIUM = register(PARTS_TAB, "rod_dual_lithium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_TRITIUM = register(PARTS_TAB, "rod_dual_tritium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_CO = register(PARTS_TAB, "rod_dual_co", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_CO60 = register(PARTS_TAB, "rod_dual_co60", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_RA226 = register(PARTS_TAB, "rod_dual_ra226", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_AC227 = register(PARTS_TAB, "rod_dual_ac227", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_TH232 = register(PARTS_TAB, "rod_dual_th232", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_THF = register(PARTS_TAB, "rod_dual_thf", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_U235 = register(PARTS_TAB, "rod_dual_u235", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_NP237 = register(PARTS_TAB, "rod_dual_np237", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_U238 = register(PARTS_TAB, "rod_dual_u238", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_PU238 = register(PARTS_TAB, "rod_dual_pu238", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_PU239 = register(PARTS_TAB, "rod_dual_pu239", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_RGP = register(PARTS_TAB, "rod_dual_rgp", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_WASTE = register(PARTS_TAB, "rod_dual_waste", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_LEAD = register(PARTS_TAB, "rod_dual_lead", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_URANIUM = register(PARTS_TAB, "rod_dual_uranium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_LITHIUM = register(PARTS_TAB, "rod_quad_lithium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_TRITIUM = register(PARTS_TAB, "rod_quad_tritium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_CO = register(PARTS_TAB, "rod_quad_co", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_CO60 = register(PARTS_TAB, "rod_quad_co60", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_RA226 = register(PARTS_TAB, "rod_quad_ra226", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_AC227 = register(PARTS_TAB, "rod_quad_ac227", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_TH232 = register(PARTS_TAB, "rod_quad_th232", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_THF = register(PARTS_TAB, "rod_quad_thf", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_U235 = register(PARTS_TAB, "rod_quad_u235", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_NP237 = register(PARTS_TAB, "rod_quad_np237", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_U238 = register(PARTS_TAB, "rod_quad_u238", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_PU238 = register(PARTS_TAB, "rod_quad_pu238", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_PU239 = register(PARTS_TAB, "rod_quad_pu239", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_RGP = register(PARTS_TAB, "rod_quad_rgp", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_WASTE = register(PARTS_TAB, "rod_quad_waste", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_LEAD = register(PARTS_TAB, "rod_quad_lead", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_URANIUM = register(PARTS_TAB, "rod_quad_uranium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+
+    // Distinct Watz pellets and PWR fuel cartridges; no legacy metadata.
+    public static final RegistryObject<Item> WATZ_PELLET_SCHRABIDIUM = register(PARTS_TAB, "watz_pellet_schrabidium", () -> new ItemWatzPellet(SpentFuelVariants.Watz.SCHRABIDIUM, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_HES = register(PARTS_TAB, "watz_pellet_hes", () -> new ItemWatzPellet(SpentFuelVariants.Watz.HES, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_MES = register(PARTS_TAB, "watz_pellet_mes", () -> new ItemWatzPellet(SpentFuelVariants.Watz.MES, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_LES = register(PARTS_TAB, "watz_pellet_les", () -> new ItemWatzPellet(SpentFuelVariants.Watz.LES, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_HEN = register(PARTS_TAB, "watz_pellet_hen", () -> new ItemWatzPellet(SpentFuelVariants.Watz.HEN, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_MEU = register(PARTS_TAB, "watz_pellet_meu", () -> new ItemWatzPellet(SpentFuelVariants.Watz.MEU, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_MEP = register(PARTS_TAB, "watz_pellet_mep", () -> new ItemWatzPellet(SpentFuelVariants.Watz.MEP, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_LEAD = register(PARTS_TAB, "watz_pellet_lead", () -> new ItemWatzPellet(SpentFuelVariants.Watz.LEAD, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_BORON = register(PARTS_TAB, "watz_pellet_boron", () -> new ItemWatzPellet(SpentFuelVariants.Watz.BORON, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_DU = register(PARTS_TAB, "watz_pellet_du", () -> new ItemWatzPellet(SpentFuelVariants.Watz.DU, new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_MEU = register(PARTS_TAB, "pwr_fuel_meu", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_HEU233 = register(PARTS_TAB, "pwr_fuel_heu233", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_HEU235 = register(PARTS_TAB, "pwr_fuel_heu235", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_MEN = register(PARTS_TAB, "pwr_fuel_men", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_HEN237 = register(PARTS_TAB, "pwr_fuel_hen237", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_MOX = register(PARTS_TAB, "pwr_fuel_mox", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_MEP = register(PARTS_TAB, "pwr_fuel_mep", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_HEP239 = register(PARTS_TAB, "pwr_fuel_hep239", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_HEP241 = register(PARTS_TAB, "pwr_fuel_hep241", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_MEA = register(PARTS_TAB, "pwr_fuel_mea", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_HEA242 = register(PARTS_TAB, "pwr_fuel_hea242", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_HES326 = register(PARTS_TAB, "pwr_fuel_hes326", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_HES327 = register(PARTS_TAB, "pwr_fuel_hes327", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_BFB_AM_MIX = register(PARTS_TAB, "pwr_fuel_bfb_am_mix", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_BFB_PU241 = register(PARTS_TAB, "pwr_fuel_bfb_pu241", () -> new ItemPWRFuel(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ICF_PELLET_EMPTY = register(PARTS_TAB, "icf_pellet_empty", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ICF_PELLET_DEPLETED = register(PARTS_TAB, "icf_pellet_depleted",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_HOT = register(CONTROL_TAB, "pwr_fuel_hot",
+            () -> new ItemEnumMulti<>(new Item.Properties(), com.hbm.items.machine.SpentFuelVariants.Pwr.class, true),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PWR_FUEL_DEPLETED = register("pwr_fuel_depleted",
+            () -> new ItemEnumMulti<>(new Item.Properties(), com.hbm.items.machine.SpentFuelVariants.Pwr.class, true),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> WATZ_PELLET_DEPLETED = register("watz_pellet_depleted",
+            () -> new ItemEnumMulti<>(new Item.Properties().stacksTo(16), com.hbm.items.machine.SpentFuelVariants.Watz.class, true),
+            ItemModelType.ENUM_ITEM, SpentFuelVariants.Watz.class);
+
+    // Missing original RodRecipes materials and spent-fuel identity.
+    // SA326/SA327 в 1.7.10 — это шрабидий и солиний: отдельные billet_sa326/sa327/ingot_sa326
+    // дублировали бы уже зарегистрированные предметы, поэтому рецепты ссылаются на них напрямую.
+    public static final RegistryObject<Item> BILLET_UZH = register(PARTS_TAB, "billet_uzh", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> CIRCUIT_CRYSTAL = register(PARTS_TAB, "circuit_crystal",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ORBITAL_CRYSTAL_CIRCUIT = register(PARTS_TAB, "orbital_crystal_circuit",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> BROKEN_ASSEMBLY_PART = register(PARTS_TAB, "broken_assembly_part",
+            () -> new BrokenAssemblyPart(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_ZIRNOX_NATURAL_URANIUM_FUEL_DEPLETED = register(PARTS_TAB, "rod_zirnox_natural_uranium_fuel_depleted", () -> new Item(new Item.Properties().craftRemainder(ModItems.ROD_ZIRNOX_EMPTY.get())), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_DUAL_EMPTY = register(PARTS_TAB, "rod_dual_empty", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> ROD_QUAD_EMPTY = register(PARTS_TAB, "rod_quad_empty", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_EMPTY = register(PARTS_TAB, "rbmk_fuel_empty", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_UEU = register(PARTS_TAB, "rbmk_fuel_ueu",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100_000_000D)
+                    .setStats(15)
+                    .setFunction(BurnCurve.LOG_TEN)
+                    .setDepletionFunction(DepletionCurve.RAISING_SLOPE)
+                    .setHeat(0.65)
+                    .setMeltingPoint(2865),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_MEU = register(PARTS_TAB, "rbmk_fuel_meu",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100_000_000D)
+                    .setStats(20)
+                    .setFunction(BurnCurve.LOG_TEN)
+                    .setDepletionFunction(DepletionCurve.RAISING_SLOPE)
+                    .setHeat(0.65)
+                    .setMeltingPoint(2865),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_HEU233 = register(PARTS_TAB, "rbmk_fuel_heu233",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100_000_000D)
+                    .setStats(27.5D)
+                    .setFunction(BurnCurve.LINEAR)
+                    .setHeat(1.25D)
+                    .setMeltingPoint(2865),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_HEU235 = register(PARTS_TAB, "rbmk_fuel_heu235",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100_000_000D)
+                    .setStats(50)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setMeltingPoint(2865),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_UZH = register(PARTS_TAB, "rbmk_fuel_uzh",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(50_000_000D)
+                    .setStats(30)
+                    .setFunction(BurnCurve.LOG_TEN)
+                    .setDepletionFunction(DepletionCurve.GENTLE_SLOPE)
+                    .setHeat(0.75)
+                    .setHeatCoeff(1_000D, 500D)
+                    .setDiffusion(0.1D)
+                    .setMeltingPoint(1845),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_THMEU = register(PARTS_TAB, "rbmk_fuel_thmeu",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(20)
+                    .setFunction(BurnCurve.PLATEAU)
+                    .setDepletionFunction(DepletionCurve.BOOSTED_SLOPE)
+                    .setHeat(0.65D)
+                    .setMeltingPoint(3350),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_MOX = register(PARTS_TAB, "rbmk_fuel_mox",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(40)
+                    .setFunction(BurnCurve.LOG_TEN)
+                    .setDepletionFunction(DepletionCurve.RAISING_SLOPE)
+                    .setMeltingPoint(2815),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_LEP = register(PARTS_TAB, "rbmk_fuel_lep",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(35)
+                    .setFunction(BurnCurve.LOG_TEN)
+                    .setDepletionFunction(DepletionCurve.RAISING_SLOPE)
+                    .setHeat(0.75D)
+                    .setMeltingPoint(2744),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_MEP = register(PARTS_TAB, "rbmk_fuel_mep",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(35)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setMeltingPoint(2744),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_HEP239 = register(PARTS_TAB, "rbmk_fuel_hep239",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(30)
+                    .setFunction(BurnCurve.LINEAR)
+                    .setHeat(1.25D)
+                    .setMeltingPoint(2744),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_HEP241 = register(PARTS_TAB, "rbmk_fuel_hep241",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(40)
+                    .setFunction(BurnCurve.LINEAR)
+                    .setHeat(1.75D)
+                    .setMeltingPoint(2744),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_LEA = register(PARTS_TAB, "rbmk_fuel_lea",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(60, 10)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setDepletionFunction(DepletionCurve.RAISING_SLOPE)
+                    .setHeat(1.5D)
+                    .setMeltingPoint(2386),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_MEA = register(PARTS_TAB, "rbmk_fuel_mea",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(35D, 20)
+                    .setFunction(BurnCurve.ARCH)
+                    .setHeat(1.75D)
+                    .setMeltingPoint(2386),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_HEA241 = register(PARTS_TAB, "rbmk_fuel_hea241",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(65, 15)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setHeat(1.85D)
+                    .setMeltingPoint(2386)
+                    .setNeutronTypes(NeutronSpeed.FAST, NeutronSpeed.FAST),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_HEA242 = register(PARTS_TAB, "rbmk_fuel_hea242",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(45)
+                    .setFunction(BurnCurve.LINEAR)
+                    .setHeat(2D)
+                    .setMeltingPoint(2386),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_MEN = register(PARTS_TAB, "rbmk_fuel_men",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(30)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setDepletionFunction(DepletionCurve.RAISING_SLOPE)
+                    .setHeat(0.75)
+                    .setMeltingPoint(2800)
+                    .setNeutronTypes(NeutronSpeed.ANY, NeutronSpeed.FAST),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_HEN = register(PARTS_TAB, "rbmk_fuel_hen",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(40)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setMeltingPoint(2800)
+                    .setNeutronTypes(NeutronSpeed.FAST, NeutronSpeed.FAST),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_PO210BE = register(PARTS_TAB, "rbmk_fuel_po210be",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(25000000D)
+                    .setStats(0D, 50)
+                    .setFunction(BurnCurve.PASSIVE)
+                    .setDepletionFunction(DepletionCurve.LINEAR)
+                    .setXenon(0.0D, 50D)
+                    .setHeat(0.1D)
+                    .setDiffusion(0.05D)
+                    .setMeltingPoint(1287)
+                    .setNeutronTypes(NeutronSpeed.SLOW, NeutronSpeed.SLOW),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_RA226BE = register(PARTS_TAB, "rbmk_fuel_ra226be",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(0D, 20)
+                    .setFunction(BurnCurve.PASSIVE)
+                    .setDepletionFunction(DepletionCurve.LINEAR)
+                    .setXenon(0.0D, 50D)
+                    .setHeat(0.035D)
+                    .setDiffusion(0.5D)
+                    .setMeltingPoint(700)
+                    .setNeutronTypes(NeutronSpeed.SLOW, NeutronSpeed.SLOW),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_PU238BE = register(PARTS_TAB, "rbmk_fuel_pu238be",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(50000000D)
+                    .setStats(40, 40)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setHeat(0.1D)
+                    .setDiffusion(0.05D)
+                    .setMeltingPoint(1287)
+                    .setNeutronTypes(NeutronSpeed.SLOW, NeutronSpeed.SLOW),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_LEAUS = register(PARTS_TAB, "rbmk_fuel_leaus",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(30)
+                    .setFunction(BurnCurve.SIGMOID)
+                    .setDepletionFunction(DepletionCurve.LINEAR)
+                    .setXenon(0.05D, 50D)
+                    .setHeat(1.5D)
+                    .setMeltingPoint(7029),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_HEAUS = register(PARTS_TAB, "rbmk_fuel_heaus",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(35)
+                    .setFunction(BurnCurve.LINEAR)
+                    .setXenon(0.05D, 50D)
+                    .setHeat(1.5D)
+                    .setMeltingPoint(5211),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_BALEFIRE = register(PARTS_TAB, "rbmk_fuel_balefire",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(100, 35)
+                    .setFunction(BurnCurve.LINEAR)
+                    .setXenon(0.0D, 50D)
+                    .setHeat(3D)
+                    .setMeltingPoint(3652),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_LES = register(PARTS_TAB, "rbmk_fuel_les",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(50)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setHeat(1.25D)
+                    .setMeltingPoint(2500)
+                    .setNeutronTypes(NeutronSpeed.SLOW, NeutronSpeed.SLOW),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_MES = register(PARTS_TAB, "rbmk_fuel_mes",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(75D)
+                    .setFunction(BurnCurve.ARCH)
+                    .setHeat(1.5D)
+                    .setMeltingPoint(2750),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_HES = register(PARTS_TAB, "rbmk_fuel_hes",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(90)
+                    .setFunction(BurnCurve.LINEAR)
+                    .setDepletionFunction(DepletionCurve.LINEAR)
+                    .setHeat(1.75D)
+                    .setMeltingPoint(3000),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_BALEFIRE_GOLD = register(PARTS_TAB, "rbmk_fuel_balefire_gold",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(100000000D)
+                    .setStats(50, 10)
+                    .setFunction(BurnCurve.ARCH)
+                    .setDepletionFunction(DepletionCurve.LINEAR)
+                    .setXenon(0.0D, 50D)
+                    .setMeltingPoint(2000),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_FLASHLEAD = register(PARTS_TAB, "rbmk_fuel_flashlead",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(250000000D)
+                    .setStats(40, 50)
+                    .setFunction(BurnCurve.ARCH)
+                    .setDepletionFunction(DepletionCurve.LINEAR)
+                    .setXenon(0.0D, 50D)
+                    .setMeltingPoint(2050),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_ZFB_BISMUTH = register(PARTS_TAB, "rbmk_fuel_zfb_bismuth",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(50000000D)
+                    .setStats(20)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setHeat(1.75D)
+                    .setMeltingPoint(2744),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_ZFB_PU241 = register(PARTS_TAB, "rbmk_fuel_zfb_pu241",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(50000000D)
+                    .setStats(20)
+                    .setFunction(BurnCurve.SQUARE_ROOT)
+                    .setMeltingPoint(2865),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_ZFB_AM_MIX = register(PARTS_TAB, "rbmk_fuel_zfb_am_mix",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(50000000D)
+                    .setStats(20)
+                    .setFunction(BurnCurve.LINEAR)
+                    .setHeat(1.75D)
+                    .setMeltingPoint(2744),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_FUEL_DRX = register(PARTS_TAB, "rbmk_fuel_drx",
+            () -> new ItemRBMKFuel(new Item.Properties())
+                    .setYield(10000000D)
+                    .setStats(1000, 10)
+                    .setFunction(BurnCurve.QUADRATIC)
+                    .setHeat(0.1D)
+                    .setMeltingPoint(100000),
+            ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> ROD_EMPTY = register(PARTS_TAB, "rod_empty",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
@@ -6166,23 +7000,33 @@ public class ModItems {
             () -> new ItemModBattery(2D),
             ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> CAPACITOR_BUS = register(MACHINE_TAB, "capacitor_bus",
-            () -> new BlockItem(ModBlocks.CAPACITOR_BUS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MACHINE_BATTERY_SOCKET = register(MACHINE_TAB, "machine_battery_socket",
+            () -> new com.hbm.items.block.EnergyNetworkItem(ModBlocks.MACHINE_BATTERY_SOCKET.get(), new Item.Properties(),
+                    com.hbm.items.block.EnergyNetworkItem.Shape.SOCKET));
+
+    public static final RegistryObject<Item> MACHINE_BATTERY_REDD = register(MACHINE_TAB, "machine_battery_redd",
+            () -> new com.hbm.items.block.EnergyNetworkItem(ModBlocks.MACHINE_BATTERY_REDD.get(), new Item.Properties().stacksTo(1),
+                    com.hbm.items.block.EnergyNetworkItem.Shape.REDD));
+
+    public static final RegistryObject<Item> NETWORK_SEPARATOR = register(MACHINE_TAB, "network_separator",
+            () -> new com.hbm.items.block.EnergyNetworkItem(ModBlocks.NETWORK_SEPARATOR.get(), new Item.Properties(),
+                    com.hbm.items.block.EnergyNetworkItem.Shape.SEPARATOR));
+
+    public static final RegistryObject<Item> RED_PYLON_LARGE = register(MACHINE_TAB, "machines/pylon_large",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.RED_PYLON_LARGE.get(), new Item.Properties(), "pylon_large"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> SUBSTATION = register(MACHINE_TAB, "substation",
+            () -> new com.hbm.items.block.EnergyNetworkItem(ModBlocks.SUBSTATION.get(), new Item.Properties(),
+                    com.hbm.items.block.EnergyNetworkItem.Shape.SUBSTATION));
+
+    public static final RegistryObject<Item> MACHINE_CONVERTER_RF_HE = register(MACHINE_TAB, "machine_converter_rf_he",
+            () -> new BlockItem(ModBlocks.MACHINE_CONVERTER_RF_HE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MACHINE_CONVERTER_HE_RF = register(MACHINE_TAB, "machine_converter_he_rf",
+            () -> new BlockItem(ModBlocks.MACHINE_CONVERTER_HE_RF.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> CAPACITOR_COPPER = register(MACHINE_TAB, "capacitor_copper",
             () -> new CapacitorItem(ModBlocks.CAPACITOR_COPPER.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> CAPACITOR_GOLD = register(MACHINE_TAB, "capacitor_gold",
-            () -> new CapacitorItem(ModBlocks.CAPACITOR_GOLD.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> CAPACITOR_NIOBIUM = register(MACHINE_TAB, "capacitor_niobium",
-            () -> new CapacitorItem(ModBlocks.CAPACITOR_NIOBIUM.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> CAPACITOR_TANTALIUM = register(MACHINE_TAB, "capacitor_tantalium",
-            () -> new CapacitorItem(ModBlocks.CAPACITOR_TANTALIUM.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> CAPACITOR_SCHRABIDATE = register(MACHINE_TAB, "capacitor_schrabidate",
-            () -> new CapacitorItem(ModBlocks.CAPACITOR_SCHRABIDATE.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> LODESTONE = register(PARTS_TAB, "lodestone",
             () -> new ItemModLodestone(new Item.Properties().stacksTo(1), 5),
@@ -6194,6 +7038,10 @@ public class ModItems {
 
     public static final RegistryObject<Item> INDUSTRIAL_MAGNET = register(PARTS_TAB, "industrial_magnet",
             () -> new ItemModLodestone(new Item.Properties().stacksTo(1), 12),
+            ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> QUARTZ_PLUTONIUM = register(PARTS_TAB, "quartz_plutonium",
+            () -> new ItemModQuartz(new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> MORNING_GLORY = register(PARTS_TAB, "morning_glory",
@@ -6218,6 +7066,9 @@ public class ModItems {
 
     public static final RegistryObject<Item> TESLA = register(MACHINE_TAB, "tesla",
             () -> new TeslaItem(ModBlocks.TESLA.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> METEOR_SPAWNER = register(BLOCK_TAB, "meteor_spawner",
+            () -> new BlockItem(ModBlocks.METEOR_SPAWNER.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> METEOR_BATTERY = register(BLOCK_TAB, "meteor_battery",
             () -> new BlockItem(ModBlocks.METEOR_BATTERY.get(), new Item.Properties()));
@@ -6263,6 +7114,10 @@ public class ModItems {
             ItemModelType.GENERATED);
 
     public static final RegistryObject<Item> FILTER_COAL = register(PARTS_TAB, "filter_coal",
+            () -> new Item(new Item.Properties()),
+            ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> DEUTERIUM_FILTER = register(PARTS_TAB, "deuterium_filter",
             () -> new Item(new Item.Properties()),
             ItemModelType.GENERATED);
 
@@ -6312,6 +7167,12 @@ public class ModItems {
 
     public static final RegistryObject<Item> LAUNCH_PAD = register(MISSILE_TAB, "launch_pad",
             () -> new ItemLaunchPad(ModBlocks.LAUNCH_PAD.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> LAUNCH_PAD_LARGE = register(MISSILE_TAB, "machines/launch_pad_large",
+            () -> new ItemLaunchPadLarge(ModBlocks.LAUNCH_PAD_LARGE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> LAUNCH_PAD_RUSTED = register(MISSILE_TAB, "machines/launch_pad_rusted",
+            () -> new ItemLaunchPadRusted(ModBlocks.LAUNCH_PAD_RUSTED.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> MACHINE_RADAR = register(MACHINE_TAB, "machines/machine_radar",
             () -> new RadarItem(ModBlocks.MACHINE_RADAR.get(), new Item.Properties()));
@@ -6365,13 +7226,18 @@ public class ModItems {
             ItemModelType.GENERATED,
             "ore_density_scanner");
 
+    public static final RegistryObject<Item> BEDROCK_ORE_BASE = register(PARTS_TAB, "bedrock_ore_base",
+            () -> new ItemBedrockOreBase(new Item.Properties().stacksTo(64)),
+            ItemModelType.GENERATED,
+            "bedrock_ore");
+
     public static final RegistryObject<Item> BEDROCK_ORE = register("bedrock_ore",
             () -> new ItemBedrockOreNew(new Item.Properties().stacksTo(64)),
             ItemModelType.ENUM_ITEM_TINTED,
             "bedrock_ore");
 
     public static final RegistryObject<Item> BEDROCK_ORE_FRAGMENT = register(PARTS_TAB, "bedrock_ore_fragment",
-            () -> new Item(new Item.Properties()),
+            () -> new com.hbm.items.special.ItemBedrockOreFragment(new Item.Properties()),
             ItemModelType.GENERATED,
             "bedrock_ore_fragment");
 
@@ -6421,8 +7287,104 @@ public class ModItems {
     public static final RegistryObject<Item> MACHINE_SOLAR_BOILER = register(MACHINE_TAB, "machines/machine_solar_boiler",
             () -> new SolarBoilerItem(ModBlocks.MACHINE_SOLAR_BOILER.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> RBMK_BLANK = register(MACHINE_TAB, "rbmk/rbmk_blank",
+            () -> new BlockItem(ModBlocks.RBMK_BLANK.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_ABSORBER = register(MACHINE_TAB, "rbmk/rbmk_absorber",
+            () -> new BlockItem(ModBlocks.RBMK_ABSORBER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_MODERATOR = register(MACHINE_TAB, "rbmk/rbmk_moderator",
+            () -> new BlockItem(ModBlocks.RBMK_MODERATOR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_REFLECTOR = register(MACHINE_TAB, "rbmk/rbmk_reflector",
+            () -> new BlockItem(ModBlocks.RBMK_REFLECTOR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_ROD = register(MACHINE_TAB, "rbmk/rbmk_rod",
+            () -> new BlockItem(ModBlocks.RBMK_ROD.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_ROD_MOD = register(MACHINE_TAB, "rbmk/rbmk_rod_mod",
+            () -> new BlockItem(ModBlocks.RBMK_ROD_MOD.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_CONTROL = register(MACHINE_TAB, "rbmk/rbmk_control",
+            () -> new BlockItem(ModBlocks.RBMK_CONTROL.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_CONTROL_MOD = register(MACHINE_TAB, "rbmk/rbmk_control_mod",
+            () -> new BlockItem(ModBlocks.RBMK_CONTROL_MOD.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_BOILER = register(MACHINE_TAB, "rbmk/rbmk_boiler",
+            () -> new BlockItem(ModBlocks.RBMK_BOILER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_COOLER = register(MACHINE_TAB, "rbmk/rbmk_cooler",
+            () -> new BlockItem(ModBlocks.RBMK_COOLER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_STEAM_INLET = register(MACHINE_TAB, "rbmk/rbmk_steam_inlet",
+            () -> new BlockItem(ModBlocks.RBMK_STEAM_INLET.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_STEAM_OUTLET = register(MACHINE_TAB, "rbmk/rbmk_steam_outlet",
+            () -> new BlockItem(ModBlocks.RBMK_STEAM_OUTLET.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_STORAGE = register(MACHINE_TAB, "rbmk/rbmk_storage",
+            () -> new BlockItem(ModBlocks.RBMK_STORAGE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_AUTOLOADER = register(MACHINE_TAB, "rbmk/rbmk_autoloader",
+            () -> new BlockItem(ModBlocks.RBMK_AUTOLOADER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_LOADER = register(MACHINE_TAB, "rbmk/rbmk_loader",
+            () -> new BlockItem(ModBlocks.RBMK_LOADER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_CONTROL_AUTO = register(MACHINE_TAB, "rbmk/rbmk_control_auto",
+            () -> new BlockItem(ModBlocks.RBMK_CONTROL_AUTO.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_DISPLAY_BLANK = register(MACHINE_TAB, "rbmk/rbmk_display_blank",
+            () -> new BlockItem(ModBlocks.RBMK_DISPLAY_BLANK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_DISPLAY = register(MACHINE_TAB, "rbmk/rbmk_display",
+            () -> new BlockItem(ModBlocks.RBMK_DISPLAY.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_KEY_PAD = register(MACHINE_TAB, "rbmk/rbmk_key_pad",
+            () -> new BlockItem(ModBlocks.RBMK_KEY_PAD.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_LEVER = register(MACHINE_TAB, "rbmk/rbmk_lever",
+            () -> new BlockItem(ModBlocks.RBMK_LEVER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_INDICATOR = register(MACHINE_TAB, "rbmk/rbmk_indicator",
+            () -> new BlockItem(ModBlocks.RBMK_INDICATOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_GAUGE = register(MACHINE_TAB, "rbmk/rbmk_gauge",
+            () -> new BlockItem(ModBlocks.RBMK_GAUGE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_NUMITRON = register(MACHINE_TAB, "rbmk/rbmk_numitron",
+            () -> new BlockItem(ModBlocks.RBMK_NUMITRON.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_GRAPH = register(MACHINE_TAB, "rbmk/rbmk_graph",
+            () -> new BlockItem(ModBlocks.RBMK_GRAPH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_TERMINAL = register(MACHINE_TAB, "rbmk/rbmk_terminal",
+            () -> new BlockItem(ModBlocks.RBMK_TERMINAL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_CRANE = register(MACHINE_TAB, "rbmk/rbmk_crane_console",
+            () -> new BlockItem(ModBlocks.RBMK_CRANE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RBMK_CONSOLE = register(MACHINE_TAB, "rbmk/rbmk_console",
+            () -> new BlockItem(ModBlocks.RBMK_CONSOLE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_HEATER = register(MACHINE_TAB, "rbmk/rbmk_heater",
+            () -> new BlockItem(ModBlocks.RBMK_HEATER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_OUTGASSER = register(MACHINE_TAB, "rbmk/rbmk_outgasser",
+            () -> new BlockItem(ModBlocks.RBMK_OUTGASSER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_ROD_REASIM = register(MACHINE_TAB, "rbmk/rbmk_rod_reasim",
+            () -> new BlockItem(ModBlocks.RBMK_ROD_REASIM.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_ROD_REASIM_MOD = register(MACHINE_TAB, "rbmk/rbmk_rod_reasim_mod",
+            () -> new BlockItem(ModBlocks.RBMK_ROD_REASIM_MOD.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_CONTROL_REASIM = register(MACHINE_TAB, "rbmk/rbmk_control_reasim",
+            () -> new BlockItem(ModBlocks.RBMK_CONTROL_REASIM.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_CONTROL_REASIM_AUTO = register(MACHINE_TAB, "rbmk/rbmk_control_reasim_auto",
+            () -> new BlockItem(ModBlocks.RBMK_CONTROL_REASIM_AUTO.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RBMK_LID = register(PARTS_TAB, "rbmk_lid",
+            () -> new com.hbm.items.machine.ItemRBMKLid(new Item.Properties(), com.hbm.blocks.machine.rbmk.RBMKColumn.Lid.OPAQUE),
+            ItemModelType.GENERATED);
+    public static final RegistryObject<Item> RBMK_LID_GLASS = register(PARTS_TAB, "rbmk_lid_glass",
+            () -> new com.hbm.items.machine.ItemRBMKLid(new Item.Properties(), com.hbm.blocks.machine.rbmk.RBMKColumn.Lid.GLASS),
+            ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> RBMK_TOOL = register(CONSUMABLE_TAB, "rbmk_tool",
-            () -> new Item(new Item.Properties().stacksTo(1)), // TODO: ItemRBMKTool
+            () -> new com.hbm.items.tool.ItemRBMKTool(new Item.Properties().stacksTo(1)),
             ItemModelType.GENERATED,
             "rbmk_tool");
 
@@ -6706,26 +7668,6 @@ public class ModItems {
     public static final RegistryObject<Item> GEYSIR_NETHER = register(BLOCK_TAB, "geysir_nether",
             () -> new BlockItem(ModBlocks.GEYSIR_NETHER.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> MACHINE_BATTERY = register(MACHINE_TAB, "machine_battery",
-            () -> new BlockItem(ModBlocks.MACHINE_BATTERY.get(),
-            new Item.Properties()));
-
-    public static final RegistryObject<Item> MACHINE_BATTERY_POTATO = register(MACHINE_TAB,"machine_battery_potato",
-            () -> new BlockItem(ModBlocks.MACHINE_BATTERY_POTATO.get(),
-            new Item.Properties()));
-
-    public static final RegistryObject<Item> MACHINE_LITHIUM_BATTERY = register(MACHINE_TAB,"machine_lithium_battery",
-            () -> new BlockItem(ModBlocks.MACHINE_LITHIUM_BATTERY.get(),
-            new Item.Properties()));
-
-    public static final RegistryObject<Item> MACHINE_SCHRABIDIUM_BATTERY = register(MACHINE_TAB,"machine_schrabidium_battery",
-            () -> new BlockItem(ModBlocks.MACHINE_SCHRABIDIUM_BATTERY.get(),
-            new Item.Properties()));
-
-    public static final RegistryObject<Item> MACHINE_DINEUTRONIUM_BATTERY = register(MACHINE_TAB,"machine_dineutronium_battery",
-            () -> new BlockItem(ModBlocks.MACHINE_DINEUTRONIUM_BATTERY.get(),
-            new Item.Properties()));
-
     public static final RegistryObject<Item> BLOCK_NIOBIUM = register(BLOCK_TAB, "block_niobium",
             () -> new BlockItem(ModBlocks.BLOCK_NIOBIUM.get(), new Item.Properties()));
 
@@ -6960,6 +7902,9 @@ public class ModItems {
     public static final RegistryObject<Item> PART_GENERIC_GLASS_POLARIZED = register(PARTS_TAB, "part_generic_glass_polarized",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
+    public static final RegistryObject<Item> PART_GENERIC_ALCLAD = register(PARTS_TAB, "part_generic_alclad",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
     public static final RegistryObject<Item> POWDER_BALEFIRE = register(PARTS_TAB, "powder_balefire",
             () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
 
@@ -7078,6 +8023,13 @@ public class ModItems {
 
     public static final RegistryObject<Item> BARBED_WIRE_ULTRA_DEATH = register(BLOCK_TAB, "barbed_wire_ultradeath",
             () -> new SimpleOBJItem(ModBlocks.BARBED_WIRE_ULTRA_DEATH.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> SCRAP_OIL = register(PARTS_TAB, "scrap_oil",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> CHEMICAL_DYE = register("chemical_dye",
+            () -> new ItemChemicalDye(new Item.Properties()), ItemModelType.ENUM_ITEM_TINTED,
+            "chemical_dye", "chemical_dye_overlay");
 
     public static final RegistryObject<Item> SCRAP_NUCLEAR = register(PARTS_TAB, "scrap_nuclear",
             () -> new Item(new Item.Properties()),
@@ -7322,7 +8274,7 @@ public class ModItems {
             () -> new SpikeItem(ModBlocks.SPIKES.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> MACHINE_ELECTRIC_FURNACE = register(MACHINE_TAB, "machines/machine_electric_furnace",
-            () -> new ItemBlockElectricFurnace(ModBlocks.MACHINE_ELECTRIC_FURNACE.get(), new Item.Properties()));
+            () -> new BlockItem(ModBlocks.MACHINE_ELECTRIC_FURNACE.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> LADDER_STURDY = register(BLOCK_TAB, "ladder_sturdy",
             () -> new BlockItem(ModBlocks.LADDER_STURDY.get(), new Item.Properties()));
@@ -7383,15 +8335,15 @@ public class ModItems {
     public static final RegistryObject<Item> RAIL_HIGHSPEED = register(TRANSPORT_TAB, "rail_highspeed",
             () -> new BlockItem(ModBlocks.RAIL_HIGHSPEED.get(), new Item.Properties()));
 
+    // #248: блок уже существует и выдаётся спутниковым лутом, но его предмет не был зарегистрирован.
+    public static final RegistryObject<Item> MOON_TURF = register(BLOCK_TAB, "moon_turf",
+            () -> new BlockItem(ModBlocks.MOON_TURF.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> ORE_OIL_SAND = register(BLOCK_TAB, "ore_oil_sand",
             () -> new BlockItem(ModBlocks.ORE_OIL_SAND.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> MACHINE_RTG_GREY = register(MACHINE_TAB, "machines/machine_rtg_grey",
             () -> new ItemMachineRTG(ModBlocks.MACHINE_RTG_GREY.get(), new Item.Properties()));
-    public static final RegistryObject<Item> MACHINE_POWERRTG = register(MACHINE_TAB, "machines/machine_powerrtg",
-            () -> new ItemMachineMiniRTG(ModBlocks.MACHINE_POWERRTG.get(), new Item.Properties()));
-    public static final RegistryObject<Item> MACHINE_MINIRTG = register(MACHINE_TAB, "machines/machine_minirtg",
-            () -> new ItemMachineMiniRTG(ModBlocks.MACHINE_MINIRTG.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> STALACTITE_SULFUR = register("stalactite_sulfur",
             () -> new BlockItem(ModBlocks.STALACTITE_SULFUR.get(), new Item.Properties()));
@@ -7491,51 +8443,51 @@ public class ModItems {
     public static final RegistryObject<Item> CHARGE_SEMTEX = register(NUKE_TAB, "charge_semtex",
             () -> new ItemBlockCharge(ModBlocks.CHARGE_SEMTEX.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_REDSTONE = register(PARTS_TAB, "battery_pack_battery_redstone",
+    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_REDSTONE = register(CONTROL_TAB, "battery_pack_battery_redstone",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.BATTERY_REDSTONE, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_LEAD = register(PARTS_TAB, "battery_pack_battery_lead",
+    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_LEAD = register(CONTROL_TAB, "battery_pack_battery_lead",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.BATTERY_LEAD, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_LITHIUM = register(PARTS_TAB, "battery_pack_battery_lithium",
+    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_LITHIUM = register(CONTROL_TAB, "battery_pack_battery_lithium",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.BATTERY_LITHIUM, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_SODIUM = register(PARTS_TAB, "battery_pack_battery_sodium",
+    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_SODIUM = register(CONTROL_TAB, "battery_pack_battery_sodium",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.BATTERY_SODIUM, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_SCHRABIDIUM = register(PARTS_TAB, "battery_pack_battery_schrabidium",
+    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_SCHRABIDIUM = register(CONTROL_TAB, "battery_pack_battery_schrabidium",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.BATTERY_SCHRABIDIUM, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_QUANTUM = register(PARTS_TAB, "battery_pack_battery_quantum",
+    public static final RegistryObject<Item> BATTERY_PACK_BATTERY_QUANTUM = register(CONTROL_TAB, "battery_pack_battery_quantum",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.BATTERY_QUANTUM, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_COPPER = register(PARTS_TAB, "battery_pack_capacitor_copper",
+    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_COPPER = register(CONTROL_TAB, "battery_pack_capacitor_copper",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.CAPACITOR_COPPER, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_GOLD = register(PARTS_TAB, "battery_pack_capacitor_gold",
+    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_GOLD = register(CONTROL_TAB, "battery_pack_capacitor_gold",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.CAPACITOR_GOLD, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_NIOBIUM = register(PARTS_TAB, "battery_pack_capacitor_niobium",
+    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_NIOBIUM = register(CONTROL_TAB, "battery_pack_capacitor_niobium",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.CAPACITOR_NIOBIUM, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_TANTALUM = register(PARTS_TAB, "battery_pack_capacitor_tantalum",
+    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_TANTALUM = register(CONTROL_TAB, "battery_pack_capacitor_tantalum",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.CAPACITOR_TANTALUM, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_BISMUTH = register(PARTS_TAB, "battery_pack_capacitor_bismuth",
+    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_BISMUTH = register(CONTROL_TAB, "battery_pack_capacitor_bismuth",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.CAPACITOR_BISMUTH, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
-    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_SPARK = register(PARTS_TAB, "battery_pack_capacitor_spark",
+    public static final RegistryObject<Item> BATTERY_PACK_CAPACITOR_SPARK = register(CONTROL_TAB, "battery_pack_capacitor_spark",
             () -> new ItemBatteryPack(ItemBatteryPack.EnumBatteryPack.CAPACITOR_SPARK, new Item.Properties()),
             ItemModelType.OBJ_ITEM, "models/item/machines/battery_socket");
 
@@ -7588,40 +8540,78 @@ public class ModItems {
     public static final RegistryObject<Item> PWR_CHANNEL_ITEM = register(MACHINE_TAB, "pwr_channel",
             () -> new BlockItem(ModBlocks.PWR_CHANNEL.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> PWR_HEATEX_ITEM = register(MACHINE_TAB, "pwr_heatex",
+            () -> new BlockItem(ModBlocks.PWR_HEATEX.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PWR_HEATSINK_ITEM = register(MACHINE_TAB, "pwr_heatsink",
+            () -> new BlockItem(ModBlocks.PWR_HEATSINK.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PWR_NEUTRON_SOURCE_ITEM = register(MACHINE_TAB, "pwr_neutron_source",
+            () -> new BlockItem(ModBlocks.PWR_NEUTRON_SOURCE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PWR_REFLECTOR_ITEM = register(MACHINE_TAB, "pwr_reflector",
+            () -> new BlockItem(ModBlocks.PWR_REFLECTOR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PWR_PORT_ITEM = register(MACHINE_TAB, "pwr_port",
+            () -> new BlockItem(ModBlocks.PWR_PORT.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PWR_PRINTER = register(CONTROL_TAB, "pwr_printer",
+            () -> new ItemPWRPrinter(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> MACHINE_WASTE_DRUM = register(MACHINE_TAB, "machine_waste_drum",
+            () -> new BlockItem(ModBlocks.MACHINE_WASTE_DRUM.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PWR_CONTROLLER_ITEM = register(MACHINE_TAB, "pwr_controller",
+            () -> new BlockItem(ModBlocks.PWR_CONTROLLER.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> FUSION_HATCH_ITEM = register(MACHINE_TAB, "fusion_hatch",
             () -> new BlockItem(ModBlocks.FUSION_HATCH.get(), new Item.Properties()));
 
-    // === Hadron Coils ===
+
+
+
+
+
+
+
+
+
 
     public static final RegistryObject<Item> HADRON_COIL_ALLOY_ITEM = register(MACHINE_TAB, "hadron_coil_alloy",
             () -> new BlockItem(ModBlocks.HADRON_COIL_ALLOY.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> HADRON_COIL_GOLD_ITEM = register(MACHINE_TAB, "hadron_coil_gold",
-            () -> new BlockItem(ModBlocks.HADRON_COIL_GOLD.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> HADRON_COIL_NEODYMIUM_ITEM = register(MACHINE_TAB, "hadron_coil_neodymium",
-            () -> new BlockItem(ModBlocks.HADRON_COIL_NEODYMIUM.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> HADRON_COIL_MAGTUNG_ITEM = register(MACHINE_TAB, "hadron_coil_magtung",
-            () -> new BlockItem(ModBlocks.HADRON_COIL_MAGTUNG.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> HADRON_COIL_SCHRABIDIUM_ITEM = register(MACHINE_TAB, "hadron_coil_schrabidium",
-            () -> new BlockItem(ModBlocks.HADRON_COIL_SCHRABIDIUM.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> HADRON_COIL_SCHRABIDATE_ITEM = register(MACHINE_TAB, "hadron_coil_schrabidate",
-            () -> new BlockItem(ModBlocks.HADRON_COIL_SCHRABIDATE.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> HADRON_COIL_STARMETAL_ITEM = register(MACHINE_TAB, "hadron_coil_starmetal",
-            () -> new BlockItem(ModBlocks.HADRON_COIL_STARMETAL.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> HADRON_COIL_CHLOROPHYTE_ITEM = register(MACHINE_TAB, "hadron_coil_chlorophyte",
-            () -> new BlockItem(ModBlocks.HADRON_COIL_CHLOROPHYTE.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> HADRON_COIL_MESE_ITEM = register(MACHINE_TAB, "hadron_coil_mese",
-            () -> new BlockItem(ModBlocks.HADRON_COIL_MESE.get(), new Item.Properties()));
-
     public static final RegistryObject<Item> NUKE_MAN = register(NUKE_TAB, "nuke_man",
             () -> new ItemBlockNukeMan(ModBlocks.NUKE_MAN.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NUKE_FLEIJA = register(NUKE_TAB, "nuke_fleija",
+            () -> new ItemBlockNukeFleija(ModBlocks.NUKE_FLEIJA.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NUKE_FSTBMB = register(NUKE_TAB, "nuke_fstbmb",
+            () -> new ItemBlockNukeFstbmb(ModBlocks.NUKE_FSTBMB.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NUKE_PROTOTYPE = register(NUKE_TAB, "nuke_prototype",
+            () -> new ItemBlockNukePrototype(ModBlocks.NUKE_PROTOTYPE.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> THERM_ENDO = register(NUKE_TAB, "therm_endo",
+            () -> new BlockItem(ModBlocks.THERM_ENDO.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> THERM_EXO = register(NUKE_TAB, "therm_exo",
+            () -> new BlockItem(ModBlocks.THERM_EXO.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> NUKE_SOLINIUM = register(NUKE_TAB, "nuke_solinium",
+            () -> new ItemBlockNukeSolinium(ModBlocks.NUKE_SOLINIUM.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NUKE_BOY = register(NUKE_TAB, "nuke_boy",
+            () -> new ItemBlockNukeBoy(ModBlocks.NUKE_BOY.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NUKE_MIKE = register(NUKE_TAB, "nuke_mike",
+            () -> new ItemBlockNukeMike(ModBlocks.NUKE_MIKE.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NUKE_TSAR = register(NUKE_TAB, "nuke_tsar",
+            () -> new ItemBlockNukeTsar(ModBlocks.NUKE_TSAR.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> NUKE_GADGET = register(NUKE_TAB, "nuke_gadget",
+            () -> new ItemBlockNukeGadget(ModBlocks.NUKE_GADGET.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> UNDEFINED = register(PARTS_TAB, "undefined",
             () -> new ItemCustomLore(new Item.Properties())
@@ -7657,6 +8647,28 @@ public class ModItems {
     public static final RegistryObject<Item> FAN_ITEM = register(MACHINE_TAB, "fan",
             () -> new ItemBlockMachineFan(ModBlocks.FAN.get(), new Item.Properties()),
             ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> MACHINE_ROCKMILL = register(MACHINE_TAB, "machines/rockmill",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.MACHINE_ROCKMILL.get(), new Item.Properties(), "rockmill"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> HEATER_ELECTRIC_ITEM = register(MACHINE_TAB, "machines/electric_heater",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.HEATER_ELECTRIC.get(), new Item.Properties(), "electric_heater"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> CHIMNEY_BRICK_ITEM = register(MACHINE_TAB, "machines/chimney_brick",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.CHIMNEY_BRICK.get(), new Item.Properties(), "chimney_brick"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> CHIMNEY_INDUSTRIAL_ITEM = register(MACHINE_TAB, "machines/chimney_industrial",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.CHIMNEY_INDUSTRIAL.get(), new Item.Properties(), "chimney_industrial"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> MACHINE_TOWER_SMALL_ITEM = register(MACHINE_TAB, "machines/machine_tower_small",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.MACHINE_TOWER_SMALL.get(), new Item.Properties(), "machine_tower_small"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> MACHINE_TOWER_LARGE_ITEM = register(MACHINE_TAB, "machines/machine_tower_large",
+            () -> new com.hbm.items.machine.CondenserMachineItem(ModBlocks.MACHINE_TOWER_LARGE.get(), new Item.Properties(), "machine_tower_large"), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> MACHINE_CONDENSER_POWERED_ITEM = register(MACHINE_TAB, "machines/machine_condenser_powered",
+            () -> new com.hbm.items.machine.CondenserMachineItem(
+                    ModBlocks.MACHINE_CONDENSER_POWERED.get(), new Item.Properties(), "machine_condenser_powered"), ItemModelType.BUILTIN_ENTITY);
 
     public static final RegistryObject<Item> MACHINE_CONDENSER_ITEM = register(MACHINE_TAB, "machine_condenser",
             () -> new BlockItem(ModBlocks.MACHINE_CONDENSER.get(), new Item.Properties()));
@@ -7703,10 +8715,422 @@ public class ModItems {
     public static final RegistryObject<Item> BOOK_GUIDE_RBMK = register(CONSUMABLE_TAB, "book_guide_rbmk",
             ItemGuideBooks.Rbmk::new, ItemModelType.GENERATED);
 
-    public static final RegistryObject<Item> BOOK_GUIDE_HADRON = register(CONSUMABLE_TAB, "book_guide_hadron",
-            ItemGuideBooks.Hadron::new, ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> BOOK_GUIDE_STARTER = register(CONSUMABLE_TAB, "book_guide_starter",
+            ItemGuideBooks.Starter::new, ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> TURBINE_TUNGSTEN = register(PARTS_TAB, "turbine_tungsten",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> TURBINE_TITANIUM = register(PARTS_TAB, "turbine_titanium",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SHIMMER_HEAD = register(PARTS_TAB, "shimmer_head",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> SHIMMER_AXE_HEAD = register(PARTS_TAB, "shimmer_axe_head",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> FLYWHEEL_BERYLLIUM = register(PARTS_TAB, "flywheel_beryllium",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> PHOTO_PANEL = register(PARTS_TAB, "photo_panel",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> CONVEYOR_REGULAR = register(MACHINE_TAB, "conveyor_regular",
+            () -> new ItemConveyorWand(BlockConveyor.Kind.REGULAR), ItemModelType.HANDHELD, "wand_s");
+
+    public static final RegistryObject<Item> CONVEYOR_EXPRESS = register(MACHINE_TAB, "conveyor_express",
+            () -> new ItemConveyorWand(BlockConveyor.Kind.EXPRESS), ItemModelType.HANDHELD, "wand_s");
+
+    public static final RegistryObject<Item> CONVEYOR_DOUBLE = register(MACHINE_TAB, "conveyor_double",
+            () -> new ItemConveyorWand(BlockConveyor.Kind.DOUBLE), ItemModelType.HANDHELD, "wand_s");
+
+    public static final RegistryObject<Item> CONVEYOR_TRIPLE = register(MACHINE_TAB, "conveyor_triple",
+            () -> new ItemConveyorWand(BlockConveyor.Kind.TRIPLE), ItemModelType.HANDHELD, "wand_s");
+
+
+
+
+
+
+    // #319: самостоятельные детали и семейства первой волны.
+
+    public static final RegistryObject<Item> TEMPLATE_FOLDER = register(PARTS_TAB, "template_folder", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PLATE_DALEKANIUM = register(PARTS_TAB, "plate_dalekanium", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PEDESTAL_STEEL = register(PARTS_TAB, "pedestal_steel", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> SEG_10 = register(PARTS_TAB, "seg_10", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> SEG_15 = register(PARTS_TAB, "seg_15", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> SEG_20 = register(PARTS_TAB, "seg_20", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> HOLOTAPE_DAMAGED = register(PARTS_TAB, "holotape_damaged", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> REACTOR_CORE = register(PARTS_TAB, "reactor_core", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> CIRCUIT_NUMITRON = register(PARTS_TAB, "circuit_numitron", () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> POWDER_ICE = register(PARTS_TAB, "powder_ice", () -> new ItemCustomLore(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> IGNITER = register(NUKE_TAB, "igniter", () -> new ItemCustomLore(new Item.Properties().stacksTo(1)), ItemModelType.HANDHELD);
+    public static final RegistryObject<Item> MECH_KEY = register("mech_key", () -> new ItemCustomLore(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> CIRCUIT_STAR = register("circuit_star", () -> new ItemCustomLore(new Item.Properties().rarity(Rarity.UNCOMMON)), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> CIRCUIT_STAR_PIECE = register("circuit_star_piece", () -> new ItemEnumMulti<>(new Item.Properties(), HBMEnums.ScrapType.class, true), ItemModelType.ENUM_ITEM, HBMEnums.ScrapType.class);
+    public static final RegistryObject<Item> CIRCUIT_STAR_COMPONENT = register("circuit_star_component", () -> new ItemEnumMulti<>(new Item.Properties(), HBMEnums.StarComponent.class, true), ItemModelType.ENUM_ITEM, HBMEnums.StarComponent.class);
+    public static final RegistryObject<Item> PADLOCK_RUSTY = register(CONSUMABLE_TAB, "padlock_rusty", () -> new ItemLock(new Item.Properties().stacksTo(1), 1.0D), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PADLOCK = register(CONSUMABLE_TAB, "padlock", () -> new ItemLock(new Item.Properties().stacksTo(1), 0.1D), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PADLOCK_REINFORCED = register(CONSUMABLE_TAB, "padlock_reinforced", () -> new ItemLock(new Item.Properties().stacksTo(1), 0.02D), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> PADLOCK_UNBREAKABLE = register("padlock_unbreakable", () -> new ItemLock(new Item.Properties().stacksTo(1), 0.0D), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> INF_WATER = register(CONTROL_TAB, "inf_water", () -> ItemInfiniteFluid.fixed(new Item.Properties().stacksTo(1), com.hbm.inventory.fluid.Fluids.WATER, 50, 1), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> CHLORINE_PINWHEEL = register(PARTS_TAB, "chlorine_pinwheel", () -> ItemInfiniteFluid.fixed(new Item.Properties(), com.hbm.inventory.fluid.Fluids.CHLORINE, 1, 2), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> GNEISS_TILE = register(BLOCK_TAB, "gneiss_tile", () -> new BlockItem(ModBlocks.GNEISS_TILE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> GNEISS_BRICK = register(BLOCK_TAB, "gneiss_brick", () -> new BlockItem(ModBlocks.GNEISS_BRICK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BASALT_POLISHED = register(BLOCK_TAB, "basalt_polished", () -> new BlockItem(ModBlocks.BASALT_POLISHED.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BASALT_BRICK = register(BLOCK_TAB, "basalt_brick", () -> new BlockItem(ModBlocks.BASALT_BRICK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BASALT_TILES = register(BLOCK_TAB, "basalt_tiles", () -> new BlockItem(ModBlocks.BASALT_TILES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DEPTH_BRICK = register(BLOCK_TAB, "depth_brick", () -> new BlockItem(ModBlocks.DEPTH_BRICK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DEPTH_DNT = register(BLOCK_TAB, "depth_dnt", () -> new BlockItem(ModBlocks.DEPTH_DNT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DEPTH_TILES = register(BLOCK_TAB, "depth_tiles", () -> new BlockItem(ModBlocks.DEPTH_TILES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DEPTH_NETHER_BRICK = register(BLOCK_TAB, "depth_nether_brick", () -> new BlockItem(ModBlocks.DEPTH_NETHER_BRICK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DEPTH_NETHER_TILES = register(BLOCK_TAB, "depth_nether_tiles", () -> new BlockItem(ModBlocks.DEPTH_NETHER_TILES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> METEOR_PILLAR = register(BLOCK_TAB, "meteor_pillar", () -> new BlockItem(ModBlocks.METEOR_PILLAR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> GNEISS_CHISELED = register(BLOCK_TAB, "gneiss_chiseled", () -> new BlockItem(ModBlocks.GNEISS_CHISELED.get(), new Item.Properties()));
+    public static final RegistryObject<Item> STRUCT_WATZ_CORE = register(MACHINE_TAB, "struct_watz_core", () -> new BlockItem(ModBlocks.STRUCT_WATZ_CORE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> WATZ_ELEMENT = register(BLOCK_TAB, "watz_element", () -> new BlockItem(ModBlocks.WATZ_ELEMENT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> WATZ_END = register(BLOCK_TAB, "watz_end", () -> new BlockItem(ModBlocks.WATZ_END.get(), new Item.Properties()));
+    public static final RegistryObject<Item> WATZ_END_BOLTED = register(BLOCK_TAB, "watz_end_bolted", () -> new BlockItem(ModBlocks.WATZ_END_BOLTED.get(), new Item.Properties()));
+    public static final RegistryObject<Item> WATZ_COOLER = register(BLOCK_TAB, "watz_cooler", () -> new BlockItem(ModBlocks.WATZ_COOLER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TELEANCHOR = register(BLOCK_TAB, "teleanchor", () -> new BlockItem(ModBlocks.TELEANCHOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> REINFORCED_DUCRETE = register(BLOCK_TAB, "reinforced_ducrete", () -> new BlockItem(ModBlocks.REINFORCED_DUCRETE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> REINFORCED_LAMINATE = register(BLOCK_TAB, "reinforced_laminate", () -> new BlockItem(ModBlocks.REINFORCED_LAMINATE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DECO_RBMK = register(BLOCK_TAB, "deco_rbmk", () -> new BlockItem(ModBlocks.DECO_RBMK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DECO_RBMK_SMOOTH = register(BLOCK_TAB, "deco_rbmk_smooth", () -> new BlockItem(ModBlocks.DECO_RBMK_SMOOTH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PINK_PLANKS = register("pink_planks", () -> new BlockItem(ModBlocks.PINK_PLANKS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PINK_SLAB = register("pink_slab", () -> new BlockItem(ModBlocks.PINK_SLAB.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PINK_STAIRS = register("pink_stairs", () -> new BlockItem(ModBlocks.PINK_STAIRS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_BLOCK_STEEL = register(MACHINE_TAB, "cm_block_steel", () -> new BlockItem(ModBlocks.CM_BLOCK_STEEL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_BLOCK_BISMOID = register(MACHINE_TAB, "cm_block_bismoid", () -> new BlockItem(ModBlocks.CM_BLOCK_BISMOID.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_BLOCK_DESH = register(MACHINE_TAB, "cm_block_desh", () -> new BlockItem(ModBlocks.CM_BLOCK_DESH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_BLOCK_RESISTANT = register(MACHINE_TAB, "cm_block_resistant", () -> new BlockItem(ModBlocks.CM_BLOCK_RESISTANT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_SHEET_STEEL = register(MACHINE_TAB, "cm_sheet_steel", () -> new BlockItem(ModBlocks.CM_SHEET_STEEL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_SHEET_BISMOID = register(MACHINE_TAB, "cm_sheet_bismoid", () -> new BlockItem(ModBlocks.CM_SHEET_BISMOID.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_SHEET_DESH = register(MACHINE_TAB, "cm_sheet_desh", () -> new BlockItem(ModBlocks.CM_SHEET_DESH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_SHEET_RESISTANT = register(MACHINE_TAB, "cm_sheet_resistant", () -> new BlockItem(ModBlocks.CM_SHEET_RESISTANT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_TANK_STEEL = register(MACHINE_TAB, "cm_tank_steel", () -> new BlockItem(ModBlocks.CM_TANK_STEEL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_TANK_BISMOID = register(MACHINE_TAB, "cm_tank_bismoid", () -> new BlockItem(ModBlocks.CM_TANK_BISMOID.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_TANK_DESH = register(MACHINE_TAB, "cm_tank_desh", () -> new BlockItem(ModBlocks.CM_TANK_DESH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_TANK_RESISTANT = register(MACHINE_TAB, "cm_tank_resistant", () -> new BlockItem(ModBlocks.CM_TANK_RESISTANT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_ENGINE_BASIC = register(MACHINE_TAB, "cm_engine_basic", () -> new BlockItem(ModBlocks.CM_ENGINE_BASIC.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_ENGINE_DESH = register(MACHINE_TAB, "cm_engine_desh", () -> new BlockItem(ModBlocks.CM_ENGINE_DESH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_ENGINE_BISMUTH = register(MACHINE_TAB, "cm_engine_bismuth", () -> new BlockItem(ModBlocks.CM_ENGINE_BISMUTH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_CIRCUIT_VACUUM = register(MACHINE_TAB, "cm_circuit_vacuum", () -> new BlockItem(ModBlocks.CM_CIRCUIT_VACUUM.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_CIRCUIT_ANALOG = register(MACHINE_TAB, "cm_circuit_analog", () -> new BlockItem(ModBlocks.CM_CIRCUIT_ANALOG.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_CIRCUIT_BASIC = register(MACHINE_TAB, "cm_circuit_basic", () -> new BlockItem(ModBlocks.CM_CIRCUIT_BASIC.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_CIRCUIT_ADVANCED = register(MACHINE_TAB, "cm_circuit_advanced", () -> new BlockItem(ModBlocks.CM_CIRCUIT_ADVANCED.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_CIRCUIT_BISMOID = register(MACHINE_TAB, "cm_circuit_bismoid", () -> new BlockItem(ModBlocks.CM_CIRCUIT_BISMOID.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_FLUX = register(MACHINE_TAB, "cm_flux", () -> new BlockItem(ModBlocks.CM_FLUX.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CM_HEAT = register(MACHINE_TAB, "cm_heat", () -> new BlockItem(ModBlocks.CM_HEAT.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> AMS_CORE_SING = register(CONTROL_TAB, "ams_core_sing", () -> new ItemAMSCore(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON), 1000000000L, 200, 10), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> AMS_CORE_WORMHOLE = register(CONTROL_TAB, "ams_core_wormhole", () -> new ItemAMSCore(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON), 1500000000L, 200, 15), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> AMS_CORE_EYEOFHARMONY = register(CONTROL_TAB, "ams_core_eyeofharmony", () -> new ItemAMSCore(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON), 2500000000L, 300, 10), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> AMS_CORE_THINGY = register("ams_core_thingy", () -> new ItemAMSCore(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC), 5000000000L, 250, 5), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> POLAROID = register(CONSUMABLE_TAB, "polaroid", () -> new ItemPolaroid(new Item.Properties().stacksTo(1)), ItemModelType.PROPERTY_VARIANTS, "hbm:polaroid", new String[]{"polaroid_1","polaroid_2","polaroid_3","polaroid_4","polaroid_5","polaroid_6","polaroid_7","polaroid_8","polaroid_9","polaroid_10","polaroid_11","polaroid_12","polaroid_13","polaroid_14","polaroid_15","polaroid_16","polaroid_17","polaroid_18"});
+
+    public static final RegistryObject<Item> RAD_ABSORBER_BASE = register(MACHINE_TAB, "rad_absorber_base", () -> new BlockItem(ModBlocks.RAD_ABSORBER_BASE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RAD_ABSORBER_RED = register(MACHINE_TAB, "rad_absorber_red", () -> new BlockItem(ModBlocks.RAD_ABSORBER_RED.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RAD_ABSORBER_GREEN = register(MACHINE_TAB, "rad_absorber_green", () -> new BlockItem(ModBlocks.RAD_ABSORBER_GREEN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RAD_ABSORBER_PINK = register(MACHINE_TAB, "rad_absorber_pink", () -> new BlockItem(ModBlocks.RAD_ABSORBER_PINK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FIELD_DISTURBER = register(MACHINE_TAB, "field_disturber", () -> new BlockItem(ModBlocks.FIELD_DISTURBER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PRESS_PREHEATER = register(MACHINE_TAB, "press_preheater", () -> new BlockItem(ModBlocks.PRESS_PREHEATER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RAIL_BOOSTER = register(MACHINE_TAB, "rail_booster", () -> new BlockItem(ModBlocks.RAIL_BOOSTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SAND_MIX_BORON = register(MACHINE_TAB, "sand_mix_boron", () -> new BlockItem(ModBlocks.SAND_MIX_BORON.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SAND_MIX_LEAD = register(MACHINE_TAB, "sand_mix_lead", () -> new BlockItem(ModBlocks.SAND_MIX_LEAD.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SAND_MIX_URANIUM = register(MACHINE_TAB, "sand_mix_uranium", () -> new BlockItem(ModBlocks.SAND_MIX_URANIUM.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SAND_MIX_POLONIUM = register(MACHINE_TAB, "sand_mix_polonium", () -> new BlockItem(ModBlocks.SAND_MIX_POLONIUM.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SAND_MIX_QUARTZ = register(MACHINE_TAB, "sand_mix_quartz", () -> new BlockItem(ModBlocks.SAND_MIX_QUARTZ.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> ANCHOR_REMOTE = register(CONSUMABLE_TAB, "anchor_remote", () -> new ItemAnchorRemote(new Item.Properties().stacksTo(1)), ItemModelType.HANDHELD);
+    public static final RegistryObject<Item> LAMP_TRITIUM_GREEN_OFF = register(BLOCK_TAB, "lamp_tritium_green_off", () -> new BlockItem(ModBlocks.LAMP_TRITIUM_GREEN_OFF.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAMP_TRITIUM_BLUE_OFF = register(BLOCK_TAB, "lamp_tritium_blue_off", () -> new BlockItem(ModBlocks.LAMP_TRITIUM_BLUE_OFF.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> REACTOR_ZIRNOX = register(MACHINE_TAB, "reactor_zirnox",
+            () -> new SimpleOBJItem(ModBlocks.REACTOR_ZIRNOX.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> WATZ_PUMP = register(MACHINE_TAB, "watz_pump", () -> new SimpleOBJItem(ModBlocks.WATZ_PUMP.get(), new Item.Properties()), ItemModelType.BUILTIN_ENTITY);
+
+    public static final RegistryObject<Item> BDCL = register(CONSUMABLE_TAB, "bdcl", () -> new ItemBDCL(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> RED_CABLE_BOX = register(MACHINE_TAB, "red_cable_box",
+            () -> new BlockItem(ModBlocks.RED_CABLE_BOX.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RED_CABLE_BOX_1 = register(MACHINE_TAB, "red_cable_box_1",
+            () -> new BlockItem(ModBlocks.RED_CABLE_BOX_1.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RED_CABLE_BOX_2 = register(MACHINE_TAB, "red_cable_box_2",
+            () -> new BlockItem(ModBlocks.RED_CABLE_BOX_2.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RED_CABLE_BOX_3 = register(MACHINE_TAB, "red_cable_box_3",
+            () -> new BlockItem(ModBlocks.RED_CABLE_BOX_3.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RED_CABLE_BOX_4 = register(MACHINE_TAB, "red_cable_box_4",
+            () -> new BlockItem(ModBlocks.RED_CABLE_BOX_4.get(), new Item.Properties()));
+
+
+    public static final RegistryObject<Item> GEAR_LARGE_IRON = register(PARTS_TAB, "gear_large_iron",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "gear_large");
+
+    public static final RegistryObject<Item> GEAR_LARGE_STEEL = register(PARTS_TAB, "gear_large_steel",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "gear_large");
+
+
+    // ==== Группа 1 #247: обычные предметы и блоки ====
+
+    public static final RegistryObject<Item> THERMO_ELEMENT = register(CONTROL_TAB, "thermo_element",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "thermo_element");
+
+    public static final RegistryObject<Item> DRILL_TITANIUM = register(PARTS_TAB, "drill_titanium",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "drill_titanium");
+
+    public static final RegistryObject<Item> DYSFUNCTIONAL_REACTOR = register(PARTS_TAB, "dysfunctional_reactor",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "dysfunctional_reactor");
+
+    public static final RegistryObject<Item> RTG_UNIT = register(PARTS_TAB, "rtg_unit",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "rtg_unit");
+
+    public static final RegistryObject<Item> THRUSTER_NUCLEAR = register(PARTS_TAB, "thruster_nuclear",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "thruster_nuclear");
+
+    public static final RegistryObject<Item> MISSILE_LAMBDA = register(MISSILE_TAB, "missile_lambda",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "missile_lambda");
+
+    public static final RegistryObject<Item> MISSILE_SOYUZ_ORIG = register(MISSILE_TAB, "missile_soyuz_orig",
+            () -> new ItemCustomLore(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "missile_soyuz_orig");
+
+    public static final RegistryObject<Item> MISSILE_SOYUZ_LUNA = register(MISSILE_TAB, "missile_soyuz_luna",
+            () -> new ItemCustomLore(new Item.Properties().stacksTo(1)).setRarity(Rarity.RARE), ItemModelType.GENERATED, "missile_soyuz_luna");
+
+    public static final RegistryObject<Item> MISSILE_SOYUZ_WAR = register(MISSILE_TAB, "missile_soyuz_war",
+            () -> new ItemCustomLore(new Item.Properties().stacksTo(1)).setRarity(Rarity.EPIC), ItemModelType.GENERATED, "missile_soyuz_war");
+
+    public static final RegistryObject<Item> MISSILE_SOYUZ_LANDER = register(MISSILE_TAB, "missile_soyuz_lander",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "missile_soyuz_lander");
+
+    public static final RegistryObject<Item> DRIVE_FLASH_EMPTY = register(CONTROL_TAB, "drive_flash_empty",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> DRIVE_DISK_EMPTY = register(CONTROL_TAB, "drive_disk_empty",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> DRIVE_DISK_ORBITDATA = register(CONTROL_TAB, "drive_disk_orbitdata",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> DRIVE_DISK_ORBITDATA_PROCESSED = register(CONTROL_TAB, "drive_disk_orbitdata_processed",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> DRIVE_DISK_FLIGHTDATA = register(CONTROL_TAB, "drive_disk_flightdata",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> DRIVE_DISK_FLIGHTDATA_PROCESSED = register(CONTROL_TAB, "drive_disk_flightdata_processed",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> DRIVE_DISK_BROKEN = register(CONTROL_TAB, "drive_disk_broken",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> DRIVE_FLASH_BROKEN = register(CONTROL_TAB, "drive_flash_broken",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> DRIVE_FLASH_PARTICLESIM = register(CONTROL_TAB, "drive_flash_particlesim",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+    public static final RegistryObject<Item> DRIVE_FLASH_FLIGHTSIM = register(CONTROL_TAB, "drive_flash_flightsim",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED);
+
+    public static final RegistryObject<Item> FLUID_PACK_EMPTY = register(CONTROL_TAB, "fluid_pack_empty",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "fluid_pack_empty");
+    public static final RegistryObject<Item> FLUID_PACK_FULL = register(CONTROL_TAB, "fluid_pack_full",
+            () -> new com.hbm.items.fluid.ItemFluidPack(new Item.Properties()), ItemModelType.GENERATED, "fluid_pack_empty");
+
+
+    public static final RegistryObject<Item> PART_LITHIUM = register(CONTROL_TAB, "part_lithium",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "part_lithium");
+
+    public static final RegistryObject<Item> PART_BERYLLIUM = register(CONTROL_TAB, "part_beryllium",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "part_beryllium");
+
+    public static final RegistryObject<Item> PART_CARBON = register(CONTROL_TAB, "part_carbon",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "part_carbon");
+
+    public static final RegistryObject<Item> PART_COPPER = register(CONTROL_TAB, "part_copper",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "part_copper");
+
+    public static final RegistryObject<Item> PART_PLUTONIUM = register(CONTROL_TAB, "part_plutonium",
+            () -> new Item(new Item.Properties()), ItemModelType.GENERATED, "part_plutonium");
+
+    public static final RegistryObject<Item> TSAR_CORE = register(NUKE_TAB, "tsar_core",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "tsar_core");
+
+    public static final RegistryObject<Item> MIKE_CORE = register(NUKE_TAB, "mike_core",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "mike_core");
+
+    public static final RegistryObject<Item> MIKE_DEUT = register(NUKE_TAB, "mike_deut",
+            () -> new Item(new Item.Properties().stacksTo(1).craftRemainder(ModItems.TANK_STEEL.get())), ItemModelType.GENERATED, "mike_deut");
+
+    public static final RegistryObject<Item> FLEIJA_IGNITER = register(NUKE_TAB, "fleija_igniter",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "fleija_igniter");
+
+    public static final RegistryObject<Item> FLEIJA_CORE = register(NUKE_TAB, "fleija_core",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "fleija_core");
+
+    public static final RegistryObject<Item> FLEIJA_PROPELLANT = register(NUKE_TAB, "fleija_propellant",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "fleija_propellant");
+
+    public static final RegistryObject<Item> SOLINIUM_IGNITER = register(NUKE_TAB, "solinium_igniter",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "solinium_igniter");
+
+    public static final RegistryObject<Item> SOLINIUM_CORE = register(NUKE_TAB, "solinium_core",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "solinium_core");
+
+    public static final RegistryObject<Item> SOLINIUM_PROPELLANT = register(NUKE_TAB, "solinium_propellant",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "solinium_propellant");
+
+    public static final RegistryObject<Item> MIKE_COOLING_UNIT = register(NUKE_TAB, "mike_cooling_unit",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "mike_cooling_unit");
+
+    public static final RegistryObject<Item> BOY_PROPELLANT = register(NUKE_TAB, "boy_propellant",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "boy_propellant");
+
+    public static final RegistryObject<Item> BOY_IGNITER = register(NUKE_TAB, "boy_igniter",
+            () -> new Item(new Item.Properties().stacksTo(1)), ItemModelType.GENERATED, "boy_igniter");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_STEEL_PLATING = register(PARTS_TAB, "item_expensive_steel_plating",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_steel_plating");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_HEAVY_FRAME = register(PARTS_TAB, "item_expensive_heavy_frame",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_heavy_frame");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_CIRCUIT = register(PARTS_TAB, "item_expensive_circuit",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_circuit");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_LEAD_PLATING = register(PARTS_TAB, "item_expensive_lead_plating",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_lead_plating");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_FERRO_PLATING = register(PARTS_TAB, "item_expensive_ferro_plating",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_ferro_plating");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_COMPUTER = register(PARTS_TAB, "item_expensive_computer",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_computer");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_BRONZE_TUBES = register(PARTS_TAB, "item_expensive_bronze_tubes",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_bronze_tubes");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_PLASTIC = register(PARTS_TAB, "item_expensive_plastic",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_plastic");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_GOLD_DUST = register(PARTS_TAB, "item_expensive_gold_dust",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_gold_dust");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_DEGENERATE_MATTER = register(PARTS_TAB, "item_expensive_degenerate_matter",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_degenerate_matter");
+
+    public static final RegistryObject<Item> ITEM_EXPENSIVE_CMB_TUBES = register(PARTS_TAB, "item_expensive_cmb_tubes",
+            () -> new ItemExpensive(new Item.Properties()), ItemModelType.GENERATED, "item_expensive_cmb_tubes");
+
+    public static final RegistryObject<Item> CMB_BRICK = register(BLOCK_TAB, "cmb_brick",
+            () -> new BlockItem(ModBlocks.CMB_BRICK.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> CMB_BRICK_REINFORCED = register(BLOCK_TAB, "cmb_brick_reinforced",
+            () -> new BlockItem(ModBlocks.CMB_BRICK_REINFORCED.get(), new Item.Properties()));
+    public static final RegistryObject<Item> VITRIFIED_BARREL = register(BLOCK_TAB, "vitrified_barrel",
+            () -> new SimpleOBJItem(ModBlocks.VITRIFIED_BARREL.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> SEAL_CONTROLLER = register(MACHINE_TAB, "seal_controller",
+            () -> new BlockItem(ModBlocks.SEAL_CONTROLLER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> SEAL_FRAME = register(MACHINE_TAB, "seal_frame",
+            () -> new BlockItem(ModBlocks.SEAL_FRAME.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOCK_CAP_NUKA = register(BLOCK_TAB, "block_cap_nuka",
+            () -> new BlockItem(ModBlocks.BLOCK_CAP_NUKA.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOCK_CAP_QUANTUM = register(BLOCK_TAB, "block_cap_quantum",
+            () -> new BlockItem(ModBlocks.BLOCK_CAP_QUANTUM.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOCK_CAP_SPARKLE = register(BLOCK_TAB, "block_cap_sparkle",
+            () -> new BlockItem(ModBlocks.BLOCK_CAP_SPARKLE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOCK_CAP_RAD = register(BLOCK_TAB, "block_cap_rad",
+            () -> new BlockItem(ModBlocks.BLOCK_CAP_RAD.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOCK_CAP_KORL = register(BLOCK_TAB, "block_cap_korl",
+            () -> new BlockItem(ModBlocks.BLOCK_CAP_KORL.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOCK_CAP_FRITZ = register(BLOCK_TAB, "block_cap_fritz",
+            () -> new BlockItem(ModBlocks.BLOCK_CAP_FRITZ.get(), new Item.Properties()));
+
+
+    // Материалы переработки SILEX; варианты хранятся в CustomModelData.
+    public static final RegistryObject<Item> NUCLEAR_WASTE_LONG = register(PARTS_TAB, "nuclear_waste_long",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 5, false));
+    public static final RegistryObject<Item> NUCLEAR_WASTE_LONG_DEPLETED = register(PARTS_TAB, "nuclear_waste_long_depleted",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 5, false));
+    public static final RegistryObject<Item> NUCLEAR_WASTE_LONG_DEPLETED_TINY = register(PARTS_TAB, "nuclear_waste_long_depleted_tiny",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 5, false));
+    public static final RegistryObject<Item> NUCLEAR_WASTE_LONG_TINY = register(PARTS_TAB, "nuclear_waste_long_tiny",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 5, false));
+    public static final RegistryObject<Item> NUCLEAR_WASTE_SHORT = register(PARTS_TAB, "nuclear_waste_short",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 8, false));
+    public static final RegistryObject<Item> NUCLEAR_WASTE_SHORT_DEPLETED = register(PARTS_TAB, "nuclear_waste_short_depleted",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 8, false));
+    public static final RegistryObject<Item> NUCLEAR_WASTE_SHORT_DEPLETED_TINY = register(PARTS_TAB, "nuclear_waste_short_depleted_tiny",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 8, false));
+    public static final RegistryObject<Item> NUCLEAR_WASTE_SHORT_TINY = register(PARTS_TAB, "nuclear_waste_short_tiny",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 8, false));
+    public static final RegistryObject<Item> RBMK_PELLET_BALEFIRE = register(PARTS_TAB, "rbmk_pellet_balefire",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 5, true));
+    public static final RegistryObject<Item> RBMK_PELLET_BALEFIRE_GOLD = register(PARTS_TAB, "rbmk_pellet_balefire_gold",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 5, true));
+    public static final RegistryObject<Item> RBMK_PELLET_DRX = register(PARTS_TAB, "rbmk_pellet_drx",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_FLASHLEAD = register(PARTS_TAB, "rbmk_pellet_flashlead",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 5, true));
+    public static final RegistryObject<Item> RBMK_PELLET_HEAUS = register(PARTS_TAB, "rbmk_pellet_heaus",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_HEN = register(PARTS_TAB, "rbmk_pellet_hen",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_HEP239 = register(PARTS_TAB, "rbmk_pellet_hep239",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_HEP241 = register(PARTS_TAB, "rbmk_pellet_hep241",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_HES = register(PARTS_TAB, "rbmk_pellet_hes",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_HEU233 = register(PARTS_TAB, "rbmk_pellet_heu233",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_HEU235 = register(PARTS_TAB, "rbmk_pellet_heu235",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_LEAUS = register(PARTS_TAB, "rbmk_pellet_leaus",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_LEP = register(PARTS_TAB, "rbmk_pellet_lep",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_LES = register(PARTS_TAB, "rbmk_pellet_les",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_MEN = register(PARTS_TAB, "rbmk_pellet_men",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_MEP = register(PARTS_TAB, "rbmk_pellet_mep",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_MES = register(PARTS_TAB, "rbmk_pellet_mes",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_MEU = register(PARTS_TAB, "rbmk_pellet_meu",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_MOX = register(PARTS_TAB, "rbmk_pellet_mox",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_PO210BE = register(PARTS_TAB, "rbmk_pellet_po210be",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 5, true));
+    public static final RegistryObject<Item> RBMK_PELLET_PU238BE = register(PARTS_TAB, "rbmk_pellet_pu238be",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_RA226BE = register(PARTS_TAB, "rbmk_pellet_ra226be",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 5, true));
+    public static final RegistryObject<Item> RBMK_PELLET_THMEU = register(PARTS_TAB, "rbmk_pellet_thmeu",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_UEU = register(PARTS_TAB, "rbmk_pellet_ueu",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_UZH = register(PARTS_TAB, "rbmk_pellet_uzh",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_ZFB_AM_MIX = register(PARTS_TAB, "rbmk_pellet_zfb_am_mix",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_ZFB_BISMUTH = register(PARTS_TAB, "rbmk_pellet_zfb_bismuth",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
+    public static final RegistryObject<Item> RBMK_PELLET_ZFB_PU241 = register(PARTS_TAB, "rbmk_pellet_zfb_pu241",
+            () -> new com.hbm.items.machine.ItemSilexMaterial(new Item.Properties(), 10, true));
 
     public static void register(IEventBus eventBus) {
+        WorkbenchItems.bootstrap();
         ITEMS.register(eventBus);
     }
 }

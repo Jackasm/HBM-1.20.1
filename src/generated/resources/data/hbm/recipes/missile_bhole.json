@@ -9,7 +9,10 @@
       "item": "hbm:duct_tape"
     },
     {
-      "item": "hbm:weapon/grenade/grenade_black_hole"
+      "item": "hbm:black_hole"
+    },
+    {
+      "item": "hbm:circuit_controller_advanced"
     }
   ],
   "result": {

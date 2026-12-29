@@ -40,6 +40,12 @@ public class BlockOutgas extends BlockOre {
         return rate;
     }
 
+    /** Газы выпускаются через randomTick; прямой радиации у outgas-руд нет, как в 1.7.10. */
+    @Override
+    public boolean emitsRadiation() {
+        return false;
+    }
+
     protected Block getGas() {
         if (this == ModBlocks.ORE_URANIUM.get() || this == ModBlocks.ORE_URANIUM_SCORCHED.get() ||
                 this == ModBlocks.ORE_GNEISS_URANIUM.get() || this == ModBlocks.ORE_GNEISS_URANIUM_SCORCHED.get() ||

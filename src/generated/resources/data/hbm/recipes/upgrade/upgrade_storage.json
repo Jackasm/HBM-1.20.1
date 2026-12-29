@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "hbm:plate_steel"
+    },
+    "U": {
+      "item": "hbm:upgrade/upgrade_template"
+    }
+  },
+  "pattern": [
+    " P ",
+    "PUP",
+    " P "
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_storage"
+  },
+  "show_notification": true
+}

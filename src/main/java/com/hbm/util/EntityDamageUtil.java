@@ -49,10 +49,12 @@ public class EntityDamageUtil {
             if(!player.canHarmPlayer(attacker)) return false;
         }
 
-        ArmorResistanceHandler.setupPierce(pierceDT, pierceDR);
-        boolean ret = attackEntityFromNTInternal(living, source, amount, ignoreIFrame, knockbackMultiplier);
-        ArmorResistanceHandler.resetPierce();
-        return ret;
+        var previousPierce = ArmorResistanceHandler.setupPierce(living, source, pierceDT, pierceDR);
+        try {
+            return attackEntityFromNTInternal(living, source, amount, ignoreIFrame, knockbackMultiplier);
+        } finally {
+            ArmorResistanceHandler.restorePierce(previousPierce);
+        }
     }
 
     private static boolean attackEntityFromNTInternal(LivingEntity living, DamageSource source, float amount,
@@ -117,19 +119,26 @@ public class EntityDamageUtil {
     }
 
     public static void damageEntityNT(LivingEntity living, DamageSource source, float amount) {
-        if(!living.isInvulnerableTo(source)) {
+        if(!living.level().isClientSide && !living.isInvulnerableTo(source) && Float.isFinite(amount) && amount > 0) {
+            float originalAmount = amount;
             amount = ForgeHooks.onLivingHurt(living, source, amount);
             if(amount <= 0) return;
 
-            // Use ArmorResistanceHandler for DT/DR calculation
-            amount = ArmorResistanceHandler.calculateDamage(living, source, amount);
+            // LivingHurtEvent already applies DT/DR. Only wear and vanilla armor points remain on this direct path.
+            if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR))
+                ArmorResistanceHandler.applyArmorDamage(living, source, originalAmount, amount);
             // Здоровье меняется напрямую, ванильный слой очков здесь не сработает
             amount = ArmorResistanceHandler.applyArmorPoints(living, source, amount);
 
             // Additional calculations with potions and enchantments
             amount = applyPotionDamageCalculations(living, source, amount);
 
-            if(amount != 0.0F) {
+            if (amount > 0F && Float.isFinite(amount)) {
+                float absorbed = Math.min(living.getAbsorptionAmount(), amount);
+                living.setAbsorptionAmount(living.getAbsorptionAmount() - absorbed);
+                amount -= absorbed;
+            }
+            if(amount > 0.0F && Float.isFinite(amount)) {
                 float health = living.getHealth();
                 living.setHealth(health - amount);
                 living.getCombatTracker().recordDamage(source, amount);
@@ -146,7 +155,7 @@ public class EntityDamageUtil {
         if(source.is(DamageTypeTags.BYPASSES_EFFECTS)) {
             return amount;
         } else {
-            if(living.hasEffect(MobEffects.DAMAGE_RESISTANCE) && source != living.damageSources().fellOutOfWorld()) {
+            if(living.hasEffect(MobEffects.DAMAGE_RESISTANCE) && !source.is(DamageTypeTags.BYPASSES_RESISTANCE) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 int resistance = (Objects.requireNonNull(living.getEffect(MobEffects.DAMAGE_RESISTANCE)).getAmplifier() + 1) * 5;
                 int j = 25 - resistance;
                 float f1 = amount * (float) j;
@@ -156,6 +165,7 @@ public class EntityDamageUtil {
             if(amount <= 0.0F) {
                 return 0.0F;
             } else {
+                if (source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) return amount;
                 int resistance = EnchantmentHelper.getDamageProtection(living.getArmorSlots(), source);
 
                 if(resistance > 20) {

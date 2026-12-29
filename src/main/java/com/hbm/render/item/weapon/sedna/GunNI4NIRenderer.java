@@ -86,10 +86,9 @@ public class GunNI4NIRenderer extends BaseGunRenderer {
             xOffset = 1f;
         }
 
-        float yOffset = 0.3F;
         float scale = 0.35F;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

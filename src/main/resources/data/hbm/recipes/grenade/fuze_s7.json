@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "F",
+    "F"
+  ],
+  "key": {
+    "S": {
+      "item": "hbm:bolt_steel"
+    },
+    "F": {
+      "item": "hbm:safety_fuse"
+    }
+  },
+  "result": {
+    "item": "hbm:grenade_fuze",
+    "count": 4,
+    "nbt": "{CustomModelData:1}"
+  }
+}

@@ -95,7 +95,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityLoadedBase implem
 
     // ==================== Абстрактные методы ====================
     public abstract void updateFiringTick();
-    protected abstract List<Integer> getAmmoList();
+    public abstract List<Integer> getAmmoList();
     protected abstract Vec3 getHorizontalOffset();
     protected abstract double getHeightOffset();
     protected abstract double getBarrelLength();
@@ -168,9 +168,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityLoadedBase implem
     public void spawnBullet(BulletConfig bullet, float baseDamage) {
         this.cachedCasingConfig = bullet.casing;
         Vec3 pos = getTurretPos();
-        Vec3 vec = new Vec3(getBarrelLength(), 0, 0);
-        vec = vec.xRot((float) -rotationPitch);
-        vec = vec.yRot((float) -(rotationYaw + Math.PI * 0.5));
+        Vec3 vec = barrelDirection().scale(getBarrelLength());
 
         EntityBulletBaseMK4 proj = new EntityBulletBaseMK4(level, bullet, baseDamage, bullet.spread, (float) rotationYaw, (float) rotationPitch);
         proj.setPos(pos.x + vec.x, pos.y + vec.y, pos.z + vec.z);
@@ -301,10 +299,16 @@ public abstract class TileEntityTurretBaseNT extends TileEntityLoadedBase implem
         if (tPos != null) turnTowards(tPos);
     }
 
+    protected Vec3 barrelDirection() {
+        double horizontal = Math.cos(rotationPitch);
+        return new Vec3(-Math.sin(rotationYaw) * horizontal, Math.sin(rotationPitch),
+                Math.cos(rotationYaw) * horizontal);
+    }
+
     public void turnTowards(Vec3 worldPos) {
         Vec3 pos = getTurretPos();
         Vec3 delta = worldPos.subtract(pos);
-        double targetPitch = Math.asin(delta.y / delta.length());
+        double targetPitch = Math.atan2(delta.y, delta.horizontalDistance());
         double targetYaw = -Math.atan2(delta.x, delta.z);
         turnTowardsAngle(targetPitch, targetYaw);
     }
@@ -337,11 +341,11 @@ public abstract class TileEntityTurretBaseNT extends TileEntityLoadedBase implem
 
         // Проверка выравнивания
         double deltaPitch = targetPitch - rotationPitch;
-        deltaYaw = targetYaw - rotationYaw;
+        deltaYaw = Math.IEEEremainder(targetYaw - rotationYaw, pi2);
         double deltaAngle = Math.sqrt(deltaYaw * deltaYaw + deltaPitch * deltaPitch);
         rotationYaw %= pi2;
         rotationPitch %= pi2;
-        if (deltaAngle <= Math.toRadians(getAcceptableInaccuracy())) aligned = true;
+        aligned = deltaAngle <= Math.toRadians(getAcceptableInaccuracy());
     }
 
     // ==================== Позиции ====================
@@ -502,6 +506,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityLoadedBase implem
         if (target != null) tPos = getEntityPos(target);
 
         // Поворот
+        aligned = false;
         if (isOn() && hasPower()) {
             if (tPos != null) alignTurret();
         } else {
@@ -539,6 +544,13 @@ public abstract class TileEntityTurretBaseNT extends TileEntityLoadedBase implem
     }
 
     // ==================== GUI и инвентарь ====================
+
+    public net.minecraftforge.items.IItemHandler getInventory() { return inventory; }
+
+    public boolean stillValid(Player player) {
+        return level != null && level.getBlockEntity(worldPosition) == this
+                && player.distanceToSqr(Vec3.atCenterOf(worldPosition)) <= 64D;
+    }
 
     public boolean isItemValidForSlot(int index, ItemStack stack) {
         return true; // проверки на совместимость могут быть добавлены в конкретной турели

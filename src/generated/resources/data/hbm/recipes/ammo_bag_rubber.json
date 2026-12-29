@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:plate_weapon_steel"
+    },
+    "L": {
+      "tag": "hbm:rubber_ingots"
+    },
+    "M": {
+      "item": "hbm:gun_mechanism_weapon_steel"
+    }
+  },
+  "pattern": [
+    "LLL",
+    "MGM",
+    "LLL"
+  ],
+  "result": {
+    "item": "hbm:ammo_bag"
+  },
+  "show_notification": true
+}

@@ -158,10 +158,10 @@ public class GunFlamethrowerRenderer extends BaseGunRenderer {
 
         float xOffset = 0.0F;
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) xOffset = 1.5f;
-        float yOffset = 0.875f; // Из исходного кода: GL11.glTranslated(0, 0, 0.875)
+
         float scale = 0.375f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

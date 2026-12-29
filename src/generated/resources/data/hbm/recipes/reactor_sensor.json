@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_basic"
+    },
+    "M": {
+      "item": "hbm:magnetron"
+    },
+    "P": {
+      "item": "hbm:plate_lead"
+    },
+    "W": {
+      "item": "hbm:wire_tungsten"
+    }
+  },
+  "pattern": [
+    "WPW",
+    "CMC",
+    "PPP"
+  ],
+  "result": {
+    "item": "hbm:reactor_sensor"
+  },
+  "show_notification": true
+}

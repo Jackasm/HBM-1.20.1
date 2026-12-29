@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "minecraft:oak_fence"
+    },
+    "S": {
+      "tag": "minecraft:wooden_slabs"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "F F",
+    "F F"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:wood_structure_scaffold"
+  },
+  "show_notification": true
+}

@@ -103,6 +103,11 @@ public class OreVeinPiece extends StructurePiece {
 
     @Override
     public void postProcess(@NotNull WorldGenLevel level, @NotNull StructureManager manager, @NotNull ChunkGenerator generator, @NotNull RandomSource rand, @NotNull BoundingBox box, @NotNull ChunkPos chunkPos, @NotNull BlockPos pos) {
+        generate(level, rand, box);
+    }
+
+    /** Генерация жилы без обвязки куска: тот же проход вызывают структура и фича. */
+    public void generate(WorldGenLevel level, RandomSource rand, BoundingBox box) {
         NormalNoise noise;
         if (type == VeinType.ORE_CAVE) {
             noise = NormalNoise.create(RandomSource.create(seed), -3, 1.0, 1.0);

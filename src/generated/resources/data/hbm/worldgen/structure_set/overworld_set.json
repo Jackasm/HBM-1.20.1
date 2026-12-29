@@ -160,6 +160,10 @@
       "weight": 50
     },
     {
+      "structure": "hbm:meteor_dungeon",
+      "weight": 1
+    },
+    {
       "structure": "hbm:nothing_plains",
       "weight": 4
     },

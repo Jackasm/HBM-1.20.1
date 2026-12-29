@@ -1,5 +1,6 @@
 package com.hbm.itempool;
 
+import com.hbm.items.weapon.ItemGrenadeUniversal.*;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.items.*;
 import net.minecraft.world.item.Items;
@@ -29,8 +30,8 @@ public class ItemPoolsSingle {
                 .add(weighted(ModAmmoItems.AMMO_P9_JHP.get(), 48, 64, 2))
                 .add(weighted(ModItems.CIRCUIT_CHIP.get(), 3, 6, 1))
                 .add(weighted(ModArmorItems.GAS_MASK_M65.get(), 1, 1, 1))
-                .add(weighted(ModItems.GRENADE_FRAG.get(), 1, 1, 1))
-                .add(weighted(ModItems.GRENADE_IF_INCENDIARY.get(), 1, 1, 1))
+                .add(weighted(new Parts(Shell.FRAG, Filling.HE, Fuze.S3, null).stack(), 1, 1, 1))
+                .add(weighted(new Parts(Shell.FRAG, Filling.INC, Fuze.S3, null).stack(), 1, 1, 1))
                 .add(weighted(Items.DIAMOND, 1, 2, 1));
 
         // ==================== VAULT STANDARD ====================
@@ -40,8 +41,8 @@ public class ItemPoolsSingle {
                 .add(weighted(Items.DIAMOND, 3, 6, 1))
                 .add(weighted(ModAmmoItems.AMMO_NUKE_STANDARD.get(), 1, 1, 1))
                 .add(weighted(ModItems.AMMO_CONTAINER.get(), 1, 1, 1))
-                .add(weighted(ModItems.GRENADE_NUKE.get(), 1, 1, 1))
-                .add(weighted(ModItems.GRENADE_ELECTRIC.get(), 1, 6, 1))
+                .add(weighted(new Parts(Shell.NUKE, Filling.NUCLEAR, Fuze.S7, null).stack(), 1, 1, 1))
+                .add(weighted(new Parts(Shell.TECH, Filling.EMP, Fuze.S3, null).stack(), 1, 6, 1))
                 .add(weighted(ModItems.POWDER_YELLOWCAKE.get(), 16, 24, 1))
                 .add(weighted(ModGunItems.GUN_UZI.get(), 1, 1, 1))
                 .add(weighted(ModItems.CIRCUIT_VACUUM_TUBE.get(), 12, 16, 1))
@@ -55,8 +56,8 @@ public class ItemPoolsSingle {
                 .add(weighted(Items.DIAMOND, 5, 9, 1))
                 .add(weighted(ModAmmoItems.AMMO_NUKE_STANDARD.get(), 1, 3, 1))
                 .add(weighted(ModItems.AMMO_CONTAINER.get(), 1, 4, 1))
-                .add(weighted(ModItems.GRENADE_NUKE.get(), 1, 2, 1))
-                .add(weighted(ModItems.GRENADE_IF_STICKY.get(), 1, 1, 1))
+                .add(weighted(new Parts(Shell.NUKE, Filling.NUCLEAR, Fuze.S7, null).stack(), 1, 2, 1))
+                .add(weighted(new Parts(Shell.STICK, Filling.HE, Fuze.IMPACT, Extra.TRIPLEX).stack(), 1, 1, 1))
                 .add(weighted(ModItems.POWDER_YELLOWCAKE.get(), 26, 42, 1))
                 .add(weighted(ModGunItems.GUN_HEAVY_REVOLVER.get(), 1, 1, 1))
                 .add(weighted(ModItems.CIRCUIT_CHIP.get(), 18, 32, 1))

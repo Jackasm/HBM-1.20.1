@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "H": {
+      "item": "hbm:circuit_analog"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    },
+    "T": {
+      "item": "hbm:storage/pneumatic_tube"
+    }
+  },
+  "pattern": [
+    "STS",
+    "BHB",
+    "STS"
+  ],
+  "result": {
+    "item": "hbm:storage/pneumatic_storage_mono"
+  },
+  "show_notification": true
+}

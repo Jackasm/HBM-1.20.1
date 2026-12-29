@@ -48,15 +48,11 @@ public class ItemBedrockOreNew extends Item {
 
     @OnlyIn(Dist.CLIENT)
     public int getColor(ItemStack stack, int tintIndex) {
-        if (tintIndex == 1) { // оверлей для окрашивания
-            int code = getCustomModelData(stack);
-            BedrockOreType type = getType(code);
-            BedrockOreGrade grade = getGrade(code);
-            // Можно использовать цвет из типа или града, или микс
-            // Вернём цвет града (для примера)
-            return grade.tint;
-        }
-        return 0xFFFFFF;
+        if (tintIndex != 1) return 0xFFFFFF;
+        int code = getCustomModelData(stack);
+        // Светлые прожилки находятся в layer1 модели bedrock_ore.
+        return net.minecraft.util.FastColor.ARGB32.multiply(
+                0xFF000000 | getType(code).light, 0xFF000000 | getGrade(code).tint);
     }
 
     // ========== Работа с CustomModelData ==========
@@ -125,7 +121,7 @@ public class ItemBedrockOreNew extends Item {
     public enum BedrockOreType {
         LIGHT_METAL(0xFFFFFF, 0x353535, "light",
                 o(MAT_IRON, 9), o(MAT_COPPER, 9),
-                o(MAT_TITANIUM, 6), o(MAT_BAUXITE, 9), o(MAT_CRYOLITE, 3),
+                o(MAT_ILMENITE, 6), o(MAT_BAUXITE, 9), o(MAT_CRYOLITE, 3),
                 o(MAT_CHLOROCALCITE, 5), o(MAT_LITHIUM, 5), o(MAT_SODIUM, 3),
                 o(MAT_CHLOROCALCITE, 6), o(MAT_LITHIUM, 6), o(MAT_SODIUM, 6)),
 
@@ -133,7 +129,7 @@ public class ItemBedrockOreNew extends Item {
                 o(MAT_TUNGSTEN, 9), o(MAT_LEAD, 9),
                 o(MAT_GOLD, 2), o(MAT_GOLD, 2), o(MAT_BERYLLIUM, 3),
                 o(MAT_TUNGSTEN, 9), o(MAT_LEAD, 9), o(MAT_GOLD, 5),
-                o(MAT_BISMUTH, 1), o(MAT_BISMUTH, 1), o(MAT_GOLD, 6)),
+                o(MAT_BISMUTH, 2), o(MAT_TANTALIUM, 2), o(MAT_GOLD, 6)),
 
         RARE_EARTH(0xE6E6B6, 0x1C1C00, "rare",
                 o(MAT_COBALT, 5), o(MAT_RAREEARTH, 5),
@@ -173,6 +169,11 @@ public class ItemBedrockOreNew extends Item {
         public final BedrockOreOutput byproductRad1;
         public final BedrockOreOutput byproductRad2;
         public final BedrockOreOutput byproductRad3;
+
+        public List<BedrockOreOutput> outputs() {
+            return List.of(primary1, primary2, byproductAcid1, byproductAcid2, byproductAcid3,
+                    byproductSolvent1, byproductSolvent2, byproductSolvent3, byproductRad1, byproductRad2, byproductRad3);
+        }
 
         BedrockOreType(int light, int dark, String suffix,
                        BedrockOreOutput p1, BedrockOreOutput p2,

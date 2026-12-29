@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "hbm:block/tritium_lamp_beam"
+    }
+  }
+}

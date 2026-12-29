@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:struct_launcher"
+    },
+    "C": {
+      "item": "hbm:circuit_basic"
+    },
+    "E": {
+      "item": "hbm:battery_pack_battery_lead"
+    },
+    "I": {
+      "item": "minecraft:iron_bars"
+    },
+    "S": {
+      "item": "hbm:deco/steel_scaffold_steel"
+    }
+  },
+  "pattern": [
+    "SCS",
+    "SIS",
+    "BEB"
+  ],
+  "result": {
+    "item": "hbm:struct_launcher_core"
+  },
+  "show_notification": true
+}

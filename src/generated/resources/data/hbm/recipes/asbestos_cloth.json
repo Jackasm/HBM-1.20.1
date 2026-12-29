@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "tag": "minecraft:wool"
+    },
+    "P": {
+      "item": "hbm:powder_bromine"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "pattern": [
+    "SCS",
+    "CPC",
+    "SCS"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:asbestos_cloth"
+  },
+  "show_notification": true
+}

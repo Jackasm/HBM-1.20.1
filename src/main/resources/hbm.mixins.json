@@ -5,12 +5,26 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "hbm.refmap.json",
   "mixins": [
-    "LevelChunkPromoteMixin"
+    "LevelChunkPromoteMixin",
+    "ConveyorItemMergeMixin",
+    "ArmorItemEntityProtectionMixin",
+    "VanillaCopperOreSizeMixin",
+    "VolatileCreeperExplosionMixin",
+    "TurretExplosionMixin",
+    "VillagerCapTradesMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
-    "CraterCreativeMusicMixin"
+    "TitleBackgroundMixin",
+    "TitleMusicMixin",
+    "CraterCreativeMusicMixin",
+    "ThermalEntityRendererMixin",
+    "ThermalRenderLayerMixin",
+    "ThermalOutlineMinecraftMixin",
+    "ThermalOutlineColorMixin",
+    "ColoredBlockLightMixin",
+    "MultiblockCracksMixin"
   ]
 }

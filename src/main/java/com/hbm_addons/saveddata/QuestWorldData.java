@@ -13,7 +13,14 @@ public class QuestWorldData extends SavedData {
     private final Map<UUID, Map<String, QuestInstance>> playerQuests = new ConcurrentHashMap<>();
     private final Map<UUID, Set<String>> completedOneTimeQuests = new ConcurrentHashMap<>();
 
-    public QuestWorldData() {}
+    private Runnable onChange = () -> {};
+
+    public void onChange(Runnable onChange) { this.onChange = onChange; }
+
+    @Override public void setDirty() {
+        super.setDirty();
+        onChange.run();
+    }
 
     public static QuestWorldData load(CompoundTag nbt) {
         QuestWorldData data = new QuestWorldData();
@@ -53,9 +60,7 @@ public class QuestWorldData extends SavedData {
             // Сохраняем активные квесты
             ListTag activeList = new ListTag();
             for (QuestInstance inst : entry.getValue().values()) {
-                if (!inst.isCompleted()) {
-                    activeList.add(inst.save());
-                }
+                activeList.add(inst.save());
             }
             playerData.put("activeQuests", activeList);
 

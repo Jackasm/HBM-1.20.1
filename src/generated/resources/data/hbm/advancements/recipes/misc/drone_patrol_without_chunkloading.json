@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_chunkloading_drone": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:drone_patrol_chunkloading"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:drone_patrol_without_chunkloading"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_chunkloading_drone",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:drone_patrol_without_chunkloading"
+    ]
+  },
+  "sends_telemetry_event": false
+}

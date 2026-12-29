@@ -37,8 +37,8 @@ public class ItemModAuto extends ItemArmorMod {
         if (entity.level().isClientSide) return;
 
         if (HbmLivingProps.getDigamma(entity) >= 5F) {
-            // Удаляем мод из брони
-            // TODO: реализовать удаление мода через ArmorModHandler
+            if (armor == null || ArmorModHandler.pryMod(armor, ArmorModHandler.EXTRA).getItem() != this) return;
+            ArmorModHandler.removeMod(armor, ArmorModHandler.EXTRA);
 
             entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
                     ModSounds.SYRINGE_USE.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);

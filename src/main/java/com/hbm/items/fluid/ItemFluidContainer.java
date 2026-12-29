@@ -4,6 +4,7 @@ import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.inventory.fluid.Fluids;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -22,6 +23,15 @@ public abstract class ItemFluidContainer extends Item {
     }
 
     public int getCapacity() { return capacity; }
+
+    /** Containers that may be placed in a machine's gas output slot. */
+    public static boolean acceptsGasContainerSlot(ItemStack stack) {
+        Item item = stack.getItem();
+        return item instanceof ItemGasTank
+                || item == com.hbm.items.ModItems.FLUID_TANK.get()
+                || item == com.hbm.items.ModItems.FLUID_TANK_LEAD.get()
+                || item == com.hbm.items.ModItems.FLUID_BARREL.get();
+    }
 
     public static FluidTypeHBM getFluidType(ItemStack stack) {
         return FluidContainerHelper.getFluid(stack);
@@ -46,6 +56,16 @@ public abstract class ItemFluidContainer extends Item {
 
     public static ItemStack createForFluid(Item containerItem, FluidTypeHBM fluid) {
         return FluidContainerHelper.createFilled(containerItem, fluid);
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        super.inventoryTick(stack, level, entity, slot, selected);
+        // Старые пустые контейнеры приводим к тому же NBT, что и результат крафта.
+        if (!level.isClientSide && stack.hasTag()
+                && Fluids.NONE.get().getName().equals(stack.getTag().getString(FluidContainerHelper.FLUID_KEY))) {
+            setFluidType(stack, Fluids.NONE.get());
+        }
     }
 
     @Override

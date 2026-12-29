@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "I": {
+      "item": "hbm:plate_iron"
+    },
+    "T": {
+      "item": "hbm:ball_dynamite"
+    }
+  },
+  "pattern": [
+    "FFF",
+    "ITI",
+    "ITI"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:det_miner"
+  },
+  "show_notification": true
+}

@@ -68,6 +68,21 @@ public abstract class TileEntityMachineBase extends TileEntityLoadedBase{
         return super.getRenderBoundingBox();
     }
 
+    /**
+     * Подключения через порты-заглушки машины: сосед порта снаружи и его
+     * грань. Прокси в порту пробрасывает к ядру, поэтому труба и кабель
+     * могут стоять у корпуса, а не у закрытого заглушками ядра.
+     */
+    protected java.util.List<Library.PosDir> getPortConnections() {
+        if (level == null) return java.util.List.of();
+        BlockState state = level.getBlockState(worldPosition);
+        if (state.getBlock() instanceof com.hbm.blocks.BlockDummyable dummy) {
+            return dummy.getPortConnections(worldPosition,
+                    state.getValue(com.hbm.blocks.BlockDummyable.FACING));
+        }
+        return java.util.List.of();
+    }
+
     public void updateRedstoneConnection(Library.PosDir pos) {
         if (level == null) return;
 

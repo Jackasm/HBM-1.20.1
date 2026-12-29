@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_basic"
+    },
+    "H": {
+      "item": "hbm:part_generic_piston_hydraulic"
+    },
+    "S": {
+      "item": "hbm:plate_titanium"
+    }
+  },
+  "pattern": [
+    "SS",
+    "HC",
+    "SS"
+  ],
+  "result": {
+    "item": "hbm:refueler"
+  },
+  "show_notification": true
+}

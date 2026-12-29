@@ -14,15 +14,19 @@ public enum RecipeType {
     }),
 
     PRESS("Пресс", PressRecipes::getAllRecipes),
-    BLAST_FURNACE("Плавильная печь", () -> BlastFurnaceRecipes.recipes),
+    BLAST_FURNACE("Плавильная печь", BlastFurnaceRecipes::getRecipes),
     COMBINATION_FURNACE("Комбинированная печь", CombinationRecipes::getAllRecipes),
     ROTARY_FURNACE("Роторная печь", () -> RotaryFurnaceRecipes.recipes),
     CRUCIBLE("Тигель", () -> CrucibleRecipes.recipes),
     SOLDERING_STATION("Паяльная станция", () -> SolderingRecipes.recipes),
     ARC_WELDER("Дуговая сварка", () -> ArcWelderRecipes.recipes),
     GAS_CENTRIFUGE("Газовая центрифуга", GasCentrifugeRecipes::getAllRecipes),
-    CRYSTALLIZER("Кристаллизатор", CrystallizerRecipes::getAllRecipes),
-    CENTRIFUGE("Центрифуга", CentrifugeRecipes::getAllRecipes);
+    CRYSTALLIZER("Кристаллизатор", () -> new ArrayList<>(CrystallizerRecipes.getRecipes().entrySet())),
+    CENTRIFUGE("Центрифуга", CentrifugeRecipes::getAllRecipes),
+    CHEMICAL_PLANT("Химический завод", () -> ChemicalPlantRecipes.INSTANCE.recipeOrderedList),
+    AMMO_PRESS("Патронный пресс", () -> AmmoPressRecipes.recipes),
+    COMPRESSOR("Компрессор", () -> new ArrayList<>(CompressorRecipes.recipes.entrySet())),
+    SMELTING("Печь", List::of);
 
     private final String displayName;
     private final Supplier<List<?>> recipeSupplier;

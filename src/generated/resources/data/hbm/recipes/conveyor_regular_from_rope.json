@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "hbm:plant_rope"
+    },
+    "S": {
+      "item": "hbm:plate_iron"
+    }
+  },
+  "pattern": [
+    "RSR",
+    "I I",
+    "RSR"
+  ],
+  "result": {
+    "count": 16,
+    "item": "hbm:conveyor_regular"
+  },
+  "show_notification": true
+}

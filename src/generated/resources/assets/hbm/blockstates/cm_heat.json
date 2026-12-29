@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "hbm:block/cm_heat_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "hbm:block/cm_heat"
+    },
+    "axis=z": {
+      "model": "hbm:block/cm_heat_horizontal",
+      "x": 90
+    }
+  }
+}

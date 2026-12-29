@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "hbm:any_resistantalloy_ingot"
+    },
+    "G": {
+      "item": "hbm:block_graphite"
+    },
+    "R": {
+      "item": "hbm:rbmk/rbmk_rod_reasim"
+    }
+  },
+  "pattern": [
+    "BGB",
+    "GRG",
+    "BGB"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_rod_reasim_mod"
+  },
+  "show_notification": true
+}

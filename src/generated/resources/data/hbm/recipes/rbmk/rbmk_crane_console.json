@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:ingot_boron"
+    },
+    "C": {
+      "item": "hbm:circuit_analog"
+    },
+    "D": {
+      "item": "hbm:deco_rbmk"
+    }
+  },
+  "pattern": [
+    "BCD",
+    "DDD"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_crane_console"
+  },
+  "show_notification": true
+}

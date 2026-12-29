@@ -1,5 +1,7 @@
 package com.hbm.items.fluid;
 
+import com.hbm.blocks.network.FluidDuctBase;
+import com.hbm.inventory.container.ContainerFluidIdentifier;
 import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModItems;
@@ -7,10 +9,19 @@ import com.hbm.items.machine.IItemFluidIdentifier;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,6 +31,31 @@ public class ItemFluidID extends Item implements IItemFluidIdentifier {
 
     public ItemFluidID(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player,
+                                                           @NotNull InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown()) return InteractionResultHolder.pass(stack);
+
+        if (player instanceof ServerPlayer serverPlayer) {
+            NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
+                    (id, inventory, owner) -> new ContainerFluidIdentifier(id, owner, hand),
+                    Component.translatable("gui.hbm.fluid_identifier.title")), buffer -> buffer.writeEnum(hand));
+        }
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        Player player = context.getPlayer();
+        if (player == null || !player.isShiftKeyDown()) return InteractionResult.PASS;
+        var state = context.getLevel().getBlockState(context.getClickedPos());
+        if (!(state.getBlock() instanceof FluidDuctBase)) return InteractionResult.PASS;
+
+        var hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside());
+        return state.use(context.getLevel(), player, context.getHand(), hit);
     }
 
     @Override
@@ -83,9 +119,6 @@ public class ItemFluidID extends Item implements IItemFluidIdentifier {
     @Override
     public @NotNull Component getName(@NotNull ItemStack stack) {
         FluidTypeHBM fluid = getFluidType(stack);
-        if (fluid != Fluids.NONE.get()) {
             return Component.translatable("item.hbm.fluid_identifier", fluid.getLocalizedName());
-        }
-        return Component.translatable("item.hbm.fluid_identifier.empty");
     }
 }

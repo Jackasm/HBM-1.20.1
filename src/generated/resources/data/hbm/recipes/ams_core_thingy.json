@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "S": {
+      "item": "hbm:battery_pack_battery_quantum"
+    }
+  },
+  "pattern": [
+    "NSN",
+    "NGN",
+    "G G"
+  ],
+  "result": {
+    "item": "hbm:ams_core_thingy"
+  },
+  "show_notification": true
+}

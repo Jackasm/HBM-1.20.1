@@ -5,6 +5,7 @@ import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModArmorItems;
 import com.hbm.items.ModItems;
+import com.hbm.items.weapon.ItemGrenadeUniversal.*;
 import com.hbm.items.fluid.ItemFluidBarrel;
 
 
@@ -242,17 +243,16 @@ public class ItemStarterKit extends Item {
         addItem(player, new ItemStack(ModItems.PISTON_SELENIUM.get(), 3));
         addItem(player, createFluidBarrel(Fluids.DIESEL.get(), 16));
         addItem(player, createFluidBarrel(Fluids.BIOFUEL.get(), 16));
-        addItem(player, new ItemStack(ModItems.BATTERY_ADVANCED_CELL_4.get(), 2));
-        addItem(player, new ItemStack(ModItems.BATTERY_LITHIUM.get(), 2));
+        addItem(player, new ItemStack(ModItems.BATTERY_PACK_BATTERY_LEAD.get(), 2));
+        addItem(player, new ItemStack(ModItems.BATTERY_PACK_BATTERY_LITHIUM.get(), 2));
         addItem(player, new ItemStack(ModItems.BATTERY_POTATO.get()));
         addItem(player, new ItemStack(ModItems.SCREWDRIVER.get()));
         //addItem(player, new ItemStack(ModBlocks.MACHINE_EXCAVATOR.get().asItem()));
         addItem(player, new ItemStack(ModBlocks.MACHINE_DIESEL.get().asItem(), 2));
         addItem(player, new ItemStack(ModBlocks.RED_CABLE.get().asItem(), 64));
+        addItem(player, new ItemStack(ModBlocks.MACHINE_BATTERY_SOCKET.get().asItem(), 4));
         //addItem(player, new ItemStack(ModBlocks.RED_WIRE_COATED.get().asItem(), 16));
         //addItem(player, new ItemStack(ModBlocks.RED_PYLON.get().asItem(), 8));
-        //addItem(player, new ItemStack(ModBlocks.MACHINE_BATTERY.get().asItem(), 4));
-        //addItem(player, new ItemStack(ModBlocks.MACHINE_LITHIUM_BATTERY.get().asItem(), 2));
         //addItem(player, new ItemStack(ModBlocks.MACHINE_CONVERTER_HE_RF.get().asItem()));
         //addItem(player, new ItemStack(ModBlocks.MACHINE_CONVERTER_RF_HE.get().asItem()));
     }
@@ -298,10 +298,10 @@ public class ItemStarterKit extends Item {
     }
 
     private void handleTsarKit(Level level, Player player) {
-        //addItem(player, new ItemStack(ModBlocks.NUKE_TSAR.get().asItem()));
-        //addItem(player, new ItemStack(ModItems.EXPLOSIVE_LENSES.get(), 4));
+        addItem(player, new ItemStack(ModBlocks.NUKE_TSAR.get().asItem()));
+        addItem(player, new ItemStack(ModItems.EXPLOSIVE_LENSES.get(), 4));
         addItem(player, new ItemStack(ModItems.MAN_CORE.get()));
-        //addItem(player, new ItemStack(ModItems.TSAR_CORE.get()));
+        addItem(player, new ItemStack(ModItems.TSAR_CORE.get()));
 
         giveHaz(level, player, 0);
     }
@@ -311,7 +311,7 @@ public class ItemStarterKit extends Item {
         addItem(player, new ItemStack(net.minecraft.world.level.block.Blocks.TNT, 26));
         addItem(player, new ItemStack(net.minecraft.world.item.Items.GUNPOWDER, 2));
         addItem(player, new ItemStack(ModItems.PELLET_CLUSTER.get(), 2));
-        addItem(player, new ItemStack(ModItems.POWDER_FIRE.get(), 2));
+        addItem(player, new ItemStack(ModItems.POWDER_RED_PHOSPHORUS.get(), 2));
         addItem(player, new ItemStack(ModItems.POWDER_POISON.get(), 2));
         addItem(player, new ItemStack(ModItems.PELLET_GAS.get(), 2));
     }
@@ -328,34 +328,16 @@ public class ItemStarterKit extends Item {
     }
 
     private void handleGrenadeKit(Level level, Player player) {
-        addItem(player, new ItemStack(ModItems.GRENADE_GENERIC.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_STRONG.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_FRAG.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_FIRE.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_SHRAPNEL.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_CLUSTER.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_FLARE.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_ELECTRIC.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_POISON.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_GAS.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_CLOUD.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_PINK_CLOUD.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_SMART.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_MIRV.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_BREACH.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_BURST.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_PULSE.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_PLASMA.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_TAU.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_SCHRABIDIUM.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_LEMON.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_GASCAN.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_MK2.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_ASCHRAB.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_NUKE.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_NUCLEAR.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_ZOMG.get(), 16));
-        addItem(player, new ItemStack(ModItems.GRENADE_BLACK_HOLE.get(), 16));
+        for (Filling filling : Filling.values()) {
+            Shell shell = switch (filling) {
+                case EMP, PLASMA, LASER -> Shell.TECH;
+                case CLUSTER_HEAVY, NUCLEAR, NUCLEAR_DEMO, SCHRAB -> Shell.NUKE;
+                default -> Shell.FRAG;
+            };
+            ItemStack stack = new Parts(shell, filling, Fuze.S3, null).stack();
+            stack.setCount(stack.getMaxStackSize());
+            addItem(player, stack);
+        }
     }
 
     private void handleFleijaKit(Level level, Player player) {
@@ -377,12 +359,12 @@ public class ItemStarterKit extends Item {
     }
 
     private void handlePrototypeKit(Level level, Player player) {
-        //addItem(player, new ItemStack(ModBlocks.NUKE_PROTOTYPE.get().asItem()));
-        //addItem(player, new ItemStack(ModItems.IGNITER.get()));
+        addItem(player, new ItemStack(ModBlocks.NUKE_PROTOTYPE.get().asItem()));
+        addItem(player, new ItemStack(ModItems.IGNITER.get()));
         addItem(player, new ItemStack(ModItems.CELL_SAS3.get(), 4));
-        //addItem(player, new ItemStack(ModItems.ROD_QUAD.get(), 4, ItemBreedingRod.BreedingRodType.URANIUM.ordinal()));
-        //addItem(player, new ItemStack(ModItems.ROD_QUAD.get(), 4, ItemBreedingRod.BreedingRodType.LEAD.ordinal()));
-        //addItem(player, new ItemStack(ModItems.ROD_QUAD.get(), 2, ItemBreedingRod.BreedingRodType.NP237.ordinal()));
+        addItem(player, new ItemStack(ModItems.ROD_QUAD_URANIUM.get(), 4));
+        addItem(player, new ItemStack(ModItems.ROD_QUAD_LEAD.get(), 4));
+        addItem(player, new ItemStack(ModItems.ROD_QUAD_NP237.get(), 2));
 
         giveHaz(level, player, 2);
     }
@@ -392,7 +374,7 @@ public class ItemStarterKit extends Item {
         addItem(player, new ItemStack(ModItems.DESIGNATOR.get()));
         addItem(player, new ItemStack(ModItems.DESIGNATOR_RANGE.get()));
         addItem(player, new ItemStack(ModItems.DESIGNATOR_MANUAL.get()));
-        addItem(player, new ItemStack(ModItems.BATTERY_SCHRABIDIUM_CELL_4.get()));
+        addItem(player, new ItemStack(ModItems.BATTERY_PACK_BATTERY_SCHRABIDIUM.get()));
         addItem(player, new ItemStack(ModItems.MISSILE_GENERIC.get()));
         addItem(player, new ItemStack(ModItems.MISSILE_STRONG.get()));
         addItem(player, new ItemStack(ModItems.MISSILE_BURST.get()));

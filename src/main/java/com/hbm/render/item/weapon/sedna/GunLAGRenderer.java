@@ -68,10 +68,10 @@ public class GunLAGRenderer extends BaseGunRenderer {
 
         float xOffset = -0.15F;
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) xOffset = 1.5f;
-        float yOffset = 0.27F;
+
         float scale = 1.2f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

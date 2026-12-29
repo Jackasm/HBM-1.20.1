@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:block_schrabidium"
+    },
+    "E": {
+      "item": "hbm:nugget_euphemium"
+    },
+    "S": {
+      "item": "hbm:cell_antischrabidium"
+    }
+  },
+  "pattern": [
+    "ESE",
+    "SBS",
+    "ESE"
+  ],
+  "result": {
+    "item": "hbm:singularity"
+  },
+  "show_notification": true
+}

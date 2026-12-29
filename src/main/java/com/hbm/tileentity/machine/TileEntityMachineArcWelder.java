@@ -45,7 +45,9 @@ import java.util.List;
 
 import static com.hbm.blocks.BlockDummyable.FACING;
 
-public class TileEntityMachineArcWelder extends TileEntityMachineBase implements IEnergyReceiver, IFluidStandardReceiver, IUpgradeInfoProvider, IFluidCopiable, MenuProvider {
+public class TileEntityMachineArcWelder extends TileEntityMachineBase implements IEnergyReceiver, IFluidStandardReceiver, IUpgradeInfoProvider, IFluidCopiable, MenuProvider, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.ARC_WELDER; }
+
 
     public long power;
     public long maxPower = 2_000;
@@ -198,8 +200,8 @@ public class TileEntityMachineArcWelder extends TileEntityMachineBase implements
         for (AStack aStack : recipe.ingredients) {
             for (int i = 0; i < 3; i++) {
                 ItemStack stack = itemHandler.getStackInSlot(i);
-                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.stacksize) {
-                    itemHandler.extractItem(i, aStack.stacksize, false);
+                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.getStackSize()) {
+                    itemHandler.extractItem(i, aStack.getStackSize(), false);
                     break;
                 }
             }

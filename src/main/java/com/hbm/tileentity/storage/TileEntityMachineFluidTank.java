@@ -72,14 +72,14 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
     public int age = 0;
 
     // ========== НОВЫЙ ItemStackHandler ==========
-    private final ItemStackHandler itemHandler = new ItemStackHandler(6) {
+    private final ItemStackHandler inventory = new ItemStackHandler(6) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
     };
 
-    private final LazyOptional<IItemHandler> itemHandlerCap = LazyOptional.of(() -> itemHandler);
+    private final LazyOptional<IItemHandler> itemHandlerCap = LazyOptional.of(() -> inventory);
     private final LazyOptional<FluidTankHBM> fluidHandlerCap;
 
     public TileEntityMachineFluidTank(BlockPos pos, BlockState state) {
@@ -89,8 +89,8 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
     }
 
     // Геттер для инвентаря (нужен для контейнера)
-    public IItemHandler getItemHandler() {
-        return itemHandler;
+    public IItemHandler getInventory() {
+        return inventory;
     }
 
     private final ContainerData dataAccess = new ContainerData() {
@@ -186,8 +186,8 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
                 }
             }
 
-            tank.loadTank(2, 3, slots(), itemHandler);
-            tank.setType(0, 1, slots(), itemHandler);
+            tank.loadTank(2, 3, slots(), inventory);
+            tank.setType(0, 1, slots(), inventory);
         } else if (this.node != null) {
             UniNodespace.destroyNode(level, worldPosition, tank.getTankType().getNetworkProvider());
             this.node = null;
@@ -224,15 +224,15 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
             }
         }
 
-        tank.unloadTank(4, 5, slots(), itemHandler);
+        tank.unloadTank(4, 5, slots(), inventory);
         networkPackNT(150);
     }
 
     private ItemStack[]  slots() {
         // Создаём массив из всех 6 слотов
-        ItemStack[] allSlots = new ItemStack[6];
-        for (int i = 0; i < 6; i++) {
-            allSlots[i] = itemHandler.getStackInSlot(i);
+        ItemStack[] allSlots = new ItemStack[inventory.getSlots()];
+        for (int i = 0; i < allSlots.length; i++) {
+            allSlots[i] = inventory.getStackInSlot(i);
         }
 
         return allSlots;
@@ -378,16 +378,7 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
     }
 
     protected List<PosDir> getConPos() {
-        return List.of(
-                new PosDir(new BlockPos(worldPosition.getX() + 2, worldPosition.getY(), worldPosition.getZ() - 1), Direction.EAST),
-                new PosDir(new BlockPos(worldPosition.getX() + 2, worldPosition.getY(), worldPosition.getZ() + 1), Direction.EAST),
-                new PosDir(new BlockPos(worldPosition.getX() - 2, worldPosition.getY(), worldPosition.getZ() - 1), Direction.WEST),
-                new PosDir(new BlockPos(worldPosition.getX() - 2, worldPosition.getY(), worldPosition.getZ() + 1), Direction.WEST),
-                new PosDir(new BlockPos(worldPosition.getX() - 1, worldPosition.getY(), worldPosition.getZ() + 2), Direction.SOUTH),
-                new PosDir(new BlockPos(worldPosition.getX() + 1, worldPosition.getY(), worldPosition.getZ() + 2), Direction.SOUTH),
-                new PosDir(new BlockPos(worldPosition.getX() - 1, worldPosition.getY(), worldPosition.getZ() - 2), Direction.NORTH),
-                new PosDir(new BlockPos(worldPosition.getX() + 1, worldPosition.getY(), worldPosition.getZ() - 2), Direction.NORTH)
-        );
+        return getPortConnections();
     }
 
     public void handleButtonPacket(int value, int meta) {
@@ -403,7 +394,7 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
     @Override
     public void load(@NotNull CompoundTag nbt) {
         super.load(nbt);
-        itemHandler.deserializeNBT(nbt.getCompound("inventory"));
+        inventory.deserializeNBT(nbt.getCompound("inventory"));
         mode = nbt.getShort("mode");
         tank.readFromNBT(nbt, "tank");
         hasExploded = nbt.getBoolean("exploded");
@@ -413,7 +404,7 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
     @Override
     protected void saveAdditional(@NotNull CompoundTag nbt) {
         super.saveAdditional(nbt);
-        nbt.put("inventory", itemHandler.serializeNBT());
+        nbt.put("inventory", inventory.serializeNBT());
         nbt.putShort("mode", mode);
         tank.writeToNBT(nbt, "tank");
         nbt.putBoolean("exploded", hasExploded);

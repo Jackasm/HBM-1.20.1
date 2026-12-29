@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_centrifuge_upgrade": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:upgrade/upgrade_centrifuge"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:upgrade/upgrade_crystallizer"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_centrifuge_upgrade",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:upgrade/upgrade_crystallizer"
+    ]
+  },
+  "sends_telemetry_event": false
+}

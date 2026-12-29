@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:plate_combine_steel"
+    },
+    "S": {
+      "item": "hbm:singularity"
+    },
+    "T": {
+      "item": "hbm:ingot_magnetized_tungsten"
+    }
+  },
+  "pattern": [
+    "CTC",
+    "TST",
+    "CTC"
+  ],
+  "result": {
+    "item": "hbm:singularity_counter_resonant"
+  },
+  "show_notification": true
+}

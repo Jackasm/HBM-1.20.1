@@ -75,6 +75,8 @@ public class ArmorDNT extends ArmorFSBPowered implements IAttackHandler, IDamage
 
                 int slotIndex = slot.getIndex();
                 if (slotIndex >= 0 && slotIndex < 4) {
+                    models[slotIndex].setEntity(living);
+                    models[slotIndex].young = living.isBaby();
                     return models[slotIndex];
                 }
                 return defaultModel;
@@ -87,35 +89,16 @@ public class ArmorDNT extends ArmorFSBPowered implements IAttackHandler, IDamage
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        Multimap<Attribute, AttributeModifier> multimap = HashMultimap.create();
-
-        if (slot == EquipmentSlot.CHEST && this == ModArmorItems.DNT_CHESTPLATE.get()) {
-            multimap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_UUID, "DNT SPEED", 0.25, AttributeModifier.Operation.ADDITION));
-        }
-
-        return multimap;
-    }
-
-    @Override
     public void onInventoryTick(ItemStack stack, Level level, Player player, int slotIndex, int selectedIndex) {
         super.onInventoryTick(stack, level, player, slotIndex, selectedIndex);
 
-        boolean isInArmorSlot = slotIndex >= 36 && slotIndex <= 39;
-        if (!isInArmorSlot) return;
+        if (player.getItemBySlot(EquipmentSlot.CHEST) != stack || (level.isClientSide && !player.isLocalPlayer())) return;
 
-        if (this != ModArmorItems.DNT_CHESTPLATE.get()) return;
+        if (this != ModArmorItems.DNS_CHESTPLATE.get() || player.isSleeping() || !JetpackBase.canFly(player)) return;
 
         HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(player);
         if (props == null) return;
-
-        // Скорость при спринте
-        if (player.isSprinting()) {
-            Objects.requireNonNull(player.getAttribute(Attributes.MOVEMENT_SPEED)).addTransientModifier(
-                    new AttributeModifier(SPEED_UUID, "DNT SPEED", 0.25, AttributeModifier.Operation.ADDITION));
-        } else {
-            Objects.requireNonNull(player.getAttribute(Attributes.MOVEMENT_SPEED)).removeModifier(SPEED_UUID);
-        }
+        if (!props.isJetpackActive() && ArmorUtil.shouldSkipJetpackBraking(player)) return;
 
         // Эффекты полёта
         if (ArmorFSB.hasFSBArmor(player)) {
@@ -130,8 +113,8 @@ public class ArmorDNT extends ArmorFSBPowered implements IAttackHandler, IDamage
                 }
                 player.fallDistance = 0;
 
-                if (level.isClientSide) {
-                    level.playSound(player, player.getX(), player.getY(), player.getZ(),
+                if (!level.isClientSide) {
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(),
                             ModSounds.IMMOLATOR_SHOOT.get(), player.getSoundSource(), 0.125F, 1.5F);
                 }
             } else if (!player.isCrouching() && !player.onGround() && enableBackpack) {
@@ -146,6 +129,7 @@ public class ArmorDNT extends ArmorFSBPowered implements IAttackHandler, IDamage
                     player.setDeltaMovement(motion.multiply(1, 0, 1));
                 }
 
+                motion = player.getDeltaMovement();
                 player.setDeltaMovement(motion.x * 1.05D, motion.y, motion.z * 1.05D);
 
                 if (player.zza != 0) {
@@ -164,7 +148,7 @@ public class ArmorDNT extends ArmorFSBPowered implements IAttackHandler, IDamage
             }
 
             // Частицы
-            if (!level.isClientSide && (jetpackActive || (!player.onGround() && enableBackpack))) {
+            if (!level.isClientSide && (jetpackActive || (!player.onGround() && !player.isCrouching() && enableBackpack))) {
                 CompoundTag data = new CompoundTag();
                 data.putString("type", "jetpack_dns");
                 data.putInt("player", player.getId());
@@ -211,7 +195,11 @@ public class ArmorDNT extends ArmorFSBPowered implements IAttackHandler, IDamage
 
     @Override
     public @NotNull String getArmorTexture(ItemStack stack, net.minecraft.world.entity.Entity entity, EquipmentSlot slot, String type) {
-        //Заглушка
-        return "hbm:textures/models/thegadget3.png";
+        String part = switch (slot) {
+            case HEAD -> "helmet";
+            case CHEST -> "chest";
+            default -> "leg";
+        };
+        return "hbm:textures/models/armor/dnt_" + part + ".png";
     }
 }

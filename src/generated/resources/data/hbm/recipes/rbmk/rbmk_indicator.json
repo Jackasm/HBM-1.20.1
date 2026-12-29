@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:rbmk/rbmk_display_blank"
+    },
+    "C": {
+      "item": "hbm:coil_tungsten"
+    },
+    "R": {
+      "item": "hbm:radio_torch_receiver"
+    }
+  },
+  "pattern": [
+    "R",
+    "C",
+    "B"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_indicator"
+  },
+  "show_notification": true
+}

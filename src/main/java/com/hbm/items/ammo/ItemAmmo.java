@@ -1,25 +1,20 @@
 package com.hbm.items.ammo;
 
-import com.hbm.items.weapon.sedna.factory.GunFactory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+/** Отдельный зарегистрированный предмет патрона с сохранённым историческим ключом имени. */
 public class ItemAmmo extends Item {
-    private final GunFactory.EnumAmmo ammoType;
+    private final String descriptionId;
 
-    public ItemAmmo(GunFactory.EnumAmmo ammoType, Properties properties) {
+    public ItemAmmo(String legacyName, Properties properties) {
         super(properties);
-        this.ammoType = ammoType;
-    }
-
-    public GunFactory.EnumAmmo getAmmoType() {
-        return ammoType;
+        this.descriptionId = "item.ammo_standard." + legacyName + ".name";
     }
 
     @Override
     public @NotNull String getDescriptionId(@NotNull ItemStack stack) {
-        // Локализованное имя боеприпаса
-        return "item.ammo" + "_standard." + ammoType.name().toLowerCase() + ".name";
+        return descriptionId;
     }
 }

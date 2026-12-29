@@ -7,6 +7,7 @@ import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.mojang.brigadier.StringReader;
 import io.netty.buffer.ByteBuf;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -151,7 +152,7 @@ public class TileEntityCargoContainer extends TileEntityMachineBase implements M
                 }
                 long count = buf.readLong();
 
-                ResourceLocation location = new ResourceLocation(itemId);
+                ResourceLocation location = ResLocation.parse(itemId);
                 Item item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(location);
                 if (item != null) {
                     ItemStack stack = new ItemStack(item, 1);

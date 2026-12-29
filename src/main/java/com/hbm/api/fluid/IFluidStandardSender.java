@@ -55,8 +55,12 @@ public interface IFluidStandardSender extends IFluidProvider {
                 long provides = Math.min(this.getFluidAvailable(type, pressure), this.getProviderSpeed(type, pressure));
                 long receives = Math.min(receiver.getDemand(type, pressure), receiver.getReceiverSpeed(type, pressure));
                 long toTransfer = Math.min(provides, receives);
-                toTransfer -= receiver.transferFluid(type, pressure, toTransfer);
-                this.useUpFluid(type, pressure, toTransfer);
+                // Соседний выход не является потребителем: не вызываем передачу с нулевым объёмом.
+                if (toTransfer > 0) {
+                    long remaining = receiver.transferFluid(type, pressure, toTransfer);
+                    long accepted = toTransfer - Math.max(0, Math.min(toTransfer, remaining));
+                    if (accepted > 0) this.useUpFluid(type, pressure, accepted);
+                }
             }
         }
 

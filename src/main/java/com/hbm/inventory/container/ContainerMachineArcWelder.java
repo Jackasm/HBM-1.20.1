@@ -1,5 +1,6 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.UpgradeTooltipSlot;
 import com.hbm.items.machine.IItemFluidIdentifier;
 import com.hbm.items.machine.ItemMachineUpgrade;
 import com.hbm.tileentity.machine.TileEntityMachineArcWelder;
@@ -47,13 +48,13 @@ public class ContainerMachineArcWelder extends AbstractContainerMenu {
         });
 
         // Upgrade slots (6-7)
-        this.addSlot(new SlotItemHandler(handler, 6, 89, 63) {
+        this.addSlot(new UpgradeTooltipSlot(handler, 6, 89, 63, tile) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return stack.getItem() instanceof ItemMachineUpgrade;
             }
         });
-        this.addSlot(new SlotItemHandler(handler, 7, 107, 63) {
+        this.addSlot(new UpgradeTooltipSlot(handler, 7, 107, 63, tile) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return stack.getItem() instanceof ItemMachineUpgrade;

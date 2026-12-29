@@ -2,6 +2,7 @@ package com.hbm.inventory.container;
 
 import com.hbm.api.energy.IBatteryItem;
 import com.hbm.inventory.SlotCraftingOutput;
+import com.hbm.inventory.UpgradeTooltipSlot;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemMachineUpgrade;
 import com.hbm.tileentity.machine.TileEntityMachineCentrifuge;
@@ -34,8 +35,8 @@ public class ContainerCentrifuge extends AbstractContainerMenu {
         this.addSlot(new SlotCraftingOutput(invPlayer.player, handler, 4, 103, 50));
         this.addSlot(new SlotCraftingOutput(invPlayer.player, handler, 5, 123, 50));
         // Слоты улучшений (6-7)
-        this.addSlot(new SlotItemHandler(handler, 6, 149, 22));
-        this.addSlot(new SlotItemHandler(handler, 7, 149, 40));
+        this.addSlot(new UpgradeTooltipSlot(handler, 6, 149, 22, te));
+        this.addSlot(new UpgradeTooltipSlot(handler, 7, 149, 40, te));
 
         // Инвентарь игрока
         for (int i = 0; i < 3; i++) {

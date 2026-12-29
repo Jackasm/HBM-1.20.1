@@ -1,81 +1,73 @@
 package com.hbm.inventory.gui;
 
 import com.hbm.inventory.container.ContainerBlastFurnace;
-import com.hbm.util.RefStrings;
+import com.hbm.tileentity.machine.TileEntityBlastFurnace;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import org.jetbrains.annotations.NotNull;
 
 import static com.hbm.util.ResLocation.ResLocation;
 
 public class GUIBlastFurnace extends AbstractContainerScreen<ContainerBlastFurnace> {
+    public static final ResourceLocation TEXTURE = ResLocation("textures/gui/processing/gui_blast_furnace.png");
 
-    private static final ResourceLocation TEXTURE = ResLocation(RefStrings.MODID, "textures/gui/machine/gui_blast_furnace.png");
-
-    public GUIBlastFurnace(ContainerBlastFurnace container, Inventory playerInventory, Component title) {
-        super(container, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+    public GUIBlastFurnace(ContainerBlastFurnace container, Inventory inventory, Component title) {
+        super(container, inventory, title);
+        imageHeight = 222;
+        inventoryLabelY = 128;
+        titleLabelY = 6;
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
-        int left = (this.width - this.imageWidth) / 2;
-        int top = (this.height - this.imageHeight) / 2;
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        int fuel = Math.round(menu.getFuel() * 26F / TileEntityBlastFurnace.MAX_FUEL);
+        int progress = Math.round(menu.getProgress() * (88 - fuel));
+        graphics.blit(TEXTURE, leftPos + 62, topPos + 106 - progress - fuel, 176, 102 - progress - fuel, 56, progress);
+        graphics.blit(TEXTURE, leftPos + 62, topPos + 106 - fuel, 176, 128 - fuel, 56, fuel);
+        if (menu.getSpeed() > 0) graphics.blit(TEXTURE, leftPos + 81, topPos + 64, 176, 0, 14, 14);
 
-        graphics.blit(TEXTURE, left, top, 0, 0, this.imageWidth, this.imageHeight);
+        var furnace = menu.getFurnace();
+        drawGauge(graphics, 80, furnace.getBlastTank().getFill(), furnace.getBlastTank().getMaxFill());
+        drawGauge(graphics, 26, furnace.getFlueTank().getFill(), furnace.getFlueTank().getMaxFill());
+    }
 
-        // Прогресс плавки
-        int progress = menu.getProgress();
-        int progressScaled = progress * 24 / menu.getProcessingSpeed();
-        if (progressScaled > 0) {
-            graphics.blit(TEXTURE, left + 101, top + 35, 176, 14, progressScaled + 1, 17);
-        }
-
-        // Уровень топлива
-        int fuel = menu.getFuel();
-        int fuelScaled = fuel * 52 / menu.getMaxFuel();
-        if (fuelScaled > 0) {
-            graphics.blit(TEXTURE, left + 44, top + 70 - fuelScaled, 201, 53 - fuelScaled, 16, fuelScaled);
-        }
-
-        // Анимация огня если идет процесс
-        if (menu.getProgress() > 0) {
-            graphics.blit(TEXTURE, left + 63, top + 37, 176, 0, 14, 14);
+    private void drawGauge(GuiGraphics graphics, int y, int fill, int capacity) {
+        double angle = Math.toRadians(225 - 270.0 * fill / capacity);
+        int x = leftPos + 34;
+        y += topPos;
+        int endX = x + Math.round((float) Math.cos(angle) * 6);
+        int endY = y - Math.round((float) Math.sin(angle) * 6);
+        for (int i = 0; i <= 6; i++) {
+            int px = x + Math.round((endX - x) * i / 6F);
+            int py = y + Math.round((endY - y) * i / 6F);
+            graphics.fill(px, py, px + 1, py + 1, 0xFF800000);
         }
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, this.title, this.imageWidth / 2 - this.font.width(this.title) / 2, 6, 0x404040, false);
-        graphics.drawString(this.font, this.playerInventoryTitle, 8, this.imageHeight - 96 + 2, 0x404040, false);
+        graphics.drawString(font, title, (imageWidth - font.width(title)) / 2, titleLabelY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
     }
 
     @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTicks);
-        this.renderTooltip(graphics, mouseX, mouseY);
-
-        int left = (this.width - this.imageWidth) / 2;
-        int top = (this.height - this.imageHeight) / 2;
-
-        // ===== Тултип для шкалы топлива =====
-        int fuelX = left + 44;
-        int fuelY = top + 18; // 70 - 52 (максимальная высота)
-        int fuelW = 16;
-        int fuelH = 52;
-
-        if (mouseX >= fuelX && mouseX <= fuelX + fuelW &&
-                mouseY >= fuelY && mouseY <= fuelY + fuelH) {
-            int fuel = menu.getFuel();
-            int maxFuel = menu.getMaxFuel();
-            graphics.renderTooltip(this.font,
-                    Component.translatable("hbm.text.fuel", fuel, maxFuel),
-                    mouseX, mouseY);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderTooltip(graphics, mouseX, mouseY);
+        var furnace = menu.getFurnace();
+        furnace.getBlastTank().renderTankInfo(graphics, mouseX, mouseY, leftPos + 25, topPos + 71, 18, 18);
+        furnace.getFlueTank().renderTankInfo(graphics, mouseX, mouseY, leftPos + 25, topPos + 17, 18, 18);
+        if (isHovering(79, 62, 18, 18, mouseX, mouseY)) {
+            graphics.renderTooltip(font, Component.translatable("gui.hbm.blast_furnace.speed", menu.getSpeed()), mouseX, mouseY);
+        } else if (isHovering(80, 81, 16, 16, mouseX, mouseY) && !menu.getSlot(0).hasItem()
+                && menu.getCarried().isEmpty()) {
+            graphics.renderComponentTooltip(font, furnace.burnModule.getHeatDesc(), mouseX, mouseY);
+        } else if (isHovering(62, 100, 56, 7, mouseX, mouseY)) {
+            graphics.renderTooltip(font, Component.translatable("hbm.text.fuel", menu.getFuel(), TileEntityBlastFurnace.MAX_FUEL), mouseX, mouseY);
         }
     }
 }

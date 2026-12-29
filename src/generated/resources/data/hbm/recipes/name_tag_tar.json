@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "hbm:any_tar"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "pattern": [
+    "SB ",
+    "BPB",
+    " BP"
+  ],
+  "result": {
+    "item": "minecraft:name_tag"
+  },
+  "show_notification": true
+}

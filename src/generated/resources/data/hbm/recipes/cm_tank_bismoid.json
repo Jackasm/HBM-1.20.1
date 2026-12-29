@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:cm_block_bismoid"
+    },
+    "G": {
+      "tag": "forge:glass_blocks"
+    }
+  },
+  "pattern": [
+    " B ",
+    "BGB",
+    " B "
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:cm_tank_bismoid"
+  },
+  "show_notification": true
+}

@@ -32,7 +32,7 @@ public class ItemModCloud extends ItemArmorMod implements IArmorModDash {
 
         if (slot.getType() == EquipmentSlot.Type.ARMOR) {
             multimap.put(Attributes.MOVEMENT_SPEED,
-                    new AttributeModifier(SPEED_UUID, "CLOUD SPEED", 0.125, AttributeModifier.Operation.MULTIPLY_BASE));
+                    new AttributeModifier(SPEED_UUID, "CLOUD SPEED", 0.125, AttributeModifier.Operation.MULTIPLY_TOTAL));
         }
 
         return multimap;
@@ -64,7 +64,7 @@ public class ItemModCloud extends ItemArmorMod implements IArmorModDash {
         if (slot == EquipmentSlot.CHEST) {
             Multimap<Attribute, AttributeModifier> multimap = HashMultimap.create();
             multimap.put(Attributes.MOVEMENT_SPEED,
-                    new AttributeModifier(SPEED_UUID, "CLOUD SPEED", 0.125, AttributeModifier.Operation.MULTIPLY_BASE));
+                    new AttributeModifier(SPEED_UUID, "CLOUD SPEED", 0.125, AttributeModifier.Operation.MULTIPLY_TOTAL));
             return multimap;
         }
         return super.getAttributeModifiers(slot, stack);

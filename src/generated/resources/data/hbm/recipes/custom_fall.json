@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_advanced"
+    },
+    "H": {
+      "item": "hbm:shell_steel"
+    },
+    "I": {
+      "tag": "hbm:rubber_ingots"
+    },
+    "P": {
+      "item": "hbm:plate_saturnite"
+    },
+    "W": {
+      "item": "hbm:coil_copper"
+    }
+  },
+  "pattern": [
+    "IIP",
+    "CHW",
+    "IIP"
+  ],
+  "result": {
+    "item": "hbm:custom_fall"
+  },
+  "show_notification": true
+}

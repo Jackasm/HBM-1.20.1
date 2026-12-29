@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_rbmk_control": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:rbmk/rbmk_control_reasim"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:rbmk/rbmk_control_reasim_auto"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_rbmk_control",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:rbmk/rbmk_control_reasim_auto"
+    ]
+  },
+  "sends_telemetry_event": false
+}

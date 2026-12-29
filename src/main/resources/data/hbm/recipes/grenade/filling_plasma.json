@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "KWK"
+  ],
+  "key": {
+    "C": {
+      "item": "hbm:circuit_capacitor_board"
+    },
+    "K": {
+      "item": "hbm:cell_tritium"
+    },
+    "W": {
+      "item": "hbm:plate_weapon_steel"
+    }
+  },
+  "result": {
+    "item": "hbm:grenade_filling",
+    "count": 4,
+    "nbt": "{CustomModelData:7}"
+  }
+}

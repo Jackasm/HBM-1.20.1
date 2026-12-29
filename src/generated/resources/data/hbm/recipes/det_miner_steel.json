@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "I": {
+      "item": "hbm:plate_steel"
+    },
+    "T": {
+      "tag": "hbm:any_plastic_explosive"
+    }
+  },
+  "pattern": [
+    "FFF",
+    "ITI",
+    "ITI"
+  ],
+  "result": {
+    "count": 12,
+    "item": "hbm:det_miner"
+  },
+  "show_notification": true
+}

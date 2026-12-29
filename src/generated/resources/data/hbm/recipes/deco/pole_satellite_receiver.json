@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_vacuum_tube"
+    },
+    "R": {
+      "item": "hbm:wire_red_copper"
+    },
+    "S": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    "SS ",
+    "SCR",
+    "SS "
+  ],
+  "result": {
+    "item": "hbm:deco/pole_satellite_receiver"
+  },
+  "show_notification": true
+}

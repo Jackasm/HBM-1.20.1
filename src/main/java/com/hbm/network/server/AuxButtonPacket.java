@@ -6,7 +6,6 @@ import com.hbm.network.PacketBase;
 import com.hbm.tileentity.machine.TileEntityHeaterOilburner;
 import com.hbm.tileentity.machine.TileEntityMicrowave;
 import com.hbm.tileentity.storage.TileEntityBarrel;
-import com.hbm.tileentity.storage.TileEntityMachineBattery;
 import com.hbm.tileentity.storage.TileEntityMachineFluidTank;
 import com.hbm.tileentity.turret.TileEntityTurretBaseNT;
 import net.minecraft.core.BlockPos;
@@ -72,9 +71,6 @@ public class AuxButtonPacket extends PacketBase implements PacketBase.DecodableP
                 }
                 if (te instanceof TileEntityTurretBaseNT turret) {
                     turret.handleButtonPacket(data);
-                }
-                if (te instanceof TileEntityMachineBattery battery) {
-                    battery.handleButtonPacket(button, data);
                 }
                 if (te instanceof TileEntityMicrowave microwave) {
                     microwave.handleButtonPacket(button);

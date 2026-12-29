@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_circuit_capacitor": {
+    "has_copper_coil": {
       "conditions": {
         "items": [
           {
             "items": [
-              "hbm:circuit_capacitor"
+              "hbm:coil_copper"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_circuit_capacitor",
+      "has_copper_coil",
       "has_the_recipe"
     ]
   ],

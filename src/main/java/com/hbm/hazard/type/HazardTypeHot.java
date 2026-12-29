@@ -24,7 +24,7 @@ public class HazardTypeHot extends HazardTypeBase {
 
         boolean reacher = false;
 
-        if (target instanceof Player player && !GeneralConfig.enable528Value) {
+        if (target instanceof Player player && !GeneralConfig.ENABLE_528) {
             reacher = player.getInventory().hasAnyMatching(s -> s.getItem() == ModItems.REACHER.get());
         }
 

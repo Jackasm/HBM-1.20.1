@@ -966,7 +966,8 @@ public class WeaponRecipes {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, ModItems.MISSILE_BHOLE.get(), 1)
                 .requires(ModItems.MISSILE_ASSEMBLY.get())
                 .requires(ModItems.DUCTTAPE.get())
-                .requires(ModItems.GRENADE_BLACK_HOLE.get())
+                .requires(ModItems.BLACK_HOLE.get())
+                .requires(ModItems.CIRCUIT_CONTROLLER_ADVANCED.get())
                 .unlockedBy("has_missile_assembly", has.apply(ModItems.MISSILE_ASSEMBLY.get()))
                 .save(writer);
 

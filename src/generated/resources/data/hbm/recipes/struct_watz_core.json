@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "hbm:any_resistantalloy_plate_cast"
+    },
+    "C": {
+      "item": "hbm:circuit_advanced"
+    },
+    "H": {
+      "item": "hbm:watz_cooler"
+    }
+  },
+  "pattern": [
+    "CBC",
+    "BHB",
+    "CBC"
+  ],
+  "result": {
+    "item": "hbm:struct_watz_core"
+  },
+  "show_notification": true
+}

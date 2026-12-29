@@ -3,12 +3,9 @@ package com.hbm.items.weapon.sedna.mags;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.hbm.items.ModItems;
-import com.hbm.items.tool.ItemAmmoBag.InventoryAmmoBag;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.GunItem;
 import com.hbm.particle.SpentCasing;
-import com.hbm.util.BobMathUtil;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.Container;
@@ -106,148 +103,42 @@ public abstract class MagazineSingleTypeBase implements IMagazine<BulletConfig> 
             return;
         }
 
-        for(int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack slot = inventory.getItem(i);
+        var sources = AmmoSources.inPriorityOrder(inventory);
+        BulletConfig config = reloadConfig(stack, sources);
+        if (config == null || config.ammoReloadCount <= 0) return;
 
-            if(loadLimit <= 0) return;
+        int loaded = getAmount(stack, inventory);
+        for (var source : sources) {
+            if (loadLimit <= 0 || loaded >= capacity) break;
+            if (!isAmmoMatch(source.stack(), config.ammo)) continue;
 
-            if(!slot.isEmpty()) {
-                //mag is empty, assume next best type
-                if(this.getAmount(stack,  null) == 0) {
-                    for(BulletConfig config : this.acceptedBullets) {
-                        if(isAmmoMatch(slot, config.ammo)) {
-                            this.setType(stack, config);
-                            int wantsToLoad = (int) Math.ceil((double) this.getCapacity(stack) / (double) config.ammoReloadCount);
-                            int toLoad = BobMathUtil.min(wantsToLoad, slot.getCount(), loadLimit);
-                            this.setAmount(stack, Math.min(toLoad * config.ammoReloadCount, this.capacity));
-                            slot.shrink(toLoad);
-                            loadLimit -= toLoad;
-                            break;
-                        }
-                    }
-                    //mag has a type set, only load that
-                } else {
-                    BulletConfig config = this.getType(stack, null);
-                    if(config == null) {
-                        config = this.acceptedBullets.get(0);
-                        this.setType(stack, config);
-                    }
-
-                    if(isAmmoMatch(slot, config.ammo)) {
-                        int alreadyLoaded = this.getAmount(stack,  null);
-                        int wantsToLoad = (int) Math.ceil((double) (this.getCapacity(stack) - alreadyLoaded) / (double) config.ammoReloadCount);
-                        int toLoad = BobMathUtil.min(wantsToLoad, slot.getCount(), loadLimit);
-                        this.setAmount(stack, Math.min((toLoad * config.ammoReloadCount) + alreadyLoaded, this.capacity));
-                        slot.shrink(toLoad);
-                        loadLimit -= toLoad;
-                    }
-                }
-
-                boolean infBag = slot.getItem() == ModItems.AMMO_BAG_INFINITE.get();
-                if(slot.getItem() == ModItems.AMMO_BAG.get() || infBag) {
-                    InventoryAmmoBag bag = new InventoryAmmoBag(slot);
-
-                    for(int j = 0; j < bag.getContainerSize(); j++) {
-                        ItemStack bagslot = bag.getItem(j);
-
-                        if(!bagslot.isEmpty()) {
-                            //mag is empty, assume next best type
-                            if(this.getAmount(stack,  null) == 0) {
-                                for(BulletConfig config : this.acceptedBullets) {
-                                    if(isAmmoMatch(bagslot, config.ammo)) {
-                                        this.setType(stack, config);
-                                        int wantsToLoad = (int) Math.ceil((double) this.getCapacity(stack) / (double) config.ammoReloadCount);
-                                        int toLoad = BobMathUtil.min(wantsToLoad, infBag ? 9_999 : bagslot.getCount(), loadLimit);
-                                        this.setAmount(stack, Math.min(toLoad * config.ammoReloadCount, this.capacity));
-                                        if(!infBag) bagslot.shrink(toLoad);
-                                        loadLimit -= toLoad;
-                                        break;
-                                    }
-                                }
-                                //mag has a type set, only load that
-                            } else {
-                                BulletConfig config = this.getType(stack, null);
-                                if(config == null) {
-                                    config = this.acceptedBullets.get(0);
-                                    this.setType(stack, config);
-                                }
-
-                                if(isAmmoMatch(bagslot, config.ammo)) {
-                                    int alreadyLoaded = this.getAmount(stack, bag);
-                                    int wantsToLoad = (int) Math.ceil((double) (this.getCapacity(stack) - alreadyLoaded) / (double) config.ammoReloadCount);
-                                    int toLoad = BobMathUtil.min(wantsToLoad, infBag ? 9_999 : bagslot.getCount(), loadLimit);
-                                    this.setAmount(stack, Math.min((toLoad * config.ammoReloadCount) + alreadyLoaded, this.capacity));
-                                    if(!infBag) bagslot.shrink(toLoad);
-                                    loadLimit -= toLoad;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            int wanted = (int) Math.ceil((double) (capacity - loaded) / config.ammoReloadCount);
+            int taken = source.take(Math.min(wanted, loadLimit));
+            if (taken == 0) continue;
+            setType(stack, config);
+            loaded = Math.min(capacity, loaded + taken * config.ammoReloadCount);
+            setAmount(stack, loaded);
+            loadLimit -= taken;
         }
     }
 
-    // Вспомогательный метод для сравнения боеприпасов
-    private boolean isAmmoMatch(ItemStack stackToCheck, ItemStack requiredAmmo) {
-        if(stackToCheck.isEmpty() || requiredAmmo.isEmpty()) {
-            return false;
-        }
-
-        // Простое сравнение предметов
-        return stackToCheck.getItem() == requiredAmmo.getItem();
-
-        // Или если нужно учитывать метаданные/NBT:
-        // return ItemStack.isSameItemSameTags(stackToCheck, requiredAmmo);
+    private static boolean isAmmoMatch(ItemStack available, ItemStack required) {
+        return !available.isEmpty() && required != null && !required.isEmpty() && available.is(required.getItem());
     }
 
-    /** Returns the config of the first potential loadable round, either what's already chambered or the first valid one if empty */
+    private BulletConfig reloadConfig(ItemStack stack, List<AmmoSources.Source> sources) {
+        if (getAmount(stack, null) == 0) {
+            return AmmoSources.firstCompatible(sources, acceptedBullets, MagazineSingleTypeBase::isAmmoMatch);
+        }
+
+        BulletConfig loaded = getType(stack, null);
+        if (loaded == null && !acceptedBullets.isEmpty()) loaded = acceptedBullets.get(0);
+        return loaded == null ? null : AmmoSources.firstCompatible(sources, List.of(loaded), MagazineSingleTypeBase::isAmmoMatch);
+    }
+
+    /** Returns the loaded ammo type, or the first available compatible type when empty. */
     public BulletConfig getFirstConfig(ItemStack stack, Container inventory) {
-        if(inventory == null) return null;
-
-        for(int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack slot = inventory.getItem(i);
-
-            if(!slot.isEmpty()) {
-                if(this.getAmount(stack,  null) == 0) {
-                    for(BulletConfig config : this.acceptedBullets) {
-                        if(isAmmoMatch(slot, config.ammo)) return config;
-                    }
-                } else {
-                    BulletConfig config = this.getType(stack, null);
-                    if(config == null) {
-                        config = this.acceptedBullets.get(0);
-                        this.setType(stack, config);
-                    }
-                    if(isAmmoMatch(slot, config.ammo)) return config;
-                }
-
-                if(slot.getItem() == ModItems.AMMO_BAG.get() || slot.getItem() == ModItems.AMMO_BAG_INFINITE.get()) {
-                    InventoryAmmoBag bag = new InventoryAmmoBag(slot);
-
-                    for(int j = 0; j < bag.getContainerSize(); j++) {
-                        ItemStack bagslot = bag.getItem(j);
-
-                        if(!bagslot.isEmpty()) {
-                            if(this.getAmount(stack,  null) == 0) {
-                                for(BulletConfig config : this.acceptedBullets) {
-                                    if(isAmmoMatch(bagslot, config.ammo)) return config;
-                                }
-                            } else {
-                                BulletConfig config = this.getType(stack, null);
-                                if(config == null) {
-                                    config = this.acceptedBullets.get(0);
-                                    this.setType(stack, config);
-                                }
-                                if(isAmmoMatch(bagslot, config.ammo)) return config;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        return null;
+        return inventory == null ? null : reloadConfig(stack, AmmoSources.inPriorityOrder(inventory));
     }
 
     @Override

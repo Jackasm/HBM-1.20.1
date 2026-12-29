@@ -25,6 +25,9 @@ import java.util.Objects;
 
 public class TileEntityMachinePumpSteam extends TileEntityMachinePumpBase {
 
+    public static final int STEAM_PER_OPERATION = 100;
+    public static final int EXHAUST_PER_OPERATION = 1;
+
     public FluidTankHBM steam;
     public FluidTankHBM lps;
 
@@ -50,13 +53,13 @@ public class TileEntityMachinePumpSteam extends TileEntityMachinePumpBase {
 
     @Override
     protected boolean canOperate() {
-        return steam.getFill() >= 100 && lps.getMaxFill() - lps.getFill() > 0 && water.getFill() < water.getMaxFill();
+        return steam.getFill() >= STEAM_PER_OPERATION && lps.getMaxFill() - lps.getFill() > 0 && water.getFill() < water.getMaxFill();
     }
 
     @Override
     protected void operate() {
-        steam.setFill(steam.getFill() - 100);
-        lps.setFill(lps.getFill() + 1);
+        steam.setFill(steam.getFill() - STEAM_PER_OPERATION);
+        lps.setFill(lps.getFill() + EXHAUST_PER_OPERATION);
         water.setFill(Math.min(water.getFill() + steamSpeed, water.getMaxFill()));
     }
 

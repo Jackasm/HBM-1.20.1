@@ -23,7 +23,7 @@ public class JetpackRegular extends JetpackFueledBase {
     }
 
     @Override
-    public void onJetpackTick(ItemStack stack, Level level, Player player) {
+    protected void tickFlight(ItemStack stack, Level level, Player player) {
         HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(player);
         if (props == null) return;
 
@@ -39,7 +39,7 @@ public class JetpackRegular extends JetpackFueledBase {
             if (player.getDeltaMovement().y < 0.4D) {
                 player.setDeltaMovement(player.getDeltaMovement().x, player.getDeltaMovement().y + 0.1D, player.getDeltaMovement().z);
             }
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+            if (!level.isClientSide) level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.FLAMETHROWER_SHOOT.get(), SoundSource.PLAYERS, 0.25F, 1.5F);
             useUpFuel(player, stack, 5);
             ArmorUtil.resetFlightTime(player);

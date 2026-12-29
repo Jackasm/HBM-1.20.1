@@ -22,26 +22,35 @@ public class CastingRecipeCategory implements IRecipeCategory<HBMRecipeWrapper> 
 
     public static final RecipeType<HBMRecipeWrapper> TYPE = HBMJeiRecipeTypes.CASTING;
 
+    public static final RecipeType<HBMRecipeWrapper> STRAND = RecipeType.create(MODID, "strand_casting", HBMRecipeWrapper.class);
+    private final boolean continuous;
     private final IDrawable background;
     private final IDrawable icon;
 
     public CastingRecipeCategory(IGuiHelper guiHelper) {
+        this(guiHelper, false);
+    }
+
+    public CastingRecipeCategory(IGuiHelper guiHelper, boolean continuous) {
+        this.continuous = continuous;
         this.background = guiHelper.createDrawable(
                 ResLocation(MODID, "textures/gui/jei/gui_casting.png"),
                 0, 0, 158, 64
         );
         this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK,
-                new ItemStack(ModBlocks.FOUNDRY_MOLD.get()));
+                continuous ? com.hbm.items.ModItems.MACHINE_STRAND_CASTER_ITEM.get().getDefaultInstance()
+                        : new ItemStack(ModBlocks.FOUNDRY_MOLD.get()));
     }
 
     @Override
     public @NotNull RecipeType<HBMRecipeWrapper> getRecipeType() {
-        return TYPE;
+        return continuous ? STRAND : TYPE;
     }
 
     @Override
     public @NotNull Component getTitle() {
-        return Component.translatable("jei.casting");
+        return continuous ? com.hbm.items.ModItems.MACHINE_STRAND_CASTER_ITEM.get().getDescription()
+                : Component.translatable("jei.casting");
     }
 
     @Override

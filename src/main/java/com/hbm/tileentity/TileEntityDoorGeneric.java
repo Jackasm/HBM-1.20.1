@@ -74,7 +74,10 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
             if (openTicks <= 0) openTicks = 0;
         }
 
-        if (!level.isClientSide) {
+        if (level.isClientSide) {
+            if (audio != null) audio.keepAlive();
+            if (audio2 != null) audio2.keepAlive();
+        } else {
             int[][] ranges = getDoorType().getDoorOpenRanges();
             Direction dir = getFacing();
 

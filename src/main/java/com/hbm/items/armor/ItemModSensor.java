@@ -18,8 +18,13 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public class ItemModSensor extends ItemArmorMod {
+
+    // Inventory and equipment callbacks may both run for the same wearer.
+    private static final Map<LivingEntity, Integer> LAST_SCAN = new WeakHashMap<>();
 
     public ItemModSensor(Properties properties) {
         super(ArmorModHandler.EXTRA, true, true, true, true, properties);
@@ -45,6 +50,7 @@ public class ItemModSensor extends ItemArmorMod {
     public void modUpdate(LivingEntity entity, ItemStack armor) {
         if (entity.level().isClientSide) return;
         if (entity.tickCount % 20 != 0) return;
+        if (Integer.valueOf(entity.tickCount).equals(LAST_SCAN.put(entity, entity.tickCount))) return;
 
         Level level = entity.level();
         BlockPos pos = entity.blockPosition();
@@ -56,6 +62,7 @@ public class ItemModSensor extends ItemArmorMod {
         boolean poison = false;
         boolean explosive = false;
 
+        scan:
         for (int i = -3; i <= 3; i++) {
             for (int j = -1; j <= 1; j++) {
                 for (int k = -3; k <= 3; k++) {
@@ -64,6 +71,8 @@ public class ItemModSensor extends ItemArmorMod {
                             y + j * 2,
                             z + k * 2
                     );
+                    // A wearable detector must not load neighboring chunks.
+                    if (!level.hasChunkAt(checkPos) || level.isOutsideBuildHeight(checkPos)) continue;
                     Block b = level.getBlockState(checkPos).getBlock();
 
                     if (b == ModBlocks.GAS_ASBESTOS.get() ||
@@ -77,6 +86,7 @@ public class ItemModSensor extends ItemArmorMod {
                     if (b == ModBlocks.GAS_FLAMMABLE.get() ||
                             b == ModBlocks.GAS_EXPLOSIVE.get()) {
                         explosive = true;
+                        break scan;
                     }
                 }
             }

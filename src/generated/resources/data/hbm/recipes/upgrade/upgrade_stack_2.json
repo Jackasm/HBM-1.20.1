@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_capacitor"
+    },
+    "P": {
+      "item": "hbm:part_generic_piston_hydraulic"
+    },
+    "U": {
+      "item": "hbm:upgrade/upgrade_stack_1"
+    }
+  },
+  "pattern": [
+    " C ",
+    "PUP",
+    " C "
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_stack_2"
+  },
+  "show_notification": true
+}

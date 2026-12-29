@@ -278,10 +278,9 @@ public class GunG3Renderer extends BaseGunRenderer {
             xOffset = 1.5f;
         }
 
-        float yOffset = 0.3f;
         float scale = 0.375f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override
@@ -424,4 +423,13 @@ public class GunG3Renderer extends BaseGunRenderer {
         }
         return WeaponModManager.hasUpgrade(stack, 0, WeaponModManager.SCOPE);
     }
+    @Override
+    public void renderModTable(ItemStack stack, PoseStack poseStack,
+                               MultiBufferSource buffer, int packedLight, int packedOverlay) {
+        poseStack.pushPose();
+        setupModTableTransforms(poseStack, stack);
+        renderGroundWeapon(stack, poseStack, buffer, packedLight, packedOverlay);
+        poseStack.popPose();
+    }
+
 }

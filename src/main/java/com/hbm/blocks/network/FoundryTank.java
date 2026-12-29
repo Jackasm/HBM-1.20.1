@@ -36,6 +36,8 @@ public class FoundryTank extends FoundryCastingBase {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level level, @NotNull BlockState state,
                                                                   @NotNull BlockEntityType<T> type) {
+        // Клиент показывает синхронизированный расплав, а не переливает его повторно.
+        if (level.isClientSide) return null;
         if (type == ModTileEntity.FOUNDRY_TANK.get()) {
             return (lvl, pos, st, tile) -> {
                 if (tile instanceof TileEntityFoundryTank tank) {

@@ -4,7 +4,10 @@ import com.hbm.items.ModArmorItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ChunkPos;
+import java.util.List;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Zombie;
@@ -22,8 +25,8 @@ import net.minecraft.world.item.Items;
  * <p>Игрока без соединения на стенде нет, поэтому удары принимает зомби: броневые
  * очки и их снижение считаются в {@code LivingEntity#getArmorValue()} и
  * {@code CombatRules.getDamageAfterAbsorb} одинаково для всех живых существ.
- * Урон наносится источником {@code generic} — это PHYS-категория без DT/DR,
- * значит у железа и титана остаются только броневые очки, а у шраббидия — порог DT.</p>
+ * Урон наносится источником cactus: железо использует ванильную защиту,
+ * титан дополнительно использует DT 3 / DR 0.10, шраббидий — DT 10.</p>
  *
  * <p>Комплект надевается на одном тике, а меряется через два: атрибут {@code armor}
  * пересчитывается из надетых предметов в {@code LivingEntity.tick}, а не в
@@ -51,7 +54,7 @@ public class ArmorDamageTestRunner extends TestRunner {
             ModArmorItems.SCHRABIDIUM_LEGGINGS.get(), ModArmorItems.SCHRABIDIUM_BOOTS.get()
     };
 
-    private record Trial(float damage, int armorPoints) {
+    private record Trial(float damage, int armorPoints, float toughness, int expectedArmor) {
     }
 
     private Zombie subject;
@@ -59,6 +62,9 @@ public class ArmorDamageTestRunner extends TestRunner {
     private int waitTicks = 0;
     private long previousDayTime;
     private boolean ok = true;
+    private List<ChunkPos> forced;
+    private int equippedAtTick;
+    private int expectedArmor;
 
     private Trial bare;
     private Trial iron;
@@ -74,7 +80,7 @@ public class ArmorDamageTestRunner extends TestRunner {
         tickCount++;
 
         if (stage == 0) {
-            TestChunks.force(level, 20, 20);
+            forced = TestChunks.forceSquare(level, 20, 20, 2);
             previousDayTime = level.getDayTime();
             level.setDayTime(18000L);
 
@@ -82,6 +88,8 @@ public class ArmorDamageTestRunner extends TestRunner {
             if (subject == null) {
                 check("zombie_created", false);
                 finish(false);
+                level.setDayTime(previousDayTime);
+                TestChunks.release(level, forced);
                 return true;
             }
             subject.moveTo(SPAWN.getX() + 0.5D, SPAWN.getY(), SPAWN.getZ() + 0.5D, 0F, 0F);
@@ -138,6 +146,7 @@ public class ArmorDamageTestRunner extends TestRunner {
             if (stage == 5) {
                 level.setDayTime(previousDayTime);
                 subject.discard();
+                TestChunks.release(level, forced);
             }
         }
 
@@ -147,23 +156,26 @@ public class ArmorDamageTestRunner extends TestRunner {
     private void report() {
         progress("reporting");
 
-        float ironSingle = vanillaArmor(HIT, iron.armorPoints());
-        float ironDouble = vanillaArmor(HIT * portArmorFactor(iron.armorPoints()), iron.armorPoints());
-        float titaniumSingle = vanillaArmor(HIT, titanium.armorPoints());
-        float titaniumDouble = vanillaArmor(HIT * portArmorFactor(titanium.armorPoints()), titanium.armorPoints());
+        float ironSingle = vanillaArmor(HIT, iron);
+        float titaniumAfterDTDR = (HIT - 3.0F) * 0.90F;
+        float titaniumSingle = vanillaArmor(titaniumAfterDTDR, titanium);
+        String layer = matches(iron.damage(), ironSingle) ? "single" : "unknown";
 
-        String layer = layerOf(iron.damage(), ironSingle, ironDouble);
-
+        ok &= expect("iron_attributes_equipped", iron.armorPoints() == iron.expectedArmor() && iron.armorPoints() > 0);
+        ok &= expect("titanium_attributes_equipped", titanium.armorPoints() == titanium.expectedArmor() && titanium.armorPoints() > 0);
         info("hit", HIT);
         info("no_armor_damage", bare.damage());
         info("iron_damage", iron.damage());
         info("iron_armor_points", iron.armorPoints());
         info("iron_expected_single", ironSingle);
-        info("iron_expected_double", ironDouble);
+        info("iron_expected_armor_points", iron.expectedArmor());
+        info("iron_toughness", iron.toughness());
         info("titanium_damage", titanium.damage());
         info("titanium_armor_points", titanium.armorPoints());
         info("titanium_expected_single", titaniumSingle);
-        info("titanium_expected_double", titaniumDouble);
+        info("titanium_expected_armor_points", titanium.expectedArmor());
+        info("titanium_toughness", titanium.toughness());
+        info("titanium_after_dtdr", titaniumAfterDTDR);
         info("schrabidium_damage", schrabidium.damage());
         info("armor_layer", layer);
 
@@ -183,6 +195,9 @@ public class ArmorDamageTestRunner extends TestRunner {
 
     private Trial measure(String name) {
         int armorPoints = subject.getArmorValue();
+        float toughness = (float) subject.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+        info("entity_ticks_since_equip_" + name, subject.tickCount - equippedAtTick);
+        ok &= expect("entity_ticked_" + name, subject.tickCount > equippedAtTick);
         float total = 0F;
 
         for (int hit = 0; hit < HITS; hit++) {
@@ -198,7 +213,7 @@ public class ArmorDamageTestRunner extends TestRunner {
         }
 
         info("armor_points_" + name, armorPoints);
-        return new Trial(total / HITS, armorPoints);
+        return new Trial(total / HITS, armorPoints, toughness, expectedArmor);
     }
 
     private void equip(Item[] set) {
@@ -206,7 +221,10 @@ public class ArmorDamageTestRunner extends TestRunner {
             if (slot.getType() != EquipmentSlot.Type.ARMOR) continue;
             subject.setItemSlot(slot, ItemStack.EMPTY);
         }
+        equippedAtTick = subject.tickCount;
+        expectedArmor = 0;
         if (set == null) return;
+        for (Item item : set) if (item instanceof net.minecraft.world.item.ArmorItem armor) expectedArmor += armor.getDefense();
 
         subject.setItemSlot(EquipmentSlot.HEAD, new ItemStack(set[0]));
         subject.setItemSlot(EquipmentSlot.CHEST, new ItemStack(set[1]));
@@ -215,26 +233,12 @@ public class ArmorDamageTestRunner extends TestRunner {
     }
 
     /** Ванильная формула снижения очками: CombatRules.getDamageAfterAbsorb. */
-    private static float vanillaArmor(float damage, int armorPoints) {
-        float toughness = 0F;
-        float f = 2.0F + toughness / 4.0F;
-        float reduced = Mth.clamp(armorPoints - damage / f, armorPoints * 0.2F, 20.0F);
-        return damage * (1.0F - reduced / 25.0F);
-    }
-
-    /** Множитель порта: 1 − min(очки × 0.04, 0.8). */
-    private static float portArmorFactor(int armorPoints) {
-        return 1.0F - Math.min(armorPoints * 0.04F, 0.8F);
+    private static float vanillaArmor(float damage, Trial trial) {
+        return CombatRules.getDamageAfterAbsorb(damage, trial.armorPoints(), trial.toughness());
     }
 
     private static boolean matches(float observed, float expected) {
         return Math.abs(observed - expected) < TOLERANCE;
-    }
-
-    private static String layerOf(float observed, float single, float dual) {
-        if (matches(observed, dual)) return "double";
-        if (matches(observed, single)) return "single";
-        return "unknown";
     }
 
     private boolean expect(String name, boolean pass) {

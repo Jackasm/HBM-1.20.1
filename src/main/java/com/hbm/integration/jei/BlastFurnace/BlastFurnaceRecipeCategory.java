@@ -27,8 +27,8 @@ public class BlastFurnaceRecipeCategory implements IRecipeCategory<HBMRecipeWrap
 
     public BlastFurnaceRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createDrawable(
-                ResLocation(MODID, "textures/gui/jei/blast_furnace.png"),
-                0, 0, 176, 86
+                ResLocation(MODID, "textures/gui/processing/gui_blast_furnace.png"),
+                0, 0, 176, 110
         );
         this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK,
                 new ItemStack(ModBlocks.MACHINE_BLAST_FURNACE.get()));
@@ -67,6 +67,6 @@ public class BlastFurnaceRecipeCategory implements IRecipeCategory<HBMRecipeWrap
 
     @Override
     public int getHeight() {
-        return 86; // высота вашей текстуры
+        return 110;
     }
 }

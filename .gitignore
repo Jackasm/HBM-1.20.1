@@ -33,3 +33,7 @@ forge*changelog.txt
 /Blockbench/
 /src/test/
 /Sounds/
+
+# python-хелперы в tools/
+__pycache__/
+*.pyc

@@ -4,7 +4,6 @@ import com.hbm.blocks.BlockDummyable;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.deco.TileEntityLantern;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -17,11 +16,6 @@ public class BlockLantern extends BlockDummyable {
 
     public BlockLantern(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
     }
 
     @Nullable
@@ -51,11 +45,6 @@ public class BlockLantern extends BlockDummyable {
     @Override
     public int getZOffset() {
         return 0;
-    }
-
-    @Override
-    protected int getGuiID() {
-        return -1;
     }
 
     public static Properties createProperties() {

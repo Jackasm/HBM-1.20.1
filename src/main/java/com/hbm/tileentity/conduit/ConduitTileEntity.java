@@ -8,6 +8,8 @@ import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.TileEntityLoadedBase;
+import com.hbm.uninos.EnergyNodespace;
+import com.hbm.uninos.UniNodespace;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -87,6 +89,7 @@ public class ConduitTileEntity extends TileEntityLoadedBase implements IEnergyCo
         ConduitChannel channel = channelMap.remove(entry);
         if (channel != null) {
             channels.remove(channel);
+            detachChannel(entry);
             setChanged();
             updateConnections();
         }
@@ -94,11 +97,20 @@ public class ConduitTileEntity extends TileEntityLoadedBase implements IEnergyCo
 
     public void removeLastChannel() {
         if (!channels.isEmpty()) {
-            ConduitChannel last = channels.get(channels.size() - 1);
-            channelMap.remove(last.getEntry());
-            channels.remove(last);
-            setChanged();
-            updateConnections();
+            removeChannel(channels.get(channels.size() - 1).getEntry());
+        }
+    }
+
+    public void detachChannels() {
+        for (ConduitChannel channel : channels) detachChannel(channel.getEntry());
+    }
+
+    private void detachChannel(ConduitEntry entry) {
+        if (level == null || level.isClientSide) return;
+        if (entry.type == ConduitEntry.ChannelType.ENERGY) {
+            EnergyNodespace.destroyNode(level, worldPosition);
+        } else if (entry.fluid != null) {
+            UniNodespace.destroyNode(level, worldPosition, entry.fluid.getNetworkProvider());
         }
     }
 

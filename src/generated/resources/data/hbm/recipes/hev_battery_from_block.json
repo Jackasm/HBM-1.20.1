@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:hev_battery_block"
+    }
+  ],
+  "result": {
+    "item": "hbm:hev_battery"
+  }
+}

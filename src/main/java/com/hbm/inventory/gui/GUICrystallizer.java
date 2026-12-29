@@ -12,8 +12,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
-
 import static com.hbm.util.ResLocation.ResLocation;
 
 @OnlyIn(Dist.CLIENT)
@@ -43,25 +41,6 @@ public class GUICrystallizer extends AbstractContainerScreen<ContainerCrystalliz
 
         // Tank tooltip
         crystallizer.tank.renderTankInfo(graphics, mouseX, mouseY, leftPos + 35, topPos + 18, 16, 52);
-
-        // Upgrade tooltip
-        if (isHovering(117, 22, 8, 8, mouseX, mouseY)) {
-            String[] upgradeText = new String[4];
-            upgradeText[0] = Component.translatable("desc.gui.upgrade").getString();
-            upgradeText[1] = Component.translatable("desc.gui.upgrade.speed").getString();
-            upgradeText[2] = Component.translatable("desc.gui.upgrade.effectiveness").getString();
-            upgradeText[3] = Component.translatable("desc.gui.upgrade.overdrive").getString();
-            graphics.renderComponentTooltip(font,
-                    List.of(
-                            Component.literal(upgradeText[0]),
-                            Component.literal(upgradeText[1]),
-                            Component.literal(upgradeText[2]),
-                            Component.literal(upgradeText[3])
-                    ),
-                    mouseX,
-                    mouseY
-            );
-        }
     }
 
     @Override
@@ -87,11 +66,8 @@ public class GUICrystallizer extends AbstractContainerScreen<ContainerCrystalliz
             graphics.blit(TEXTURE, leftPos + 80, topPos + 47, 176, 0, progress, 12);
         }
 
-        // Upgrade info panel
-        graphics.blit(TEXTURE, leftPos + 117, topPos + 22, 176, 52, 8, 8);
-
         // Tank
-        crystallizer.tank.renderTank(graphics, leftPos + 35, topPos + 70, 16, 52, 1);
+        crystallizer.tank.renderTank(graphics, leftPos + 35, topPos + 70, 16, 52);
     }
 
     protected boolean isHovering(int x, int y, int w, int h, double mouseX, double mouseY) {

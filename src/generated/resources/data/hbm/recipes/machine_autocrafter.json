@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_vacuum_tube"
+    },
+    "M": {
+      "item": "hbm:motor"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    },
+    "W": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "pattern": [
+    "SCS",
+    "MWM",
+    "SCS"
+  ],
+  "result": {
+    "item": "hbm:machine_autocrafter"
+  },
+  "show_notification": true
+}

@@ -14,6 +14,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.ChatFormatting;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.event.ForgeEventFactory;
 
@@ -71,6 +74,21 @@ public class ArmorUtil {
         if(stack.getDamageValue() >= stack.getMaxDamage()) {
             entity.setItemSlot(getEquipmentSlot(slot), ItemStack.EMPTY);
         }
+    }
+
+    public static boolean shouldSkipJetpackBraking(Player player) {
+        if (player.onClimbable()) return true;
+        if (player.onGround() || player.getDeltaMovement().y > 0) return false;
+
+        // While walking down stairs the player briefly loses ground contact.
+        // Check support under the feet separately so a nearby stair cannot mask a cliff.
+        AABB box = player.getBoundingBox();
+        AABB below = new AABB(box.minX, box.minY - 1.001, box.minZ, box.maxX, box.minY, box.maxZ);
+        if (!player.level().getBlockCollisions(player, below).iterator().hasNext()) return false;
+
+        // Include the last tread when stepping onto a flat landing.
+        return player.level().getBlockStates(below.inflate(0.5, 0.5, 0.5))
+                .anyMatch(state -> state.is(BlockTags.STAIRS) || state.getBlock() instanceof StairBlock);
     }
 
     public static void resetFlightTime(Player player) {
@@ -225,49 +243,24 @@ public class ArmorUtil {
 
     public static void damageGasMaskFilter(LivingEntity entity, int damage) {
         ItemStack mask = entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
-
-        if(mask.isEmpty()) return;
-
-        if(!(mask.getItem() instanceof IGasMask)) {
-            if(ArmorModHandler.hasMods(mask)) {
-                ItemStack[] mods = ArmorModHandler.pryMods(mask);
-
-                if(mods[ArmorModHandler.HELMET_ONLY] != null &&
-                        !mods[ArmorModHandler.HELMET_ONLY].isEmpty() &&
-                        mods[ArmorModHandler.HELMET_ONLY].getItem() instanceof IGasMask) {
-                    mask = mods[ArmorModHandler.HELMET_ONLY];
-                }
-            }
-        }
-
-        if(!mask.isEmpty())
-            damageGasMaskFilter(mask, damage);
+        if (!mask.isEmpty()) damageGasMaskFilter(mask, damage);
     }
 
     public static void damageGasMaskFilter(ItemStack mask, int damage) {
+        if (mask.isEmpty() || damage <= 0) return;
         ItemStack filter = getGasMaskFilter(mask);
-
-        if(filter.isEmpty()) {
-            if(ArmorModHandler.hasMods(mask)) {
-                ItemStack[] mods = ArmorModHandler.pryMods(mask);
-
-                if(mods[ArmorModHandler.HELMET_ONLY] != null &&
-                        !mods[ArmorModHandler.HELMET_ONLY].isEmpty() &&
-                        mods[ArmorModHandler.HELMET_ONLY].getItem() instanceof IGasMask) {
-                    filter = getGasMaskFilter(mods[ArmorModHandler.HELMET_ONLY]);
-                }
+        if (filter.isEmpty()) {
+            ItemStack mod = ArmorModHandler.pryMod(mask, ArmorModHandler.HELMET_ONLY);
+            if (!mod.isEmpty() && mod.getItem() instanceof IGasMask) {
+                damageGasMaskFilter(mod, damage);
+                ArmorModHandler.applyMod(mask, mod);
             }
-        }
-
-        if(filter.isEmpty() || filter.getMaxDamage() == 0)
             return;
-
+        }
+        if (filter.getMaxDamage() == 0) return;
         filter.setDamageValue(filter.getDamageValue() + damage);
-
-        if(filter.getDamageValue() > filter.getMaxDamage())
-            removeFilter(mask);
-        else
-            installGasMaskFilter(mask, filter);
+        if (filter.getDamageValue() >= filter.getMaxDamage()) removeFilter(mask);
+        else installGasMaskFilter(mask, filter);
     }
 
     public static void addGasMaskTooltip(ItemStack mask, Player player, List<Component> list, boolean ext) {

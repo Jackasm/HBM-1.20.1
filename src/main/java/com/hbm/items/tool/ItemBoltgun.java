@@ -12,6 +12,7 @@ import com.hbm.render.anim.BusAnimation;
 import com.hbm.render.anim.BusAnimationSequence;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.EntityDamageUtil;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -26,14 +27,19 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
 public class ItemBoltgun extends Item implements IAnimatedItem<ToolAnimation> {
+
+    private static final ResourceKey<DamageType> BOLT_DAMAGE = ResourceKey.create(
+            Registries.DAMAGE_TYPE, ResLocation.ResLocation("boltgun"));
 
     public ItemBoltgun(Properties properties) {
         super(properties);
@@ -61,8 +67,9 @@ public class ItemBoltgun extends Item implements IAnimatedItem<ToolAnimation> {
                             level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
                                     ModSounds.BOLTGUN.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                             slot.shrink(1);
+                            player.getInventory().setChanged();
                             player.containerMenu.broadcastChanges();
-                            EntityDamageUtil.attackEntityFromIgnoreIFrame(entity, level.damageSources().playerAttack(player), 10F);
+                            EntityDamageUtil.attackEntityFromIgnoreIFrame(entity, new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BOLT_DAMAGE), player), 10F);
 
                             if (!entity.isAlive() && entity instanceof Player && player instanceof ServerPlayer serverPlayer) {
                                 ModCriteriaTriggers.GO_FISH.trigger(serverPlayer);
@@ -96,6 +103,7 @@ public class ItemBoltgun extends Item implements IAnimatedItem<ToolAnimation> {
     public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
+        if (player == null) return InteractionResult.PASS;
         BlockPos pos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
         Direction side = context.getClickedFace();
@@ -157,9 +165,4 @@ public class ItemBoltgun extends Item implements IAnimatedItem<ToolAnimation> {
         return false;
     }
 
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public void playAnimation(Player player, ToolAnimation anim) {
-        IAnimatedItem.super.playAnimation(player, anim);
-    }
 }

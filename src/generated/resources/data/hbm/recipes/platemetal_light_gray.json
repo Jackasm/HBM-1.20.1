@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "D": {
+      "item": "minecraft:light_gray_dye"
+    },
+    "P": {
+      "item": "hbm:platemetal_base"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:platemetal_light_gray"
+  },
+  "show_notification": true
+}

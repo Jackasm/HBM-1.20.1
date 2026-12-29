@@ -1,0 +1,24 @@
+{
+  "type": "hbm:mass_storage_upgrade",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_chip"
+    },
+    "M": {
+      "item": "hbm:mass_storage_0"
+    },
+    "P": {
+      "item": "hbm:ingot_desh"
+    }
+  },
+  "pattern": [
+    " C ",
+    "PMP",
+    " P "
+  ],
+  "result": {
+    "item": "hbm:mass_storage_1"
+  },
+  "show_notification": true
+}

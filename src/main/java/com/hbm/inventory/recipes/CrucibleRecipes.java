@@ -3,11 +3,18 @@ package com.hbm.inventory.recipes;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.generic.BlockResourceStone.EnumStoneType;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.Mats.MaterialStack;
+import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.items.ModItems;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import com.hbm.items.block.ItemBlockResourceStone;
 import net.minecraft.world.item.ItemStack;
 
 public class CrucibleRecipes {
@@ -18,9 +25,9 @@ public class CrucibleRecipes {
         int n = MaterialShapes.NUGGET.q(1);
         int i = MaterialShapes.INGOT.q(1);
 
-        // Steel (Iron + Carbon)
-        recipes.add(new CrucibleRecipe("crucible.steel", 2, Mats.MAT_STEEL.make(ModItems.INGOT_STEEL.get()))
-                .inputs(new MaterialStack(Mats.MAT_IRON, n * 2), new MaterialStack(Mats.MAT_CARBON, n))
+        // Steel
+        recipes.add(new CrucibleRecipe("crucible.steel", 20, Mats.MAT_STEEL.make(ModItems.INGOT_STEEL.get()))
+                .inputs(new MaterialStack(Mats.MAT_IRON, n * 2), new MaterialStack(Mats.MAT_CARBON, n * 3), new MaterialStack(Mats.MAT_FLUX, n))
                 .outputs(new MaterialStack(Mats.MAT_STEEL, n * 2)));
 
         // Red Copper (Copper + Redstone)
@@ -49,12 +56,12 @@ public class CrucibleRecipes {
                 .outputs(new MaterialStack(Mats.MAT_TCALLOY, i)));
 
         // Hematite
-        recipes.add(new CrucibleRecipe("crucible.hematite", 6, new ItemStack(ModBlocks.STONE_RESOURCE.get()))
+        recipes.add(new CrucibleRecipe("crucible.hematite", 6, ItemBlockResourceStone.withType(EnumStoneType.HEMATITE))
                 .inputs(new MaterialStack(Mats.MAT_HEMATITE, i * 2), new MaterialStack(Mats.MAT_FLUX, n * 2))
                 .outputs(new MaterialStack(Mats.MAT_IRON, i), new MaterialStack(Mats.MAT_SLAG, n * 3)));
 
         // Malachite
-        recipes.add(new CrucibleRecipe("crucible.malachite", 6, new ItemStack(ModBlocks.STONE_RESOURCE.get()))
+        recipes.add(new CrucibleRecipe("crucible.malachite", 6, ItemBlockResourceStone.withType(EnumStoneType.MALACHITE))
                 .inputs(new MaterialStack(Mats.MAT_MALACHITE, i * 2), new MaterialStack(Mats.MAT_FLUX, n * 2))
                 .outputs(new MaterialStack(Mats.MAT_COPPER, i), new MaterialStack(Mats.MAT_SLAG, n * 3)));
 
@@ -119,17 +126,42 @@ public class CrucibleRecipes {
         return null;
     }
 
-    public static class CrucibleRecipe {
-        public final String name;
+    public static CrucibleRecipe byName(String name) {
+        return recipes.stream().filter(recipe -> recipe.getInternalName().equals(name)).findFirst().orElse(null);
+    }
+
+    public static CrucibleRecipe byIndex(int index) {
+        return index >= 0 && index < recipes.size() ? recipes.get(index) : null;
+    }
+
+    public static class CrucibleRecipe extends GenericRecipe {
         public MaterialStack[] input;
         public MaterialStack[] output;
         public int frequency;
-        public ItemStack icon;
 
         public CrucibleRecipe(String name, int frequency, ItemStack icon) {
-            this.name = name;
+            super(name);
             this.frequency = frequency;
-            this.icon = icon;
+            setIcon(icon).setNamed();
+        }
+
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public List<Component> print() {
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable(getInternalName()).withStyle(ChatFormatting.YELLOW));
+            boolean precise = Screen.hasShiftDown();
+            printMaterials(lines, "gui.recipe.input", input, precise);
+            printMaterials(lines, "gui.recipe.output", output, precise);
+            return lines;
+        }
+
+        private void printMaterials(List<Component> lines, String label, MaterialStack[] materials, boolean precise) {
+            lines.add(Component.translatable(label).withStyle(ChatFormatting.BOLD));
+            for (MaterialStack stack : materials) {
+                lines.add(Component.translatable(stack.material.getUnlocalizedName())
+                        .append(": " + Mats.formatAmount(stack.amount, precise)));
+            }
         }
 
         public CrucibleRecipe inputs(MaterialStack... input) { this.input = input; return this; }

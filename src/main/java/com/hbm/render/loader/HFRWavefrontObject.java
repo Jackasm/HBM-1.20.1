@@ -209,6 +209,13 @@ public class HFRWavefrontObject implements IUnbakedGeometry<HFRWavefrontObject> 
         renderAll(poseStack, builder, packedLight, packedOverlay);
     }
 
+    /** Как {@link #renderAll}, но без отсечения задних граней — для моделей в руке. */
+    public void renderAllNoCull(PoseStack poseStack, MultiBufferSource buffer,
+                                ResourceLocation texture, int packedLight, int packedOverlay) {
+        VertexConsumer builder = buffer.getBuffer(RenderType.entityCutoutNoCull(texture));
+        renderAll(poseStack, builder, packedLight, packedOverlay);
+    }
+
     public void renderAll(PoseStack poseStack, VertexConsumer builder,
                           int packedLight, int packedOverlay) {
         for (GroupObject group : groups) {
@@ -239,6 +246,14 @@ public class HFRWavefrontObject implements IUnbakedGeometry<HFRWavefrontObject> 
         renderPart(poseStack, builder, partName, packedLight, packedOverlay);
     }
 
+    /** Как {@link #renderPart}, но без отсечения задних граней. */
+    public void renderPartNoCull(PoseStack poseStack, MultiBufferSource buffer,
+                                 String partName, ResourceLocation texture,
+                                 int packedLight, int packedOverlay) {
+        VertexConsumer builder = buffer.getBuffer(RenderType.entityCutoutNoCull(texture));
+        renderPart(poseStack, builder, partName, packedLight, packedOverlay);
+    }
+
     public void renderPart(PoseStack poseStack, VertexConsumer builder,
                            String partName, int packedLight, int packedOverlay) {
         GroupObject group = groupMap.get(partName);
@@ -262,6 +277,29 @@ public class HFRWavefrontObject implements IUnbakedGeometry<HFRWavefrontObject> 
                                   float r, float g, float b, float a) {
         VertexConsumer builder = buffer.getBuffer(RenderType.entityCutout(texture));
         renderPartColored(poseStack, builder, partName, packedLight, packedOverlay, r, g, b, a);
+    }
+
+    public void renderPartFluid(
+            PoseStack poseStack,
+            VertexConsumer builder,
+            String partName,
+            int packedLight,
+            int packedOverlay,
+            float r, float g, float b, float a,
+            float uOffset, float vOffset
+    ) {
+        GroupObject group = groupMap.get(partName);
+
+        if (group != null) {
+            group.renderFluid(
+                    builder,
+                    poseStack.last(),
+                    packedLight,
+                    packedOverlay,
+                    r, g, b, a,
+                    uOffset, vOffset
+            );
+        }
     }
 
     public void renderAllExcept(PoseStack poseStack, MultiBufferSource buffer,

@@ -179,7 +179,7 @@ public abstract class EntityMissileTier0 extends EntityMissileBaseNT {
 
         @Override
         public ItemStack getDebrisRareDrop() {
-            return new ItemStack(ModItems.GRENADE_BLACK_HOLE.get());
+            return new ItemStack(ModItems.BLACK_HOLE.get());
         }
 
         @Override

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:ingot_graphite"
+    },
+    "I": {
+      "item": "hbm:ingot_schrabidium"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IGI",
+    " I "
+  ],
+  "result": {
+    "item": "hbm:watz_pellet_schrabidium"
+  },
+  "show_notification": true
+}

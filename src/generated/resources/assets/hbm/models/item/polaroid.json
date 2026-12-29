@@ -1,0 +1,116 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "hbm:item/polaroid_variant_0",
+      "predicate": {
+        "hbm:polaroid": 0
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_1",
+      "predicate": {
+        "hbm:polaroid": 1
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_2",
+      "predicate": {
+        "hbm:polaroid": 2
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_3",
+      "predicate": {
+        "hbm:polaroid": 3
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_4",
+      "predicate": {
+        "hbm:polaroid": 4
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_5",
+      "predicate": {
+        "hbm:polaroid": 5
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_6",
+      "predicate": {
+        "hbm:polaroid": 6
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_7",
+      "predicate": {
+        "hbm:polaroid": 7
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_8",
+      "predicate": {
+        "hbm:polaroid": 8
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_9",
+      "predicate": {
+        "hbm:polaroid": 9
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_10",
+      "predicate": {
+        "hbm:polaroid": 10
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_11",
+      "predicate": {
+        "hbm:polaroid": 11
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_12",
+      "predicate": {
+        "hbm:polaroid": 12
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_13",
+      "predicate": {
+        "hbm:polaroid": 13
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_14",
+      "predicate": {
+        "hbm:polaroid": 14
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_15",
+      "predicate": {
+        "hbm:polaroid": 15
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_16",
+      "predicate": {
+        "hbm:polaroid": 16
+      }
+    },
+    {
+      "model": "hbm:item/polaroid_variant_17",
+      "predicate": {
+        "hbm:polaroid": 17
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "hbm:item/polaroid_1"
+  }
+}

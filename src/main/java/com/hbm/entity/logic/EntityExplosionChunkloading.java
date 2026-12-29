@@ -15,7 +15,6 @@ public abstract class EntityExplosionChunkloading extends Entity implements IChu
 
     private ChunkPos loadedChunk;
     private String modId = RefStrings.MODID;
-    private boolean chunksForced = false;
 
     public EntityExplosionChunkloading(EntityType<?> type, Level level) {
         super(type, level);
@@ -28,59 +27,34 @@ public abstract class EntityExplosionChunkloading extends Entity implements IChu
 
     @Override
     public void init(ServerLevel level, String modId) {
-        this.modId = modId;
-        if (!level.isClientSide && !chunksForced) {
-            ChunkPos chunkPos = level.getChunkAt(blockPosition()).getPos();
-            forceChunk(level, chunkPos, true, false);
-            chunksForced = true;
-        }
-    }
-
-    protected void forceChunk(ServerLevel level, ChunkPos chunkPos, boolean add, boolean ticking) {
-        ForgeChunkManager.forceChunk(level, modId, this, chunkPos.x, chunkPos.z, add, ticking);
+        loadNeighboringChunks(level, new ChunkPos(blockPosition()), modId);
     }
 
     public void loadChunk(BlockPos pos) {
-        if (!level().isClientSide && level() instanceof ServerLevel serverLevel) {
-            ChunkPos newChunk = new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4);
-
-            if (this.loadedChunk != null && !this.loadedChunk.equals(newChunk)) {
-                // Освобождаем старый чанк
-                ForgeChunkManager.forceChunk(serverLevel, modId, this, loadedChunk.x, loadedChunk.z, false, false);
-            }
-
-            if (this.loadedChunk == null || !this.loadedChunk.equals(newChunk)) {
-                this.loadedChunk = newChunk;
-                ForgeChunkManager.forceChunk(serverLevel, modId, this, loadedChunk.x, loadedChunk.z, true, false);
-            }
+        if (level() instanceof ServerLevel serverLevel) {
+            loadNeighboringChunks(serverLevel, new ChunkPos(pos), modId);
         }
     }
 
+    @Override
     public void clearChunkLoader() {
-        if (!level().isClientSide && level() instanceof ServerLevel serverLevel) {
-            if (loadedChunk != null) {
-                ForgeChunkManager.forceChunk(serverLevel, modId, this, loadedChunk.x, loadedChunk.z, false, false);
-                loadedChunk = null;
-            }
-            chunksForced = false;
+        if (level() instanceof ServerLevel serverLevel && loadedChunk != null) {
+            ForgeChunkManager.forceChunk(serverLevel, modId, this, loadedChunk.x, loadedChunk.z, false, true);
+            loadedChunk = null;
         }
     }
 
     @Override
     public void loadNeighboringChunks(ServerLevel level, ChunkPos centerChunk, String modId) {
-        // Для взрывов обычно не нужно загружать соседние чанки, только центральный
-        if (!level.isClientSide) {
-            // Освобождаем старый чанк если он есть
-            if (loadedChunk != null && !loadedChunk.equals(centerChunk)) {
-                ForgeChunkManager.forceChunk(level, modId, this, loadedChunk.x, loadedChunk.z, false, false);
-            }
-
-            // Загружаем новый центральный чанк
-            if (loadedChunk == null || !loadedChunk.equals(centerChunk)) {
-                loadedChunk = centerChunk;
-                ForgeChunkManager.forceChunk(level, modId, this, centerChunk.x, centerChunk.z, true, false);
-            }
+        if (level.isClientSide || isRemoved()) return;
+        com.hbm.entity.logic.ChunkTicketRecovery.reconcile(level, this);
+        if (centerChunk.equals(loadedChunk) && this.modId.equals(modId)) return;
+        if (loadedChunk != null) {
+            ForgeChunkManager.forceChunk(level, this.modId, this, loadedChunk.x, loadedChunk.z, false, true);
         }
+        this.modId = modId;
+        ForgeChunkManager.forceChunk(level, modId, this, centerChunk.x, centerChunk.z, true, true);
+        loadedChunk = centerChunk;
     }
 
     @Override

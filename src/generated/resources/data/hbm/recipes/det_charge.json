@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "D": {
+      "item": "hbm:det_cord"
+    },
+    "P": {
+      "item": "hbm:plate_steel"
+    },
+    "T": {
+      "tag": "hbm:any_plastic_explosive"
+    }
+  },
+  "pattern": [
+    "PDP",
+    "DTD",
+    "PDP"
+  ],
+  "result": {
+    "item": "hbm:det_charge"
+  },
+  "show_notification": true
+}

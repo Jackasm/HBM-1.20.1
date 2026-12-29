@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "CMC",
+    " S "
+  ],
+  "key": {
+    "C": {
+      "item": "hbm:circuit_advanced"
+    },
+    "M": {
+      "item": "hbm:gun_mechanism_weapon_steel"
+    },
+    "S": {
+      "item": "hbm:shell_weapon_steel"
+    }
+  },
+  "result": {
+    "item": "hbm:grenade_shell",
+    "count": 2,
+    "nbt": "{CustomModelData:3}"
+  }
+}

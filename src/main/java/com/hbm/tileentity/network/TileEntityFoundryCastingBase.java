@@ -16,21 +16,50 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class TileEntityFoundryCastingBase extends TileEntityFoundryBase {
 
-    public final ItemStackHandler inventory = new ItemStackHandler(2) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-    };
-    public int cooloff = 100;
+    public final ItemStackHandler inventory;
+    private LazyOptional<IItemHandler> outputCapability;
+
+    private LazyOptional<IItemHandler> createOutputCapability() {
+        return LazyOptional.of(() -> new RangedWrapper(inventory, 1, 2) {
+            @Override
+            public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+                return stack;
+            }
+
+            @Override
+            public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+                return false;
+            }
+        });
+    }
+    private static final int COOLING_TICKS = 200;
+    private static final int TICKS_PER_SECOND = 20;
+    private int cooloff = COOLING_TICKS;
+
+    public int getCoolingSeconds() {
+        return (cooloff + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
+    }
 
     public TileEntityFoundryCastingBase(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        this(type, pos, state, 2);
+    }
+
+    protected TileEntityFoundryCastingBase(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
+        inventory = new ItemStackHandler(slots) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                setChanged();
+            }
+        };
+        outputCapability = createOutputCapability();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityFoundryCastingBase te) {
@@ -47,13 +76,17 @@ public abstract class TileEntityFoundryCastingBase extends TileEntityFoundryBase
                 te.amount = 0;
                 ItemStack out = mold.getOutput(te.type);
                 if (out != null) te.inventory.setStackInSlot(1, out.copy());
-                te.cooloff = 200;
+                te.cooloff = COOLING_TICKS;
                 te.setChanged();
                 te.networkPackNT(20);
                 level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.0F);
+            } else if (te.cooloff % TICKS_PER_SECOND == 0) {
+                te.setChanged();
+                te.networkPackNT(20);
             }
-        } else {
-            te.cooloff = 200;
+        } else if (te.cooloff != COOLING_TICKS) {
+            te.cooloff = COOLING_TICKS;
+            te.setChanged();
         }
     }
 
@@ -86,6 +119,8 @@ public abstract class TileEntityFoundryCastingBase extends TileEntityFoundryBase
     public void load(@NotNull CompoundTag nbt) {
         super.load(nbt);
         inventory.deserializeNBT(nbt.getCompound("inventory"));
+        int savedCooloff = nbt.getInt("cooloff");
+        cooloff = savedCooloff > 0 ? Math.min(savedCooloff, COOLING_TICKS) : COOLING_TICKS;
     }
 
     @Override
@@ -93,14 +128,12 @@ public abstract class TileEntityFoundryCastingBase extends TileEntityFoundryBase
         super.saveAdditional(nbt);
         nbt.put("inventory", inventory.serializeNBT());
         nbt.putInt("cooloff", cooloff);
-        cooloff = nbt.getInt("cooloff");
-        if (cooloff <= 0) cooloff = 200;
     }
 
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return LazyOptional.of(() -> inventory).cast();
+            return outputCapability.cast();
         }
         return super.getCapability(cap, side);
     }
@@ -108,6 +141,13 @@ public abstract class TileEntityFoundryCastingBase extends TileEntityFoundryBase
     @Override
     public void invalidateCaps() {
         super.invalidateCaps();
+        outputCapability.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        outputCapability = createOutputCapability();
     }
 
     @Override

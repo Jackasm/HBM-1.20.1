@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:plate_titanium"
+    },
+    "C": {
+      "item": "hbm:storage/crate_steel"
+    },
+    "L": {
+      "item": "hbm:plate_lead"
+    }
+  },
+  "pattern": [
+    "LAL",
+    "ACA",
+    "LAL"
+  ],
+  "result": {
+    "item": "hbm:storage/safe"
+  },
+  "show_notification": true
+}

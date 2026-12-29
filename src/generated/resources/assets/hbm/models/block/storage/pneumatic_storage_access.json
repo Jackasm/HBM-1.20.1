@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "hbm:block/storage/pneumatic_storage_access",
+    "east": "hbm:block/storage/pneumatic_storage_access",
+    "north": "hbm:block/storage/pneumatic_storage_access_front",
+    "particle": "hbm:block/storage/pneumatic_storage_access_front",
+    "south": "hbm:block/storage/pneumatic_storage_access",
+    "up": "hbm:block/storage/pneumatic_storage_access",
+    "west": "hbm:block/storage/pneumatic_storage_access"
+  }
+}

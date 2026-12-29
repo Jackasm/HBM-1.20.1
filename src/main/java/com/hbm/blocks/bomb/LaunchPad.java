@@ -111,11 +111,6 @@ public class LaunchPad extends BlockDummyable implements IBomb {
     }
 
     @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-    @Override
     public int[] getDimensions() {
         return new int[]{0, 0, 1, 1, 1, 1};
     }
@@ -123,11 +118,6 @@ public class LaunchPad extends BlockDummyable implements IBomb {
     @Override
     public int getZOffset() {
         return -1;
-    }
-
-    @Override
-    protected int getGuiID() {
-        return 0;
     }
 
     @Override
@@ -177,22 +167,4 @@ public class LaunchPad extends BlockDummyable implements IBomb {
         makeExtra(level, extra4);
     }
 
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions();
-
-        double minX = -dim[4];
-        double maxX = dim[5] + 1;
-        double minY = -dim[1];
-        double maxY = dim[0] + 1;
-        double minZ = -dim[2];
-        double maxZ = dim[3] + 1;
-
-        AABB box = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-
-        boxes.add(box.move(corePos.getX(), corePos.getY(), corePos.getZ()));
-
-        return boxes;
-    }
 }

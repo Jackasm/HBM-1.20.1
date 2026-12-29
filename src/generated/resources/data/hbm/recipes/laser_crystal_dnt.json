@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:egg_balefire"
+    },
+    "D": {
+      "item": "hbm:ingot_dineutronium"
+    },
+    "Q": {
+      "item": "hbm:glass_quartz"
+    },
+    "S": {
+      "item": "hbm:powder_spark_mix"
+    }
+  },
+  "pattern": [
+    "QDQ",
+    "SBS",
+    "QDQ"
+  ],
+  "result": {
+    "item": "hbm:laser_crystal_dnt"
+  },
+  "show_notification": true
+}

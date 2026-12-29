@@ -6,7 +6,9 @@
       "item": "hbm:rangefinder"
     },
     "T": {
-      "item": "hbm:weapon/grenade/grenade_gascan"
+      "type": "hbm:variant",
+      "item": "hbm:grenade_filling",
+      "variant": 3
     }
   },
   "pattern": [

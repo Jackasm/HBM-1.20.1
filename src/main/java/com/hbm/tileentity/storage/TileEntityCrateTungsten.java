@@ -17,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -32,23 +34,28 @@ public class TileEntityCrateTungsten extends TileEntityCrateBase implements ILas
     public void tick() {
         if (level == null) return;
 
-        if (!level.isClientSide) {
-            if (heatTimer > 0) heatTimer--;
-
-            BlockState state = getBlockState();
-            boolean isHeated = state.getValue(BlockStorageCrateTungsten.HEATED);
-
-            if (!isHeated && heatTimer > 0) {
-                level.setBlock(worldPosition, state.setValue(BlockStorageCrateTungsten.HEATED, true), 3);
-            }
-            if (isHeated && heatTimer <= 0) {
-                level.setBlock(worldPosition, state.setValue(BlockStorageCrateTungsten.HEATED, false), 3);
-            }
-
-            if (heatTimer > 0) {
-                spawnParticles();
-            }
+        BlockState state = getBlockState();
+        boolean heated = state.getValue(BlockStorageCrateTungsten.HEATED);
+        if (level.isClientSide) {
+            if (heated) spawnParticles();
+            return;
         }
+        if (heatTimer > 0) heatTimer--;
+        if (heated != (heatTimer > 0)) {
+            level.setBlock(worldPosition, state.setValue(BlockStorageCrateTungsten.HEATED, heatTimer > 0), 3);
+        }
+    }
+
+    // Keep the player menu unrestricted while hoppers wait for the finished product.
+    @Override
+    protected IItemHandler getAutomationInventory() {
+        return new InvWrapper(this) {
+            @Override
+            public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+                if (!canExtractItem(slot, getItem(slot), 0)) return ItemStack.EMPTY;
+                return super.extractItem(slot, amount, simulate);
+            }
+        };
     }
 
     private void spawnParticles() {
@@ -70,7 +77,7 @@ public class TileEntityCrateTungsten extends TileEntityCrateBase implements ILas
 
     @Override
     public boolean canExtractItem(int slot, ItemStack stack, int side) {
-        if (isLocked()) return false;
+        if (isLocked() || stack.isEmpty()) return false;
         if (stack.getItem() == ModItems.BILLET_POLONIUM.get()) return false;
         if (stack.getItem() == ModToolItems.CRUCIBLE.get() && stack.getDamageValue() > 0) return false;
 
@@ -81,9 +88,10 @@ public class TileEntityCrateTungsten extends TileEntityCrateBase implements ILas
 
     @Override
     public void addEnergy(Level level, BlockPos pos, long energy, Direction dir) {
-        if (this.level == null) return;
+        if (this.level == null || this.level.isClientSide) return;
 
         heatTimer = 5;
+        boolean changed = false;
 
         for (int i = 0; i < slots.length; i++) {
             ItemStack stack = slots[i];
@@ -109,14 +117,15 @@ public class TileEntityCrateTungsten extends TileEntityCrateBase implements ILas
 
             if (!result.isEmpty()) {
                 int size = stack.getCount();
-                if (result.getCount() * size <= result.getMaxStackSize()) {
+                if (size <= result.getMaxStackSize() / result.getCount()) {
                     ItemStack newResult = result.copy();
                     newResult.setCount(result.getCount() * size);
                     slots[i] = newResult;
+                    changed = true;
                 }
             }
         }
-        setChanged();
+        if (changed) setChanged();
     }
 
     @Override

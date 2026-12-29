@@ -68,9 +68,7 @@ public class TileEntityTurretHowardDamaged extends TileEntityTurretHoward {
                 }
 
                 Vec3 pos = getTurretPos();
-                Vec3 vec = new Vec3(getBarrelLength(), 0, 0);
-                vec = vec.xRot((float) -rotationPitch);
-                vec = vec.yRot((float) -(rotationYaw + Math.PI * 0.5));
+                Vec3 vec = barrelDirection().scale(getBarrelLength());
 
                 Vec3 hOff = new Vec3(0, 0.25, 0);
                 hOff = hOff.xRot((float) -rotationPitch);

@@ -1,14 +1,20 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.api.block.IToolable;
 import com.hbm.blocks.ILookOverlay;
 import com.hbm.blocks.ITooltipProvider;
 import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.items.machine.IItemFluidIdentifier;
 import com.hbm.render.overlay.OverlayContext;
 import com.hbm.render.overlay.OverlaySection;
+import com.hbm.tileentity.IFluidCopiable;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.machine.TileEntityMachineAutosaw;
+import com.hbm.tileentity.machine.TileEntityFieldHarvester;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,9 +38,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
-public class MachineAutosaw extends BaseEntityBlock implements ILookOverlay, ITooltipProvider {
+public class MachineAutosaw extends BaseEntityBlock implements ILookOverlay, ITooltipProvider, IToolable {
 
     public MachineAutosaw(Properties properties) {
         super(properties);
@@ -62,27 +67,43 @@ public class MachineAutosaw extends BaseEntityBlock implements ILookOverlay, ITo
     @Override
     public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
                                           @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-
         ItemStack heldItem = player.getItemInHand(hand);
-        if (!heldItem.isEmpty() && heldItem.getItem() instanceof IItemFluidIdentifier identifier) {
+        if (!player.isShiftKeyDown() && !(heldItem.getItem() instanceof IItemFluidIdentifier)
+                && !(heldItem.getItem() instanceof com.hbm.items.tool.ItemTooling)
+                && level.getBlockEntity(pos) instanceof TileEntityFieldHarvester tile) {
+            if (player instanceof ServerPlayer server) NetworkHooks.openScreen(server, tile, pos);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (player.isShiftKeyDown() || !(heldItem.getItem() instanceof IItemFluidIdentifier identifier)
+                || !(level.getBlockEntity(pos) instanceof IFluidCopiable machine)) return InteractionResult.PASS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        FluidTypeHBM type = identifier.getType(level, pos, heldItem);
+        if (!TileEntityMachineAutosaw.acceptedFuels.contains(type)) return InteractionResult.PASS;
+        machine.getTankToPaste().setType(type);
+        level.getBlockEntity(pos).setChanged();
+        player.sendSystemMessage(Component.translatable("hbm.text.changed_type_to")
+                .append(Component.translatable(type.getDescriptionId())).append(Component.literal("!")));
+        return InteractionResult.CONSUME;
+    }
 
-            TileEntityMachineAutosaw saw = (TileEntityMachineAutosaw) level.getBlockEntity(pos);
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+                            net.minecraft.world.entity.LivingEntity placer, ItemStack stack) {
+        if (!level.isClientSide && placer != null && level.getBlockEntity(pos) instanceof TileEntityMachineAutosaw saw) {
+            saw.rear = placer.getDirection().getOpposite();
+            saw.setChanged();
+        }
+    }
 
-            FluidTypeHBM type = identifier.getType(level, pos, heldItem);
-            if (TileEntityMachineAutosaw.acceptedFuels.contains(type)) {
-                Objects.requireNonNull(saw).tank.setType(type);
-                saw.setChanged();
-                player.sendSystemMessage(Component.translatable("hbm.text.changed_type_to")
-                        .append(Component.translatable(type.getDescriptionId()))
-                        .append(Component.literal("!")));
-                return InteractionResult.SUCCESS;
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
+        if (!level.isClientSide && !state.is(replacement.getBlock())
+                && level.getBlockEntity(pos) instanceof TileEntityFieldHarvester tile) {
+            for (int slot = 0; slot < tile.storage.getSlots(); slot++) {
+                Block.popResource(level, pos, tile.storage.getStackInSlot(slot));
             }
         }
-
-        return InteractionResult.PASS;
+        super.onRemove(state, level, pos, replacement, moving);
     }
 
     @Override
@@ -105,7 +126,8 @@ public class MachineAutosaw extends BaseEntityBlock implements ILookOverlay, ITo
         List<OverlaySection> sections = new ArrayList<>();
 
         BlockEntity te = level.getBlockEntity(pos);
-        if (!(te instanceof TileEntityMachineAutosaw saw)) return sections;
+        if (!(te instanceof IFluidCopiable machine)) return sections;
+        var tank = machine.getTankToPaste();
 
         OverlaySection mainSection = new OverlaySection(OverlaySection.Type.BLOCK_MAIN);
         mainSection.setIcon(new ItemStack(this));
@@ -114,16 +136,36 @@ public class MachineAutosaw extends BaseEntityBlock implements ILookOverlay, ITo
         mainSection.addLine(Component.literal(tankName).withStyle(style -> style.withColor(0xFFD700)));
 
         // Информация о жидкости
-        mainSection.addLine(Component.literal(saw.tank.getTankType().getLocalizedName() + ": " +
-                saw.tank.getFill() + "/" + saw.tank.getMaxFill() + " mB"));
+        mainSection.addLine(Component.literal(tank.getTankType().getLocalizedName() + ": " +
+                tank.getFill() + "/" + tank.getMaxFill() + " mB"));
 
-        if (saw.isSuspended) {
+        if (isSuspended(te)) {
             mainSection.addLine(Component.literal("§c! " + Component.translatable(this.getDescriptionId() + ".suspended").getString() + " !"));
         }
 
         sections.add(mainSection);
 
         return sections;
+    }
+
+    protected boolean isSuspended(BlockEntity tile) {
+        return tile instanceof TileEntityMachineAutosaw saw && saw.isSuspended;
+    }
+
+    protected void toggleSuspended(BlockEntity tile) {
+        if (tile instanceof TileEntityMachineAutosaw saw) saw.isSuspended = !saw.isSuspended;
+    }
+
+    @Override
+    public boolean onScrew(Level level, Player player, BlockPos pos, Direction side,
+                           float x, float y, float z, ToolType tool) {
+        BlockEntity tile = level.getBlockEntity(pos);
+        if (tool != ToolType.SCREWDRIVER || !(tile instanceof IFluidCopiable)) return false;
+        if (!level.isClientSide) {
+            toggleSuspended(tile);
+            tile.setChanged();
+        }
+        return true;
     }
 
     @Override

@@ -48,7 +48,7 @@ public class ModelMaskMan extends EntityModel<EntityMaskMan> {
                 0,
                 0
         ));
-        renderPart(HBMResourceManager.maskman, "Torso", poseStack, buffer, packedLight, packedOverlay);
+        renderPart(entity, HBMResourceManager.maskman, "Torso", poseStack, buffer, packedLight, packedOverlay);
 
         // Left Leg
         poseStack.pushPose();
@@ -58,7 +58,7 @@ public class ModelMaskMan extends EntityModel<EntityMaskMan> {
                 0,
                 (float) Math.toRadians(swing)
         ));
-        renderPart(HBMResourceManager.maskman, "LLeg", poseStack, buffer, packedLight, packedOverlay);
+        renderPart(entity, HBMResourceManager.maskman, "LLeg", poseStack, buffer, packedLight, packedOverlay);
         poseStack.popPose();
 
         // Right Leg
@@ -69,7 +69,7 @@ public class ModelMaskMan extends EntityModel<EntityMaskMan> {
                 0,
                 (float) Math.toRadians(swing * -1)
         ));
-        renderPart(HBMResourceManager.maskman, "RLeg", poseStack, buffer, packedLight, packedOverlay);
+        renderPart(entity, HBMResourceManager.maskman, "RLeg", poseStack, buffer, packedLight, packedOverlay);
         poseStack.popPose();
 
         // Left Arm
@@ -80,7 +80,7 @@ public class ModelMaskMan extends EntityModel<EntityMaskMan> {
                 0,
                 (float) Math.toRadians(swing * 0.25)
         ));
-        renderPart(HBMResourceManager.maskman, "LArm", poseStack, buffer, packedLight, packedOverlay);
+        renderPart(entity, HBMResourceManager.maskman, "LArm", poseStack, buffer, packedLight, packedOverlay);
         poseStack.popPose();
 
         // Right Arm
@@ -91,7 +91,7 @@ public class ModelMaskMan extends EntityModel<EntityMaskMan> {
                 0,
                 (float) Math.toRadians(swing * -0.25)
         ));
-        renderPart(HBMResourceManager.maskman, "RArm", poseStack, buffer, packedLight, packedOverlay);
+        renderPart(entity, HBMResourceManager.maskman, "RArm", poseStack, buffer, packedLight, packedOverlay);
         poseStack.popPose();
 
         // Head
@@ -104,26 +104,28 @@ public class ModelMaskMan extends EntityModel<EntityMaskMan> {
         ));
 
         if (entity.getHealth() >= entity.getMaxHealth() / 2) {
-            renderPart(HBMResourceManager.maskman, "Head", poseStack, buffer, packedLight, packedOverlay);
+            renderPart(entity, HBMResourceManager.maskman, "Head", poseStack, buffer, packedLight, packedOverlay);
         } else {
-            renderPart(HBMResourceManager.maskman, "Skull", poseStack, buffer, packedLight, packedOverlay);
+            renderPart(entity, HBMResourceManager.maskman, "Skull", poseStack, buffer, packedLight, packedOverlay);
             // Рендерим IOU поверх скелета
-            renderIOU(HBMResourceManager.maskman, poseStack, buffer, packedLight, packedOverlay);
+            renderIOU(entity, HBMResourceManager.maskman, poseStack, buffer, packedLight, packedOverlay);
         }
         poseStack.popPose();
 
         poseStack.popPose();
     }
 
-    private void renderPart(HFRWavefrontObject model, String partName, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    private void renderPart(EntityMaskMan entity, HFRWavefrontObject model, String partName, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         ResourceLocation texture = HBMResourceManager.maskman_tex;
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(texture));
+        RenderType thermal = com.hbm.client.ThermalVision.forEntity(entity, texture);
+        VertexConsumer consumer = buffer.getBuffer(thermal != null ? thermal : RenderType.entityCutout(texture));
         model.renderPart(poseStack, consumer, partName, packedLight, packedOverlay);
     }
 
-    private void renderIOU(HFRWavefrontObject model, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    private void renderIOU(EntityMaskMan entity, HFRWavefrontObject model, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         ResourceLocation texture = HBMResourceManager.maskman_iou_tex;
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(texture));
+        RenderType thermal = com.hbm.client.ThermalVision.forEntity(entity, texture);
+        VertexConsumer consumer = buffer.getBuffer(thermal != null ? thermal : RenderType.entityCutout(texture));
         model.renderPart(poseStack, consumer, "IOU", packedLight, packedOverlay);
     }
 }

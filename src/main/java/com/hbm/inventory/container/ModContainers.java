@@ -4,6 +4,7 @@ import com.hbm.items.tool.ItemRebarPlacer;
 import com.hbm.tileentity.bomb.*;
 import com.hbm.tileentity.deco.TileEntityBobble;
 import com.hbm.tileentity.machine.*;
+import com.hbm.tileentity.machine.oil.TileEntityMachinePyroOven;
 import com.hbm.tileentity.network.TileEntityRadioTelex;
 import com.hbm.tileentity.network.TileEntityRadioTorchBase;
 import com.hbm.tileentity.storage.*;
@@ -11,6 +12,7 @@ import com.hbm.tileentity.turret.TileEntityTurretHoward;
 import com.hbm.tileentity.turret.TileEntityTurretSentry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.registries.DeferredRegister;
@@ -22,6 +24,126 @@ import static com.hbm.util.RefStrings.MODID;
 public class ModContainers {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MODID);
 
+    public static final RegistryObject<MenuType<ContainerAnnihilator>> ANNIHILATOR =
+            MENUS.register("annihilator", () -> IForgeMenuType.create((id, inventory, data) -> {
+                var entity = inventory.player.level().getBlockEntity(data.readBlockPos());
+                return entity instanceof com.hbm.tileentity.machine.TileEntityAnnihilator machine
+                        ? new ContainerAnnihilator(id, inventory, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerAmmoBag>> AMMO_BAG = MENUS.register("ammo_bag",
+            () -> IForgeMenuType.create((id, inv, data) -> new ContainerAmmoBag(id, inv, ItemStack.EMPTY, data.readVarInt())));
+
+    public static final RegistryObject<MenuType<ContainerContainmentBox>> CONTAINMENT_BOX = MENUS.register("containment_box",
+            () -> IForgeMenuType.create((id, inv, data) -> new ContainerContainmentBox(id, inv, ItemStack.EMPTY, data.readVarInt())));
+
+    public static final RegistryObject<MenuType<ContainerCasingBag>> CASING_BAG = MENUS.register("casing_bag",
+            () -> IForgeMenuType.create((id, inv, data) -> new ContainerCasingBag(id, inv, ItemStack.EMPTY, data.readVarInt())));
+
+    public static final RegistryObject<MenuType<ContainerFieldHarvester>> FIELD_HARVESTER = MENUS.register("field_harvester",
+            () -> IForgeMenuType.create((id, inv, data) -> new ContainerFieldHarvester(id, inv,
+                    (TileEntityFieldHarvester) inv.player.level().getBlockEntity(data.readBlockPos()))));
+
+    public static final RegistryObject<MenuType<ContainerMachinePrecAss>> MACHINE_PRECASS = MENUS.register("machine_precass",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.TileEntityMachinePrecAss precass
+                        ? new ContainerMachinePrecAss(id, inv, precass) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachinePUREX>> MACHINE_PUREX = MENUS.register("machine_purex",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof TileEntityMachinePUREX purex ? new ContainerMachinePUREX(id, inv, purex) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineSuperComputer>> MACHINE_SUPERCOMPUTER = MENUS.register("machine_supercomputer",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof TileEntityMachineSuperComputer computer ? new ContainerMachineSuperComputer(id, inv, computer) : null;
+            }));
+
+
+
+    public static final RegistryObject<MenuType<ContainerCraneUnboxer>> CRANE_UNBOXER = MENUS.register("crane_unboxer",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.network.TileEntityCraneUnboxer unboxer
+                        ? new ContainerCraneUnboxer(id, inv, unboxer) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerCraneBoxer>> CRANE_BOXER = MENUS.register("crane_boxer",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.network.TileEntityCraneBoxer boxer
+                        ? new ContainerCraneBoxer(id, inv, boxer) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerCraneRouter>> CRANE_ROUTER = MENUS.register("crane_router",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.network.TileEntityCraneRouter router
+                        ? new ContainerCraneRouter(id, inv, router) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerCraneInserter>> CRANE_INSERTER = MENUS.register("crane_inserter",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.network.TileEntityCraneInserter inserter
+                        ? new ContainerCraneInserter(id, inv, inserter) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerCraneExtractor>> CRANE_EXTRACTOR = MENUS.register("crane_extractor",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.network.TileEntityCraneExtractor extractor
+                        ? new ContainerCraneExtractor(id, inv, extractor) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerCraneGrabber>> CRANE_GRABBER = MENUS.register("crane_grabber",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.network.TileEntityCraneGrabber grabber
+                        ? new ContainerCraneGrabber(id, inv, grabber) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerPyroOven>> PYRO_OVEN = MENUS.register("pyro_oven",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof TileEntityMachinePyroOven pyro
+                        ? new ContainerPyroOven(windowId, inv, pyro) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineAssemblyMachine>> ASSEMBLY_MACHINE = MENUS.register("assembly_machine",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof TileEntityMachineAssemblyMachine machine
+                        ? new ContainerMachineAssemblyMachine(windowId, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineAssemblyFactory>> ASSEMBLY_FACTORY = MENUS.register("assembly_factory",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+
+                return be instanceof TileEntityMachineAssemblyFactory machine
+                        ? new ContainerMachineAssemblyFactory(windowId, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineChemicalFactory>> CHEMICAL_FACTORY = MENUS.register("chemical_factory",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+
+                return be instanceof com.hbm.tileentity.machine.TileEntityMachineChemicalFactory machine
+                        ? new ContainerMachineChemicalFactory(windowId, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineChemicalPlant>> CHEMICAL_PLANT = MENUS.register("chemical_plant",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                BlockEntity be = inv.player.level().getBlockEntity(pos);
+                return be instanceof TileEntityMachineChemicalPlant machine
+                        ? new ContainerMachineChemicalPlant(windowId, inv, machine) : null;
+            }));
 
     public static final RegistryObject<MenuType<ContainerRadiobox>> RADIOBOX = MENUS.register("radiobox",
             () -> IForgeMenuType.create((windowId, inv, data) -> {
@@ -40,6 +162,92 @@ public class ModContainers {
                 return new ContainerAnvil(windowId, inv, tier);
             })
     );
+
+    public static final RegistryObject<MenuType<ContainerFusionPlasmaForge>> FUSION_PLASMA_FORGE =
+            MENUS.register("fusion_plasma_forge", () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.fusion.TileEntityFusionPlasmaForge machine
+                        ? new ContainerFusionPlasmaForge(id, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerFusionBreeder>> FUSION_BREEDER =
+            MENUS.register("fusion_breeder", () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.fusion.TileEntityFusionBreeder machine
+                        ? new ContainerFusionBreeder(id, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerFusionKlystron>> FUSION_KLYSTRON =
+            MENUS.register("fusion_klystron", () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.fusion.TileEntityFusionKlystron machine
+                        ? new ContainerFusionKlystron(id, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerFusionTorus>> FUSION_TORUS =
+            MENUS.register("fusion_torus", () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.fusion.TileEntityFusionTorus torus
+                        ? new ContainerFusionTorus(id, inv, torus) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerParticleAccelerator>> PARTICLE_ACCELERATOR =
+            MENUS.register("particle_accelerator", () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.albion.TileEntityCooledBase machine
+                        ? new ContainerParticleAccelerator(id, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineCyclotron>> MACHINE_CYCLOTRON = MENUS.register("machine_cyclotron",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                BlockEntity be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof TileEntityMachineCyclotron cyclotron
+                        ? new ContainerMachineCyclotron(id, inv, cyclotron) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineEPress>> MACHINE_EPRESS = MENUS.register("machine_epress",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var blockEntity = inv.player.level().getBlockEntity(pos);
+                return blockEntity instanceof TileEntityMachineEPress press
+                        ? new ContainerMachineEPress(windowId, inv, press) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineTurbofan>> MACHINE_TURBOFAN = MENUS.register("machine_turbofan",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerMachineTurbofan(windowId, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerMachineStrandCaster>> MACHINE_STRAND_CASTER = MENUS.register("machine_strand_caster",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerMachineStrandCaster(windowId, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerMachineRadGen>> MACHINE_RADGEN = MENUS.register("machine_radgen",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerMachineRadGen(windowId, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerForceField>> MACHINE_FORCEFIELD = MENUS.register("machine_forcefield",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerForceField(windowId, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerMachineLargeTurbine>> MACHINE_LARGE_TURBINE = MENUS.register("machine_large_turbine",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerMachineLargeTurbine(windowId, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerDroneCrate>> DRONE_CRATE = MENUS.register("drone_crate",
+            () -> IForgeMenuType.create((id, inv, data) -> new ContainerDroneCrate(id, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerStorageDrum>> MACHINE_STORAGE_DRUM = MENUS.register("machine_storage_drum",
+            () -> IForgeMenuType.create((id, inv, data) -> new ContainerStorageDrum(id, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerWasteDrum>> MACHINE_WASTE_DRUM = MENUS.register("machine_waste_drum",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerWasteDrum(windowId, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerPWRPrinter>> PWR_PRINTER = MENUS.register("pwr_printer",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerPWRPrinter(windowId, inv, PWRPrintData.read(data))));
+
+    public static final RegistryObject<MenuType<ContainerPWR>> PWR = MENUS.register("pwr",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerPWR(windowId, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerMachineTurbineGas>> MACHINE_TURBINEGAS = MENUS.register("machine_turbinegas",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerMachineTurbineGas(windowId, inv, data.readBlockPos())));
+
+    public static final RegistryObject<MenuType<ContainerMachineIndustrialTurbine>> MACHINE_INDUSTRIAL_TURBINE = MENUS.register("machine_industrial_turbine",
+            () -> IForgeMenuType.create((windowId, inv, data) -> new ContainerMachineIndustrialTurbine(windowId, inv, data.readBlockPos())));
 
     public static final RegistryObject<MenuType<ContainerMachinePress>> MACHINE_PRESS = MENUS.register("machine_press",
             () -> IForgeMenuType.create((windowId, inv, data) -> {
@@ -64,6 +272,18 @@ public class ModContainers {
                 return null;
             })
     );
+
+    public static final RegistryObject<MenuType<ContainerZirnox>> ZIRNOX = MENUS.register("zirnox",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof TileEntityZirnox reactor ? new ContainerZirnox(id, inv, reactor) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerWatz>> WATZ = MENUS.register("watz",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof TileEntityWatz watz ? new ContainerWatz(id, inv, watz) : null;
+            }));
 
     public static final RegistryObject<MenuType<ContainerBlastFurnace>> BLAST_FURNACE = MENUS.register("blast_furnace",
             () -> IForgeMenuType.create((windowId, inv, data) -> {
@@ -129,6 +349,26 @@ public class ModContainers {
                 var blockEntity = level.getBlockEntity(pos);
                 if (blockEntity instanceof TileEntityFireboxBase firebox) {
                     return new ContainerFirebox(windowId, inv, firebox);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerHeaterHeatex>> HEATER_HEATEX =
+            MENUS.register("heater_heatex", () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var level = inv.player.level();
+                var blockEntity = level.getBlockEntity(pos);
+                if (blockEntity instanceof TileEntityHeaterHeatex heater) {
+                    return new ContainerHeaterHeatex(windowId, inv, heater);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerRockMill>> ROCK_MILL =
+            MENUS.register("rockmill", () -> IForgeMenuType.create((id, inventory, data) -> {
+                var blockEntity = inventory.player.level().getBlockEntity(data.readBlockPos());
+                if (blockEntity instanceof com.hbm.tileentity.machine.TileEntityRockMill mill) {
+                    return new ContainerRockMill(id, inventory, mill);
                 }
                 return null;
             }));
@@ -223,6 +463,138 @@ public class ModContainers {
                 return null;
             }));
 
+    public static final RegistryObject<MenuType<ContainerCoreEmitter>> DFC_EMITTER = MENUS.register("dfc_emitter",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                var be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.TileEntityCoreEmitter tile ? new ContainerCoreEmitter(id, inv, tile) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerFEL>> MACHINE_FEL = MENUS.register("machine_fel",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                var be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.TileEntityFEL tile ? new ContainerFEL(id, inv, tile) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerSILEX>> MACHINE_SILEX = MENUS.register("machine_silex",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                var be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.TileEntitySILEX tile ? new ContainerSILEX(id, inv, tile) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMiningLaser>> MACHINE_MINING_LASER = MENUS.register("machine_mining_laser",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                var be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.TileEntityMachineMiningLaser tile ? new ContainerMiningLaser(id, inv, tile) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineExposureChamber>> MACHINE_EXPOSURE_CHAMBER = MENUS.register("machine_exposure_chamber",
+            () -> IForgeMenuType.create((id, inv, data) -> {
+                var be = inv.player.level().getBlockEntity(data.readBlockPos());
+                return be instanceof com.hbm.tileentity.machine.TileEntityMachineExposureChamber tile ? new ContainerMachineExposureChamber(id, inv, tile) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerRadiolysis>> MACHINE_RADIOLYSIS = MENUS.register("machine_radiolysis",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var be = inv.player.level().getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.TileEntityMachineRadiolysis machine) {
+                    return new ContainerRadiolysis(windowId, inv, machine);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineCoker>> MACHINE_COKER =
+            MENUS.register("machine_coker", () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var be = inv.player.level().getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.oil.TileEntityMachineCoker coker)
+                    return new ContainerMachineCoker(windowId, inv, coker);
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerLiquefactor>> MACHINE_LIQUEFACTOR =
+            MENUS.register("machine_liquefactor", () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var be = inv.player.level().getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.oil.TileEntityMachineLiquefactor liquefactor)
+                    return new ContainerLiquefactor(windowId, inv, liquefactor);
+                return null;
+            }));
+    public static final RegistryObject<MenuType<ContainerMixer>> MACHINE_MIXER =
+            MENUS.register("machine_mixer", () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var be = inv.player.level().getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.TileEntityMachineMixer mixer)
+                    return new ContainerMixer(windowId, inv, mixer);
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerSolidifier>> MACHINE_SOLIDIFIER =
+            MENUS.register("machine_solidifier", () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var be = inv.player.level().getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.oil.TileEntityMachineSolidifier solidifier)
+                    return new ContainerSolidifier(windowId, inv, solidifier);
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerWoodBurner>> MACHINE_WOOD_BURNER = MENUS.register("machine_wood_burner", () -> IForgeMenuType.create((id, inv, data) -> {
+        var be = inv.player.level().getBlockEntity(data.readBlockPos());
+        return be instanceof com.hbm.tileentity.machine.TileEntityMachineWoodBurner burner ? new ContainerWoodBurner(id, inv, burner) : null;
+    }));
+    public static final RegistryObject<MenuType<ContainerCombustionEngine>> MACHINE_COMBUSTION_ENGINE = MENUS.register("machine_combustion_engine", () -> IForgeMenuType.create((id, inv, data) -> {
+        var be = inv.player.level().getBlockEntity(data.readBlockPos());
+        return be instanceof com.hbm.tileentity.machine.TileEntityMachineCombustionEngine engine ? new ContainerCombustionEngine(id, inv, engine) : null;
+    }));
+    public static final RegistryObject<MenuType<ContainerMachineGasFlare>> MACHINE_FLARE = MENUS.register("machine_flare",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var level = inv.player.level();
+                var be = level.getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.oil.TileEntityMachineGasFlare flare) {
+                    return new ContainerMachineGasFlare(windowId, inv, flare);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineArcFurnaceLarge>> MACHINE_ARC_FURNACE =
+            MENUS.register("machine_arc_furnace", () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var be = inv.player.level().getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.TileEntityMachineArcFurnaceLarge furnace) {
+                    return new ContainerMachineArcFurnaceLarge(windowId, inv, furnace);
+                }
+                return null;
+            }));
+    public static final RegistryObject<MenuType<com.hbm.inventory.container.ContainerElectrolyserFluid>> ELECTROLYSER_FLUID =
+            MENUS.register("electrolyser_fluid", () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var be = inv.player.level().getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.TileEntityElectrolyser electrolyser) {
+                    return new com.hbm.inventory.container.ContainerElectrolyserFluid(windowId, inv, electrolyser);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<com.hbm.inventory.container.ContainerElectrolyserMetal>> ELECTROLYSER_METAL =
+            MENUS.register("electrolyser_metal", () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var be = inv.player.level().getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.TileEntityElectrolyser electrolyser) {
+                    return new com.hbm.inventory.container.ContainerElectrolyserMetal(windowId, inv, electrolyser);
+                }
+                return null;
+            }));
+    public static final RegistryObject<MenuType<ContainerMachineExcavator>> MACHINE_EXCAVATOR =
+            MENUS.register("machine_excavator", () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var be = inv.player.level().getBlockEntity(pos);
+                if (be instanceof TileEntityMachineExcavator excavator) {
+                    return new ContainerMachineExcavator(windowId, inv, excavator);
+                }
+                return null;
+            }));
+
     public static final RegistryObject<MenuType<ContainerCentrifuge>> CENTRIFUGE = MENUS.register("centrifuge",
             () -> IForgeMenuType.create((windowId, inv, data) -> {
                 BlockPos pos = data.readBlockPos();
@@ -305,6 +677,78 @@ public class ModContainers {
                 return null;
             }));
 
+    public static final RegistryObject<MenuType<ContainerMachineVacuumDistill>> VACUUM_DISTILL =
+            MENUS.register("machine_vacuum_distill",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var level = inv.player.level();
+                var be = level.getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.oil.TileEntityMachineVacuumDistill vacuum) {
+                    return new ContainerMachineVacuumDistill(windowId, inv, vacuum);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineHydrotreater>> HYDROTREATER =
+            MENUS.register("machine_hydrotreater",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var level = inv.player.level();
+                var be = level.getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.oil.TileEntityMachineHydrotreater hydro) {
+                    return new ContainerMachineHydrotreater(windowId, inv, hydro);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineCatalyticReformer>> CATALYTIC_REFORMER =
+            MENUS.register("machine_catalytic_reformer",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var level = inv.player.level();
+                var be = level.getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.oil.TileEntityMachineCatalyticReformer reformer) {
+                    return new ContainerMachineCatalyticReformer(windowId, inv, reformer);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineRefinery>> REFINERY =
+            MENUS.register("machine_refinery",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var level = inv.player.level();
+                var be = level.getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.oil.TileEntityMachineRefinery refinery) {
+                    return new ContainerMachineRefinery(windowId, inv, refinery);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMachineOilWell>> OIL_WELL =
+            MENUS.register("machine_oil_well",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var level = inv.player.level();
+                var be = level.getBlockEntity(pos);
+                if (be instanceof com.hbm.tileentity.machine.oil.TileEntityOilDrillBase well) {
+                    return new ContainerMachineOilWell(windowId, inv, well);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerCompressor>> COMPRESSOR =
+            MENUS.register("machine_compressor",
+            () -> IForgeMenuType.create((windowId, inv, data) -> {
+                BlockPos pos = data.readBlockPos();
+                var level = inv.player.level();
+                var be = level.getBlockEntity(pos);
+                if (be instanceof TileEntityMachineCompressorBase compressor) {
+                    return new ContainerCompressor(windowId, inv, compressor);
+                }
+                return null;
+            }));
+
     public static final RegistryObject<MenuType<ContainerCrateIron>> CRATE_IRON = MENUS.register("crate_iron",
             () -> IForgeMenuType.create((windowId, inv, data) -> {
                 BlockPos pos = data.readBlockPos();
@@ -312,6 +756,43 @@ public class ModContainers {
                 var be = level.getBlockEntity(pos);
                 if (be instanceof TileEntityCrateIron crate) {
                     return new ContainerCrateIron(windowId, inv, crate);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerRBMKHeater>> RBMK_HEATER =
+            MENUS.register("rbmk_heater", () -> IForgeMenuType.create((id, inv, data) -> {
+                var blockEntity = inv.player.level().getBlockEntity(data.readBlockPos());
+                if (blockEntity instanceof com.hbm.tileentity.machine.rbmk.TileEntityRBMKHeater heater) {
+                    return new ContainerRBMKHeater(id, inv, heater);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerRBMKOutgasser>> RBMK_OUTGASSER =
+            MENUS.register("rbmk_outgasser", () -> IForgeMenuType.create((id, inv, data) -> {
+                var blockEntity = inv.player.level().getBlockEntity(data.readBlockPos());
+                if (blockEntity instanceof com.hbm.tileentity.machine.rbmk.TileEntityRBMKOutgasser outgasser) {
+                    return new ContainerRBMKOutgasser(id, inv, outgasser);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerRBMKControl>> RBMK_CONTROL =
+            MENUS.register("rbmk_control", () -> IForgeMenuType.create((id, inv, data) -> {
+                var blockEntity = inv.player.level().getBlockEntity(data.readBlockPos());
+                if (blockEntity instanceof com.hbm.tileentity.machine.rbmk.TileEntityRBMKConsole
+                        || blockEntity instanceof com.hbm.tileentity.machine.rbmk.TileEntityRBMKAutomaticControl) {
+                    return new ContainerRBMKControl(id, inv, blockEntity);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerRBMKFuelInventory>> RBMK_FUEL_INVENTORY =
+            MENUS.register("rbmk_fuel_inventory", () -> IForgeMenuType.create((id, inv, data) -> {
+                var blockEntity = inv.player.level().getBlockEntity(data.readBlockPos());
+                if (blockEntity instanceof com.hbm.tileentity.machine.rbmk.TileEntityRBMKFuelInventory inventory) {
+                    return new ContainerRBMKFuelInventory(id, inv, inventory);
                 }
                 return null;
             }));
@@ -376,11 +857,33 @@ public class ModContainers {
                 BlockPos pos = data.readBlockPos();
                 var level = inv.player.level();
                 var be = level.getBlockEntity(pos);
+                var blockState = level.getBlockState(pos);
+                if (level.isClientSide && blockState.getBlock() instanceof com.hbm.blocks.turret.StandardTurretBlock block
+                        && block.isCore(blockState)
+                        && !(be instanceof com.hbm.tileentity.turret.TileEntityStandardTurret)
+                        && !(be instanceof com.hbm.tileentity.turret.TileEntityArtilleryTurret)) {
+                    // При открытии меню состояние ядра уже прислано отдельным пакетом.
+                    // Клиент мог сохранить прокси от промежуточного состояния.
+                    be = block.newBlockEntity(pos, blockState);
+                    level.setBlockEntity(be);
+                }
                 if (be instanceof TileEntityTurretSentry turret) {
+                    return new ContainerTurretSentry(windowId, inv, turret);
+                }
+                if (be instanceof com.hbm.tileentity.turret.TileEntityArtilleryTurret turret) {
+                    return new ContainerTurretSentry(windowId, inv, turret);
+                }
+                if (be instanceof com.hbm.tileentity.turret.TileEntityStandardTurret turret) {
                     return new ContainerTurretSentry(windowId, inv, turret);
                 }
                 return null;
             }));
+
+    public static final RegistryObject<MenuType<ContainerOreSlopper>> ORE_SLOPPER =
+            MENUS.register("ore_slopper",
+                    () -> IForgeMenuType.create((windowId, inv, data) ->
+                            new ContainerOreSlopper(windowId, inv,
+                                    (TileEntityMachineOreSlopper) inv.player.level().getBlockEntity(data.readBlockPos()))));
 
     public static final RegistryObject<MenuType<ContainerCrystallizer>> CRYSTALLIZER =
             MENUS.register("crystallizer",
@@ -472,16 +975,77 @@ public class ModContainers {
                         return null;
                     }));
 
-    public static final RegistryObject<MenuType<ContainerMachineBattery>> MACHINE_BATTERY =
-            MENUS.register("machine_battery",
-                    () -> IForgeMenuType.create((windowId, inv, data) -> {
-                        BlockPos pos = data.readBlockPos();
-                        BlockEntity be = inv.player.level().getBlockEntity(pos);
-                        if (be instanceof TileEntityMachineBattery battery) {
-                            return new ContainerMachineBattery(windowId, inv, battery);
-                        }
-                        return null;
-                    }));
+    public static final RegistryObject<MenuType<ContainerMissileAssembly>> MISSILE_ASSEMBLY =
+            MENUS.register("missile_assembly", () -> IForgeMenuType.create((id, inv, data) -> new ContainerMissileAssembly(id, inv, new net.minecraft.world.SimpleContainer(6))));
+
+    public static final RegistryObject<MenuType<ContainerFurnaceBrick>> FURNACE_BRICK =
+            MENUS.register("furnace_brick", () -> IForgeMenuType.create((id, inv, data) -> new ContainerFurnaceBrick(id, inv)));
+
+    public static final RegistryObject<MenuType<ContainerBombMulti>> BOMB_MULTI =
+            MENUS.register("bomb_multi", () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof com.hbm.tileentity.bomb.TileEntityBombMulti machine
+                        ? new ContainerBombMulti(id, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerTapeDrive>> TAPE_DRIVE =
+            MENUS.register("tape_drive", () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof com.hbm.tileentity.machine.TileEntityTapeDrive machine
+                        ? new ContainerTapeDrive(id, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerSatLinker>> SATLINKER =
+            MENUS.register("satlinker", () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof com.hbm.tileentity.machine.TileEntitySatLinker machine
+                        ? new ContainerSatLinker(id, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerSiren>> SIREN =
+            MENUS.register("siren", () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof com.hbm.tileentity.machine.TileEntitySiren machine
+                        ? new ContainerSiren(id, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerAutocrafter>> AUTOCRAFTER =
+            MENUS.register("autocrafter", () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof com.hbm.tileentity.machine.TileEntityAutocrafter machine
+                        ? new ContainerAutocrafter(id, inv, machine) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerMassStorage>> MASS_STORAGE =
+            MENUS.register("mass_storage", () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof com.hbm.tileentity.storage.TileEntityMassStorage storage
+                        ? new ContainerMassStorage(id, inv, storage) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerFlowControlPump>> FLOW_CONTROL_PUMP =
+            MENUS.register("flow_control_pump", () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof com.hbm.tileentity.network.TileEntityFlowControlPump pump
+                        ? new ContainerFlowControlPump(id, pump) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerNetworkSeparator>> NETWORK_SEPARATOR =
+            MENUS.register("network_separator", () -> IForgeMenuType.create((id, inv, data) -> {
+                var tile = inv.player.level().getBlockEntity(data.readBlockPos());
+                return tile instanceof com.hbm.tileentity.network.TileEntityNetworkSeparator separator
+                        ? new ContainerNetworkSeparator(id, separator) : null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerBatterySocket>> BATTERY_SOCKET =
+            MENUS.register("machine_battery_socket", () -> IForgeMenuType.create((id, inv, data) ->
+                    new ContainerBatterySocket(id, inv,
+                            (com.hbm.tileentity.storage.TileEntityBatterySocket) inv.player.level().getBlockEntity(data.readBlockPos()))));
+
+    public static final RegistryObject<MenuType<ContainerBatteryREDD>> REDD_BATTERY =
+            MENUS.register("machine_battery_redd", () -> IForgeMenuType.create((id, inv, data) ->
+                    new ContainerBatteryREDD(id, inv,
+                            (com.hbm.tileentity.storage.TileEntityBatteryREDD) inv.player.level().getBlockEntity(data.readBlockPos()))));
 
     public static final RegistryObject<MenuType<ContainerMachineAmmoPress>> MACHINE_AMMO_PRESS =
             MENUS.register("machine_ammo_press", () -> IForgeMenuType.create(
@@ -617,6 +1181,78 @@ public class ModContainers {
                 return null;
             }));
 
+    public static final RegistryObject<MenuType<ContainerNukeFleija>> NUKE_FLEIJA =
+            MENUS.register("nuke_fleija", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof TileEntityNukeFleija te) {
+                    return new ContainerNukeFleija(id, inv, te);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerNukeFstbmb>> NUKE_FSTBMB =
+            MENUS.register("nuke_fstbmb", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof TileEntityNukeFstbmb te) {
+                    return new ContainerNukeFstbmb(id, inv, te);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerNukePrototype>> NUKE_PROTOTYPE =
+            MENUS.register("nuke_prototype", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof TileEntityNukePrototype te) {
+                    return new ContainerNukePrototype(id, inv, te);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerNukeSolinium>> NUKE_SOLINIUM =
+            MENUS.register("nuke_solinium", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof TileEntityNukeSolinium te) {
+                    return new ContainerNukeSolinium(id, inv, te);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerNukeBoy>> NUKE_BOY =
+            MENUS.register("nuke_boy", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof TileEntityNukeBoy te) {
+                    return new ContainerNukeBoy(id, inv, te);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerNukeMike>> NUKE_MIKE =
+            MENUS.register("nuke_mike", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof TileEntityNukeMike te) {
+                    return new ContainerNukeMike(id, inv, te);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerNukeTsar>> NUKE_TSAR =
+            MENUS.register("nuke_tsar", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof TileEntityNukeTsar te) {
+                    return new ContainerNukeTsar(id, inv, te);
+                }
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerNukeGadget>> NUKE_GADGET =
+            MENUS.register("nuke_gadget", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof TileEntityNukeGadget te) {
+                    return new ContainerNukeGadget(id, inv, te);
+                }
+                return null;
+            }));
+
     public static final RegistryObject<MenuType<ContainerRadioTorch>> RADIO_TORCH =
             MENUS.register("radio_torch", () -> IForgeMenuType.create((id, inv, buf) -> {
                 BlockPos pos = buf.readBlockPos();
@@ -630,6 +1266,39 @@ public class ModContainers {
                 return null;
             }));
 
+    public static final RegistryObject<MenuType<ContainerPneumoStorageAccess>> PNEUMATIC_ACCESS =
+            MENUS.register("pneumatic_access", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof com.hbm.tileentity.network.pneumatic.TileEntityPneumoStorageAccess access)
+                    return new ContainerPneumoStorageAccess(id, inv, access);
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerPneumoDevice>> PNEUMATIC_DEVICE =
+            MENUS.register("pneumatic_device", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof com.hbm.tileentity.network.pneumatic.TileEntityPneumaticMachineBase device
+                        && device instanceof net.minecraft.world.Container)
+                    return new ContainerPneumoDevice(id, inv, device);
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerPneumoStorage>> PNEUMATIC_STORAGE =
+            MENUS.register("pneumatic_storage", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof com.hbm.tileentity.network.pneumatic.TileEntityPneumaticStorageBase storage)
+                    return new ContainerPneumoStorage(id, inv, storage);
+                return null;
+            }));
+
+    public static final RegistryObject<MenuType<ContainerPneumoTube>> PNEUMATIC_TUBE =
+            MENUS.register("pneumatic_tube", () -> IForgeMenuType.create((id, inv, buf) -> {
+                BlockPos pos = buf.readBlockPos();
+                if (inv.player.level().getBlockEntity(pos) instanceof com.hbm.tileentity.network.pneumatic.TileEntityPneumoTube tube)
+                    return new ContainerPneumoTube(id, inv, tube);
+                return null;
+            }));
+
     public static final RegistryObject<MenuType<ContainerRadioTorchCounter>> RADIO_TORCH_COUNTER =
             MENUS.register("radio_torch_counter", () -> IForgeMenuType.create((id, inv, buf) -> {
                 BlockPos pos = buf.readBlockPos();
@@ -638,6 +1307,10 @@ public class ModContainers {
                 }
                 return null;
             }));
+
+    public static final RegistryObject<MenuType<ContainerFluidIdentifier>> FLUID_IDENTIFIER =
+            MENUS.register("fluid_identifier", () -> IForgeMenuType.create((id, inventory, buffer) ->
+                    new ContainerFluidIdentifier(id, inventory.player, buffer.readEnum(net.minecraft.world.InteractionHand.class))));
 
     public static final RegistryObject<MenuType<ContainerBookLore>> BOOK_LORE =
             MENUS.register("book_lore",

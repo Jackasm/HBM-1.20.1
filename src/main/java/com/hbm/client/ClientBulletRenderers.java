@@ -23,6 +23,7 @@ public class ClientBulletRenderers {
         registered = true;
 
         // Bullet renderers
+        put(BulletConfigRegistry.b92_beam, LegoClient.RENDER_B92_BEAM);
         put(BulletConfigRegistry.STONE, LegoClient.RENDER_STANDARD_BULLET);
         put(BulletConfigRegistry.FLINT, LegoClient.RENDER_STANDARD_BULLET);
         put(BulletConfigRegistry.IRON, LegoClient.RENDER_STANDARD_BULLET);
@@ -63,6 +64,7 @@ public class ClientBulletRenderers {
         put(BulletConfigRegistry.m44_jhp, LegoClient.RENDER_STANDARD_BULLET);
         put(BulletConfigRegistry.m44_ap, LegoClient.RENDER_AP_BULLET);
         put(BulletConfigRegistry.m44_express, LegoClient.RENDER_EXPRESS_BULLET);
+        put(BulletConfigRegistry.rebar, LegoClient.RENDER_AP_BULLET);
         put(BulletConfigRegistry.bmg50_sp, LegoClient.RENDER_STANDARD_BULLET);
         put(BulletConfigRegistry.bmg50_fmj, LegoClient.RENDER_STANDARD_BULLET);
         put(BulletConfigRegistry.bmg50_jhp, LegoClient.RENDER_STANDARD_BULLET);
@@ -87,6 +89,7 @@ public class ClientBulletRenderers {
         put(BulletConfigRegistry.r762_ap, LegoClient.RENDER_AP_BULLET);
         put(BulletConfigRegistry.r762_du, LegoClient.RENDER_DU_BULLET);
         put(BulletConfigRegistry.r762_he, LegoClient.RENDER_EXPRESS_BULLET);
+        put(BulletConfigRegistry.hell_pellet, LegoClient.RENDER_GRENADE);
         put(BulletConfigRegistry.g26_flare, LegoClient.RENDER_FLARE);
         put(BulletConfigRegistry.g26_flare_supply, LegoClient.RENDER_FLARE_SUPPLY);
         put(BulletConfigRegistry.g26_flare_weapon, LegoClient.RENDER_FLARE_WEAPON);
@@ -98,6 +101,7 @@ public class ClientBulletRenderers {
         put(BulletConfigRegistry.p45_du, LegoClient.RENDER_DU_BULLET);
         put(BulletConfigRegistry.coil_tungsten, LegoClient.RENDER_AP_BULLET);
         put(BulletConfigRegistry.coil_ferrouranium, LegoClient.RENDER_AP_BULLET);
+        put(BulletConfigRegistry.rocket_ff, LegoClient.RENDER_FLIEGERFAUST);
         put(BulletConfigRegistry.rocket_rpzb_he, LegoClient.RENDER_RPZB);
         put(BulletConfigRegistry.rocket_rpzb_heat, LegoClient.RENDER_RPZB);
         put(BulletConfigRegistry.rocket_rpzb_demo, LegoClient.RENDER_RPZB);
@@ -141,6 +145,7 @@ public class ClientBulletRenderers {
         putBeam(BulletConfigRegistry.p35800, LegoClient.RENDER_CRACKLE_SIMPLE);
         putBeam(BulletConfigRegistry.p35800_bl, LegoClient.RENDER_BLACK_LIGHTNING);
         putBeam(BulletConfigRegistry.energy_las, LegoClient.RENDER_LASER_RED);
+        putBeam(BulletConfigRegistry.missile_launcher_laser, LegoClient.RENDER_LASER_ORANGE);
         putBeam(BulletConfigRegistry.energy_las_overcharge, LegoClient.RENDER_LASER_RED);
         putBeam(BulletConfigRegistry.energy_las_ir, LegoClient.RENDER_LASER_RED);
         putBeam(BulletConfigRegistry.energy_emerald, LegoClient.RENDER_LASER_EMERALD);
@@ -150,6 +155,7 @@ public class ClientBulletRenderers {
         putBeam(BulletConfigRegistry.energy_tesla_overcharge, LegoClient.RENDER_LIGHTNING);
         putBeam(BulletConfigRegistry.energy_tesla_ir, LegoClient.RENDER_LIGHTNING);
         putBeam(BulletConfigRegistry.energy_tesla_ir_sub, LegoClient.RENDER_LIGHTNING_SUB);
+        putBeam(BulletConfigRegistry.battery_socket_discharge, LegoClient.RENDER_LIGHTNING_SUB);
         putBeam(BulletConfigRegistry.tau_uranium, LegoClient.RENDER_TAU);
         putBeam(BulletConfigRegistry.tau_uranium_charge, LegoClient.RENDER_TAU_CHARGE);
         putBeam(BulletConfigRegistry.ni4ni_arc, LegoClient.RENDER_NI4NI_BOLT);

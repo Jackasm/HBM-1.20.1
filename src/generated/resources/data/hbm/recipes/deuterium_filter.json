@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:catalyst_clay"
+    },
+    "S": {
+      "tag": "forge:dusts/sulfur"
+    },
+    "T": {
+      "tag": "hbm:any_resistantalloy_ingot"
+    }
+  },
+  "pattern": [
+    "TST",
+    "SCS",
+    "TST"
+  ],
+  "result": {
+    "item": "hbm:deuterium_filter"
+  },
+  "show_notification": true
+}

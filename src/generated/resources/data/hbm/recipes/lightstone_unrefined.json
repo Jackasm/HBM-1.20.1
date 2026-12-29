@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "minecraft:stone"
+    },
+    {
+      "item": "minecraft:stone"
+    },
+    {
+      "item": "minecraft:stone"
+    },
+    {
+      "item": "hbm:powder_limestone"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:lightstone_unrefined"
+  }
+}

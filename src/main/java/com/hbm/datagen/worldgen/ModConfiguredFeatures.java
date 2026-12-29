@@ -113,6 +113,13 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> ANCIENT_TOMB = registerKey("ancient_tomb");
     public static final ResourceKey<ConfiguredFeature<?, ?>> LIBRARY_DUNGEON = registerKey("library_dungeon");
 
+    // #135: бывшие структуры со spacing=1 — теперь фичи на чанк.
+    public static final ResourceKey<ConfiguredFeature<?, ?>> ORE_CAVE_SULFUR = registerKey("ore_cave_sulfur");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> ORE_CAVE_ASBESTOS = registerKey("ore_cave_asbestos");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> SCHIST_STRATUM = registerKey("schist_stratum");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> OIL_BUBBLE = registerKey("oil_bubble");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> SAND_BUBBLE = registerKey("sand_bubble");
+
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> DUD = registerKey("dud");
     public static final ResourceKey<ConfiguredFeature<?, ?>> OIL_SPOT = registerKey("oil_spot");
@@ -247,7 +254,8 @@ public class ModConfiguredFeatures {
 
         register(context, STONE_RESOURCE_LIMESTONE, Feature.ORE,
                 new OreConfiguration(List.of(
-                        OreConfiguration.target(STONE_ORE_REPLACEABLES, ModBlocks.STONE_RESOURCE_LIMESTONE.get().defaultBlockState())
+                        OreConfiguration.target(STONE_ORE_REPLACEABLES, ModBlocks.STONE_RESOURCE.get().defaultBlockState()
+                                .setValue(BlockResourceStone.TYPE, BlockResourceStone.EnumStoneType.LIMESTONE))
                 ), getVeinSize(WorldConfig.limestoneVeinSize, WorldConfig.LIMESTONE_VEIN_SIZE)));
 
         register(context, ALEXANDRITE_ORE, Feature.ORE,
@@ -429,6 +437,13 @@ public class ModConfiguredFeatures {
         register(context, ANCIENT_TOMB, ModFeatures.ANCIENT_TOMB.get(),
                 NoneFeatureConfiguration.INSTANCE);
         register(context, LIBRARY_DUNGEON, ModFeatures.LIBRARY_DUNGEON.get(), NoneFeatureConfiguration.INSTANCE);
+
+        // #135: попытка на каждый чанк, как декораторы 1.7.10; бокс — сам чанк.
+        register(context, ORE_CAVE_SULFUR, ModFeatures.ORE_CAVE_SULFUR.get(), NoneFeatureConfiguration.INSTANCE);
+        register(context, ORE_CAVE_ASBESTOS, ModFeatures.ORE_CAVE_ASBESTOS.get(), NoneFeatureConfiguration.INSTANCE);
+        register(context, SCHIST_STRATUM, ModFeatures.SCHIST_STRATUM.get(), NoneFeatureConfiguration.INSTANCE);
+        register(context, OIL_BUBBLE, ModFeatures.OIL_BUBBLE.get(), NoneFeatureConfiguration.INSTANCE);
+        register(context, SAND_BUBBLE, ModFeatures.SAND_BUBBLE.get(), NoneFeatureConfiguration.INSTANCE);
 
 
         register(context, DUD, ModFeatures.DUD.get(),

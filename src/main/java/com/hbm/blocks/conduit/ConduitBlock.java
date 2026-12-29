@@ -1,6 +1,7 @@
 package com.hbm.blocks.conduit;
 
 import com.hbm.blocks.ILookOverlay;
+import com.hbm_addons.config.AddonConfig;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.network.FluidDuctStandard;
 import com.hbm.inventory.fluid.FluidTypeHBM;
@@ -47,6 +48,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ConduitBlock extends BaseEntityBlock  implements ILookOverlay {
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
+        if (!level.isClientSide && !state.is(replacement.getBlock())
+                && level.getBlockEntity(pos) instanceof ConduitTileEntity conduit) {
+            conduit.detachChannels();
+        }
+        super.onRemove(state, level, pos, replacement, moving);
+    }
 
     public ConduitBlock(Properties properties) {
         super(properties);
@@ -166,6 +176,7 @@ public class ConduitBlock extends BaseEntityBlock  implements ILookOverlay {
     }
 
     public static void makeConduit(Level level, BlockPos pos, ConduitEntry first, ConduitEntry second, Player player, ItemStack held) {
+        if (!AddonConfig.enableCombinedConduits) return;
         level.setBlock(pos, ModBlocks.CONDUIT.get().defaultBlockState(), 3);
         BlockEntity te = level.getBlockEntity(pos);
         if (te instanceof ConduitTileEntity conduit) {

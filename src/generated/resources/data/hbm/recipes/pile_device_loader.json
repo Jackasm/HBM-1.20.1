@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:plate_aluminium"
+    },
+    "B": {
+      "item": "hbm:ingot_boron"
+    },
+    "C": {
+      "item": "hbm:plate_cast_steel"
+    },
+    "S": {
+      "item": "hbm:shell_steel"
+    }
+  },
+  "pattern": [
+    " A ",
+    "CBS"
+  ],
+  "result": {
+    "item": "hbm:pile_device_loader"
+  },
+  "show_notification": true
+}

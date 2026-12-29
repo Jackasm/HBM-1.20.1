@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:red_dye"
+    },
+    "P": {
+      "item": "hbm:deco_pipe"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:deco_pipe_red"
+  },
+  "show_notification": true
+}

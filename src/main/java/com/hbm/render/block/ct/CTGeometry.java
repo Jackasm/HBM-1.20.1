@@ -18,7 +18,8 @@ import java.util.function.Function;
 /**
  * Загрузчик геометрии CT-блока: в JSON модели достаточно ссылки на текстуру и необязательного
  * {@code "render_type": "translucent"} для стёкол — всё остальное считает {@link CTBakedModel}.
- * Лоадер общий для всех семейств: deco, platemetal, катушки, стекло, провод.
+ * Лоадер общий для всех семейств, включая поленницу: дополнительные материалы
+ * top, bottom и стороны позволяют выбирать атлас по грани.
  */
 public class CTGeometry implements IUnbakedGeometry<CTGeometry> {
 

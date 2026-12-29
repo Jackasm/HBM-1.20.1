@@ -1,6 +1,7 @@
 package com.hbm.hazard;
 
 import com.hbm.hazard.modifier.HazardModifier;
+import com.hbm.hazard.transformer.ContainmentBoxRadiation;
 import com.hbm.hazard.transformer.HazardTransformerBase;
 import com.hbm.hazard.type.HazardTypeBase;
 
@@ -56,7 +57,7 @@ public class HazardSystem {
     /*
      * List of hazard transformers, called in order before and after unrolling all the HazardEntries.
      */
-    public static final List<HazardTransformerBase> transformers = new ArrayList<>();
+    public static final List<HazardTransformerBase> transformers = new ArrayList<>(List.of(new ContainmentBoxRadiation()));
 
     /**
      * Automatically casts the first parameter and registers it to the HazSys

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "hbm:crystal_charred"
+    },
+    "S": {
+      "item": "hbm:cell_uf6"
+    },
+    "T": {
+      "item": "hbm:powder_aluminium"
+    }
+  },
+  "pattern": [
+    "STS",
+    "THT",
+    "STS"
+  ],
+  "result": {
+    "count": 32,
+    "item": "hbm:crystal_pulsar"
+  },
+  "show_notification": true
+}

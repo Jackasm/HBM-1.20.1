@@ -41,7 +41,31 @@ public class SimpleOBJBlockRenderer implements BlockEntityRenderer<TileEntitySim
 
         Block block = tile.getBlockState().getBlock();
 
-        if (block instanceof BlockSteelGrate) {
+        if (block == ModBlocks.WATZ_PUMP.get()) {
+            // Ядро и верхняя заглушка насоса могут перекрывать свет внутри модели.
+            // Берём освещение с открытых граней двухблочного корпуса.
+            int pumpLight = combinedLight;
+            Level level = tile.getLevel();
+            if (level != null) {
+                int blockLight = net.minecraft.client.renderer.LightTexture.block(combinedLight);
+                int skyLight = net.minecraft.client.renderer.LightTexture.sky(combinedLight);
+                BlockPos base = tile.getBlockPos();
+                for (int height = 0; height < 2; height++) {
+                    for (Direction direction : Direction.Plane.HORIZONTAL) {
+                        BlockPos sample = base.above(height).relative(direction);
+                        int light = net.minecraft.client.renderer.LevelRenderer.getLightColor(level, sample);
+                        blockLight = Math.max(blockLight, net.minecraft.client.renderer.LightTexture.block(light));
+                        skyLight = Math.max(skyLight, net.minecraft.client.renderer.LightTexture.sky(light));
+                    }
+                }
+                int topLight = net.minecraft.client.renderer.LevelRenderer.getLightColor(level, base.above(2));
+                pumpLight = net.minecraft.client.renderer.LightTexture.pack(
+                        Math.max(blockLight, net.minecraft.client.renderer.LightTexture.block(topLight)),
+                        Math.max(skyLight, net.minecraft.client.renderer.LightTexture.sky(topLight)));
+            }
+            com.hbm.render.model.WatzPumpResources.MODEL.renderAll(poseStack, buffer,
+                    com.hbm.render.model.WatzPumpResources.TEXTURE, pumpLight, combinedOverlay);
+        } else if (block instanceof BlockSteelGrate) {
             renderGrate(tile, poseStack, buffer, combinedLight, combinedOverlay);
         } else if (block instanceof BlockSteelBeam) {
             renderBeam(poseStack, buffer, combinedLight, combinedOverlay);
@@ -87,7 +111,8 @@ public class SimpleOBJBlockRenderer implements BlockEntityRenderer<TileEntitySim
         Direction facing = state.getValue(BlockSpotlight.FACING);
         Direction horizontal = state.getValue(BlockSpotlight.HORIZONTAL_FACING);
         HBMEnums.LightType type = state.getValue(BlockSpotlight.TYPE);
-        boolean isOn = !state.getValue(BlockSpotlight.POWERED) && !state.getValue(BlockSpotlight.BROKEN);
+        // Switching off changes emitted light, not the material appearance.
+        boolean intact = !state.getValue(BlockSpotlight.BROKEN);
 
         // Поворот в зависимости от facing
         float yRot;
@@ -132,10 +157,14 @@ public class SimpleOBJBlockRenderer implements BlockEntityRenderer<TileEntitySim
         };
 
         ResourceLocation texture = switch (type) {
-            case FLUORESCENT -> isOn ? HBMResourceManager.fluorescent_lamp_tex : HBMResourceManager.fluorescent_lamp_off_tex;
-            case HALOGEN -> isOn ? HBMResourceManager.flood_lamp_tex : HBMResourceManager.flood_lamp_off_tex;
-            default -> isOn ? HBMResourceManager.spotlight_incandescent_tex : HBMResourceManager.spotlight_incandescent_off_tex;
+            case FLUORESCENT -> intact ? HBMResourceManager.fluorescent_lamp_tex : HBMResourceManager.fluorescent_lamp_off_tex;
+            case HALOGEN -> intact ? HBMResourceManager.flood_lamp_tex : HBMResourceManager.flood_lamp_off_tex;
+            default -> intact ? HBMResourceManager.spotlight_incandescent_tex : HBMResourceManager.spotlight_incandescent_off_tex;
         };
+
+        if (block instanceof BlockSpotlight colored && colored.getDyeColor() != null) {
+            texture = ColoredLampTextures.get(colored.getDyeColor(), intact);
+        }
 
         if (type == HBMEnums.LightType.FLUORESCENT && block instanceof BlockSpotlight spotlight) {
             String partName = spotlight.getModelPartName(state, level, pos);

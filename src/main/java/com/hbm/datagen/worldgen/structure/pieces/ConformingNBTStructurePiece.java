@@ -1,6 +1,7 @@
 package com.hbm.datagen.worldgen.structure.pieces;
 
 import com.hbm.datagen.worldgen.structure.ModStructurePieceTypes;
+import com.hbm.blocks.MultiblockUtil;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.datagen.worldgen.structure.cleanup.CleanablePiece;
 import com.hbm.datagen.worldgen.structure.cleanup.StructureCleanup;
@@ -64,6 +65,7 @@ public class ConformingNBTStructurePiece extends StructurePiece implements Clean
     private final int gridX;
     private final int gridZ;
     private final int[] heights;
+    private final boolean alignHeightGridToBounds;
 
     /** Настройки только для пересчёта локальных позиций — без изменяемого bounding box. */
     private final StructurePlaceSettings transformSettings;
@@ -74,6 +76,12 @@ public class ConformingNBTStructurePiece extends StructurePiece implements Clean
 
     public ConformingNBTStructurePiece(StructureTemplateManager manager, String nbtPath, BlockPos pos,
                                        int rotation, int heightOffset, int gridX, int gridZ, int[] heights) {
+        this(manager, nbtPath, pos, rotation, heightOffset, gridX, gridZ, heights, false);
+    }
+
+    public ConformingNBTStructurePiece(StructureTemplateManager manager, String nbtPath, BlockPos pos,
+                                       int rotation, int heightOffset, int gridX, int gridZ, int[] heights,
+                                       boolean alignHeightGridToBounds) {
         super(ModStructurePieceTypes.CONFORMING_NBT_PIECE.get(), 0,
                 bounds(manager, nbtPath, pos, rotation, heightOffset, heights));
         this.nbtPath = nbtPath;
@@ -82,6 +90,7 @@ public class ConformingNBTStructurePiece extends StructurePiece implements Clean
         this.gridX = gridX;
         this.gridZ = gridZ;
         this.heights = heights;
+        this.alignHeightGridToBounds = alignHeightGridToBounds;
         this.templatePosition = pos;
         this.placeSettings = makeSettings(rotation).setIgnoreEntities(true);
         this.transformSettings = makeSettings(rotation);
@@ -100,6 +109,7 @@ public class ConformingNBTStructurePiece extends StructurePiece implements Clean
         this.gridX = tag.getInt("SX");
         this.gridZ = tag.getInt("SZ");
         this.heights = tag.getIntArray("H");
+        this.alignHeightGridToBounds = tag.getBoolean("AlignHeightGridToBounds");
         this.templatePosition = new BlockPos(tag.getInt("TPX"), tag.getInt("TPY"), tag.getInt("TPZ"));
         this.placeSettings = makeSettings(rotation).setIgnoreEntities(true);
         this.transformSettings = makeSettings(rotation);
@@ -151,6 +161,7 @@ public class ConformingNBTStructurePiece extends StructurePiece implements Clean
         tag.putInt("SX", this.gridX);
         tag.putInt("SZ", this.gridZ);
         tag.putIntArray("H", this.heights);
+        if (alignHeightGridToBounds) tag.putBoolean("AlignHeightGridToBounds", true);
         tag.putInt("TPX", this.templatePosition.getX());
         tag.putInt("TPY", this.templatePosition.getY());
         tag.putInt("TPZ", this.templatePosition.getZ());
@@ -165,8 +176,8 @@ public class ConformingNBTStructurePiece extends StructurePiece implements Clean
         // смещение колонки = её поверхность − якорь, тогда низ руины ложится
         // ровно на верхний блок своей колонки (эталон: top + heightOffset).
         int anchor = this.templatePosition.getY() - this.heightOffset;
-        int originX = this.templatePosition.getX();
-        int originZ = this.templatePosition.getZ();
+        int originX = heightGridX();
+        int originZ = heightGridZ();
         List<BlockPos> bars = new ArrayList<>();
 
         for (StructureTemplate.StructureBlockInfo info : allBlocks(
@@ -203,6 +214,9 @@ public class ConformingNBTStructurePiece extends StructurePiece implements Clean
             StructurePostProcess.refreshIronBars(level, bar);
         }
         StructurePostProcess.scheduleIronBars(level, bars);
+
+        // Заглушки, поставленные шаблоном мимо fillSpace, оставляли теги DUMMY (#204).
+        MultiblockUtil.clearPendingTags(level, box);
 
         // #102: запоминаем кусок для чистки после декорации.
         StructureCleanup.register(level, chunkPos, this);
@@ -249,10 +263,18 @@ public class ConformingNBTStructurePiece extends StructurePiece implements Clean
 
     /** Высота рельефа в колонке, какой она была при генерации. */
     public int heightAt(int x, int z) {
-        int dx = x - this.templatePosition.getX();
-        int dz = z - this.templatePosition.getZ();
+        int dx = x - heightGridX();
+        int dz = z - heightGridZ();
         if (dx < 0 || dz < 0 || dx >= this.gridX || dz >= this.gridZ) return -1;
         return this.heights[dx * this.gridZ + dz];
+    }
+
+    private int heightGridX() {
+        return alignHeightGridToBounds ? boundingBox.minX() : templatePosition.getX();
+    }
+
+    private int heightGridZ() {
+        return alignHeightGridToBounds ? boundingBox.minZ() : templatePosition.getZ();
     }
 
     /** Низ руины в колонке — для стенда и отладки. */

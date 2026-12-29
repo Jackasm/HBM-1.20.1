@@ -15,9 +15,12 @@ import java.util.List;
 
 public class QuestDefinition {
     private final String id;
+    private final String branchKey;
     private final String titleKey;
     private final String descriptionKey;
     private final QuestType type;
+    private final List<QuestObjective> objectives;
+    private final List<java.util.function.Supplier<ItemStack>> craftTargets;
     private final List<ItemStack> requiredItems;
     private final List<ItemStack> requiredAnyOf;
     private final ResourceLocation requiredAchievement;
@@ -30,9 +33,14 @@ public class QuestDefinition {
 
     private QuestDefinition(Builder builder) {
         this.id = builder.id;
+        this.branchKey = builder.branchKey;
         this.titleKey = builder.titleKey;
         this.descriptionKey = builder.descriptionKey;
         this.type = builder.type;
+        this.objectives = List.copyOf(builder.objectives);
+        if (objectives.stream().map(QuestObjective::id).distinct().count() != objectives.size())
+            throw new IllegalArgumentException("Duplicate quest objective in " + id);
+        this.craftTargets = List.copyOf(builder.craftTargets);
         this.requiredItems = builder.requiredItems;
         this.requiredAnyOf = builder.requiredAnyOf;
         this.requiredAchievement = builder.requiredAchievement;
@@ -46,9 +54,41 @@ public class QuestDefinition {
 
     // Getters
     public String getId() { return id; }
+    public String getBranchKey() { return branchKey; }
     public String getTitleKey() { return titleKey; }
     public String getDescriptionKey() { return descriptionKey; }
     public QuestType getType() { return type; }
+    public List<QuestObjective> objectives() { return objectives; }
+
+    public boolean objectivesMet(QuestInstance instance) {
+        return !objectives.isEmpty() && objectives.stream().allMatch(goal -> instance.progress(goal.id()) >= goal.count());
+    }
+
+    /** Распределяет событие между обязательными пунктами, учитывая фактически изъятые предметы. */
+    public int advance(QuestInstance instance, QuestObjective.Kind event, ItemStack stack,
+                       java.util.function.IntUnaryOperator consume) {
+        int remaining = stack.getCount();
+        int applied = 0;
+        for (var goal : objectives) {
+            if (remaining == 0) break;
+            int taken = goal.apply(instance, event, stack, remaining, consume);
+            applied += taken;
+            remaining -= taken;
+        }
+        return applied;
+    }
+
+    /** Цели крафта также используются для выдачи рецептов. */
+    public List<ItemStack> getCraftTargets() {
+        if (!objectives.isEmpty()) return objectives.stream().filter(goal -> goal.kind() == QuestObjective.Kind.CRAFT)
+                .flatMap(goal -> goal.targets().stream()).toList();
+        if (!craftTargets.isEmpty()) return craftTargets.stream().map(java.util.function.Supplier::get).map(ItemStack::copy).toList();
+        if (type != QuestType.CRAFT) return List.of();
+        List<ItemStack> targets = new ArrayList<>();
+        requiredItems.forEach(stack -> targets.add(stack.copy()));
+        requiredAnyOf.forEach(stack -> targets.add(stack.copy()));
+        return targets;
+    }
     public List<ItemStack> getRequiredItems() { return requiredItems; }
     public List<ItemStack> getRequiredAnyOf() { return requiredAnyOf; }
     public ResourceLocation getRequiredAchievement() { return requiredAchievement; }
@@ -60,6 +100,7 @@ public class QuestDefinition {
 
     public boolean checkCompletion(Player player, QuestInstance instance) {
         if (instance == null) return false;
+        if (!objectives.isEmpty()) return objectivesMet(instance);
 
         return switch (type) {
             case CRAFT, ITEM_CHECK -> checkItems(player, instance);
@@ -159,10 +200,14 @@ public class QuestDefinition {
     public void giveRewards(Player player) {
         // Выдача предметов
         for (ItemStack reward : rewards) {
-            if (!player.getInventory().add(reward.copy())) {
-                player.drop(reward.copy(), false);
-            }
+            var remaining = reward.copy();
+            player.getInventory().add(remaining);
+            if (!remaining.isEmpty()) player.drop(remaining, false);
         }
+        notifyReward(player);
+    }
+
+    void notifyReward(Player player) {
         if (expReward > 0) {
             player.giveExperiencePoints(expReward);
         }
@@ -179,9 +224,12 @@ public class QuestDefinition {
 
     public static class Builder {
         private final String id;
+        private String branchKey = "hbm.intro.branch.technology";
         private String titleKey;
         private String descriptionKey;
         private QuestType type = QuestType.CUSTOM;
+        private final List<QuestObjective> objectives = new ArrayList<>();
+        private final List<java.util.function.Supplier<ItemStack>> craftTargets = new ArrayList<>();
         private List<ItemStack> requiredItems = new ArrayList<>();
         private List<ItemStack> requiredAnyOf = new ArrayList<>();
         private ResourceLocation requiredAchievement;
@@ -196,9 +244,12 @@ public class QuestDefinition {
             this.id = id;
         }
 
+        public Builder branchKey(String key) { this.branchKey = key; return this; }
         public Builder titleKey(String key) { this.titleKey = key; return this; }
         public Builder descriptionKey(String key) { this.descriptionKey = key; return this; }
         public Builder type(QuestType type) { this.type = type; return this; }
+        public Builder objective(QuestObjective objective) { objectives.add(objective); return this; }
+        public Builder craftTarget(java.util.function.Supplier<ItemStack> target) { craftTargets.add(target); return this; }
         public Builder requiredItem(ItemStack item) { this.requiredItems.add(item); return this; }
         public Builder requiredItems(List<ItemStack> items) { this.requiredItems.addAll(items); return this; }
         public Builder requiredAnyOf(ItemStack... items) { this.requiredAnyOf = Arrays.asList(items); return this; }

@@ -35,7 +35,9 @@ public class GunHenryRenderer extends BaseGunRenderer {
     protected ResourceLocation getWeaponTexture(ItemStack stack) {
         if (HENRY_TEX == null) {
             // Определяем текстуру в зависимости от имени
-            if (Objects.equals(textureName, "henry_lincoln")) {
+            if (Objects.equals(textureName, "henry_counter")) {
+                HENRY_TEX = HBMResourceManager.henry_counter_tex;
+            } else if (Objects.equals(textureName, "henry_lincoln")) {
                 HENRY_TEX = HBMResourceManager.henry_lincoln_tex;
             } else {
                 HENRY_TEX = HBMResourceManager.henry_tex;
@@ -221,10 +223,10 @@ public class GunHenryRenderer extends BaseGunRenderer {
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
             xOffset = 1.0f;
         }
-        float yOffset = 0.35F;
+
         float scale = 0.29f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
 
         // Дополнительное вращение при прицеливании
         double r = -2.5 * aimingProgress;

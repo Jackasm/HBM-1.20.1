@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:cell_antischrabidium"
+    },
+    "E": {
+      "item": "hbm:plate_euphemium"
+    },
+    "S": {
+      "item": "hbm:singularity"
+    }
+  },
+  "pattern": [
+    "EAE",
+    "ASA",
+    "EAE"
+  ],
+  "result": {
+    "item": "hbm:ams_core_sing"
+  },
+  "show_notification": true
+}

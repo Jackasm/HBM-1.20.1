@@ -1,5 +1,9 @@
 package com.hbm.items.armor;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import com.hbm.handler.ArmorModHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -46,6 +50,7 @@ public class ItemModServos extends ItemArmorMod {
         super.appendHoverText(stack, level, tooltip, flag);
     }
 
+    @Override
     public void modUpdate(LivingEntity entity, ItemStack armor) {
         if (armor.getItem() instanceof ArmorItem armorItem) {
             EquipmentSlot slot = armorItem.getEquipmentSlot();
@@ -68,12 +73,31 @@ public class ItemModServos extends ItemArmorMod {
         }
     }
 
+    @Override
+    public Multimap<Attribute, AttributeModifier> getModifiers(EquipmentSlot slot, ItemStack armor) {
+        Multimap<Attribute, AttributeModifier> result = HashMultimap.create();
+        AttributeModifier damage = getDamageModifier(slot);
+        AttributeModifier speed = getSpeedModifier(slot);
+        if (damage != null) result.put(Attributes.ATTACK_DAMAGE, damage);
+        if (speed != null) result.put(Attributes.MOVEMENT_SPEED, speed);
+        return result;
+    }
+
+    @Override
+    public void addDesc(List<Component> list, ItemStack mod, ItemStack armor) {
+        if (!(armor.getItem() instanceof ArmorItem item)) return;
+        String stats = item.getEquipmentSlot() == EquipmentSlot.CHEST
+                ? (isDesh ? "Haste III / Damage +150%" : "Haste I / Damage +50%")
+                : (isDesh ? "Speed +50% / Jump III" : "Speed +25% / Jump II");
+        list.add(Component.literal("  ").append(mod.getHoverName()).append(" (" + stats + ")").withStyle(ChatFormatting.DARK_PURPLE));
+    }
+
     public AttributeModifier getDamageModifier(EquipmentSlot slot) {
         if (slot != EquipmentSlot.CHEST) return null;
 
         double amount = isDesh ? 1.5 : 0.5;
 
-        return new AttributeModifier(SERVOS_CHEST_UUID, "NTM Armor Mod Servos Damage", amount, AttributeModifier.Operation.MULTIPLY_BASE);
+        return new AttributeModifier(SERVOS_CHEST_UUID, "NTM Armor Mod Servos Damage", amount, AttributeModifier.Operation.MULTIPLY_TOTAL);
     }
 
     public AttributeModifier getSpeedModifier(EquipmentSlot slot) {
@@ -81,6 +105,6 @@ public class ItemModServos extends ItemArmorMod {
 
         double amount = isDesh ? 0.5 : 0.25;
 
-        return new AttributeModifier(SERVOS_LEGS_UUID, "NTM Armor Mod Servos Speed", amount, AttributeModifier.Operation.MULTIPLY_BASE);
+        return new AttributeModifier(SERVOS_LEGS_UUID, "NTM Armor Mod Servos Speed", amount, AttributeModifier.Operation.MULTIPLY_TOTAL);
     }
 }

@@ -6,7 +6,10 @@
     "targets": [
       {
         "state": {
-          "Name": "hbm:stone_resource_limestone"
+          "Name": "hbm:stone_resource",
+          "Properties": {
+            "type": "limestone"
+          }
         },
         "target": {
           "predicate_type": "minecraft:tag_match",

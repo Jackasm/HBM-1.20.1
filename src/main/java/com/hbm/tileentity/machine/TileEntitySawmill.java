@@ -3,7 +3,9 @@ package com.hbm.tileentity.machine;
 import com.hbm.api.tile.IHeatSource;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.entity.projectile.EntitySawblade;
-import com.hbm.inventory.recipes.common.OreDictStack;
+import com.hbm.inventory.recipes.common.TagStack;
+import net.minecraft.tags.ItemTags;
+import net.minecraftforge.common.Tags;
 import com.hbm.items.ModItems;
 import com.hbm.network.PacketDispatcher;
 import com.hbm.network.client.AuxParticlePacketNT;
@@ -287,13 +289,11 @@ public class TileEntitySawmill extends TileEntityMachineBase {
         // Устанавливаем предмет
         craftingInventory.setItem(0, input);
 
-        List<String> names = ItemStackUtil.getOreDictNames(input);
-
-        if (names.contains("stickWood")) {
+        if (input.is(Tags.Items.RODS_WOODEN)) {
             return new ItemStack(ModItems.POWDER_SAWDUST.get());
         }
 
-        if (names.contains("logWood")) {
+        if (input.is(ItemTags.LOGS)) {
             return Objects.requireNonNull(level).getRecipeManager()
                     .getRecipeFor(RecipeType.CRAFTING, craftingInventory, level)
                     .map(holder -> {
@@ -304,11 +304,11 @@ public class TileEntitySawmill extends TileEntityMachineBase {
                     .orElse(null);
         }
 
-        if (names.contains("plankWood")) {
+        if (input.is(ItemTags.PLANKS)) {
             return new ItemStack(Items.STICK, 6);
         }
 
-        if (names.contains("treeSapling")) {
+        if (input.is(ItemTags.SAPLINGS)) {
             return new ItemStack(Items.STICK, 1);
         }
 
@@ -318,15 +318,15 @@ public class TileEntitySawmill extends TileEntityMachineBase {
     public static HashMap<Object, ItemStack[]> getRecipes() {
         HashMap<Object, ItemStack[]> recipes = new HashMap<>();
 
-        recipes.put(new OreDictStack("logWood"),
+        recipes.put(new TagStack(ItemTags.LOGS),
                 new ItemStack[]{new ItemStack(Blocks.OAK_PLANKS, 6),
                         ItemStackUtil.addTooltipToStack(new ItemStack(ModItems.POWDER_SAWDUST.get()), "§c50%")});
-        recipes.put(new OreDictStack("plankWood"),
+        recipes.put(new TagStack(ItemTags.PLANKS),
                 new ItemStack[]{new ItemStack(Items.STICK, 6),
                         ItemStackUtil.addTooltipToStack(new ItemStack(ModItems.POWDER_SAWDUST.get()), "§c10%")});
-        recipes.put(new OreDictStack("stickWood"),
+        recipes.put(new TagStack(Tags.Items.RODS_WOODEN),
                 new ItemStack[]{new ItemStack(ModItems.POWDER_SAWDUST.get())});
-        recipes.put(new OreDictStack("treeSapling"),
+        recipes.put(new TagStack(ItemTags.SAPLINGS),
                 new ItemStack[]{new ItemStack(Items.STICK, 1),
                         ItemStackUtil.addTooltipToStack(new ItemStack(ModItems.POWDER_SAWDUST.get()), "§c10%")});
 

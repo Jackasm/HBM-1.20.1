@@ -1,6 +1,7 @@
 package com.hbm.items.armor;
 
 import com.hbm.blocks.gas.BlockGasBase;
+import com.hbm.blocks.TemporaryLightBlock;
 import com.hbm.extprop.HbmLivingProps;
 import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.HbmKeybinds;
@@ -22,7 +23,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
+import com.hbm.blocks.ModBlocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -44,6 +45,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = "hbm")
 public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandler {
 
     @OnlyIn(Dist.CLIENT)
@@ -56,8 +58,7 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
 
 
     // Для мобов
-    private static final Map<UUID, BlockPos> mobLightPositions = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> lastMobLightUpdate = new ConcurrentHashMap<>();
+    
     public static final int MOB_LIGHT_INTERVAL = 20;
 
 
@@ -119,7 +120,7 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
     // === ЛОГИКА ДЛЯ ИГРОКА ===
     @Override
     public void onInventoryTick(ItemStack stack, Level level, Player player, int slotIndex, int selectedIndex) {
-        boolean isInHelmetSlot = slotIndex == 39;
+        boolean isInHelmetSlot = player.getItemBySlot(EquipmentSlot.HEAD) == stack;
         if (!isInHelmetSlot) return;
 
         if (!level.isClientSide) {
@@ -202,27 +203,27 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
 
     // === РЕКУРСИВНАЯ УСТАНОВКА БЛОКОВ СВЕТА ===
     public static void lightUpRecursively(Level level, int x, int y, int z, int light, UUID owner) {
-        if (light <= 0) return;
+        if (light <= 0 || level.isClientSide) return;
         BlockPos pos = new BlockPos(x, y, z);
+        if (level.isOutsideBuildHeight(pos) || !level.hasChunkAt(pos)) return;
         if (breadcrumb.contains(pos)) return;
         breadcrumb.add(pos);
 
         int occupancy = level.getBlockState(pos).getLightBlock(level, pos);
-        if (occupancy >= 255) return;
+        if (occupancy >= 15) return;
 
         if (!level.isClientSide) {
             BlockState existing = level.getBlockState(pos);
             Block block = existing.getBlock();
 
             // Обновляем существующий LightBlock
-            if (block instanceof LightBlock) {
+            if (block == ModBlocks.TEMPORARY_LIGHT.get()) {
                 int existingLight = existing.getValue(LightBlock.LEVEL);
                 int newLight = Math.max(existingLight, light);
                 if (newLight > existingLight) {
-                    level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, newLight), 3);
+                    level.setBlock(pos, ModBlocks.TEMPORARY_LIGHT.get().defaultBlockState().setValue(LightBlock.LEVEL, newLight), 3);
                 }
                 lightCheck.put(new LightEntry(level, pos, owner), level.getGameTime() + 20);
-                return;
             }
 
             // Если это газ — просто включаем подсветку
@@ -234,7 +235,7 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
 
             // Если воздух — ставим LightBlock
             if (existing.isAir()) {
-                level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, light), 3);
+                level.setBlock(pos, ModBlocks.TEMPORARY_LIGHT.get().defaultBlockState().setValue(LightBlock.LEVEL, light), 3);
                 lightCheck.put(new LightEntry(level, pos, owner), level.getGameTime() + 20);
             }
         }
@@ -252,47 +253,48 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
 
     // === ОБНОВЛЕНИЕ И УДАЛЕНИЕ СВЕТА ===
     public static void checkLights(Level level, boolean force) {
+        long now = level.getGameTime();
+        Set<BlockPos> expiredPositions = new HashSet<>();
+
+        // Remove expired claims first; a block may still be used by another helmet.
         Iterator<Map.Entry<LightEntry, Long>> it = lightCheck.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<LightEntry, Long> entry = it.next();
             LightEntry light = entry.getKey();
-            if (light.level == level && (level.getGameTime() > entry.getValue() || force)) {
-                BlockPos pos = light.pos;
-                // Восстанавливаем газ (выключаем подсветку)
-                BlockState state = level.getBlockState(pos);
-                if (state.getBlock() instanceof BlockGasBase gasBlock) {
-                    gasBlock.setGlowing(level, pos, false);
-                }
+            if (light.level == level && (force || now > entry.getValue())) {
+                expiredPositions.add(light.pos);
                 it.remove();
             }
         }
-        lastChecks.put(level, level.getGameTime());
+
+        for (BlockPos pos : expiredPositions) TemporaryLightBlock.release(level, pos);
+        lastChecks.put(level, now);
     }
 
     public static void updateWorldHook(Level level) {
         if (level == null || level.isClientSide) return;
         Long last = lastChecks.get(level);
-        if (last != null && last < level.getGameTime() + 15) {
+        if (last == null || level.getGameTime() - last >= 5) {
             checkLights(level, false);
         }
     }
 
     public static void clearAllLights(Level level, @Nullable UUID owner) {
+        Set<BlockPos> releasedPositions = new HashSet<>();
         Iterator<Map.Entry<LightEntry, Long>> it = lightCheck.entrySet().iterator();
         while (it.hasNext()) {
-            Map.Entry<LightEntry, Long> entry = it.next();
-            LightEntry light = entry.getKey();
+            LightEntry light = it.next().getKey();
             if (light.level == level && (owner == null || light.owner.equals(owner))) {
-                BlockPos pos = light.pos;
-                BlockState state = level.getBlockState(pos);
-                if (state.getBlock() instanceof BlockGasBase gasBlock) {
-                    gasBlock.setGlowing(level, pos, false);
-                } else if (state.getBlock() instanceof LightBlock) {
-                    level.removeBlock(pos, false);
+                if (!level.hasChunkAt(light.pos)) {
+                    lightCheck.put(light, level.getGameTime() - 1);
+                    continue;
                 }
+                releasedPositions.add(light.pos);
                 it.remove();
             }
         }
+
+        for (BlockPos pos : releasedPositions) TemporaryLightBlock.release(level, pos);
     }
 
     // === ЛОГИКА ДЛЯ МОБОВ ===
@@ -311,19 +313,10 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
             return;
         }
 
-        Long last = lastMobLightUpdate.get(uuid);
-        if (last != null && gameTime - last < MOB_LIGHT_INTERVAL) return;
-        lastMobLightUpdate.put(uuid, gameTime);
-
+        if (gameTime % MOB_LIGHT_INTERVAL != 0) return;
         BlockPos target = calculateMobLightPosition(entity);
-        if (target == null) return;
-
-        BlockPos current = mobLightPositions.get(uuid);
-        if (current == null || !current.equals(target)) {
-            removeMobLight(level, uuid);
-            if (placeLightBlock(level, target)) {
-                mobLightPositions.put(uuid, target);
-            }
+        if (target != null && level.hasChunkAt(target) && placeLightBlock(level, target)) {
+            lightCheck.put(new LightEntry(level, target, uuid), gameTime + 40);
         }
     }
 
@@ -342,17 +335,18 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
     }
 
     private static boolean canPlaceLightBlock(Level level, BlockPos pos) {
+        if (level.isOutsideBuildHeight(pos) || !level.hasChunkAt(pos)) return false;
         BlockState state = level.getBlockState(pos);
-        return state.isAir() || state.canBeReplaced() || state.getBlock() instanceof LightBlock;
+        return state.isAir() || state.getBlock() instanceof BlockGasBase || state.getBlock() == ModBlocks.TEMPORARY_LIGHT.get();
     }
 
     private static boolean placeLightBlock(Level level, BlockPos pos) {
         BlockState existing = level.getBlockState(pos);
         Block block = existing.getBlock();
 
-        if (block instanceof LightBlock) {
+        if (block == ModBlocks.TEMPORARY_LIGHT.get()) {
             int newLight = Math.max(existing.getValue(LightBlock.LEVEL), 15);
-            level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, newLight), 3);
+            level.setBlock(pos, ModBlocks.TEMPORARY_LIGHT.get().defaultBlockState().setValue(LightBlock.LEVEL, newLight), 3);
             return true;
         }
 
@@ -362,7 +356,7 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
         }
 
         if (existing.isAir()) {
-            level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15), 3);
+            level.setBlock(pos, ModBlocks.TEMPORARY_LIGHT.get().defaultBlockState().setValue(LightBlock.LEVEL, 15), 3);
             return true;
         }
 
@@ -370,49 +364,31 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
     }
 
     private static void removeMobLight(Level level, UUID uuid) {
-        BlockPos pos = mobLightPositions.remove(uuid);
-        if (pos != null) {
-            BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof BlockGasBase gasBlock) {
-                gasBlock.setGlowing(level, pos, false);
-            } else if (state.getBlock() instanceof LightBlock) {
-                level.removeBlock(pos, false);
-            }
+        clearAllLights(level, uuid);
+    }
+
+    @SubscribeEvent
+    public static void onLeave(net.minecraftforge.event.entity.EntityLeaveLevelEvent event) {
+        if (!event.getLevel().isClientSide && event.getEntity() instanceof LivingEntity living
+                && living.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ArmorNo9) {
+            clearAllLights(event.getLevel(), living.getUUID());
         }
     }
 
-    // === ОБРАБОТЧИКИ СОБЫТИЙ ===
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
-        if (event.getEntity() instanceof Player) return;
-        removeMobLight(event.getEntity().level(), event.getEntity().getUUID());
-        lastMobLightUpdate.remove(event.getEntity().getUUID());
+        if (!event.getEntity().level().isClientSide)
+            clearAllLights(event.getEntity().level(), event.getEntity().getUUID());
     }
 
     @SubscribeEvent
     public static void onWorldUnload(LevelEvent.Unload event) {
-        if (!event.getLevel().isClientSide()) {
-            Level level = (Level) event.getLevel();
-
-            Iterator<Map.Entry<UUID, BlockPos>> it = mobLightPositions.entrySet().iterator();
-            while (it.hasNext()) {
-                Map.Entry<UUID, BlockPos> entry = it.next();
-                BlockPos pos = entry.getValue();
-                BlockState state = level.getBlockState(pos);
-                if (state.getBlock() instanceof BlockGasBase gasBlock) {
-                    gasBlock.setGlowing(level, pos, false);
-                } else if (state.getBlock() instanceof LightBlock) {
-                    level.removeBlock(pos, false);
-                }
-                it.remove();
-            }
-            lastMobLightUpdate.clear();
-            clearAllLights(level, null);
+        if (event.getLevel() instanceof Level level && !level.isClientSide) {
+            lightCheck.keySet().removeIf(light -> light.level == level);
             lastChecks.remove(level);
         }
     }
 
-    @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             Player player = event.player;

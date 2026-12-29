@@ -1,9 +1,9 @@
 package com.hbm_addons.test;
 
 import com.hbm.datagen.worldgen.structure.pieces.ConformingNBTStructurePiece;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -28,7 +28,7 @@ public class RuinShapeTestRunner extends TestRunner {
     @Override
     public boolean tick(MinecraftServer server) {
         tickCount++;
-        StructureTemplate template = server.getStructureManager().getOrCreate(new ResourceLocation("hbm", RUIN));
+        StructureTemplate template = server.getStructureManager().getOrCreate(ResLocation.ResLocation(RUIN));
         int a = place(server, template, A, 0);
         int b = place(server, template, B, 1);
         int c = place(server, template, C, 2);

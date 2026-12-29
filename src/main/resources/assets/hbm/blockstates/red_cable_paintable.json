@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "hbm:block/red_cable_base"
+      },
+      "when": {
+        "covered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "hbm:block/red_cable_overlay"
+      },
+      "when": {
+        "overlay": "true"
+      }
+    }
+  ]
+}

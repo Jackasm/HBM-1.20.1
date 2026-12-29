@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "hbm:tank_steel"
+    },
+    "L": {
+      "item": "hbm:plate_lead"
+    }
+  },
+  "pattern": [
+    "LLL",
+    "L#L",
+    "LLL"
+  ],
+  "result": {
+    "item": "hbm:machine_storage_drum"
+  },
+  "show_notification": true
+}

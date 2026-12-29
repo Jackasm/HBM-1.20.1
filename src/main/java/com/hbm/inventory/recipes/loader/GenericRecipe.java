@@ -68,9 +68,9 @@ public class GenericRecipe {
     public GenericRecipe setGroup(String autoSwitch, GenericRecipes set) { this.autoSwitchGroup = autoSwitch; set.addToGroup(autoSwitch, this); return this; }
 
     public GenericRecipe inputItems(AStack... input) { this.inputItem = input; for(AStack stack : this.inputItem) if(stack.stacksize > 64) throw new IllegalArgumentException("AStack in " + this.name + " exceeds stack limit!"); return this; }
-    public GenericRecipe inputItemsEx(AStack... input) { if(!GeneralConfig.enableExpensiveModeValue) return this; this.inputItem = input; for(AStack stack : this.inputItem) if(stack.stacksize > 64) throw new IllegalArgumentException("AStack in " + this.name + " exceeds stack limit!"); return this; }
+    public GenericRecipe inputItemsEx(AStack... input) { if(!GeneralConfig.ENABLE_EXPENSIVE_MODE) return this; this.inputItem = input; for(AStack stack : this.inputItem) if(stack.stacksize > 64) throw new IllegalArgumentException("AStack in " + this.name + " exceeds stack limit!"); return this; }
     public GenericRecipe inputFluids(FluidStackHBM... input) { this.inputFluid = input; return this; }
-    public GenericRecipe inputFluidsEx(FluidStackHBM... input) { if(!GeneralConfig.enableExpensiveModeValue) return this; this.inputFluid = input; return this; }
+    public GenericRecipe inputFluidsEx(FluidStackHBM... input) { if(!GeneralConfig.ENABLE_EXPENSIVE_MODE) return this; this.inputFluid = input; return this; }
     public GenericRecipe outputItems(IOutput... output) { this.outputItem = output; return this; }
     public GenericRecipe outputFluids(FluidStackHBM... output) { this.outputFluid = output; return this; }
 
@@ -88,15 +88,25 @@ public class GenericRecipe {
         return this;
     }
 
+    boolean preferFluidOutput;
+
+    public GenericRecipe preferFluidOutput() {
+        preferFluidOutput = true;
+        return this;
+    }
+
+    public boolean displaysFluidOutput() {
+        return outputFluid != null && outputFluid.length > 0
+                && (preferFluidOutput || outputItem == null || outputItem.length == 0);
+    }
+
     public ItemStack getIcon() {
         if(icon == null) {
-            if(outputItem != null) {
+            if(displaysFluidOutput()) {
+                icon = ItemFluidIcon.make(outputFluid[0]);
+            } else if(outputItem != null && outputItem.length > 0) {
                 if(outputItem[0] instanceof ChanceOutput) icon = ((ChanceOutput) outputItem[0]).stack.copy();
                 if(outputItem[0] instanceof ChanceOutputMulti) icon = ((ChanceOutputMulti) outputItem[0]).pool.get(0).stack.copy();
-                return icon;
-            }
-            if(outputFluid != null) {
-                icon = ItemFluidIcon.make(outputFluid[0]);
             }
         }
 
@@ -111,6 +121,8 @@ public class GenericRecipe {
     public String getLocalizedName() {
         String name = null;
         if(customLocalization) name = Component.translatable(this.name).getString();
+        // Жидкостный рецепт именуется по реальному выходу, независимо от legacy damage иконки.
+        if(name == null && displaysFluidOutput()) name = outputFluid[0].type.getLocalizedName();
         if(name == null) name = this.getIcon().getHoverName().getString();
         if(this.nameWrapper != null) name = Component.translatable(this.nameWrapper, name).getString();
         return name;
@@ -120,10 +132,25 @@ public class GenericRecipe {
         List<Component> list = new ArrayList<>();
         list.add(Component.literal(this.getLocalizedName()).withStyle(ChatFormatting.YELLOW));
 
-        // autoswitch group
-        if(this.autoSwitchGroup != null) {
+        // PUREX fuel families are player-facing reactor types, not internal autoswitch IDs.
+        String reactor = name.startsWith("purex.") && autoSwitchGroup != null ? switch (autoSwitchGroup) {
+            case "autoswitch.pile" -> "purex.reactor.pile";
+            case "autoswitch.zirnox" -> "purex.reactor.zirnox";
+            case "autoswitch.pwr" -> "purex.reactor.pwr";
+            case "autoswitch.watz" -> "purex.reactor.watz";
+            case "autoswitch.schrab" -> switch (name) {
+                case "purex.schrabzirnox" -> "purex.reactor.zirnox";
+                case "purex.schrabpwr", "purex.schrabmen" -> "purex.reactor.pwr";
+                default -> null;
+            };
+            default -> null;
+        } : null;
+        if (reactor != null) {
+            list.add(Component.translatable("purex.reactor", Component.translatable(reactor))
+                    .withStyle(ChatFormatting.GOLD));
+        } else if (this.autoSwitchGroup != null) {
             String[] lines = Component.translatable("autoswitch", Component.translatable(this.autoSwitchGroup)).getString().split("\\$");
-            for(String line : lines) {
+            for (String line : lines) {
                 list.add(Component.literal(line).withStyle(ChatFormatting.GOLD));
             }
         }
@@ -180,8 +207,16 @@ public class GenericRecipe {
         return list;
     }
 
-    /** Default impl only matches localized name substring, can be extended to include ingredient as well */
+    /** Поиск по имени рецепта и предметным результатам, в том числе у именованных альтернатив. */
     public boolean matchesSearch(String substring) {
-        return getLocalizedName().toLowerCase(Locale.US).contains(substring.toLowerCase(Locale.US));
+        String query = substring.toLowerCase(Locale.US);
+        if (getLocalizedName().toLowerCase(Locale.US).contains(query)) return true;
+        if (outputItem != null) for (IOutput output : outputItem) {
+            for (ItemStack result : output.getAllPossibilities()) {
+                if (result != null && !result.isEmpty()
+                        && result.getHoverName().getString().toLowerCase(Locale.US).contains(query)) return true;
+            }
+        }
+        return false;
     }
 }

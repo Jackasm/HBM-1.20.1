@@ -71,6 +71,7 @@ public class ItemMold extends Item {
         PIPES("pipes", 1, MaterialShapes.PIPE, 9),
         INGOTS("ingots", 1, MaterialShapes.INGOT, 9),
         PLATES("plates", 1, MaterialShapes.PLATE, 9),
+        PLATES_CAST("plates_cast", 1, MaterialShapes.CASTPLATE, 3),
         WIRES_DENSE("wires_dense", 1, MaterialShapes.DENSEWIRE, 9),
         BLOCK("block", 1, MaterialShapes.BLOCK, 1) {
             @Override
@@ -89,7 +90,33 @@ public class ItemMold extends Item {
         RECEIVER_HEAVY("receiver_heavy", 0, MaterialShapes.HEAVYRECEIVER, 1),
         MECHANISM("mechanism", 0, MaterialShapes.MECHANISM, 1),
         STOCK("stock", 0, MaterialShapes.STOCK, 1),
-        GRIP("grip", 0, MaterialShapes.GRIP, 1);
+        GRIP("grip", 0, MaterialShapes.GRIP, 1),
+        C9("c9", 0, MaterialShapes.PLATE, 1) {
+            @Override
+            public int getCost() {
+                return shape.q(1, 4);
+            }
+
+            @Override
+            public ItemStack getOutput(NTMMaterial mat) {
+                if (mat == Mats.MAT_GUNMETAL) return new ItemStack(ModItems.CASING_SMALL.get());
+                if (mat == Mats.MAT_WEAPONSTEEL) return new ItemStack(ModItems.CASING_SMALL_STEEL.get());
+                return null;
+            }
+        },
+        C50("c50", 0, MaterialShapes.PLATE, 1) {
+            @Override
+            public int getCost() {
+                return shape.q(1, 2);
+            }
+
+            @Override
+            public ItemStack getOutput(NTMMaterial mat) {
+                if (mat == Mats.MAT_GUNMETAL) return new ItemStack(ModItems.CASING_LARGE.get());
+                if (mat == Mats.MAT_WEAPONSTEEL) return new ItemStack(ModItems.CASING_LARGE_STEEL.get());
+                return null;
+            }
+        };
 
         private final String name;
         public final int size;
@@ -108,6 +135,14 @@ public class ItemMold extends Item {
         }
 
         public ItemStack getOutput(NTMMaterial mat) {
+            // Desh composite plates require polymer and dura steel.
+            if (mat == Mats.MAT_DESH && shape == MaterialShapes.PLATE) return null;
+
+            // Molten carbon solidifies as graphite, not a separate carbon ingot.
+            if (mat == Mats.MAT_CARBON) {
+                if (shape == MaterialShapes.INGOT) return new ItemStack(ModItems.INGOT_GRAPHITE.get(), this.amount);
+                if (shape == MaterialShapes.BLOCK) return new ItemStack(ModItems.BLOCK_GRAPHITE.get(), this.amount);
+            }
             // 1. Пробуем через теги (если есть)
             String tagKey = shape.name() + "s/" + mat.names[0]; // "ingots/steel", "blocks/steel"
             ResourceLocation tagId = ResLocation("forge", tagKey);
@@ -185,6 +220,7 @@ public class ItemMold extends Item {
             case PIPES -> new ItemStack(ModItems.MOLD_PIPES.get());
             case INGOTS -> new ItemStack(ModItems.MOLD_INGOTS.get());
             case PLATES -> new ItemStack(ModItems.MOLD_PLATES.get());
+            case PLATES_CAST -> new ItemStack(ModItems.MOLD_PLATES_CAST.get());
             case WIRES_DENSE -> new ItemStack(ModItems.MOLD_WIRES_DENSE.get());
             case BLOCK -> new ItemStack(ModItems.MOLD_BLOCK.get());
             case BARREL_LIGHT -> new ItemStack(ModItems.MOLD_BARREL_LIGHT.get());
@@ -194,6 +230,8 @@ public class ItemMold extends Item {
             case MECHANISM -> new ItemStack(ModItems.MOLD_MECHANISM.get());
             case STOCK -> new ItemStack(ModItems.MOLD_STOCK.get());
             case GRIP -> new ItemStack(ModItems.MOLD_GRIP.get());
+            case C9 -> new ItemStack(ModItems.MOLD_C9.get());
+            case C50 -> new ItemStack(ModItems.MOLD_C50.get());
         };
     }
 }

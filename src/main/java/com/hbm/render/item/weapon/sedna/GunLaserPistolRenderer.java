@@ -92,12 +92,11 @@ public class GunLaserPistolRenderer extends BaseGunRenderer {
             xOffset = 2.5f;
         }
 
-        float yOffset = 0.25F;
         float scale = 0.375f;
 
         z = z - 0.1;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

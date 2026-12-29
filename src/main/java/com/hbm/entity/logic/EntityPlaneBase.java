@@ -82,42 +82,44 @@ public abstract class EntityPlaneBase extends Entity implements IChunkLoader {
 
     @Override
     public void init(ServerLevel level, String modId) {
-        this.modId = modId;
-        if (!level.isClientSide && !chunksForced) {
-            ChunkPos chunkPos = level.getChunkAt(blockPosition()).getPos();
-            forceChunk(level, chunkPos, true, false);
-            chunksForced = true;
-        }
+        loadNeighboringChunks(level, new ChunkPos(blockPosition()), modId);
     }
 
     protected void forceChunk(ServerLevel level, ChunkPos chunkPos, boolean add, boolean ticking) {
         if (add) {
-            forcedChunks.add(chunkPos);
-            ForgeChunkManager.forceChunk(level, modId, this, chunkPos.x, chunkPos.z, true, ticking);
-        } else {
-            forcedChunks.remove(chunkPos);
-            ForgeChunkManager.forceChunk(level, modId, this, chunkPos.x, chunkPos.z, false, ticking);
+            if (!forcedChunks.contains(chunkPos)) {
+                ForgeChunkManager.forceChunk(level, modId, this, chunkPos.x, chunkPos.z, true, true);
+                forcedChunks.add(chunkPos);
+            }
+        } else if (forcedChunks.remove(chunkPos)) {
+            ForgeChunkManager.forceChunk(level, modId, this, chunkPos.x, chunkPos.z, false, true);
         }
     }
 
     @Override
     public void loadNeighboringChunks(ServerLevel level, ChunkPos centerChunk, String modId) {
-        if (!level.isClientSide) {
-            for (ChunkPos chunk : forcedChunks) {
-                ForgeChunkManager.forceChunk(level, modId, this, chunk.x, chunk.z, false, false);
-            }
-            forcedChunks.clear();
-
-            forcedChunks.add(centerChunk);
-            ForgeChunkManager.forceChunk(level, modId, this, centerChunk.x, centerChunk.z, true, false);
+        if (level.isClientSide || isRemoved()) return;
+        com.hbm.entity.logic.ChunkTicketRecovery.reconcile(level, this);
+        if (!this.modId.equals(modId)) {
+            clearChunkLoader();
+            this.modId = modId;
         }
+        java.util.Set<ChunkPos> desired = new java.util.HashSet<>();
+        desired.add(centerChunk);
+        for (ChunkPos chunk : desired) {
+            forceChunk(level, chunk, true, true);
+        }
+        for (ChunkPos chunk : new ArrayList<>(forcedChunks)) {
+            if (!desired.contains(chunk)) forceChunk(level, chunk, false, true);
+        }
+        chunksForced = !forcedChunks.isEmpty();
     }
 
     @Override
     public void clearChunkLoader() {
         if (!level().isClientSide && level() instanceof ServerLevel serverLevel) {
             for (ChunkPos chunk : forcedChunks) {
-                ForgeChunkManager.forceChunk(serverLevel, modId, this, chunk.x, chunk.z, false, false);
+                ForgeChunkManager.forceChunk(serverLevel, modId, this, chunk.x, chunk.z, false, true);
             }
             forcedChunks.clear();
             chunksForced = false;
@@ -210,7 +212,7 @@ public abstract class EntityPlaneBase extends Entity implements IChunkLoader {
 
         if (this.tickCount > timer) this.discard();
 
-        if (level() instanceof ServerLevel serverLevel && chunksForced) {
+        if (level() instanceof ServerLevel serverLevel && !isRemoved()) {
             ChunkPos centerChunk = new ChunkPos(BlockPos.containing(getX(), getY(), getZ()));
             loadNeighboringChunks(serverLevel, centerChunk, modId);
         }

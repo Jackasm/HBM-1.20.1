@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "item": "hbm:ingot_aluminium"
+    },
+    "C": {
+      "item": "hbm:red_cable"
+    },
+    "Q": {
+      "item": "hbm:nugget_silicon"
+    }
+  },
+  "pattern": [
+    " Q ",
+    "CAC",
+    " Q "
+  ],
+  "result": {
+    "item": "hbm:cable_diode"
+  },
+  "show_notification": true
+}

@@ -2,33 +2,22 @@ package com.hbm.integration.jei.crucible;
 
 import com.hbm.integration.jei.HBMRecipeWrapper;
 import com.hbm.integration.jei.MaterialIngredient;
-import com.hbm.inventory.material.MaterialShapes;
+import com.hbm.inventory.recipes.common.ComparableStack;
+import com.hbm.items.special.ItemBedrockOreNew;
+import com.hbm.items.special.ItemBedrockOreNew.BedrockOreType;
 import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.Mats.MaterialStack;
 import com.hbm.inventory.material.NTMMaterial;
 import com.hbm.inventory.recipes.CrucibleRecipes;
 import com.hbm.inventory.recipes.CrucibleRecipes.CrucibleRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
-import static com.hbm.util.RefStrings.MODID;
-
 public class CrucibleRecipeHandler {
 
-    // Вспомогательный класс для хранения входа и его количества
-    public static class InputWithAmount {
-        ItemStack stack;
-        int amount;
-
-        InputWithAmount(ItemStack stack, int amount) {
-            this.stack = stack;
-            this.amount = amount;
-        }
-    }
+    private record SmeltOutput(NTMMaterial material, int amount) {}
 
     public static List<HBMRecipeWrapper> getRecipes() {
         List<HBMRecipeWrapper> recipes = new ArrayList<>();
@@ -48,47 +37,29 @@ public class CrucibleRecipeHandler {
             recipes.add(new CrucibleRecipeWrapper(inputs, outputs));
         }
 
-        // 2. Обычная плавка — группируем по материалу
-        Map<NTMMaterial, List<InputWithAmount>> groupedRecipes = new HashMap<>();
-
-        for (Item item : BuiltInRegistries.ITEM) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-            if (id == null || !id.getNamespace().equals(MODID)) continue;
-
-            ItemStack stack = new ItemStack(item, 1);
-            List<MaterialStack> smeltResult = Mats.getSmeltingMaterialsFromItem(stack);
-            if (smeltResult.isEmpty()) continue;
-
-            // Берём первый результат (обычно он один)
-            MaterialStack result = smeltResult.get(0);
-            if (result == null || result.amount <= 0) continue;
-
-            // Сохраняем предмет с его количеством
-            groupedRecipes.computeIfAbsent(result.material, k -> new ArrayList<>())
-                    .add(new InputWithAmount(stack.copy(), result.amount));
+        Map<List<SmeltOutput>, List<ItemStack>> groups = new LinkedHashMap<>();
+        Set<ComparableStack> candidates = new LinkedHashSet<>();
+        BuiltInRegistries.ITEM.forEach(item -> candidates.add(new ComparableStack(item)));
+        candidates.addAll(Mats.materialEntries.keySet());
+        for (BedrockOreType type : BedrockOreType.values()) {
+            for (var output : type.outputs()) {
+                candidates.add(new ComparableStack(ItemBedrockOreNew.extract(output, 1.0)).makeSingular());
+            }
         }
 
-        // 3. Создаём рецепты для каждой группы
-        for (Map.Entry<NTMMaterial, List<InputWithAmount>> entry : groupedRecipes.entrySet()) {
-            NTMMaterial material = entry.getKey();
-            List<InputWithAmount> inputsWithAmount = entry.getValue();
-
-            List<ItemStack> inputStacks = inputsWithAmount.stream()
-                    .map(ia -> ia.stack)
+        for (ComparableStack candidate : candidates) {
+            ItemStack stack = candidate.toStack();
+            List<SmeltOutput> outputs = Mats.getSmeltingMaterialsFromItem(stack).stream()
+                    .map(result -> new SmeltOutput(result.material, result.amount))
                     .toList();
-
-            // Показываем минимальное количество (обычно 1 слиток)
-            int minAmount = inputsWithAmount.stream()
-                    .mapToInt(ia -> ia.amount)
-                    .min()
-                    .orElse(MaterialShapes.INGOT.q(1));
-
-            List<MaterialIngredient> outputMaterials = List.of(
-                    new MaterialIngredient(material, minAmount)
-            );
-
-            recipes.add(new CrucibleSmeltingWrapper(inputStacks, outputMaterials));
+            if (!outputs.isEmpty()) {
+                groups.computeIfAbsent(outputs, key -> new ArrayList<>()).add(stack);
+            }
         }
+
+        groups.forEach((outputs, inputs) -> recipes.add(new CrucibleSmeltingWrapper(inputs, outputs.stream()
+                .map(output -> new MaterialIngredient(output.material(), output.amount()))
+                .toList())));
 
         return recipes;
     }

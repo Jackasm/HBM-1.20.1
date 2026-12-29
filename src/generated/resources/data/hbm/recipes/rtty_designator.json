@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_analog"
+    },
+    "R": {
+      "item": "hbm:radio_torch_reader"
+    },
+    "T": {
+      "item": "hbm:rangefinder"
+    }
+  },
+  "pattern": [
+    "R",
+    "C",
+    "T"
+  ],
+  "result": {
+    "item": "hbm:rtty_designator"
+  },
+  "show_notification": true
+}

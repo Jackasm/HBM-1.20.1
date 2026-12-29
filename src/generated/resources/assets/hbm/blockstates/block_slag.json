@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "meta=0": {
       "model": "hbm:block/block_slag"
+    },
+    "meta=1": {
+      "model": "hbm:block/block_slag_broken"
     }
   }
 }

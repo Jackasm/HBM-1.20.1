@@ -2,6 +2,7 @@ package com.hbm.tileentity.machine;
 
 import com.hbm.api.energy.IEnergyReceiver;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.gas.BlockGasBase;
 import com.hbm.blocks.machine.BlockFloodlight;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.TileEntityLoadedBase;
@@ -27,6 +28,7 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
     public long power;
     public int delay;
     public boolean isOn;
+    private boolean needsBeamReconciliation = true;
 
     public TileEntityFloodlight(BlockPos pos, BlockState state) {
         super(ModTileEntity.FLOODLIGHT.get(), pos, state);
@@ -38,6 +40,13 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
 
     public void tick() {
         if (level == null || level.isClientSide) return;
+
+        if (needsBeamReconciliation) {
+            needsBeamReconciliation = false;
+            // Reconcile saved beam references after a chunk reload, including powered-off lamps.
+            if (isOn) castLights();
+            else destroyLights();
+        }
 
         Direction dir = this.getBlockState().getValue(BlockFloodlight.FACING).getOpposite();
         this.trySubscribe(level, worldPosition.relative(dir), dir);
@@ -118,35 +127,40 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
     private void castLight(int index) {
         BlockPos newPos = this.getRayEndpoint(index);
         BlockPos oldPos = this.lightPos.get(index);
-        this.lightPos.set(index, null);
 
         // Если позиция изменилась или отсутствует – удаляем старый луч
         if (newPos == null || !newPos.equals(oldPos)) {
             if (oldPos != null) {
                 BlockEntity tile = Objects.requireNonNull(level).getBlockEntity(oldPos);
-                if (tile instanceof TileEntityFloodlightBeam beam && beam.cache == this) {
-                    level.setBlock(oldPos, ModBlocks.FLOODLIGHT_BEAM.get().defaultBlockState(), 2);
+                if (tile instanceof TileEntityFloodlightBeam beam && beam.belongsTo(this)) {
+                    level.removeBlock(oldPos, false);
                 }
             }
         }
 
-        if (newPos == null) return;
+        if (newPos == null) {
+            this.lightPos.set(index, null);
+            return;
+        }
+        // Preserve the current claim until ownership has been checked.
+        if (!newPos.equals(oldPos)) this.lightPos.set(index, null);
 
         // Если блок воздух – ставим новый луч
-        if (Objects.requireNonNull(level).getBlockState(newPos).isAir()) {
+        if (Objects.requireNonNull(level).getBlockState(newPos).isAir()
+                && !(level.getBlockState(newPos).getBlock() instanceof BlockGasBase)) {
             level.setBlock(newPos, ModBlocks.FLOODLIGHT_BEAM.get().defaultBlockState(), 2);
             BlockEntity tile = level.getBlockEntity(newPos);
             if (tile instanceof TileEntityFloodlightBeam beam) {
-                beam.setSource(this, newPos, index);
+                beam.setSource(this, worldPosition, index);
             }
             this.lightPos.set(index, newPos);
         }
-        // Если на позиции уже есть луч – просто сохраняем ссылку
+        // Do not claim an existing beam owned by another floodlight.
         else if (level.getBlockState(newPos).getBlock() == ModBlocks.FLOODLIGHT_BEAM.get()) {
-            this.lightPos.set(index, newPos);
             BlockEntity tile = level.getBlockEntity(newPos);
-            if (tile instanceof TileEntityFloodlightBeam beam) {
-                beam.setSource(this, newPos, index);
+            if (tile instanceof TileEntityFloodlightBeam beam && beam.belongsTo(this)) {
+                this.lightPos.set(index, newPos);
+                beam.setSource(this, worldPosition, index);
             }
         }
     }
@@ -190,7 +204,8 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
             BlockState state = Objects.requireNonNull(level).getBlockState(checkPos);
 
             // Если блок воздух или луч – запоминаем и продолжаем
-            if (state.isAir() || state.getBlock() == ModBlocks.FLOODLIGHT_BEAM.get()) {
+            if ((state.isAir() && !(state.getBlock() instanceof BlockGasBase))
+                    || state.getBlock() == ModBlocks.FLOODLIGHT_BEAM.get()) {
                 lastAir = checkPos;
                 continue;
             }
@@ -212,8 +227,12 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
     private void destroyLight(int index) {
         BlockPos pos = lightPos.get(index);
         if (pos != null && Objects.requireNonNull(level).getBlockState(pos).getBlock() == ModBlocks.FLOODLIGHT_BEAM.get()) {
-            level.setBlock(pos, ModBlocks.FLOODLIGHT_BEAM.get().defaultBlockState(), 2);
+            BlockEntity tile = level.getBlockEntity(pos);
+            if (tile instanceof TileEntityFloodlightBeam beam && beam.belongsTo(this)) {
+                level.removeBlock(pos, false);
+            }
         }
+        lightPos.set(index, null);
     }
 
     public void destroyLights() {
@@ -252,17 +271,25 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
         this.rotation = nbt.getFloat("rotation");
         this.power = nbt.getLong("power");
         this.isOn = nbt.getBoolean("isOn");
+        this.needsBeamReconciliation = true;
 
-        // Загрузка lightPos
-        if (nbt.contains("lightPos")) {
+        // Versioned format preserves valid coordinates at (0, 0, 0).
+        if (nbt.contains("lightPosValid")) {
+            int[] posArray = nbt.getIntArray("lightPos");
+            int[] valid = nbt.getIntArray("lightPosValid");
+            for (int i = 0; i < Math.min(Math.min(posArray.length / 3, valid.length), lightPos.size()); i++) {
+                lightPos.set(i, valid[i] != 0
+                        ? new BlockPos(posArray[i * 3], posArray[i * 3 + 1], posArray[i * 3 + 2])
+                        : null);
+            }
+        } else if (nbt.contains("lightPos")) {
+            // Legacy saves used (0,0,0) as the empty-slot sentinel.
             int[] posArray = nbt.getIntArray("lightPos");
             for (int i = 0; i < Math.min(posArray.length / 3, lightPos.size()); i++) {
                 int x = posArray[i * 3];
                 int y = posArray[i * 3 + 1];
                 int z = posArray[i * 3 + 2];
-                if (x != 0 || y != 0 || z != 0) {
-                    lightPos.set(i, new BlockPos(x, y, z));
-                }
+                lightPos.set(i, (x != 0 || y != 0 || z != 0) ? new BlockPos(x, y, z) : null);
             }
         }
     }
@@ -276,15 +303,18 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
 
         // Сохранение lightPos
         int[] posArray = new int[lightPos.size() * 3];
+        int[] valid = new int[lightPos.size()];
         for (int i = 0; i < lightPos.size(); i++) {
             BlockPos pos = lightPos.get(i);
             if (pos != null) {
+                valid[i] = 1;
                 posArray[i * 3] = pos.getX();
                 posArray[i * 3 + 1] = pos.getY();
                 posArray[i * 3 + 2] = pos.getZ();
             }
         }
         nbt.putIntArray("lightPos", posArray);
+        nbt.putIntArray("lightPosValid", valid);
     }
 
     @Override

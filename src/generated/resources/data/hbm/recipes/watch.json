@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "hbm:ingot_euphemium"
+    },
+    "L": {
+      "item": "minecraft:blue_dye"
+    },
+    "W": {
+      "item": "minecraft:clock"
+    },
+    "Y": {
+      "item": "hbm:billet_yharonite"
+    }
+  },
+  "pattern": [
+    "LYL",
+    "EWE",
+    "LYL"
+  ],
+  "result": {
+    "item": "hbm:watch"
+  },
+  "show_notification": true
+}

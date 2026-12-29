@@ -1,5 +1,8 @@
 package com.hbm.inventory.recipes.common;
 
+import com.hbm.inventory.fluid.Fluids;
+import com.hbm.items.fluid.FluidContainerHelper;
+import com.hbm.items.fluid.ItemFluidContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -64,6 +67,13 @@ public class ComparableStack extends AStack {
         this(stack.getItem(), stacksize, stack.getTag() != null ? stack.getTag().copy() : null);
     }
 
+    /** Явный ингредиент пустого контейнера: отсутствие NBT у обычного предмета не является фильтром жидкости. */
+    public static ComparableStack emptyFluidContainer(ItemFluidContainer item, int count) {
+        CompoundTag expected = new CompoundTag();
+        expected.putString(FluidContainerHelper.FLUID_KEY, Fluids.NONE.get().getName());
+        return new ComparableStack(item, count, expected);
+    }
+
     public Item getItem() {
         return this.item;
     }
@@ -80,7 +90,10 @@ public class ComparableStack extends AStack {
 
         // Проверка NBT
         if(this.nbt != null) {
-            if(stack.getTag() == null) return false;
+            if (stack.getTag() == null || stack.getTag().isEmpty()) {
+                return item instanceof ItemFluidContainer && nbt.size() == 1
+                        && Fluids.NONE.get().getName().equals(nbt.getString(FluidContainerHelper.FLUID_KEY));
+            }
             return compareNBT(this.nbt, stack.getTag());
         }
 

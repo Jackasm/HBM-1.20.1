@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "tag": "forge:dusts/redstone"
+    },
+    "W": {
+      "item": "hbm:storage/fluid_duct_box_silver"
+    }
+  },
+  "pattern": [
+    "S",
+    "W"
+  ],
+  "result": {
+    "item": "hbm:fluid_switch"
+  },
+  "show_notification": true
+}

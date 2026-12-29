@@ -1,6 +1,6 @@
 package com.hbm.client;
 
-import com.hbm.tileentity.ModTileEntity;
+import com.hbm.blocks.generic.CTBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -50,7 +50,7 @@ public final class ClientModelDataHandler {
             for (int dy = -1; dy <= 1; dy++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     BlockEntity blockEntity = level.getBlockEntity(center.offset(dx, dy, dz));
-                    if (blockEntity != null && blockEntity.getType() == ModTileEntity.CT_BLOCK_ENTITY.get()) {
+                    if (blockEntity != null && CTBlock.isCT(blockEntity.getBlockState())) {
                         blockEntity.requestModelDataUpdate();
                     }
                 }

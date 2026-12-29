@@ -3,16 +3,19 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "hbm:capacitor_niobium"
+      "item": "hbm:battery_pack_capacitor_niobium"
     },
     "P": {
       "tag": "hbm:any_plastic"
+    },
+    "W": {
+      "item": "hbm:wire_dense_red_copper"
     }
   },
   "pattern": [
+    "PWP",
     "PCP",
-    "PCP",
-    "PCP"
+    "PWP"
   ],
   "result": {
     "item": "hbm:armor_battery_mk2"

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "hbm:deco_rbmk"
+    }
+  ],
+  "result": {
+    "item": "hbm:deco_rbmk_smooth"
+  }
+}

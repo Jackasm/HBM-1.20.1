@@ -7,6 +7,7 @@
     "hbm:billet_bismuth",
     "hbm:billet_cobalt",
     "hbm:billet_zirconium",
-    "hbm:billet_silicon"
+    "hbm:billet_silicon",
+    "hbm:billet_australium"
   ]
 }

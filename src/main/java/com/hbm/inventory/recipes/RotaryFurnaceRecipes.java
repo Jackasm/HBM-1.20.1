@@ -5,7 +5,6 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.material.Mats.MaterialStack;
 import com.hbm.inventory.recipes.common.AStack;
 import com.hbm.inventory.recipes.common.ComparableStack;
-import com.hbm.inventory.recipes.common.OreDictStack;
 import com.hbm.inventory.recipes.common.TagStack;
 import com.hbm.items.ModItems;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +13,6 @@ import net.minecraft.world.item.Items;
 
 import java.util.*;
 
-import static com.hbm.inventory.OreDictManager.IRON;
 import static com.hbm.inventory.material.Mats.*;
 import static com.hbm.inventory.material.MaterialShapes.*;
 import static com.hbm.items.ModItemTags.ANY_COKE;
@@ -24,6 +22,12 @@ public class RotaryFurnaceRecipes{
 
     public static List<RotaryFurnaceRecipe> recipes = new ArrayList<>();
 
+    private static AStack ironFragments(int count) {
+        ItemStack stack = new ItemStack(ModItems.BEDROCK_ORE_FRAGMENT.get(), count);
+        stack.getOrCreateTag().putInt("material", MAT_IRON.id);
+        return new ComparableStack(stack);
+    }
+
     public static void register() {
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(MAT_STEEL, INGOT.q(1)), 100, 100,
                 new ComparableStack(Items.IRON_INGOT), new ComparableStack(Items.COAL)));
@@ -31,11 +35,11 @@ public class RotaryFurnaceRecipes{
                 new ComparableStack(Items.IRON_INGOT), new TagStack(ANY_COKE)));
 
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(MAT_STEEL, INGOT.q(2)), 200, 25,
-                new OreDictStack(IRON.fragment(), 9), new ComparableStack(Items.COAL)));
+                ironFragments(9), new ComparableStack(Items.COAL)));
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(MAT_STEEL, INGOT.q(3)), 200, 25,
-                new OreDictStack(IRON.fragment(), 9), new TagStack(ANY_COKE)));
+                ironFragments(9), new TagStack(ANY_COKE)));
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(MAT_STEEL, INGOT.q(4)), 400, 25,
-                new OreDictStack(IRON.fragment(), 9), new TagStack(ANY_COKE),
+                ironFragments(9), new TagStack(ANY_COKE),
                 new ComparableStack(ModItems.POWDER_FLUX.get())));
 
         recipes.add(new RotaryFurnaceRecipe(new MaterialStack(MAT_DESH, INGOT.q(1)), 100, 200,
@@ -74,7 +78,7 @@ public class RotaryFurnaceRecipes{
 
                     while (iterator.hasNext()) {
                         AStack recipeStack = iterator.next();
-                        if (recipeStack.matchesRecipe(inputStack, true) && inputStack.getCount() >= recipeStack.stacksize) {
+                        if (recipeStack.matchesRecipe(inputStack, true) && inputStack.getCount() >= recipeStack.getStackSize()) {
                             hasMatch = true;
                             iterator.remove();
                             break;

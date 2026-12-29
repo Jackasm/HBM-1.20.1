@@ -109,7 +109,9 @@ public abstract class TileEntityCrateBase extends TileEntityLockableBase impleme
 
     // ========== IItemHandler capability ==========
 
-    private final LazyOptional<IItemHandler> itemHandler = LazyOptional.of(() -> new InvWrapper(this));
+    protected IItemHandler getAutomationInventory() { return getInventory(); }
+
+    private final LazyOptional<IItemHandler> itemHandler = LazyOptional.of(this::getAutomationInventory);
 
     @NotNull
     @Override

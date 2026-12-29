@@ -1,180 +1,100 @@
 package com.hbm_addons.quests;
 
 import com.hbm.blocks.ModBlocks;
-import com.hbm.extprop.HbmLivingProps;
-import com.hbm.items.ModAmmoItems;
-import com.hbm.items.ModGunItems;
-import com.hbm.items.ModItems;
-import com.hbm.util.RefStrings;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
-import java.util.*;
+/** Первая технологическая ветка; условия подтверждаются только серверными событиями. */
+public final class HBMQuests {
+    public static final String FIND = "hbm.intro.find";
+    public static final String FURNACE = "hbm.intro.furnace";
+    public static final String ANVIL = "hbm.intro.anvil";
+    public static final String PRESS = "hbm.intro.press";
+    public static final String AMMO_PRESS = "hbm.intro.ammo_press";
+    public static final String BLAST_FURNACE = "hbm.intro.blast_furnace";
+    public static final String ANVIL_TIER_2 = "hbm.intro.anvil_tier_2";
+    public static final String HEATER = "hbm.intro.heater";
+    public static final String CRUCIBLE = "hbm.intro.crucible";
+    public static final String FIELD_MACHINES = "hbm.intro.field_machines";
+    public static final String ASSEMBLY_LINE = "hbm.intro.assembly_line";
+    public static final List<String> TIER_TWO = List.of(HEATER, CRUCIBLE, FIELD_MACHINES, ASSEMBLY_LINE);
+    public static final List<String> INDUSTRIAL_START = List.of(FURNACE, PRESS, ANVIL);
+    private static final Map<String, QuestDefinition> QUESTS = Map.ofEntries(
+            Map.entry(FIND, story(FIND, "hbm.intro.quest.title", "hbm.intro.quest.desc")),
+            Map.entry(FURNACE, craftStory(FURNACE, "hbm.intro.furnace.title", "hbm.intro.furnace.objective", () -> new net.minecraft.world.item.ItemStack(com.hbm.blocks.ModBlocks.FURNACE_IRON.get()))),
+            Map.entry(ANVIL, craftStory(ANVIL, "hbm.intro.anvil.title", "hbm.intro.anvil.objective", () -> new ItemStack(ModBlocks.ANVIL_IRON.get()), () -> new ItemStack(ModBlocks.ANVIL_LEAD.get()))),
+            Map.entry(PRESS, craftStory(PRESS, "hbm.intro.press.title", "hbm.intro.press.objective", () -> new ItemStack(ModBlocks.MACHINE_PRESS.get()))),
+            Map.entry(AMMO_PRESS, craftStory(AMMO_PRESS, "hbm.intro.ammo_press.title", "hbm.intro.ammo_press.objective", () -> new ItemStack(ModBlocks.MACHINE_AMMO_PRESS.get()))),
+            Map.entry(BLAST_FURNACE, craftStory(BLAST_FURNACE, "hbm.intro.blast_furnace.title", "hbm.intro.blast_furnace.objective", () -> new ItemStack(ModBlocks.MACHINE_BLAST_FURNACE.get()))),
+            Map.entry(ANVIL_TIER_2, craftStory(ANVIL_TIER_2, "hbm.intro.anvil_tier_2.title", "hbm.intro.anvil_tier_2.objective", () -> new ItemStack(ModBlocks.ANVIL_STEEL.get()))),
+            Map.entry(HEATER, craftStory(HEATER, HEATER + ".title", HEATER + ".objective",
+                    () -> new ItemStack(ModBlocks.HEATER_FIREBOX.get()), () -> new ItemStack(ModBlocks.HEATER_OVEN.get()))),
+            Map.entry(CRUCIBLE, craftStory(CRUCIBLE, CRUCIBLE + ".title", CRUCIBLE + ".objective",
+                    () -> new ItemStack(ModBlocks.MACHINE_CRUCIBLE.get()))),
+            Map.entry(FIELD_MACHINES, craftStory(FIELD_MACHINES, FIELD_MACHINES + ".title", FIELD_MACHINES + ".objective",
+                    () -> new ItemStack(ModBlocks.MACHINE_AUTOSAW.get()), () -> new ItemStack(ModBlocks.MACHINE_THRESHER.get()))),
+            Map.entry(ASSEMBLY_LINE, craftStory(ASSEMBLY_LINE, ASSEMBLY_LINE + ".title", ASSEMBLY_LINE + ".objective",
+                    () -> new ItemStack(ModBlocks.MACHINE_ASSEMBLY_MACHINE.get()), () -> new ItemStack(ModBlocks.MACHINE_WOOD_BURNER.get()))));
 
-import static com.hbm.util.ResLocation.ResLocation;
+    private static final Map<String, QuestDefinition> extraQuests = new java.util.LinkedHashMap<>();
 
-public class HBMQuests {
-    private static final Map<String, QuestDefinition> QUESTS = new LinkedHashMap<>();
+    private HBMQuests() {}
 
-    public static void registerQuests() {
-        // Одноразовые
-        registerQuest(new QuestDefinition.Builder("hbm.quest.craft_nuke")
-                .titleKey("hbm.quest.craft_nuke.title")
-                .descriptionKey("hbm.quest.craft_nuke.desc")
-                .type(QuestType.CRAFT)
-                .requiredItem(new ItemStack(ModItems.MINE_FAT.get(), 1))
-                .reward(new ItemStack(ModItems.INGOT_SCHRABIDIUM.get(), 5))
-                .expReward(100)
-                .oneTimeOnly(true)
-                .build());
-
-        registerQuest(new QuestDefinition.Builder("hbm.quest.collect_uranium")
-                .titleKey("hbm.quest.collect_uranium.title")
-                .descriptionKey("hbm.quest.collect_uranium.desc")
-                .type(QuestType.ITEM_CHECK)
-                .requiredItem(new ItemStack(ModItems.INGOT_URANIUM.get(), 10))
-                .reward(new ItemStack(ModItems.INGOT_PLUTONIUM.get(), 2))
-                .expReward(50)
-                .oneTimeOnly(true)
-                .build());
-
-        registerQuest(new QuestDefinition.Builder("hbm.quest.achievement_researcher")
-                .titleKey("hbm.quest.achievement_researcher.title")
-                .descriptionKey("hbm.quest.achievement_researcher.desc")
-                .type(QuestType.ACHIEVEMENT)
-                .requiredAchievement(ResLocation(RefStrings.MODID, "researcher"))
-                .reward(new ItemStack(ModItems.CHEESE.get(), 1))
-                .expReward(200)
-                .oneTimeOnly(true)
-                .build());
-
-        registerQuest(new QuestDefinition.Builder("hbm.quest.time_challenge")
-                .titleKey("hbm.quest.time_challenge.title")
-                .descriptionKey("hbm.quest.time_challenge.desc")
-                .type(QuestType.CRAFT)
-                .requiredItem(new ItemStack(ModItems.PLATE_ADVANCED_ALLOY.get(), 32))
-                .reward(new ItemStack(ModItems.INGOT_TITANIUM.get(), 10))
-                .expReward(75)
-                .timeLimit(300)
-                .oneTimeOnly(true)
-                .build());
-
-        // Повторяемые
-        registerQuest(new QuestDefinition.Builder("hbm.quest.repeatable_iron")
-                .titleKey("hbm.quest.repeatable_iron.title")
-                .descriptionKey("hbm.quest.repeatable_iron.desc")
-                .type(QuestType.ITEM_CHECK)
-                .requiredItem(new ItemStack(Blocks.IRON_ORE, 32))
-                .reward(new ItemStack(ModItems.INGOT_STEEL.get(), 5))
-                .expReward(25)
-                .cooldown(3600)
-                .oneTimeOnly(false)
-                .build());
-
-        registerQuest(new QuestDefinition.Builder("hbm.quest.repeatable_dynamite")
-                .titleKey("hbm.quest.repeatable_dynamite.title")
-                .descriptionKey("hbm.quest.repeatable_dynamite.desc")
-                .type(QuestType.CRAFT)
-                .requiredItem(new ItemStack(ModItems.STICK_DYNAMITE.get(), 16))
-                .reward(new ItemStack(ModItems.GRENADE_NUKE.get(), 32))
-                .expReward(15)
-                .oneTimeOnly(true)
-                .build());
-
-        // Кастомные
-        registerQuest(new QuestDefinition.Builder("hbm.quest.custom_radiation")
-                .titleKey("hbm.quest.custom_radiation.title")
-                .descriptionKey("hbm.quest.custom_radiation.desc")
-                .type(QuestType.CUSTOM)
-                .customCondition(player -> {
-                    float rad = HbmLivingProps.getRadiation(player);
-                    return rad > 50;
-                })
-                .reward(new ItemStack(ModItems.RADX.get(), 1))
-                .expReward(50)
-                .oneTimeOnly(true)
-                .build());
-
-        registerQuest(new QuestDefinition.Builder("hbm.quest.use_rocket_launcher")
-                .titleKey("hbm.quest.use_rocket_launcher.title")
-                .descriptionKey("hbm.quest.use_rocket_launcher.desc")
-                .type(QuestType.CUSTOM)
-                .customCondition(player -> player.getPersistentData().getBoolean("used_rocket_launcher"))
-                .reward(new ItemStack(ModGunItems.GUN_STINGER.get(), 1))
-                .expReward(150)
-                .oneTimeOnly(true)
-                .build());
-
-        registerQuest(new QuestDefinition.Builder("hbm.quest.repeatable_iron")
-                .titleKey("hbm.quest.repeatable_iron.title")
-                .descriptionKey("hbm.quest.repeatable_iron.desc")
-                .type(QuestType.ITEM_CHECK)
-                .requiredItem(new ItemStack(Blocks.IRON_ORE, 32))
-                .reward(new ItemStack(ModItems.INGOT_STEEL.get(), 5))
-                .expReward(25)
-                .cooldown(3600)
-                .oneTimeOnly(false)
-                .build());
-
-        // Квест на прочтение книги (завершается автоматически при пролистывании до конца)
-        registerQuest(new QuestDefinition.Builder("hbm.quest.survival_guide")
-                .titleKey("hbm.quest.survival_guide.title")
-                .descriptionKey("hbm.quest.survival_guide.desc")
-                .type(QuestType.CUSTOM)
-                .customCondition(player -> {
-                    // Проверяем флаг в persistent data
-                    return player.getPersistentData().getBoolean("survival_guide_completed");
-                })
-                .expReward(100)
-                .oneTimeOnly(true)
-                .build());
-
-        // Квест на крафт железной печи
-        registerQuest(new QuestDefinition.Builder("hbm.quest.craft_iron_furnace")
-                .titleKey("hbm.quest.craft_iron_furnace.title")
-                .descriptionKey("hbm.quest.craft_iron_furnace.desc")
-                .type(QuestType.CRAFT)
-                .requiredItem(new ItemStack(ModBlocks.FURNACE_IRON.get(), 1))
-                .reward(new ItemStack(Items.COAL, 64))
-                .expReward(50)
-                .oneTimeOnly(true)
-                .build());
-
-        // Квест на крафт наковальни (железная ИЛИ свинцовая)
-        registerQuest(new QuestDefinition.Builder("hbm.quest.craft_anvil")
-                .titleKey("hbm.quest.craft_anvil.title")
-                .descriptionKey("hbm.quest.craft_anvil.desc")
-                .type(QuestType.CRAFT)
-                .requiredAnyOf(new ItemStack(ModItems.ANVIL_IRON.get(), 1),
-                        new ItemStack(ModItems.ANVIL_LEAD.get(), 1))
-                .reward(new ItemStack(ModGunItems.GUN_FLAREGUN.get(), 1))
-                .reward(new ItemStack(ModAmmoItems.AMMO_G26_FLARE_WEAPON.get(), 1))
-                .expReward(30)
-                .oneTimeOnly(true)
-                .build());
-
-        // Квест на крафт доменной печи (в наковальне)
-        registerQuest(new QuestDefinition.Builder("hbm.quest.craft_blast_furnace")
-                .titleKey("hbm.quest.craft_blast_furnace.title")
-                .descriptionKey("hbm.quest.craft_blast_furnace.desc")
-                .type(QuestType.CRAFT)
-                .requiredItem(new ItemStack(ModBlocks.MACHINE_BLAST_FURNACE.get(), 1))
-                .reward(new ItemStack(ModAmmoItems.AMMO_G26_FLARE_SUPPLY.get(), 1))
-                .expReward(50)
-                .oneTimeOnly(true)
-                .build());
+    public static void register(QuestDefinition definition) {
+        String id = definition.getId();
+        if (QUESTS.containsKey(id) || extraQuests.putIfAbsent(id, definition) != null)
+            throw new IllegalArgumentException("Duplicate quest " + id);
+    }
+    private static QuestDefinition story(String id, String title, String description) {
+        return new QuestDefinition.Builder(id).titleKey(title).descriptionKey(description)
+                .type(QuestType.CUSTOM).customCondition(player -> false).oneTimeOnly(true).build();
+    }
+    @SafeVarargs
+    private static QuestDefinition craftStory(String id, String title, String description, Supplier<ItemStack>... targets) {
+        var builder = new QuestDefinition.Builder(id).titleKey(title).descriptionKey(description)
+                .type(QuestType.CUSTOM).customCondition(player -> false).oneTimeOnly(true);
+        if (id.equals(FIELD_MACHINES) || id.equals(ASSEMBLY_LINE)) {
+            for (int i = 0; i < targets.length; i++) {
+                builder.objective(new QuestObjective("machine_" + i, QuestObjective.Kind.CRAFT, 1, List.of(targets[i])));
+            }
+        } else {
+            builder.objective(new QuestObjective("machine", QuestObjective.Kind.CRAFT, 1, List.of(targets)));
+        }
+        if (id.equals(CRUCIBLE)) {
+            builder.objective(new QuestObjective("steel_plates", QuestObjective.Kind.DELIVERY, 16,
+                    List.of(() -> new ItemStack(com.hbm.items.ModItems.PLATE_STEEL.get()))));
+        }
+        return builder.build();
+    }
+    public static java.util.Optional<com.hbm_addons.supply.SupplyCargo.Shipment> storyShipment(String quest) {
+        return java.util.Optional.ofNullable(switch (quest) {
+            case FIND -> com.hbm_addons.supply.SupplyCargo.Shipment.FORMS;
+            case FURNACE -> com.hbm_addons.supply.SupplyCargo.Shipment.PRODUCE;
+            case PRESS -> com.hbm_addons.supply.SupplyCargo.Shipment.RATION;
+            case ANVIL -> com.hbm_addons.supply.SupplyCargo.Shipment.SLEEPING_BAG;
+            case AMMO_PRESS -> com.hbm_addons.supply.SupplyCargo.Shipment.CASING_BAG;
+            case CRUCIBLE -> com.hbm_addons.supply.SupplyCargo.Shipment.CROWBAR;
+            default -> null;
+        });
     }
 
-    private static void registerQuest(QuestDefinition quest) {
-        QUESTS.put(quest.getId(), quest);
+    public static List<ItemStack> storyRewards(String quest) {
+        return storyShipment(quest).map(shipment -> List.of(shipment.preview())).orElseGet(List::of);
     }
 
+    public static boolean isStory(String id) { return QUESTS.containsKey(id); }
+    public static void registerQuests() { }
     public static QuestDefinition getQuest(String id) {
-        return QUESTS.get(id);
+        var story = QUESTS.get(id);
+        return story == null ? extraQuests.get(id) : story;
     }
 
     public static Collection<QuestDefinition> getAllQuests() {
-        return QUESTS.values();
+        var definitions = new java.util.ArrayList<>(QUESTS.values());
+        definitions.addAll(extraQuests.values());
+        return definitions;
     }
 }

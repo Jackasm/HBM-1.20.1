@@ -8,6 +8,13 @@ public class GeneralConfig {
     // Config values
     public static ForgeConfigSpec.BooleanValue enableThermosPreventer;
     public static ForgeConfigSpec.BooleanValue enablePacketThreading;
+    public static ForgeConfigSpec.IntValue converterHeInput;
+    public static ForgeConfigSpec.IntValue converterFeOutput;
+    public static ForgeConfigSpec.IntValue converterFeInput;
+    public static ForgeConfigSpec.IntValue converterHeOutput;
+    public static ForgeConfigSpec.DoubleValue converterHeDecay;
+    public static ForgeConfigSpec.DoubleValue converterFeDecay;
+
     public static ForgeConfigSpec.IntValue packetThreadingCoreCount;
     public static ForgeConfigSpec.IntValue packetThreadingMaxCount;
     public static ForgeConfigSpec.BooleanValue packetThreadingErrorBypass;
@@ -45,6 +52,8 @@ public class GeneralConfig {
 
     public static ForgeConfigSpec.BooleanValue enableExpensiveMode;
 
+    public static ForgeConfigSpec.BooleanValue enableMachineGravity;
+    public static ForgeConfigSpec.BooleanValue enable528MachineGravity;
     public static ForgeConfigSpec.BooleanValue enable528;
     public static ForgeConfigSpec.BooleanValue enable528ReasimBoilers;
     public static ForgeConfigSpec.BooleanValue enable528ColtanDeposit;
@@ -93,7 +102,7 @@ public class GeneralConfig {
     public static boolean enableCataclysmValue = false;
     public static boolean enableExtendedLoggingValue = false;
     public static boolean enableGunsValue = true;
-    public static boolean enableVirusValue = true;
+    public static boolean enableVirusValue = false;
     public static boolean enableCrosshairsValue = true;
     public static boolean enableReflectorCompatValue = false;
     public static boolean enableRenderDistCheckValue = true;
@@ -110,8 +119,8 @@ public class GeneralConfig {
     public static boolean enableServerRecipeSyncValue = false;
     public static boolean enableLoadScreenReplacementValue = true;
     public static int normalSoundChannelsValue = 200;
-    public static boolean enableExpensiveModeValue = false;
-    public static boolean enable528Value = false;
+    public static boolean ENABLE_EXPENSIVE_MODE = false;
+    public static boolean ENABLE_528 = false;
     public static boolean enable528ReasimBoilersValue = true;
     public static boolean enable528ColtanDepositValue = true;
     public static boolean enable528ColtanSpawnValue = false;
@@ -143,6 +152,17 @@ public class GeneralConfig {
         ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
         BUILDER.comment("General Configuration").push("general");
+
+        BUILDER.comment("Параметры игровых преобразователей HE и Forge Energy.").push("energy_converters");
+        converterHeInput = BUILDER.defineInRange("heToFeInput", 5, 1, 5_000_000);
+        converterFeOutput = BUILDER.defineInRange("heToFeOutput", 1, 1, 1_000_000);
+        converterFeInput = BUILDER.defineInRange("feToHeInput", 2, 1, 1_000_000);
+        converterHeOutput = BUILDER.defineInRange("feToHeOutput", 5, 1, 5_000_000);
+        converterHeDecay = BUILDER.defineInRange("heInputDecay", 0.0, 0.0, 1.0);
+        converterFeDecay = BUILDER.defineInRange("feInputDecay", 0.0, 0.0, 1.0);
+        BUILDER.pop();
+
+        enableMachineGravity = BUILDER.comment("Requires large machines to have a proper foundation.").define("enableMachineGravity", false);
 
         enableThermosPreventer = BUILDER
                 .comment("When set to true, will prevent the mods to launch on Thermos servers. Only disable this if you understand what \"tileentities.yml\" is, and how it severely cripples the mods.")
@@ -296,6 +316,8 @@ public class GeneralConfig {
         enable528 = BUILDER
                 .comment("The central toggle for 528 mode.")
                 .define("enable528Mode", false);
+
+        enable528MachineGravity = BUILDER.comment("Requires proper machine foundations in 528 mode.").define("enable528MachineGravity", true);
 
         enable528ReasimBoilers = BUILDER
                 .comment("Keeps the RBMK dial for ReaSim boilers on, preventing use of non-ReaSim boiler columns and forcing the use of steam in-/outlets")
@@ -451,10 +473,10 @@ public class GeneralConfig {
         enableServerRecipeSyncValue = enableServerRecipeSync.get();
         enableLoadScreenReplacementValue = enableLoadScreenReplacement.get();
         normalSoundChannelsValue = normalSoundChannels.get();
-        enableExpensiveModeValue = enableExpensiveMode.get();
+        ENABLE_EXPENSIVE_MODE = enableExpensiveMode.get();
 
         // 528 Mode
-        enable528Value = enable528.get();
+        ENABLE_528 = enable528.get();
         enable528ReasimBoilersValue = enable528ReasimBoilers.get();
         enable528ColtanDepositValue = enable528ColtanDeposit.get();
         enable528ColtanSpawnValue = enable528ColtanSpawn.get();
@@ -485,12 +507,12 @@ public class GeneralConfig {
         preferredOutputModValue = new String[] { preferredOutputMod.get() };
 
         // Cross-compatibility
-        if(enable528Value) ENABLE_LBSM = false;
-            enable528Value = enable528.get();
+        if(ENABLE_528) ENABLE_LBSM = false;
+            ENABLE_528 = enable528.get();
         enable528NetherBurnValue = enable528NetherBurn.get();
         enableBomberShortModeValue = enableBomberShortMode.get();
         enableCataclysmValue = enableCataclysm.get();
-        enableExpensiveModeValue = enableExpensiveMode.get();
+        ENABLE_EXPENSIVE_MODE = enableExpensiveMode.get();
         enableGunsValue = enableGuns.get();
         ENABLE_LBSM = enableLBSM.get();
         enableLBSMSimpleCentrifugeValue = enableLBSMSimpleCentrifuge.get();

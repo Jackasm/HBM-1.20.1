@@ -40,6 +40,7 @@ public class HbmKeybinds {
     public static KeyMapping jetpackKey;
     public static KeyMapping magnetKey;
     public static KeyMapping hudKey;
+    public static KeyMapping thermalModeKey;
     public static KeyMapping dashKey;
     public static KeyMapping trainKey;
     public static KeyMapping qmaw;
@@ -81,6 +82,9 @@ public class HbmKeybinds {
 
         hudKey = createKey("toggleHUD", GLFW.GLFW_KEY_V);
         event.register(hudKey);
+
+        thermalModeKey = createKey("thermalMode", GLFW.GLFW_KEY_K);
+        event.register(thermalModeKey);
 
         qmaw = createKey("qmaw", GLFW.GLFW_KEY_F1);
         event.register(qmaw);
@@ -144,6 +148,54 @@ public class HbmKeybinds {
     @Mod.EventBusSubscriber(value = Dist.CLIENT)
     public static class ClientForgeEvents {
 
+        private static final EnumKeybind[] CRANE_KEYS = {
+                EnumKeybind.CRANE_UP, EnumKeybind.CRANE_DOWN, EnumKeybind.CRANE_LEFT,
+                EnumKeybind.CRANE_RIGHT, EnumKeybind.CRANE_LOAD
+        };
+
+        @SubscribeEvent
+        public static void releaseJetpackWhileSleeping(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END) return;
+            Player player = Minecraft.getInstance().player;
+            if (player == null || !player.isSleeping()) return;
+
+            // The sleep screen prevents handleProps from seeing the jump key release.
+            var props = HbmPlayerProps.getData(player);
+            if (props != null && props.getKeyPressed(EnumKeybind.JETPACK)) {
+                props.setKeyPressed(EnumKeybind.JETPACK, false);
+                PacketDispatcher.sendKeybind(EnumKeybind.JETPACK, false);
+            }
+        }
+
+        @SubscribeEvent
+        public static void onCraneKeyTick(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END || craneLoadKey == null) return;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null) return;
+            var props = HbmPlayerProps.getData(mc.player);
+            if (props == null || !mc.player.isAlive()) return;
+            for (EnumKeybind key : CRANE_KEYS) {
+                boolean pressed = mc.screen == null && getIsKeyPressed(key, mc);
+                if (pressed != props.getKeyPressed(key)) {
+                    props.setKeyPressed(key, pressed);
+                    PacketDispatcher.sendKeybind(key, pressed);
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void onThermalModeTick(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END || thermalModeKey == null) return;
+            Minecraft mc = Minecraft.getInstance();
+            while (thermalModeKey.consumeClick()) {
+                if (mc.player == null || mc.screen != null) continue;
+                var mode = com.hbm.client.ThermalVision.cycleMode();
+                mc.player.displayClientMessage(Component.translatable("hbm.thermal.mode." +
+                        mode.name().toLowerCase(java.util.Locale.ROOT)), true);
+            }
+        }
+
+
         @SubscribeEvent
         public static void onKeyInput(InputEvent.Key event) {
             Minecraft mc = Minecraft.getInstance();
@@ -183,6 +235,13 @@ public class HbmKeybinds {
                 return;
             }
 
+            if (mc.screen == null && abilityAlt.matches(keyCode, event.getScanCode())
+                    && action == GLFW.GLFW_PRESS && mc.player.getMainHandItem().getItem() instanceof com.hbm.items.tool.ItemToolAbility tool
+                    && (!tool.availableAbilities.getToolAreaAbilities().isEmpty() || !tool.availableAbilities.getToolHarvestAbilities().isEmpty())) {
+                mc.setScreen(new com.hbm.inventory.gui.ToolAbilityScreen(mc.player.getMainHandItem(), tool, mc.player.getInventory().selected));
+                return;
+            }
+
             // Остальные клавиши передаём в стандартную обработку
             handleKeyInput(mc);
         }
@@ -208,7 +267,9 @@ public class HbmKeybinds {
 
     private static void handleMouseInput(InputEvent.MouseButton event, Minecraft mc) {
         Player player = mc.player;
-        if (player == null) return;
+        if (player == null || !player.isAlive()) return;
+        HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(player);
+        if (props == null) return;
 
         if (mc.screen != null) {
             return;
@@ -224,7 +285,6 @@ public class HbmKeybinds {
 
                 event.setCanceled(true);
 
-                HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(player);
                 boolean last = props.getKeyPressed(EnumKeybind.GUN_PRIMARY);
                 if (last != pressed) {
                     props.setKeyPressed(EnumKeybind.GUN_PRIMARY, pressed);
@@ -242,7 +302,6 @@ public class HbmKeybinds {
                     event.setCanceled(true);
                 }
 
-                HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(player);
                 boolean last = props.getKeyPressed(EnumKeybind.GUN_SECONDARY);
                 if (last != pressed) {
                     props.setKeyPressed(EnumKeybind.GUN_SECONDARY, pressed);
@@ -277,12 +336,15 @@ public class HbmKeybinds {
 
     public static void handleProps(Minecraft mc) {
         Player player = mc.player;
-        HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(Objects.requireNonNull(player));
-        if (mc.screen != null) {
+        if (player == null || !player.isAlive()) return;
+        HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(player);
+        if (props == null || mc.screen != null) {
             return;
         }
 
         for (EnumKeybind key : EnumKeybind.values()) {
+            if (key.ordinal() >= EnumKeybind.CRANE_UP.ordinal()
+                    && key.ordinal() <= EnumKeybind.CRANE_LOAD.ordinal()) continue;
             boolean last = props.getKeyPressed(key);
             boolean current = getIsKeyPressed(key, mc);
 
@@ -327,7 +389,7 @@ public class HbmKeybinds {
             case CRANE_DOWN -> craneDownKey.isDown();
             case CRANE_LEFT -> craneLeftKey.isDown();
             case CRANE_RIGHT -> craneRightKey.isDown();
-            case CRANE_LOAD -> craneLoadKey.consumeClick();
+            case CRANE_LOAD -> craneLoadKey.isDown();
             case ABILITY_CYCLE -> abilityCycle.isDown();
             case ABILITY_ALT -> abilityAlt.isDown();
             case TOOL_ALT -> copyToolAlt.isDown();

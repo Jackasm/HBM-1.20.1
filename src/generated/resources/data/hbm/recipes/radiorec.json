@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_vacuum_tube"
+    },
+    "I": {
+      "tag": "hbm:any_plastic"
+    },
+    "P": {
+      "item": "hbm:plate_steel"
+    },
+    "W": {
+      "item": "hbm:wire_copper"
+    }
+  },
+  "pattern": [
+    "  W",
+    "PCP",
+    "PIP"
+  ],
+  "result": {
+    "item": "hbm:radiorec"
+  },
+  "show_notification": true
+}

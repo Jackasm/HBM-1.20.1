@@ -14,7 +14,10 @@ public class ItemModelGenerator {
     private final PackOutput packOutput;
     private final List<JsonEntry> entries = new ArrayList<>();
 
-    public record JsonEntry(JsonObject json, Path path) {}
+    public record JsonEntry(JsonObject json, Path path, byte[] raw) {}
+
+    /** Явный путь модели, отличающийся от registry path (аргумент регистрации). */
+    public record ModelPath(String path) {}
 
     public ItemModelGenerator(PackOutput packOutput) {
         this.packOutput = packOutput;
@@ -30,6 +33,14 @@ public class ItemModelGenerator {
      * @param textureName имя текстуры (обычно совпадает с itemName)
      */
     public void generateGenerated(String itemName, String textureName) {
+        generateGenerated(itemName, textureName, ItemModelFormat.DEFAULT);
+    }
+
+    public void generateGenerated(String itemName, String textureName, ItemModelFormat format) {
+        if (format == ItemModelFormat.LEGACY_EXACT) {
+            saveLegacy(itemName, "item/generated", textureName);
+            return;
+        }
         JsonObject model = new JsonObject();
         model.addProperty("parent", "minecraft:item/generated");
         JsonObject textures = new JsonObject();
@@ -164,6 +175,27 @@ public class ItemModelGenerator {
         save(itemName, model);
     }
 
+    public void generatePropertyVariants(String itemName, String property, String[] textures) {
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "minecraft:item/generated");
+        JsonObject base = new JsonObject();
+        base.addProperty("layer0", "hbm:item/" + textures[0]);
+        model.add("textures", base);
+        JsonArray overrides = new JsonArray();
+        for (int i = 0; i < textures.length; i++) {
+            String child = itemName + "_variant_" + i;
+            generateGenerated(child, textures[i]);
+            JsonObject entry = new JsonObject();
+            JsonObject predicate = new JsonObject();
+            predicate.addProperty(property, i);
+            entry.add("predicate", predicate);
+            entry.addProperty("model", "hbm:item/" + child);
+            overrides.add(entry);
+        }
+        model.add("overrides", overrides);
+        save(itemName, model);
+    }
+
     public void generateEnumItem(String itemName, String[] types, String baseTexture) {
         // Основной item с overrides
         JsonObject mainModel = new JsonObject();
@@ -199,6 +231,15 @@ public class ItemModelGenerator {
     }
 
     public void generateObjItem(String itemName, String objPath) {
+        generateObjItem(itemName, objPath, ItemModelFormat.DEFAULT);
+    }
+
+    public void generateObjItem(String itemName, String objPath, ItemModelFormat format) {
+        if (format == ItemModelFormat.LEGACY_EXACT) {
+            saveRaw(itemName, "{\r\n  \"loader\": \"hbm:hfr_obj\",\r\n  \"model\": \""
+                    + objPath + "\"\r\n}", false);
+            return;
+        }
         JsonObject model = new JsonObject();
         model.addProperty("loader", "hbm:hfr_obj");
         model.addProperty("model", objPath);
@@ -254,6 +295,14 @@ public class ItemModelGenerator {
      * Генерирует модель handheld (parent = item/handheld).
      */
     public void generateHandheld(String itemName, String textureName) {
+        generateHandheld(itemName, textureName, ItemModelFormat.DEFAULT);
+    }
+
+    public void generateHandheld(String itemName, String textureName, ItemModelFormat format) {
+        if (format == ItemModelFormat.LEGACY_EXACT) {
+            saveLegacy(itemName, "item/handheld", textureName);
+            return;
+        }
         JsonObject model = new JsonObject();
         model.addProperty("parent", "minecraft:item/handheld");
         JsonObject textures = new JsonObject();
@@ -289,10 +338,31 @@ public class ItemModelGenerator {
         save(itemName, model);
     }
 
+    public void generateBuiltinEntity(String itemName, String textureName, ItemModelFormat format) {
+        if (format == ItemModelFormat.LEGACY_EXACT) {
+            saveLegacy(itemName, "builtin/entity", textureName);
+            return;
+        }
+        generateBuiltinEntity(itemName);
+    }
+
     private void save(String itemName, JsonObject model) {
         Path path = packOutput.getOutputFolder()
                 .resolve("assets/hbm/models/item/" + itemName + ".json");
-        entries.add(new JsonEntry(model, path));
+        entries.add(new JsonEntry(model, path, null));
+    }
+
+    /** Точный legacy-JSON: CRLF, два пробела, без завершающего перевода строки. */
+    private void saveLegacy(String itemPath, String parent, String texture) {
+        saveRaw(itemPath, "{\r\n  \"parent\": \"" + parent + "\",\r\n  \"textures\": {\r\n    \"layer0\": \"hbm:item/"
+                + texture + "\"\r\n  }\r\n}", itemPath.equals("quest_book"));
+    }
+
+    private void saveRaw(String itemPath, String body, boolean trailingCrlf) {
+        Path path = packOutput.getOutputFolder()
+                .resolve("assets/hbm/models/item/" + itemPath + ".json");
+        String text = trailingCrlf ? body + "\r\n" : body;
+        entries.add(new JsonEntry(null, path, text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     private JsonArray jsonArray(int... values) {

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "hbm:powder_red_phosphorus"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    },
+    "U": {
+      "item": "hbm:upgrade/upgrade_template"
+    }
+  },
+  "pattern": [
+    "SPS",
+    "PUP",
+    "SPS"
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_nullifier"
+  },
+  "show_notification": true
+}

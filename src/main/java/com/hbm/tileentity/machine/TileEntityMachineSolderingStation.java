@@ -52,7 +52,9 @@ import java.util.List;
 
 import static com.hbm.blocks.BlockDummyable.FACING;
 
-public class TileEntityMachineSolderingStation extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IFluidStandardReceiver, IControlReceiver, IUpgradeInfoProvider, IFluidCopiable{
+public class TileEntityMachineSolderingStation extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IFluidStandardReceiver, IControlReceiver, IUpgradeInfoProvider, IFluidCopiable, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.SOLDERING_STATION; }
+
 
     public long power;
     public long maxPower = 2_000;
@@ -233,8 +235,8 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
         for (AStack aStack : recipe.toppings) {
             for (int i = 0; i < 3; i++) {
                 ItemStack stack = itemHandler.getStackInSlot(i);
-                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.stacksize) {
-                    itemHandler.extractItem(i, aStack.stacksize, false);
+                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.getStackSize()) {
+                    itemHandler.extractItem(i, aStack.getStackSize(), false);
                     break;
                 }
             }
@@ -243,8 +245,8 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
         for (AStack aStack : recipe.pcb) {
             for (int i = 3; i < 5; i++) {
                 ItemStack stack = itemHandler.getStackInSlot(i);
-                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.stacksize) {
-                    itemHandler.extractItem(i, aStack.stacksize, false);
+                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.getStackSize()) {
+                    itemHandler.extractItem(i, aStack.getStackSize(), false);
                     break;
                 }
             }
@@ -253,8 +255,8 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase imp
         for (AStack aStack : recipe.solder) {
             for (int i = 5; i < 6; i++) {
                 ItemStack stack = itemHandler.getStackInSlot(i);
-                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.stacksize) {
-                    itemHandler.extractItem(i, aStack.stacksize, false);
+                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.getStackSize()) {
+                    itemHandler.extractItem(i, aStack.getStackSize(), false);
                     break;
                 }
             }

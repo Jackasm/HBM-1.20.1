@@ -1,6 +1,8 @@
 package com.hbm.handler;
 
 import com.hbm.items.armor.ItemArmorMod;
+import com.hbm.items.armor.ArmorFSBPowered;
+import com.hbm.items.armor.ArmorFSBFueled;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
@@ -47,6 +49,10 @@ public class ArmorModHandler {
         if (!(armor.getItem() instanceof ArmorItem armorItem))
             return false;
 
+        if (mod.getItem() instanceof com.hbm.items.armor.JetpackBase)
+            return armorItem.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.CHEST
+                    && !(armorItem instanceof com.hbm.items.armor.JetpackBase);
+
         if (!(mod.getItem() instanceof ItemArmorMod aMod))
             return false;
 
@@ -65,10 +71,19 @@ public class ArmorModHandler {
      * @param armor
      * @param mod
      */
+    public static int getModSlot(ItemStack mod) {
+        if (mod.getItem() instanceof com.hbm.items.armor.JetpackBase) return PLATE_ONLY;
+        return mod.getItem() instanceof ItemArmorMod armorMod ? armorMod.type : -1;
+    }
+
     public static void applyMod(ItemStack armor, ItemStack mod) {
         if (armor.isEmpty() || mod.isEmpty()) return;
-        if (!(mod.getItem() instanceof ItemArmorMod armorMod)) return;
+        int modSlot = getModSlot(mod);
+        if (modSlot < 0 || !isApplicable(armor, mod)) return;
 
+        // Capture charge before adding NBT; a fresh powered item starts charged.
+        long previousCharge = armor.getItem() instanceof ArmorFSBPowered powered ? powered.getCharge(armor) : 0L;
+        int previousFuel = armor.getItem() instanceof ArmorFSBFueled fueled ? fueled.getFill(armor) : 0;
         CompoundTag nbt = armor.getOrCreateTag();
 
         if (!nbt.contains(MOD_COMPOUND_KEY)) {
@@ -76,11 +91,13 @@ public class ArmorModHandler {
         }
         CompoundTag mods = nbt.getCompound(MOD_COMPOUND_KEY);
 
-        int slot = armorMod.type;
+        int slot = modSlot;
 
         CompoundTag cmp = new CompoundTag();
         mod.save(cmp);
         mods.put(MOD_SLOT_KEY + slot, cmp);
+        if (armor.getItem() instanceof ArmorFSBPowered powered) powered.setCharge(armor, previousCharge);
+        if (armor.getItem() instanceof ArmorFSBFueled fueled) fueled.setFill(armor, previousFuel);
     }
 
     /**
@@ -98,6 +115,9 @@ public class ArmorModHandler {
 
         CompoundTag mods = tag.getCompound(MOD_COMPOUND_KEY);
         mods.remove(MOD_SLOT_KEY + slot);
+        if (slot == BATTERY && armor.getItem() instanceof ArmorFSBPowered powered) {
+            powered.setCharge(armor, powered.getCharge(armor));
+        }
 
         if (mods.isEmpty())
             clearMods(armor);
@@ -112,8 +132,9 @@ public class ArmorModHandler {
         if (armor.isEmpty()) return;
 
         CompoundTag tag = armor.getTag();
-        if (tag != null) {
+        if (tag != null && tag.contains(MOD_COMPOUND_KEY)) {
             tag.remove(MOD_COMPOUND_KEY);
+            if (armor.getItem() instanceof ArmorFSBPowered powered) powered.setCharge(armor, powered.getCharge(armor));
         }
     }
 

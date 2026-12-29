@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "type": "hbm:variant",
+      "item": "hbm:nuclear_waste_long_depleted_tiny",
+      "variant": 4
+    }
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "item": "hbm:nuclear_waste_long_depleted",
+    "nbt": {
+      "CustomModelData": 4
+    }
+  },
+  "show_notification": true
+}

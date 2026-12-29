@@ -4,10 +4,10 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.items.ModItems;
 import com.hbm.items.fluid.*;
 import com.hbm.items.fluid.ItemFluidID;
+import com.hbm.items.machine.ItemCassette;
 import com.hbm.items.machine.ItemScraps;
-import com.hbm.items.special.ItemBedrockOre;
+import com.hbm.items.machine.ItemChemicalDye;
 import com.hbm.items.special.ItemBedrockOreNew;
-import com.hbm.items.special.ItemByproduct;
 import com.hbm.tileentity.block.TileEntityBedrockOre;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.world.level.FoliageColor;
@@ -23,6 +23,11 @@ public class ColorHandler {
 
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        for (var track : ModItems.SIREN_TRACKS) {
+            event.register((stack, tintIndex) -> tintIndex == 1
+                    ? ((ItemCassette) stack.getItem()).getLabelColor() : 0xFFFFFF, track.get());
+        }
+
 
         event.register((stack, tintIndex) -> {
                     if (tintIndex == 1) {
@@ -41,7 +46,7 @@ public class ColorHandler {
         );
 
         event.register((stack, tintIndex) -> {
-            if (tintIndex == 1) {
+            if (tintIndex == 0) {
                 return ItemScraps.getScrapColor(stack);
             }
             return 0xFFFFFF;
@@ -54,6 +59,9 @@ public class ColorHandler {
             return 0xFFFFFF;
         }, ModItems.FLUID_IDENTIFIER.get());
 
+        event.register((stack, tintIndex) -> ((ItemChemicalDye) stack.getItem()).getColor(stack, tintIndex),
+                ModItems.CHEMICAL_DYE.get());
+
         event.register((stack, tintIndex) -> FoliageColor.getDefaultColor(),
                 ModItems.PLANT_FLOWER_TOBACCO.get(),
                 ModItems.PLANT_FLOWER_WEED.get(),
@@ -61,34 +69,7 @@ public class ColorHandler {
         );
 
         event.register((stack, tintIndex) -> {
-                    if (stack.getItem() instanceof ItemBedrockOre oreItem) {
-                        return oreItem.getColor(stack, tintIndex);
-                    }
-                    return 0xFFFFFF;
-                },
-                ModItems.ORE_BEDROCK.get(),
-                ModItems.ORE_CENTRIFUGED.get(),
-                ModItems.ORE_CLEANED.get(),
-                ModItems.ORE_SEPARATED.get(),
-                ModItems.ORE_PURIFIED.get(),
-                ModItems.ORE_NITRATED.get(),
-                ModItems.ORE_NITROCRYSTALLINE.get(),
-                ModItems.ORE_DEEPCLEANED.get(),
-                ModItems.ORE_SEARED.get(),
-                ModItems.ORE_ENRICHED.get()
-        );
-
-        event.register((stack, tintIndex) -> {
-                    if (tintIndex == 1 && stack.getItem() instanceof ItemByproduct byproduct) {
-                        return byproduct.getColor(stack, tintIndex);
-                    }
-                    return 0xFFFFFF;
-                },
-                ModItems.ORE_BYPRODUCT.get()
-        );
-
-        event.register((stack, tintIndex) -> {
-                    if (tintIndex == 1 && stack.getItem() instanceof ItemBedrockOreNew bedrockOreNew) {
+                    if (stack.getItem() instanceof ItemBedrockOreNew bedrockOreNew) {
                         return bedrockOreNew.getColor(stack, tintIndex);
                     }
                     return 0xFFFFFF;
@@ -119,10 +100,10 @@ public class ColorHandler {
         // original crater's distinct outer/center/inner tint overrides.
         // BiomeColors also handles natural biome-border blending.
         event.register((state, level, pos, tintIndex) -> {
-            if (tintIndex != 0) return 0xFFFFFF;
-            if (level == null || pos == null) return 0xFFFFFF;
-            return BiomeColors.getAverageGrassColor(level, pos);
-        },
+                    if (tintIndex != 0) return 0xFFFFFF;
+                    if (level == null || pos == null) return 0xFFFFFF;
+                    return BiomeColors.getAverageGrassColor(level, pos);
+                },
                 ModBlocks.REEDS_BOTTOM.get(),
                 ModBlocks.REEDS_MID.get(),
                 ModBlocks.REEDS_TOP.get()

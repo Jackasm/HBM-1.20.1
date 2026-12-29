@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:neutron_reflector"
+    },
+    "R": {
+      "item": "hbm:rbmk/rbmk_blank"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "GRG",
+    "GGG"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_reflector"
+  },
+  "show_notification": true
+}

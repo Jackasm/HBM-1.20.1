@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "hbm:variant",
+      "item": "hbm:nuclear_waste_short_depleted",
+      "variant": 2
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "hbm:nuclear_waste_short_depleted_tiny",
+    "nbt": {
+      "CustomModelData": 2
+    }
+  }
+}

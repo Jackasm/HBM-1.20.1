@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    }
+  },
+  "pattern": [
+    " S ",
+    "G G",
+    " S "
+  ],
+  "result": {
+    "count": 6,
+    "item": "hbm:cell_empty"
+  },
+  "show_notification": true
+}

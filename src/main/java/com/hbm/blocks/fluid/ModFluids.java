@@ -163,4 +163,34 @@ public class ModFluids {
                 TOXIC_FLUID_FLOWING
         ).block(() -> (LiquidBlock) ModBlocks.TOXIC_BLOCK.get());
     }
+    public static final RegistryObject<FluidType> CORIUM_TYPE = FLUID_TYPES.register("corium",
+            () -> new FluidType(FluidType.Properties.create()
+                    .density(600000).viscosity(12000).temperature(1500).lightLevel(10)) {
+                @Override
+                public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
+                    consumer.accept(new IClientFluidTypeExtensions() {
+                        @Override
+                        public ResourceLocation getStillTexture() {
+                            return ResLocation(RefStrings.MODID, "block/corium_still");
+                        }
+
+                        @Override
+                        public ResourceLocation getFlowingTexture() {
+                            return ResLocation(RefStrings.MODID, "block/corium_flowing");
+                        }
+                    });
+                }
+            });
+
+    public static final RegistryObject<FlowingFluid> CORIUM_FLUID = FLUIDS.register("corium_fluid",
+            () -> new CoriumFluid.Source(createCoriumProperties()));
+
+    public static final RegistryObject<FlowingFluid> CORIUM_FLUID_FLOWING = FLUIDS.register("corium_fluid_flowing",
+            () -> new CoriumFluid.Flowing(createCoriumProperties()));
+
+    private static ForgeFlowingFluid.Properties createCoriumProperties() {
+        return new ForgeFlowingFluid.Properties(CORIUM_TYPE, CORIUM_FLUID, CORIUM_FLUID_FLOWING)
+                .block(() -> (LiquidBlock) ModBlocks.CORIUM_BLOCK.get())
+                .tickRate(CoriumFluid.TICK_DELAY);
+    }
 }

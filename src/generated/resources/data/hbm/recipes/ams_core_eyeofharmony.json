@@ -1,0 +1,26 @@
+{
+  "type": "hbm:container_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:plate_dalekanium"
+    },
+    "L": {
+      "type": "hbm:fluid_container",
+      "fluid": "LAVA",
+      "item": "hbm:fluid_barrel"
+    },
+    "S": {
+      "item": "hbm:black_hole"
+    }
+  },
+  "pattern": [
+    "ALA",
+    "LSL",
+    "ALA"
+  ],
+  "result": {
+    "item": "hbm:ams_core_eyeofharmony"
+  },
+  "show_notification": true
+}

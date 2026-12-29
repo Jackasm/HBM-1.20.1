@@ -26,7 +26,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -34,9 +33,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class MachinePress extends BlockDummyable implements IToolable {
 
@@ -128,9 +124,13 @@ public class MachinePress extends BlockDummyable implements IToolable {
         if (isCore(state))
             return false;
 
-        safeRem = true;
-        world.removeBlock(pos, false);
-        safeRem = false;
+        boolean previousSafeRem = safeRem;
+        setSafeRem(true);
+        try {
+            world.removeBlock(pos, false);
+        } finally {
+            setSafeRem(previousSafeRem);
+        }
         return true;
     }
 
@@ -165,11 +165,6 @@ public class MachinePress extends BlockDummyable implements IToolable {
     }
 
     @Override
-    protected int getGuiID() {
-        return 0; // ID GUI для пресса (не используется напрямую)
-    }
-
-    @Override
     public int[] getDimensions() {
         return new int[] {2, 0, 0, 0, 0, 0}; // up: 2 блока, остальные 0
     }
@@ -177,18 +172,6 @@ public class MachinePress extends BlockDummyable implements IToolable {
     @Override
     public int getZOffset() {
         return 0; // ядро на месте установки (не смещено)
-    }
-
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-        // Пресс 1×3×1 (ширина 1, высота 3, глубина 1) - просто вертикальная колонна
-        boxes.add(new AABB(0, 0, 0, 1, 3, 1).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-        return boxes;
-    }
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
     }
 
 }

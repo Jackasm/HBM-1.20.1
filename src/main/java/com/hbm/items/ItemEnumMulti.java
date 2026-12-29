@@ -48,15 +48,23 @@ public class ItemEnumMulti<T extends Enum<T>> extends Item {
 
 
     public ItemStack stackFromEnum(int count, T num) {
-        ItemStack stack = new ItemStack(this, count);
-        stack.getOrCreateTag().putInt("CustomModelData", num.ordinal());
-        return stack;
+        return stackFromEnum(this, num, count);
     }
 
     public ItemStack stackFromEnum(T num) {
         return stackFromEnum(1, num);
     }
 
+
+    public static ItemStack stackFromEnum(Item item, Enum<?> type) {
+        return stackFromEnum(item, type, 1);
+    }
+
+    public static ItemStack stackFromEnum(Item item, Enum<?> type, int count) {
+        ItemStack stack = new ItemStack(item, count);
+        stack.getOrCreateTag().putInt("CustomModelData", type.ordinal());
+        return stack;
+    }
 
     @Override
     public boolean isDamageable(ItemStack stack) {

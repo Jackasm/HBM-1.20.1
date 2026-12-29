@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:tank_steel"
+    },
+    "C": {
+      "item": "hbm:plate_iron"
+    },
+    "S": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    "SCS",
+    "CBC",
+    "SCS"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_steam_inlet"
+  },
+  "show_notification": true
+}

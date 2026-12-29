@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "hbm:block/rbmk/rbmk_rod_reasim_mod"
+      }
+    },
+    {
+      "apply": {
+        "model": "hbm:block/rbmk/rbmk_rod_reasim_mod_lid_opaque"
+      },
+      "when": {
+        "lid": "opaque"
+      }
+    },
+    {
+      "apply": {
+        "model": "hbm:block/rbmk/rbmk_rod_reasim_mod_lid_glass"
+      },
+      "when": {
+        "lid": "glass"
+      }
+    }
+  ]
+}

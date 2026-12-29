@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:rbmk_fuel_empty"
+    },
+    {
+      "item": "hbm:billet_u235"
+    },
+    {
+      "item": "hbm:billet_u235"
+    },
+    {
+      "item": "hbm:billet_u235"
+    },
+    {
+      "item": "hbm:billet_u235"
+    },
+    {
+      "item": "hbm:billet_u235"
+    },
+    {
+      "item": "hbm:billet_u235"
+    },
+    {
+      "item": "hbm:billet_u235"
+    },
+    {
+      "item": "hbm:billet_u235"
+    }
+  ],
+  "result": {
+    "item": "hbm:rbmk_fuel_heu235"
+  }
+}

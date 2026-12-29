@@ -287,10 +287,10 @@ public class GunFollyRenderer extends BaseGunRenderer {
 
         float xOffset = 0.0F;
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) xOffset = 1.5f;
-        float yOffset = 0.0F;
+
         float scale = 0.875f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

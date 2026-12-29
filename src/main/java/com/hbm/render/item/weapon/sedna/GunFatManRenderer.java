@@ -151,10 +151,10 @@ public class GunFatManRenderer extends BaseGunRenderer {
 
         float xOffset = 0.0F;
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) xOffset = 1.5f;
-        float yOffset = 0.875f;
+
         float scale = 0.5f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

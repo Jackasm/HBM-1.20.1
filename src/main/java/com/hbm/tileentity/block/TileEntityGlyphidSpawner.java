@@ -8,8 +8,10 @@ import com.hbm.handler.pollution.PollutionHandler;
 import com.hbm.handler.pollution.PollutionType;
 import com.hbm.tileentity.ModTileEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -88,14 +90,19 @@ public class TileEntityGlyphidSpawner extends BlockEntity {
     }
 
     private void trySpawnEntity(EntityGlyphid glyphid, Level level) {
-        double offsetX = glyphid.getRandom().nextGaussian() * 3;
-        double offsetZ = glyphid.getRandom().nextGaussian() * 3;
+        for (int attempt = 0; attempt < 7; attempt++) {
+            double offsetX = glyphid.getRandom().nextGaussian() * 3;
+            double offsetZ = glyphid.getRandom().nextGaussian() * 3;
+            int x = Mth.floor(worldPosition.getX() + 0.5 + offsetX);
+            int z = Mth.floor(worldPosition.getZ() + 0.5 + offsetZ);
 
-        for (int i = 0; i < 7; i++) {
+            BlockPos spawn = findSpawnPos(level, worldPosition, x, z);
+            if (spawn == null) continue;
+
             glyphid.moveTo(
-                    worldPosition.getX() + 0.5 + offsetX,
-                    worldPosition.getY() - 2 + i,
-                    worldPosition.getZ() + 0.5 + offsetZ,
+                    spawn.getX() + 0.5,
+                    spawn.getY(),
+                    spawn.getZ() + 0.5,
                     level.random.nextFloat() * 360.0F,
                     0.0F
             );
@@ -104,6 +111,31 @@ public class TileEntityGlyphidSpawner extends BlockEntity {
                 return;
             }
         }
+    }
+
+    /**
+     * Ищет точку над спавнером, где есть опора снизу и два свободных блока —
+     * то есть глифид не окажется в щели внутри улья или грунта.
+     *
+     * <p>Спавнер стоит внутри улья, поэтому скан идёт вверх до вершины: первая
+     * подходящая точка — над ульем. Для спавнера, поставленного игроком в комнате,
+     * это пол комнаты, а не поверхность над крышей.</p>
+     *
+     * <p>Потолок скана — 24 блока над спавнером; если подходящей точки нет,
+     * спавн пропускается, а не кладётся в первый попавшийся воздух.</p>
+     */
+    public static BlockPos findSpawnPos(Level level, BlockPos origin, int x, int z) {
+        int maxY = Math.min(level.getMaxBuildHeight() - 2, origin.getY() + 24);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int y = origin.getY(); y <= maxY; y++) {
+            cursor.set(x, y, z);
+            if (!level.getBlockState(cursor).isAir()) continue;
+            if (!level.getBlockState(cursor.above()).isAir()) continue;
+            BlockPos below = cursor.below();
+            if (!level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) continue;
+            return cursor.immutable();
+        }
+        return null;
     }
 
     private ArrayList<EntityGlyphid> createSwarm(float soot, int meta, Level level) {

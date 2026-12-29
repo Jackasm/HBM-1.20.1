@@ -1,0 +1,10 @@
+{
+  "loader": "hbm:ct_geometry",
+  "textures": {
+    "bottom": "hbm:block/pile_block_top",
+    "fallback": "hbm:block/block_graphite",
+    "particle": "hbm:block/pile_block_input",
+    "texture": "hbm:block/pile_block_input",
+    "top": "hbm:block/pile_block_top"
+  }
+}

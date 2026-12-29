@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:rad_absorber_base"
+    },
+    "B": {
+      "item": "hbm:ingot_beryllium"
+    },
+    "G": {
+      "item": "minecraft:iron_bars"
+    },
+    "S": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    "BGB",
+    "SAS",
+    "BSB"
+  ],
+  "result": {
+    "item": "hbm:decon"
+  },
+  "show_notification": true
+}

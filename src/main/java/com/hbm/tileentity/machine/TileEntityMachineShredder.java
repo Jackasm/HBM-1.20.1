@@ -26,6 +26,7 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -38,7 +39,19 @@ public class TileEntityMachineShredder extends TileEntityLoadedBase implements I
             setChanged();
         }
     };
-    private final LazyOptional<IItemHandler> handlerCap = LazyOptional.of(() -> inventory);
+    private final IItemHandler automation = new RangedWrapper(inventory, 0, inventory.getSlots()) {
+        @Override public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (slot >= 9 && slot < 27) return super.extractItem(slot, amount, simulate);
+            if (slot == 27 || slot == 28) {
+                ItemStack blade = getStackInSlot(slot);
+                if (blade.isDamageableItem() && blade.getDamageValue() >= blade.getMaxDamage()) {
+                    return super.extractItem(slot, amount, simulate);
+                }
+            }
+            return ItemStack.EMPTY;
+        }
+    };
+    private LazyOptional<IItemHandler> handlerCap = LazyOptional.of(() -> automation);
 
     public long power;
     public int progress;
@@ -261,6 +274,11 @@ public class TileEntityMachineShredder extends TileEntityLoadedBase implements I
     public void invalidateCaps() {
         super.invalidateCaps();
         handlerCap.invalidate();
+    }
+
+    @Override public void reviveCaps() {
+        super.reviveCaps();
+        handlerCap = LazyOptional.of(() -> automation);
     }
 
     // IEnergyReceiverMK2

@@ -551,6 +551,12 @@ public class Fluids {
                     ResLocation(MODID, "textures/gui/fluids/enderjuice.png"))
                     .setTemperature(20).addTraits(LIQUID));
 
+    /** Original HBM fluid ID 156, used by Chemical Plant recipe chem.ticl4. */
+    public static final RegistryObject<FluidTypeHBM> TITANIUM_TETRACHLORIDE = register("titanium_tetrachloride",
+            new FluidTypeHBM("TITANIUM_TETRACHLORIDE", 0xDBF796, 3, 0, 2, HBMEnums.EnumSymbol.NOWATER,
+                    ResLocation(MODID, "textures/gui/fluids/titanium_tetrachloride.png"))
+                    .addTraits(LIQUID));
+
     public static final RegistryObject<FluidTypeHBM> CHLORINE = register("chlorine",
             new FluidTypeHBM("CHLORINE", 0xBAB572, 3, 0, 0, HBMEnums.EnumSymbol.OXIDIZER,
                     ResLocation(MODID, "textures/gui/fluids/chlorine.png"))
@@ -827,6 +833,7 @@ public class Fluids {
                 .addStep(238, 1, SUPERHOTSTEAM.get(), 1)
                 .addStep(2500, 10, ULTRAHOTSTEAM.get(), 1));
 
+        AIR.get().addTraits(new FT_Heatable().setEfficiency(HeatingType.BOILER, 1.0D).addStep(5, 1, AIRBLAST.get(), 1));
         STEAM.get().addTraits(new FT_Heatable().setEfficiency(HeatingType.BOILER, eff_steam_boil).setEfficiency(HeatingType.HEATEXCHANGER, eff_steam_heatex).addStep(2, 10, HOTSTEAM.get(), 1));
         HOTSTEAM.get().addTraits(new FT_Heatable().setEfficiency(HeatingType.BOILER, eff_steam_boil).setEfficiency(HeatingType.HEATEXCHANGER, eff_steam_heatex).addStep(18, 10, SUPERHOTSTEAM.get(), 1));
         SUPERHOTSTEAM.get().addTraits(new FT_Heatable().setEfficiency(HeatingType.BOILER, eff_steam_boil).setEfficiency(HeatingType.HEATEXCHANGER, eff_steam_heatex).addStep(120, 10, ULTRAHOTSTEAM.get(), 1));
@@ -875,9 +882,123 @@ public class Fluids {
         THORIUM_SALT.get().addTraits(new FT_Heatable().setEfficiency(HeatingType.PWR, 1.0D).addStep(400, 1, THORIUM_SALT_HOT.get(), 1), new FT_PWRModerator(2.5D));
         THORIUM_SALT_HOT.get().addTraits(new FT_Coolable(THORIUM_SALT_DEPLETED.get(), 1, 1, 400).setEfficiency(CoolingType.HEATEXCHANGER, 1.0D));
 
+
+
+        /// FINAL ///
+
+        long baseline = 100_000L; //we do not know
+        double demandVeryLow = 0.5D; //for waste gasses
+        double demandLow = 1.0D; //for fuel oils
+        double demandMedium = 1.5D; //for processing oils like petroleum and BTX
+        double demandHigh = 2.0D; //kerosene and jet fuels
+        double complexityRefinery = 1.1D;
+        double complexityFraction = 1.05D;
+        double complexityCracking = 1.25D;
+        double complexityCoker = 1.25D;
+        double complexityChemplant = 1.1D;
+        double complexityLubed = 1.15D;
+        double complexityLeaded = 1.5D;
+        double complexityVacuum = 3.0D;
+        double complexityReform = 2.5D;
+        double complexityHydro = 2.0D;
+        double flammabilityLow = 0.25D; //unrefined or low refined oils
+        double flammabilityNormal = 1.0D; //refined oils
+        double flammabilityHigh = 2.0D; //satan's asshole
+
+        /// the almighty excel spreadsheet has spoken! ///
+        registerCalculatedFuel(OIL.get(), (baseline / 1D * flammabilityLow * demandLow), 0, null);
+        registerCalculatedFuel(OIL_DS.get(), (baseline / 1D * flammabilityLow * demandLow * complexityHydro), 0, null);
+        registerCalculatedFuel(CRACKOIL.get(), (baseline / 1D * flammabilityLow * demandLow * complexityCracking), 0, null);
+        registerCalculatedFuel(CRACKOIL_DS.get(), (baseline / 1D * flammabilityLow * demandLow * complexityCracking * complexityHydro), 0, null);
+        registerCalculatedFuel(OIL_COKER.get(), (baseline / 1D * flammabilityLow * demandLow * complexityCoker), 0, null);
+        registerCalculatedFuel(GAS.get(), (baseline / 1D * flammabilityNormal * demandVeryLow), 1.5, FuelGrade.GAS);
+        registerCalculatedFuel(GAS_COKER.get(), (baseline / 1D * flammabilityNormal * demandVeryLow * complexityCoker), 1.5, FuelGrade.GAS);
+        registerCalculatedFuel(HEAVYOIL.get(), (baseline / 0.5 * flammabilityLow * demandLow * complexityRefinery), 1.25D, FuelGrade.LOW);
+        registerCalculatedFuel(SMEAR.get(), (baseline / 0.35 * flammabilityLow * demandLow * complexityRefinery * complexityFraction), 1.25D, FuelGrade.LOW);
+        registerCalculatedFuel(RECLAIMED.get(), (baseline / 0.28 * flammabilityLow * demandLow * complexityRefinery * complexityFraction * complexityChemplant), 1.25D, FuelGrade.LOW);
+        registerCalculatedFuel(PETROIL.get(), (baseline / 0.28 * flammabilityLow * demandLow * complexityRefinery * complexityFraction * complexityChemplant * complexityLubed), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(PETROIL_LEADED.get(), (baseline / 0.28 * flammabilityLow * demandLow * complexityRefinery * complexityFraction * complexityChemplant * complexityLubed * complexityLeaded), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(HEATINGOIL.get(), (baseline / 0.31 * flammabilityNormal * demandLow * complexityRefinery * complexityFraction * complexityFraction), 1.25D, FuelGrade.LOW);
+        registerCalculatedFuel(NAPHTHA.get(), (baseline / 0.25 * flammabilityLow * demandLow * complexityRefinery), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(NAPHTHA_DS.get(), (baseline / 0.25 * flammabilityLow * demandLow * complexityRefinery * complexityHydro), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(NAPHTHA_CRACK.get(), (baseline / 0.40 * flammabilityLow * demandLow * complexityRefinery * complexityCracking), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(NAPHTHA_COKER.get(), (baseline / 0.25 * flammabilityLow * demandLow * complexityCoker), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(GASOLINE.get(), (baseline / 0.20 * flammabilityNormal * demandLow * complexityRefinery * complexityChemplant), 2.5D, FuelGrade.HIGH);
+        registerCalculatedFuel(GASOLINE_LEADED.get(), (baseline / 0.20 * flammabilityNormal * demandLow * complexityRefinery * complexityChemplant * complexityLeaded), 2.5D, FuelGrade.HIGH);
+        registerCalculatedFuel(DIESEL.get(), (baseline / 0.21 * flammabilityNormal * demandLow * complexityRefinery * complexityFraction), 2.5D, FuelGrade.HIGH);
+        registerCalculatedFuel(DIESEL_CRACK.get(), (baseline / 0.28 * flammabilityNormal * demandLow * complexityRefinery * complexityCracking * complexityFraction), 2.5D, FuelGrade.HIGH);
+        registerCalculatedFuel(LIGHTOIL.get(), (baseline / 0.15 * flammabilityNormal * demandHigh * complexityRefinery), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(LIGHTOIL_DS.get(), (baseline / 0.15 * flammabilityNormal * demandHigh * complexityRefinery * complexityHydro), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(LIGHTOIL_CRACK.get(), (baseline / 0.30 * flammabilityNormal * demandHigh * complexityRefinery * complexityCracking), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(KEROSENE.get(), (baseline / 0.09 * flammabilityNormal * demandHigh * complexityRefinery * complexityFraction), 1.5D, FuelGrade.AERO);
+        registerCalculatedFuel(PETROLEUM.get(), (baseline / 0.10 * flammabilityNormal * demandMedium * complexityRefinery), 1.5, FuelGrade.GAS);
+        registerCalculatedFuel(AROMATICS.get(), (baseline / 0.15 * flammabilityLow * demandHigh * complexityRefinery * complexityCracking), 0, null);
+        registerCalculatedFuel(UNSATURATEDS.get(), (baseline / 0.15 * flammabilityHigh * demandHigh * complexityRefinery * complexityCracking), 0, null);
+        registerCalculatedFuel(LPG.get(), (baseline / 0.1 * flammabilityNormal * demandMedium * complexityRefinery * complexityChemplant), 2.5, FuelGrade.HIGH);
+        registerCalculatedFuel(NITAN.get(), KEROSENE.get().getTrait(FT_Flammable.class).getHeatEnergy() * 25L, 2.5, FuelGrade.HIGH);
+        registerCalculatedFuel(BALEFIRE.get(), KEROSENE.get().getTrait(FT_Flammable.class).getHeatEnergy() * 100L, 2.5, FuelGrade.HIGH);
+        registerCalculatedFuel(HEAVYOIL_VACUUM.get(), (baseline / 0.4 * flammabilityLow * demandLow * complexityVacuum), 1.25D, FuelGrade.LOW);
+        registerCalculatedFuel(REFORMATE.get(), (baseline / 0.25 * flammabilityNormal * demandHigh * complexityVacuum), 2.5D, FuelGrade.HIGH);
+        registerCalculatedFuel(LIGHTOIL_VACUUM.get(), (baseline / 0.20 * flammabilityNormal * demandHigh * complexityVacuum), 1.5D, FuelGrade.MEDIUM);
+        registerCalculatedFuel(SOURGAS.get(), (baseline / 0.15 * flammabilityLow * demandVeryLow * complexityVacuum), 0, null);
+        registerCalculatedFuel(XYLENE.get(), (baseline / 0.15 * flammabilityNormal * demandMedium * complexityVacuum * complexityFraction), 2.5D, FuelGrade.HIGH);
+        registerCalculatedFuel(HEATINGOIL_VACUUM.get(), (baseline / 0.24 * flammabilityNormal * demandLow * complexityVacuum * complexityFraction), 1.25D, FuelGrade.LOW);
+        registerCalculatedFuel(DIESEL_REFORM.get(), DIESEL.get().getTrait(FT_Flammable.class).getHeatEnergy() * complexityReform, 2.5D, FuelGrade.HIGH);
+        registerCalculatedFuel(DIESEL_CRACK_REFORM.get(), DIESEL_CRACK.get().getTrait(FT_Flammable.class).getHeatEnergy() * complexityReform, 2.5D, FuelGrade.HIGH);
+        registerCalculatedFuel(KEROSENE_REFORM.get(), KEROSENE.get().getTrait(FT_Flammable.class).getHeatEnergy() * complexityReform, 1.5D, FuelGrade.AERO);
+        registerCalculatedFuel(REFORMGAS.get(), (baseline / 0.06 * flammabilityHigh * demandLow * complexityVacuum * complexityFraction), 1.5D, FuelGrade.GAS);
+
+        //all hail the spreadsheet
+        //the spreadsheet must not be questioned
+        //none may enter the orb- i mean the spreadsheet
+
+        int coalHeat = 400_000; // 200TU/t for 2000 ticks
+        registerCalculatedFuel(COALOIL.get(), (coalHeat * (1000 /* bucket */ / 100 /* mB per coal */) * flammabilityLow * demandLow * complexityChemplant), 0, null);
+        long coaloil = COALOIL.get().getTrait(FT_Flammable.class).getHeatEnergy();
+        registerCalculatedFuel(COALGAS.get(), (coaloil / 0.3 * flammabilityNormal * demandMedium * complexityChemplant * complexityFraction), 1.5, FuelGrade.MEDIUM);
+        registerCalculatedFuel(COALGAS_LEADED.get(), (coaloil / 0.3 * flammabilityNormal * demandMedium * complexityChemplant * complexityFraction * complexityLeaded), 1.5, FuelGrade.MEDIUM);
+
+        registerCalculatedFuel(ETHANOL.get(), 275_000D /* diesel / 2 */, 2.5D, FuelGrade.HIGH);
+
+        registerCalculatedFuel(BIOGAS.get(), 250_000D * flammabilityLow /* biofuel with half compression, terrible flammability */, 1.25, FuelGrade.GAS);
+        registerCalculatedFuel(BIOFUEL.get(), 500_000D /* slightly below diesel */, 2.5D, FuelGrade.HIGH);
+
+        registerCalculatedFuel(WOODOIL.get(), 110_000 /* 20_000 TU per 250mB + a bonus */, 0, null);
+        registerCalculatedFuel(COALCREOSOTE.get(), 250_000 /* 20_000 TU per 100mB + a bonus */, 0, null);
+        registerCalculatedFuel(FISHOIL.get(), 75_000, 0, null);
+        registerCalculatedFuel(SUNFLOWEROIL.get(), 50_000, 0, null);
+
+        registerCalculatedFuel(SOLVENT.get(), 100_000, 0, null); // flammable, sure, but not combustable
+        registerCalculatedFuel(RADIOSOLVENT.get(), 150_000, 0, null);
+
+        registerCalculatedFuel(SYNGAS.get(), (coalHeat * (1000 /* bucket */ / 100 /* mB per coal */) * flammabilityLow * demandLow * complexityChemplant) * 1.5, 1.25, FuelGrade.GAS); //same as coal oil, +50% bonus
+        registerCalculatedFuel(OXYHYDROGEN.get(), 5_000, 3, FuelGrade.GAS); // whatever
+
     }
 
+    private static void registerCalculatedFuel(FluidTypeHBM type, double base, double combustMult, FuelGrade grade) {
 
+        long flammable = (long) base;
+        long combustible = (long) (base * combustMult);
+
+        flammable = round(flammable);
+        combustible = round(combustible);
+
+        type.addTraits(new FT_Flammable(flammable));
+
+        if(combustible > 0 && grade != null)
+            type.addTraits(new FT_Combustible(grade, combustible));
+    }
+
+    private static long round(long l) {
+        if(l > 10_000_000L) return l - (l % 100_000L);
+        if(l > 1_000_000L) return l - (l % 10_000L);
+        if(l > 100_000L) return l - (l % 1_000L);
+        if(l > 10_000L) return l - (l % 100L);
+        if(l > 1_000L) return l - (l % 10L);
+
+        return l;
+    }
 
     // Метод регистрации
     private static RegistryObject<FluidTypeHBM> register(String name, FluidTypeHBM fluidType) {

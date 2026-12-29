@@ -34,4 +34,22 @@ public class GroupObject {
             face.renderColored(builder, pose, packedLight, packedOverlay, r, g, b, a);
         }
     }
+
+    public void renderFluid(
+            VertexConsumer builder,
+            PoseStack.Pose pose,
+            int packedLight,
+            int packedOverlay,
+            float r, float g, float b, float a,
+            float uOffset, float vOffset
+    ) {
+        for (Face face : faces) {
+            face.renderFluid(
+                    builder, pose,
+                    packedLight, packedOverlay,
+                    r, g, b, a,
+                    uOffset, vOffset
+            );
+        }
+    }
 }

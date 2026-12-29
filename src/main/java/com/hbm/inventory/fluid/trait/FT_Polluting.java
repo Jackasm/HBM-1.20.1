@@ -1,6 +1,7 @@
 package com.hbm.inventory.fluid.trait;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,13 +44,18 @@ public class FT_Polluting extends FluidTrait {
 
         if(!this.releaseMap.isEmpty()) {
             info.add(Component.literal(ChatFormatting.GREEN + "When spilled:"));
-            for(Map.Entry<PollutionType, Float> entry : releaseMap.entrySet()) info.add(Component.literal(ChatFormatting.GREEN + " - " + entry.getValue() + " " + entry.getKey() + " per mB"));
+            for(Map.Entry<PollutionType, Float> entry : releaseMap.entrySet()) info.add(Component.literal(ChatFormatting.GREEN + " - " + formatPollution(entry.getValue()) + " " + entry.getKey() + " per mB"));
         }
 
         if(!this.burnMap.isEmpty()) {
             info.add(Component.literal(ChatFormatting.RED + "When burned:"));
-            for(Map.Entry<PollutionType, Float> entry : burnMap.entrySet()) info.add(Component.literal(ChatFormatting.RED + " - " + entry.getValue() + " " + entry.getKey() + " per mB"));
+            for(Map.Entry<PollutionType, Float> entry : burnMap.entrySet()) info.add(Component.literal(ChatFormatting.RED + " - " + formatPollution(entry.getValue()) + " " + entry.getKey() + " per mB"));
         }
+    }
+
+    private static String formatPollution(float amount) {
+        if (!Float.isFinite(amount)) return Float.toString(amount);
+        return new BigDecimal(Float.toString(amount)).stripTrailingZeros().toPlainString();
     }
 
     @Override

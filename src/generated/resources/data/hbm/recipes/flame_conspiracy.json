@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "type": "hbm:fluid_tank",
+      "fluid": "kerosene"
+    },
+    "T": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    " S ",
+    "STS",
+    " S "
+  ],
+  "result": {
+    "item": "hbm:flame_conspiracy"
+  },
+  "show_notification": true
+}

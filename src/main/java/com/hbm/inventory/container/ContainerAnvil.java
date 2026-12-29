@@ -2,6 +2,8 @@ package com.hbm.inventory.container;
 
 import com.hbm.inventory.SlotCraftingOutput;
 import com.hbm.inventory.recipes.AnvilRecipes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -20,6 +22,7 @@ public class ContainerAnvil extends AbstractContainerMenu {
     public final int tier;
     private final ContainerLevelAccess access;
     private final Player player;
+    private long lastCraftSoundTick = Long.MIN_VALUE;
 
     public ContainerAnvil(int windowId, Inventory playerInventory, int tier) {
         this(windowId, playerInventory, tier, ContainerLevelAccess.NULL);
@@ -41,26 +44,15 @@ public class ContainerAnvil extends AbstractContainerMenu {
             public void onTake(@NotNull Player player, @NotNull ItemStack stack) {
                 super.onTake(player, stack);
 
-                ItemStack left = ContainerAnvil.this.input.getStackInSlot(0);
-                ItemStack right = ContainerAnvil.this.input.getStackInSlot(1);
+                SmithingMatch match = findSmithingMatch();
+                if (match == null) return;
 
-                if (left.isEmpty() || right.isEmpty()) {
-                    return;
-                }
-
-                for (AnvilRecipes.AnvilSmithingRecipe rec : AnvilRecipes.getSmithing()) {
-                    int i = rec.matchesInt(left, right);
-                    if (i != -1) {
-                        if (rec.retainLeft) {
-                            ContainerAnvil.this.input.extractItem(0, 0, false);
-                            ContainerAnvil.this.input.extractItem(1, rec.right.getStackSize(), false);
-                        } else {
-                            ContainerAnvil.this.input.extractItem(0, rec.amountConsumed(0, i == 1), false);
-                            ContainerAnvil.this.input.extractItem(1, rec.amountConsumed(1, i == 1), false);
-                        }
-                        ContainerAnvil.this.updateSmithing();
-                        return;
-                    }
+                input.extractItem(0, match.recipe().amountConsumed(0, match.mirrored()), false);
+                input.extractItem(1, match.recipe().amountConsumed(1, match.mirrored()), false);
+                updateSmithing();
+                if (!player.level().isClientSide() && !stack.isEmpty()) {
+                    net.minecraftforge.event.ForgeEventFactory.firePlayerCraftingEvent(player, stack.copy(), player.getInventory());
+                    playCraftSound();
                 }
             }
         });
@@ -119,7 +111,7 @@ public class ContainerAnvil extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(player, itemstack1);
+            slot.onTake(player, index == 2 ? itemstack : itemstack1);
         }
 
         return itemstack;
@@ -171,27 +163,34 @@ public class ContainerAnvil extends AbstractContainerMenu {
         }
     }
 
-    private void updateSmithing() {
-        ItemStack left = this.input.getStackInSlot(0);
-        ItemStack right = this.input.getStackInSlot(1);
+    private record SmithingMatch(AnvilRecipes.AnvilSmithingRecipe recipe, boolean mirrored) {}
 
-        if(left.isEmpty() || right.isEmpty()) {
-            this.output.setStackInSlot(0, ItemStack.EMPTY);
-            return;
-        }
+    private SmithingMatch findSmithingMatch() {
+        ItemStack left = input.getStackInSlot(0);
+        ItemStack right = input.getStackInSlot(1);
+        if (left.isEmpty() || right.isEmpty()) return null;
 
-        for(AnvilRecipes.AnvilSmithingRecipe rec : AnvilRecipes.getSmithing()) {
-            boolean matches = rec.matches(left, right);
-            boolean tierValid = rec.tier <= this.tier;
+        SmithingMatch best = null;
+        int bestRequired = 0;
+        for (var recipe : AnvilRecipes.getSmithing()) {
+            if (recipe.tier > tier) continue;
 
-            if(matches && tierValid) {
-                ItemStack outputStack = rec.getSimpleOutput();
-                this.output.setStackInSlot(0, outputStack);
-                return;
+            int orientation = recipe.matchesInt(left, right);
+            if (orientation < 0) continue;
+
+            // Both the one-piece and nine-piece mold recipes can match a full stack.
+            int required = recipe.left.getStackSize() + recipe.right.getStackSize();
+            if (best == null || required > bestRequired) {
+                best = new SmithingMatch(recipe, orientation == 1);
+                bestRequired = required;
             }
         }
+        return best;
+    }
 
-        this.output.setStackInSlot(0, ItemStack.EMPTY);
+    private void updateSmithing() {
+        SmithingMatch match = findSmithingMatch();
+        output.setStackInSlot(0, match == null ? ItemStack.EMPTY : match.recipe().getOutput(input.getStackInSlot(0), input.getStackInSlot(1)));
     }
 
     @Override
@@ -217,13 +216,24 @@ public class ContainerAnvil extends AbstractContainerMenu {
                     giveResults(player, recipe);
                     craftCount++;
                 }
+                if (craftCount > 0) playCraftSound();
             } else {
                 if (canCraftConstructionRecipe(recipe, player)) {
                     consumeItems(player, recipe);
                     giveResults(player, recipe);
+                    playCraftSound();
                 }
             }
         }
+    }
+
+    private void playCraftSound() {
+        access.execute((level, pos) -> {
+            // Один удар за тик, в том числе при массовом заборе результата.
+            if (level.isClientSide || lastCraftSoundTick == level.getGameTime()) return;
+            lastCraftSoundTick = level.getGameTime();
+            level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        });
     }
 
     private Player getPlayer() {
@@ -279,11 +289,15 @@ public class ContainerAnvil extends AbstractContainerMenu {
             // Проверяем шанс
             if (Math.random() <= output.chance) {
                 ItemStack result = output.stack.copy();
+                ItemStack crafted = result.copy();
 
                 // Пытаемся добавить в инвентарь
                 if (!inventory.add(result)) {
                     // Если не помещается, выбрасываем на землю
                     player.drop(result, false);
+                }
+                if (!player.level().isClientSide()) {
+                    net.minecraftforge.event.ForgeEventFactory.firePlayerCraftingEvent(player, crafted, inventory);
                 }
             }
         }

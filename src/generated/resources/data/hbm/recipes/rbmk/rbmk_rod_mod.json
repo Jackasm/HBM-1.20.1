@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:nugget_bismuth"
+    },
+    "G": {
+      "item": "hbm:block_graphite"
+    },
+    "R": {
+      "item": "hbm:rbmk/rbmk_rod"
+    }
+  },
+  "pattern": [
+    "BGB",
+    "GRG",
+    "BGB"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_rod_mod"
+  },
+  "show_notification": true
+}

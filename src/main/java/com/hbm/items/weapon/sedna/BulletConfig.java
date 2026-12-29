@@ -1,13 +1,12 @@
 package com.hbm.items.weapon.sedna;
 
-
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.bomb.IShotDetonatable;
+import com.hbm.items.ModItems;
 import com.hbm.blocks.generic.BlockDecoCRT;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.entity.projectile.EntityBulletBeamBase;
 import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
-import com.hbm.items.weapon.sedna.factory.GunFactory;
 import com.hbm.particle.SpentCasing;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.BobMathUtil;
@@ -181,12 +180,6 @@ public class BulletConfig implements Cloneable {
         configs.add(this);
     }
 
-    public BulletConfig setItem(GunFactory.EnumAmmo ammoEnum) {
-        if (ammoEnum != null && ammoEnum.getAmmoItem() != null) {
-            this.ammo = new ItemStack(ammoEnum.getAmmoItem());
-        }
-        return this;
-    }
 
     /** Required for the clone() operation to reset the ID */
     public BulletConfig forceReRegister() {
@@ -233,44 +226,39 @@ public class BulletConfig implements Cloneable {
             cachedCasing = casingSupplier.get();
             return cachedCasing.copy();
         }
-        return ItemStack.EMPTY;
+        return casingItem == null ? ItemStack.EMPTY : casingItem.copy();
     }
 
     public BulletConfig setCasing(@NotNull ItemStack item, int amount) {
+        this.cachedCasing = null;
+        this.casingSupplier = null;
         this.casingItem = item.copy();
         this.casingAmount = amount;
         return this;
     }
 
     public BulletConfig setCasing(Supplier<Item> itemSupplier, int count) {
+        this.cachedCasing = null;
+        this.casingItem = null;
         this.casingSupplier = () -> new ItemStack(itemSupplier.get(), count);
         return this;
     }
 
     public BulletConfig setCasing(@NotNull HBMEnums.EnumCasingType casingType, int amount) {
-        // Нужно получить ItemStack из EnumCasingType
-        // Посмотрим, как это делается в других местах вашего кода
-
-        // Вариант 1: Если есть статический метод в HBMEnums
-        // ItemStack stack = HBMEnums.getCasingItemStack(casingType);
-
-        // Вариант 2: Если есть соответствие в ModItems
-        // ItemStack stack = getCasingItemStackFromType(casingType);
-
-        // Вариант 3: Временная заглушка, пока не найдем правильный способ
-        ItemStack stack = ItemStack.EMPTY;
-
-        // Попробуем найти в вашем коде, как это обычно делается
-        // Проверьте другие фабрики (XFactory12ga.java и т.д.)
-
-        return setCasing(stack, amount);
+        this.casingAmount = amount;
+        return setCasing(() -> switch (casingType) {
+            case SMALL -> ModItems.CASING_SMALL.get();
+            case LARGE -> ModItems.CASING_LARGE.get();
+            case SMALL_STEEL -> ModItems.CASING_SMALL_STEEL.get();
+            case LARGE_STEEL -> ModItems.CASING_LARGE_STEEL.get();
+            case SHOTSHELL -> ModItems.CASING_SHOTSHELL.get();
+            case BUCKSHOT -> ModItems.CASING_BUCKSHOT.get();
+            case BUCKSHOT_ADVANCED -> ModItems.CASING_BUCKSHOT_ADVANCED.get();
+        }, 1);
     }
 
 
 
-    public BulletConfig setAmmoFromRegistry(GunFactory.EnumAmmo ammoEnum) {
-        return this.setItem(ammoEnum);
-    }
 
 
 
@@ -601,7 +589,8 @@ public class BulletConfig implements Cloneable {
             }
 
             // Handle death effects
-            if (!living.isAlive()) {
+            if (prevHealth > 0 && !living.isAlive()) {
+                bullet.recordCounterKill();
                 ConfettiUtil.decideConfetti(living, source);
             }
         }
@@ -670,7 +659,7 @@ public class BulletConfig implements Cloneable {
     }
 
     public boolean hasCasing() {
-        return casingItem != null && !casingItem.isEmpty() && casingAmount > 0;
+        return casingAmount > 0 && !getCasing().isEmpty();
     }
 
     public boolean isBeam() {

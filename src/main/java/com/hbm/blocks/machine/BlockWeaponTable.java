@@ -47,7 +47,7 @@ public class BlockWeaponTable extends Block {
 
                 @Override
                 public @NotNull AbstractContainerMenu createMenu(int windowId, @NotNull Inventory inv, @NotNull Player player) {
-                    return new ContainerWeaponTable(windowId, inv);
+                    return new ContainerWeaponTable(windowId, inv, net.minecraft.world.inventory.ContainerLevelAccess.create(level, pos));
                 }
             }, pos);
             return InteractionResult.CONSUME;

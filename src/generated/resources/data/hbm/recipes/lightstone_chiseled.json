@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "hbm:lightstone_unrefined"
+    }
+  ],
+  "result": {
+    "item": "hbm:lightstone_chiseled"
+  }
+}

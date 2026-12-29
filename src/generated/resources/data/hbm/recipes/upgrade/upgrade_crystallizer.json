@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:storage/barrel_steel"
+    },
+    "D": {
+      "item": "hbm:motor"
+    },
+    "H": {
+      "item": "hbm:circuit_advanced"
+    },
+    "P": {
+      "type": "hbm:fluid_container",
+      "fluid": "PEROXIDE",
+      "item": "hbm:fluid_barrel"
+    },
+    "T": {
+      "item": "hbm:machine_transformer"
+    },
+    "U": {
+      "item": "hbm:upgrade/upgrade_centrifuge"
+    }
+  },
+  "pattern": [
+    "PHP",
+    "CUC",
+    "DTD"
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_crystallizer"
+  },
+  "show_notification": true
+}

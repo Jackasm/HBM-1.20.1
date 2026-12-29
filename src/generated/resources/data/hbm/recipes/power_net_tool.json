@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "B": {
-      "item": "hbm:battery_generic"
+      "item": "hbm:battery_pack_battery_lead"
     },
     "I": {
       "item": "minecraft:iron_ingot"

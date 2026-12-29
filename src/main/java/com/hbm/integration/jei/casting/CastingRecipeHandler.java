@@ -13,6 +13,10 @@ import java.util.List;
 public class CastingRecipeHandler {
 
     public static List<HBMRecipeWrapper> getRecipes() {
+        return getRecipes(false);
+    }
+
+    public static List<HBMRecipeWrapper> getRecipes(boolean continuous) {
         List<HBMRecipeWrapper> recipes = new ArrayList<>();
 
         // Перебираем все типы форм
@@ -37,7 +41,9 @@ public class CastingRecipeHandler {
                 // Создаём ингредиент материала (жидкость)
                 MaterialIngredient materialIngredient = new MaterialIngredient(mat, amount);
 
-                recipes.add(new CastingRecipeWrapper(moldStack, materialIngredient, output));
+                int coolant = continuous
+                        ? com.hbm.tileentity.machine.TileEntityMachineStrandCaster.waterPerCast(moldType) : 0;
+                recipes.add(new CastingRecipeWrapper(moldStack, materialIngredient, output, coolant));
             }
         }
 

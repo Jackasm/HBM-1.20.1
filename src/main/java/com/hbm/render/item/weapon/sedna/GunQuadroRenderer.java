@@ -73,10 +73,10 @@ public class GunQuadroRenderer extends BaseGunRenderer {
         double z = startZ + (aimZ - startZ) * aimingProgress;
 
         float xOffset = currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND ? 1.5f : 0.0f;
-        float yOffset = 0.4F;
+
         float scale = 1.75f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

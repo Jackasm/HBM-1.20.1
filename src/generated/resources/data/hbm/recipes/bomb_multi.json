@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "item": "hbm:wire_aluminium"
+    },
+    "C": {
+      "item": "hbm:circuit_basic"
+    },
+    "D": {
+      "item": "minecraft:white_dye"
+    },
+    "F": {
+      "item": "hbm:fins_quad_titanium"
+    },
+    "H": {
+      "item": "hbm:shell_aluminium"
+    }
+  },
+  "pattern": [
+    "AAD",
+    "CHF",
+    "AAD"
+  ],
+  "result": {
+    "item": "hbm:bomb_multi"
+  },
+  "show_notification": true
+}

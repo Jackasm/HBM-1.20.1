@@ -2,7 +2,7 @@ package com.hbm.network.server;
 
 import com.hbm.entity.missile.EntityBobmazon;
 
-import com.hbm.inventory.gui.GUIScreenBobmazon.Offer;
+import com.hbm.items.BobmazonOffer.Offer;
 import com.hbm.items.BobmazonOfferFactory;
 import com.hbm.items.ModItems;
 import com.hbm.network.PacketBase;
@@ -25,12 +25,8 @@ public class ItemBobmazonPacket extends PacketBase implements PacketBase.Decodab
     public ItemBobmazonPacket() {}
 
     public ItemBobmazonPacket(Player player, Offer offer) {
-        if (player.getMainHandItem() != null && player.getMainHandItem().getItem() == ModItems.BOBMAZON.get()) {
-            this.offerIndex = BobmazonOfferFactory.standard.indexOf(offer);
-        }
-        if (player.getMainHandItem() != null && player.getMainHandItem().getItem() == ModItems.BOBMAZON_HIDDEN.get()) {
-            this.offerIndex = BobmazonOfferFactory.special.indexOf(offer);
-        }
+        var offers = BobmazonOfferFactory.getOffers(BobmazonOfferFactory.heldCatalog(player));
+        this.offerIndex = offers == null ? -1 : offers.indexOf(offer);
     }
 
     @Override
@@ -54,44 +50,30 @@ public class ItemBobmazonPacket extends PacketBase implements PacketBase.Decodab
 
         Level level = player.level();
 
-        Offer offer = null;
-        if (player.getMainHandItem() != null && player.getMainHandItem().getItem() == ModItems.BOBMAZON.get()) {
-            if (offerIndex >= 0 && offerIndex < BobmazonOfferFactory.standard.size()) {
-                offer = BobmazonOfferFactory.standard.get(offerIndex);
-            }
-        }
-        if (player.getMainHandItem() != null && player.getMainHandItem().getItem() == ModItems.BOBMAZON_HIDDEN.get()) {
-            if (offerIndex >= 0 && offerIndex < BobmazonOfferFactory.special.size()) {
-                offer = BobmazonOfferFactory.special.get(offerIndex);
-            }
-        }
-
-        if (offer == null) {
-            player.displayClientMessage(
-                    Component.translatable("hbm.text.bobmazon_there_appears_to_be_a_mismatch_between"),
-                    false
-            );
-            player.displayClientMessage(
-                    Component.translatable("hbm.text.bobmazon_engaging_fail_safe"),
-                    false
-            );
-            player.hurt(level.damageSources().generic(), 1000);
-            player.setDeltaMovement(player.getDeltaMovement().x, 2.0D, player.getDeltaMovement().z);
-            return;
-        }
+        if (!(player.containerMenu instanceof com.hbm.inventory.container.ContainerCatalog menu) || !menu.stillValid(player)) return;
+        var offers = BobmazonOfferFactory.getOffers(menu.getCatalog());
+        if (offers == null || offerIndex < 0 || offerIndex >= offers.size()) return;
+        Offer offer = offers.get(offerIndex);
 
         ItemStack stack = offer.offer;
         if (offer.requirement.fulfills(player) || player.isCreative()) {
             if (countCaps(player) >= offer.cost || player.isCreative()) {
-                payCaps(player, offer.cost);
-                player.containerMenu.broadcastChanges();
-
                 RandomSource rand = level.random;
                 EntityBobmazon bob = new EntityBobmazon(level);
-                bob.setPos(player.getX() + rand.nextGaussian() * 10, 300, player.getZ() + rand.nextGaussian() * 10);
+                double x = player.getX() + rand.nextGaussian() * 10;
+                double z = player.getZ() + rand.nextGaussian() * 10;
+                // Не отправляем оплаченный заказ в незагруженный чанк.
+                if (!level.hasChunkAt(net.minecraft.core.BlockPos.containing(x, player.getY(), z))) {
+                    x = player.getX();
+                    z = player.getZ();
+                }
+                bob.setPos(x, Math.max(player.getY() + 16, level.getMaxBuildHeight() - 1), z);
                 bob.payload = stack.copy();
 
-                level.addFreshEntity(bob);
+                if (level.addFreshEntity(bob)) {
+                    if (!player.isCreative()) payCaps(player, offer.cost);
+                    player.containerMenu.broadcastChanges();
+                }
             } else {
                 player.displayClientMessage(Component.translatable("hbm.text.bobmazon_not_enough_caps"), false);
             }
@@ -109,7 +91,7 @@ public class ItemBobmazonPacket extends PacketBase implements PacketBase.Decodab
             if (!stack.isEmpty()) {
                 Item item = stack.getItem();
 
-                if (item == ModItems.CAP_FRITZ.get() ||
+                if (item == ModItems.BOTTLE_CAP.get() || item == ModItems.CAP_FRITZ.get() ||
                         item == ModItems.CAP_KORL.get() ||
                         item == ModItems.CAP_NUKA.get() ||
                         item == ModItems.CAP_QUANTUM.get() ||
@@ -132,7 +114,7 @@ public class ItemBobmazonPacket extends PacketBase implements PacketBase.Decodab
             if (!stack.isEmpty()) {
                 Item item = stack.getItem();
 
-                if (item == ModItems.CAP_FRITZ.get() ||
+                if (item == ModItems.BOTTLE_CAP.get() || item == ModItems.CAP_FRITZ.get() ||
                         item == ModItems.CAP_KORL.get() ||
                         item == ModItems.CAP_NUKA.get() ||
                         item == ModItems.CAP_QUANTUM.get() ||

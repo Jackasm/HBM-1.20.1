@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "hbm:block/det_miner_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "hbm:block/det_miner"
+    },
+    "axis=z": {
+      "model": "hbm:block/det_miner_horizontal",
+      "x": 90
+    }
+  }
+}

@@ -94,6 +94,12 @@ public class BlockGasFlammable extends BlockGasBase {
         }
     }
 
+    public void igniteFromHeldTorch(ServerLevel world, BlockPos pos) {
+        if (world.getBlockState(pos).getBlock() == this) {
+            combust(world, pos);
+        }
+    }
+
     protected void combust(Level world, BlockPos pos) {
         // Находим все соединённые блоки газа
         Set<BlockPos> gasBlocks = findConnectedGas(world, pos);

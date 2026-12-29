@@ -1,0 +1,26 @@
+{
+  "type": "hbm:container_shaped",
+  "category": "misc",
+  "key": {
+    "1": {
+      "type": "hbm:fluid_container",
+      "fluid": "WATER",
+      "item": "hbm:fluid_tank"
+    },
+    "2": {
+      "item": "hbm:plate_aluminium"
+    },
+    "3": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "pattern": [
+    "222",
+    "131",
+    "222"
+  ],
+  "result": {
+    "item": "hbm:inf_water"
+  },
+  "show_notification": true
+}

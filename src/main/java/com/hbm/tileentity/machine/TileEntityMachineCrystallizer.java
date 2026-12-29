@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.inventory.AutomationItemHandler;
 import com.hbm.api.energy.IBatteryItem;
 import com.hbm.api.energy.IEnergyReceiver;
 import com.hbm.api.fluid.IFluidStandardReceiver;
@@ -51,7 +52,9 @@ import java.util.Objects;
 
 import static com.hbm.blocks.BlockDummyable.FACING;
 
-public class TileEntityMachineCrystallizer extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IFluidStandardReceiver, IControlReceiver, IUpgradeInfoProvider, IFluidCopiable {
+public class TileEntityMachineCrystallizer extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IFluidStandardReceiver, IControlReceiver, IUpgradeInfoProvider, IFluidCopiable, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.CRYSTALLIZER; }
+
 
     public boolean collisionPrevention = false;
 
@@ -78,7 +81,8 @@ public class TileEntityMachineCrystallizer extends TileEntityMachineBase impleme
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
             if (slot == 0) {
-                return CrystallizerRecipes.getOutput(stack, tank.getTankType()) != null;
+                // Реагент можно выбрать после загрузки предмета.
+                return CrystallizerRecipes.getAmount(stack) > 0;
             }
             if (slot == 1) {
                 return stack.getItem() instanceof IBatteryItem;
@@ -93,7 +97,9 @@ public class TileEntityMachineCrystallizer extends TileEntityMachineBase impleme
         }
     };
 
-    private final LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private final IItemHandler automation = new AutomationItemHandler(inventory, (slot, stack) -> slot == 2);
+    private LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private LazyOptional<IItemHandler> automationCap = LazyOptional.of(() -> automation);
 
     public TileEntityMachineCrystallizer(BlockPos pos, BlockState state) {
         super(ModTileEntity.MACHINE_CRYSTALLIZER.get(), pos, state);
@@ -348,7 +354,7 @@ public class TileEntityMachineCrystallizer extends TileEntityMachineBase impleme
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return inventoryCap.cast();
+            return (side == null ? inventoryCap : automationCap).cast();
         }
         return super.getCapability(cap, side);
     }
@@ -357,6 +363,14 @@ public class TileEntityMachineCrystallizer extends TileEntityMachineBase impleme
     public void invalidateCaps() {
         super.invalidateCaps();
         inventoryCap.invalidate();
+        automationCap.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        inventoryCap = LazyOptional.of(() -> inventory);
+        automationCap = LazyOptional.of(() -> automation);
     }
 
     @Override

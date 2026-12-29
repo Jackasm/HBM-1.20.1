@@ -2,6 +2,11 @@ package com.hbm.render.overlay;
 
 
 import com.hbm.api.fluid.IFluidContainer;
+import com.hbm.blocks.BlockDummyable;
+import com.hbm.tileentity.machine.fusion.TileEntityFusionBoiler;
+import com.hbm.tileentity.machine.fusion.TileEntityFusionMHDT;
+import com.hbm.inventory.fluid.tank.FluidTankHBM;
+import net.minecraft.ChatFormatting;
 import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.inventory.fluid.Fluids;
 import net.minecraft.core.BlockPos;
@@ -29,7 +34,7 @@ public class TileEntityOverlayProvider implements IOverlayProvider {
         Level level = context.mc().level;
 
         assert level != null;
-        return level.getBlockEntity(pos) != null;
+        return fusionCore(level, pos) != null || level.getBlockEntity(pos) != null;
     }
 
     @Override
@@ -40,6 +45,8 @@ public class TileEntityOverlayProvider implements IOverlayProvider {
         BlockPos pos = ((BlockHitResult) context.mc().hitResult).getBlockPos();
         Level level = context.mc().level;
         assert level != null;
+        BlockEntity fusion = fusionCore(level, pos);
+        if (fusion != null) return List.of(fusionSection(fusion));
         BlockEntity tileEntity = level.getBlockEntity(pos);
 
         if (tileEntity != null) {
@@ -95,7 +102,52 @@ public class TileEntityOverlayProvider implements IOverlayProvider {
         return sections;
     }
 
-    private String formatNumber(int number) {
+    private BlockEntity fusionCore(Level level, BlockPos pos) {
+        if (!(level.getBlockState(pos).getBlock() instanceof BlockDummyable block)) return null;
+        if (!(block instanceof com.hbm.blocks.machine.fusion.MachineFusionBoiler)
+                && !(block instanceof com.hbm.blocks.machine.fusion.MachineFusionMHDT)) return null;
+        BlockPos core = block.findCore(level, pos);
+        if (core == null || !level.hasChunkAt(core)) return null;
+        BlockEntity tile = level.getBlockEntity(core);
+        return tile instanceof TileEntityFusionBoiler || tile instanceof TileEntityFusionMHDT ? tile : null;
+    }
+
+    private OverlaySection fusionSection(BlockEntity tile) {
+        OverlaySection section = new OverlaySection(OverlaySection.Type.TILE_ENTITY);
+        if (tile instanceof TileEntityFusionBoiler boiler) {
+            section.addLine(Component.literal("→ ").withStyle(ChatFormatting.GREEN)
+                    .append(Component.literal(formatNumber(boiler.plasmaEnergy) + " TU").withStyle(ChatFormatting.WHITE)));
+            addFusionTanks(section, boiler.tanks);
+        } else if (tile instanceof TileEntityFusionMHDT turbine) {
+            boolean sufficient = turbine.hasMinimumPlasma(), cool = turbine.isCool();
+            long output = (long) Math.floor(turbine.plasmaEnergy * TileEntityFusionMHDT.PLASMA_EFFICIENCY);
+            if (!sufficient) output /= 2;
+            section.addLine(Component.literal("→ ").withStyle(ChatFormatting.GREEN)
+                    .append(Component.literal(formatNumber(turbine.plasmaEnergy) + " / "
+                            + formatNumber(TileEntityFusionMHDT.MINIMUM_PLASMA) + " TU/t")
+                            .withStyle(sufficient ? ChatFormatting.WHITE : ChatFormatting.GOLD)));
+            section.addLine(Component.literal("← ").withStyle(ChatFormatting.RED)
+                    .append(Component.literal(formatNumber(cool ? output : 0) + " HE/t").withStyle(ChatFormatting.WHITE)));
+            addFusionTanks(section, turbine.tanks);
+            if (turbine.plasmaEnergy > 0 && !sufficient)
+                section.addLine(Component.translatable("overlay.fusion.low_power").withStyle(ChatFormatting.GOLD));
+            if (!cool)
+                section.addLine(Component.translatable("overlay.fusion.insufficient_cooling").withStyle(ChatFormatting.RED));
+        }
+        return section;
+    }
+
+    private void addFusionTanks(OverlaySection section, FluidTankHBM[] tanks) {
+        for (int i = 0; i < tanks.length; i++) {
+            FluidTankHBM tank = tanks[i];
+            section.addLine(Component.literal(i == 0 ? "→ " : "← ")
+                    .withStyle(i == 0 ? ChatFormatting.GREEN : ChatFormatting.RED)
+                    .append(Component.literal(tank.getTankType().getLocalizedName() + ": "
+                            + tank.getFill() + "/" + tank.getMaxFill() + " mB").withStyle(ChatFormatting.WHITE)));
+        }
+    }
+
+    private String formatNumber(long number) {
         if (number >= 1000000) {
             return String.format("%.1fM", number / 1000000.0);
         } else if (number >= 1000) {

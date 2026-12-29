@@ -130,14 +130,14 @@ public class ContainerArmorTable extends AbstractContainerMenu {
 
                 slot.onTake(player, slotStack);
             } else {
-                if (slotStack.getItem() instanceof ArmorItem) {
+                if (slotStack.getItem() instanceof ArmorItem && !(slotStack.getItem() instanceof com.hbm.items.armor.JetpackBase && this.slots.get(ArmorModHandler.MOD_SLOTS).hasItem())) {
                     if (!this.moveItemStackTo(slotStack, ArmorModHandler.MOD_SLOTS, ArmorModHandler.MOD_SLOTS + 1, false)) {
                         return ItemStack.EMPTY;
                     }
                 } else if (this.slots.get(ArmorModHandler.MOD_SLOTS).hasItem() &&
-                        slotStack.getItem() instanceof ItemArmorMod mod) {
+                        ArmorModHandler.getModSlot(slotStack) >= 0) {
 
-                    int targetSlot = mod.type;
+                    int targetSlot = ArmorModHandler.getModSlot(slotStack);
 
                     if (this.slots.get(targetSlot).mayPlace(slotStack)) {
                         if (!this.moveItemStackTo(slotStack, targetSlot, targetSlot + 1, false)) {
@@ -198,8 +198,7 @@ public class ContainerArmorTable extends AbstractContainerMenu {
             ItemStack armorStack = armor.getItem(0);
             return !armorStack.isEmpty() &&
                     ArmorModHandler.isApplicable(armorStack, stack) &&
-                    stack.getItem() instanceof ItemArmorMod mod &&
-                    mod.type == this.index;
+                    ArmorModHandler.getModSlot(stack) == this.index;
         }
 
         @Override

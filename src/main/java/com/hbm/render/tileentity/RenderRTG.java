@@ -1,6 +1,5 @@
 package com.hbm.render.tileentity;
 
-import com.hbm.blocks.ModBlocks;
 import com.hbm.main.HBMResourceManager;
 import com.hbm.tileentity.machine.TileEntityMachineRTG;
 import com.hbm.util.Library;
@@ -28,11 +27,7 @@ public class RenderRTG implements BlockEntityRenderer<TileEntityMachineRTG> {
         poseStack.translate(0.5, 0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(180));
 
-        var block = tile.getBlockState().getBlock();
-        ResourceLocation texture;
-        if (block == ModBlocks.MACHINE_RTG_GREY.get())      texture = HBMResourceManager.rtg_tex;
-        else if (block == ModBlocks.MACHINE_POWERRTG.get()) texture = HBMResourceManager.rtg_polonium_tex;
-        else                                                 texture = HBMResourceManager.rtg_cell_tex;
+        ResourceLocation texture = HBMResourceManager.rtg_tex;
 
         HBMResourceManager.rtg.renderPart(poseStack, buffer, "Gen", texture, packedLight, packedOverlay);
 

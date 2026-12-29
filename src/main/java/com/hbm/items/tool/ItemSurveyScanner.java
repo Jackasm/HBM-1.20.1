@@ -31,6 +31,8 @@ public class ItemSurveyScanner extends Item {
         if (!level.isClientSide) {
             int x = (int) Math.floor(player.getX());
             int y = (int) Math.floor(player.getY());
+            int minY = level.getMinBuildHeight();
+            int maxY = level.getMaxBuildHeight() - 1;
             int z = (int) Math.floor(player.getZ());
 
             boolean hasOil = false;
@@ -43,7 +45,9 @@ public class ItemSurveyScanner extends Item {
 
             for (int a = -5; a <= 5; a++) {
                 for (int b = -5; b <= 5; b++) {
-                    for (int i = y + 15; i > 1; i -= 2) {
+                    // Scan down to the world's actual minimum height (1.20.1: -64),
+                    // including every Y so thin veins cannot fall between samples.
+                    for (int i = Math.min(y + 15, maxY); i >= minY; i--) {
                         BlockPos pos = new BlockPos(x + a * 5, i, z + b * 5);
                         BlockState state = level.getBlockState(pos);
                         Block block = state.getBlock();
@@ -57,12 +61,16 @@ public class ItemSurveyScanner extends Item {
                         else if (block == ModBlocks.ORE_AUSTRALIUM.get()) hasAussie = true;
                     }
 
-                    BlockPos bedrockPos = new BlockPos(x + a * 2, 0, z + b * 2);
-                    BlockState bedrockState = level.getBlockState(bedrockPos);
-                    if (bedrockState.getBlock() == ModBlocks.ORE_BEDROCK.get()) {
-                        BlockEntity te = level.getBlockEntity(bedrockPos);
-                        if (te instanceof TileEntityBedrockOre bedrockOre) {
-                            tile = bedrockOre;
+                    // BedrockOreFeature places deposits in the bottom 11 layers,
+                    // not at hardcoded Y=0. Keep the original 2-block X/Z sample.
+                    for (int bedrockY = minY; bedrockY <= Math.min(minY + 10, maxY); bedrockY++) {
+                        BlockPos bedrockPos = new BlockPos(x + a * 2, bedrockY, z + b * 2);
+                        BlockState bedrockState = level.getBlockState(bedrockPos);
+                        if (bedrockState.getBlock() == ModBlocks.ORE_BEDROCK.get()) {
+                            BlockEntity te = level.getBlockEntity(bedrockPos);
+                            if (te instanceof TileEntityBedrockOre bedrockOre) {
+                                tile = bedrockOre;
+                            }
                         }
                     }
                 }

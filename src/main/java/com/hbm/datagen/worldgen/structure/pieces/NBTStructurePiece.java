@@ -2,6 +2,8 @@ package com.hbm.datagen.worldgen.structure.pieces;
 
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.MultiblockUtil;
+import com.hbm.blocks.generic.BlockBobble;
 import com.hbm.datagen.worldgen.structure.ModStructurePieceTypes;
 import com.hbm.datagen.worldgen.structure.cleanup.CleanablePiece;
 import com.hbm.datagen.worldgen.structure.cleanup.StructureCleanup;
@@ -114,6 +116,9 @@ public class NBTStructurePiece extends TemplateStructurePiece implements Cleanab
     private static final Block[] MULTIBLOCK_TYPES = {
 
             ModBlocks.TURRET_HOWARD_DAMAGED.get(),
+            // Ржавая пусковая площадка встречается в шаблонах (submarine): её части ставятся
+            // шаблоном, минуя fillSpace, и оставляли отложенные теги DUMMY (#204).
+            ModBlocks.LAUNCH_PAD_RUSTED.get(),
             ModBlocks.MACHINE_FLUIDTANK.get(),
             ModBlocks.VENDING_MACHINE_SODA.get(),
             ModBlocks.VENDING_MACHINE_OBAMNA.get(),
@@ -140,6 +145,8 @@ public class NBTStructurePiece extends TemplateStructurePiece implements Cleanab
                             @NotNull ChunkGenerator generator, @NotNull RandomSource random,
                             @NotNull BoundingBox box, @NotNull ChunkPos chunkPos, @NotNull BlockPos pos) {
         super.postProcess(level, manager, generator, random, box, chunkPos, pos);
+        boolean meteorDungeon = nbtPath.startsWith("meteor_dungeon/");
+        if (meteorDungeon) applyMeteorVariants(level, box);
 
         List<BlockPos> irons = new ArrayList<>();
         for (StructureTemplate.StructureBlockInfo info
@@ -153,6 +160,9 @@ public class NBTStructurePiece extends TemplateStructurePiece implements Cleanab
 
         fixBarbedWire(level, chunkPos);
         placeMultiblocks(level);
+        // Теги заглушек, поставленных самим шаблоном (мимо fillSpace), иначе всплывают
+        // предупреждениями при загрузке чанка (#204, #233).
+        MultiblockUtil.clearPendingTags(level, box);
         StructurePostProcess.processWandBlock(level, this.template, this.templatePosition, this.placeSettings, chunkPos,
                 ModBlocks.WAND_LOOT.get(), TileEntityWandLoot.class, "wand_loot");
         StructurePostProcess.processWandBlock(level, this.template, this.templatePosition, this.placeSettings, chunkPos,
@@ -162,7 +172,41 @@ public class NBTStructurePiece extends TemplateStructurePiece implements Cleanab
         fillChests(level);
         // #102: запоминаем кусок, чтобы фича чистки на top_layer_modification
         // убрала декор, который вырастет после нас.
-        StructureCleanup.register(level, chunkPos, this);
+        if (!meteorDungeon) StructureCleanup.register(level, chunkPos, this);
+    }
+
+    private void applyMeteorVariants(WorldGenLevel level, BoundingBox chunkBox) {
+        String path = nbtPath.substring("meteor_dungeon/".length());
+        if (path.startsWith("loot3x3/")) return;
+        replaceMeteorVariants(level, chunkBox, ModBlocks.METEOR_BRICK.get(), (roll, state) ->
+                roll < 0.4F ? state : (roll < 0.7F ? ModBlocks.METEOR_BRICK_MOSSY.get()
+                        : ModBlocks.METEOR_BRICK_CRACKED.get()).defaultBlockState());
+        if (path.startsWith("room10/headloot/")) {
+            replaceMeteorVariants(level, chunkBox, ModBlocks.CRATE.get(), (roll, state) -> {
+                if (roll < 0.6F) return Blocks.AIR.defaultBlockState();
+                if (roll < 0.8F) return ModBlocks.CRATE_AMMO.get().defaultBlockState();
+                if (roll < 0.9F) return ModBlocks.CRATE_CAN.get().defaultBlockState();
+                return state;
+            });
+            replaceMeteorVariants(level, chunkBox, ModBlocks.METEOR_SPAWNER.get(), (roll, state) ->
+                    roll < 0.8F ? ModBlocks.METEOR_BRICK.get().defaultBlockState() : state);
+        } else if (path.equals("room10/room-ooze")) {
+            replaceMeteorVariants(level, chunkBox, ModBlocks.CONCRETE_COLORED_LIME.get(), (roll, state) ->
+                    (roll < 0.8F ? ModBlocks.TOXIC_BLOCK.get() : ModBlocks.METEOR_POLISHED.get()).defaultBlockState());
+        }
+    }
+
+    private void replaceMeteorVariants(WorldGenLevel level, BoundingBox chunkBox, Block source,
+                                      java.util.function.BiFunction<Float, BlockState, BlockState> select) {
+        for (StructureTemplate.StructureBlockInfo info
+                : template.filterBlocks(templatePosition, placeSettings, source)) {
+            if (!chunkBox.isInside(info.pos())) continue;
+            BlockState current = level.getBlockState(info.pos());
+            if (!current.is(source)) continue;
+            long seed = level.getSeed() ^ net.minecraft.util.Mth.getSeed(info.pos());
+            BlockState replacement = select.apply(RandomSource.create(seed).nextFloat(), current);
+            if (replacement != current) level.setBlock(info.pos(), replacement, Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override

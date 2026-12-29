@@ -1,6 +1,7 @@
 {
-  "parent": "block/cube_all",
+  "parent": "minecraft:block/block",
+  "elements": [],
   "textures": {
-    "particle": "hbm:block/network/foundry_tank"
+    "particle": "hbm:block/network/foundry_tank/side"
   }
 }

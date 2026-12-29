@@ -28,6 +28,7 @@
     "hbm:block_desh",
     "hbm:block_starmetal",
     "hbm:block_magnetized_tungsten",
-    "hbm:block_slag"
+    "hbm:block_slag",
+    "hbm:block_australium"
   ]
 }

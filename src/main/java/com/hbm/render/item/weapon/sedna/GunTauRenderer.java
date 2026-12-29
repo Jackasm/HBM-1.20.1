@@ -77,10 +77,9 @@ public class GunTauRenderer extends BaseGunRenderer {
         }
         z = z + 1;
 
-        float yOffset = 0.7F;
         float scale = 0.75f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

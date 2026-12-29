@@ -225,10 +225,9 @@ public class GunSTG77Renderer extends BaseGunRenderer {
             xOffset = 2.0f;
         }
 
-        float yOffset = 0f;
         float scale = 0.5f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

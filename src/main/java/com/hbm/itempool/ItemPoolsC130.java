@@ -6,7 +6,6 @@ import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModGunItems;
 import com.hbm.items.ModItems;
 import com.hbm.items.fluid.ItemFluidCanister;
-import com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo;
 
 import static com.hbm.itempool.ItemPoolHelper.weighted;
 
@@ -39,14 +38,14 @@ public class ItemPoolsC130 {
                 .add(weighted(ModGunItems.GUN_N_I_4_N_I.get(), 1, 1, 1));
 
         new ItemPool(POOL_AMMO)
-                .add(weighted(ModAmmoItems.AMMO_M357_SP.get(), EnumAmmo.M357_SP.ordinal(), 12, 12, 10))
-                .add(weighted(ModAmmoItems.AMMO_M357_FMJ.get(), EnumAmmo.M357_FMJ.ordinal(), 6, 6, 10))
-                .add(weighted(ModAmmoItems.AMMO_M44_SP.get(), EnumAmmo.M44_SP.ordinal(), 12, 12, 5))
-                .add(weighted(ModAmmoItems.AMMO_M44_FMJ.get(), EnumAmmo.M44_FMJ.ordinal(), 6, 6, 5))
-                .add(weighted(ModAmmoItems.AMMO_P9_SP.get(), EnumAmmo.P9_SP.ordinal(), 12, 12, 10))
-                .add(weighted(ModAmmoItems.AMMO_P9_FMJ.get(), EnumAmmo.P9_FMJ.ordinal(), 6, 6, 10))
-                .add(weighted(ModAmmoItems.AMMO_R762_SP.get(), EnumAmmo.R762_SP.ordinal(), 6, 6, 5))
-                .add(weighted(ModAmmoItems.AMMO_G12_BP.get(), EnumAmmo.G12_BP.ordinal(), 6, 6, 10))
-                .add(weighted(ModAmmoItems.AMMO_ROCKET_HE.get(), EnumAmmo.ROCKET_HE.ordinal(), 1, 1, 3));
+                .add(weighted(ModAmmoItems.AMMO_M357_SP.get(), 12, 12, 10))
+                .add(weighted(ModAmmoItems.AMMO_M357_FMJ.get(), 6, 6, 10))
+                .add(weighted(ModAmmoItems.AMMO_M44_SP.get(), 12, 12, 5))
+                .add(weighted(ModAmmoItems.AMMO_M44_FMJ.get(), 6, 6, 5))
+                .add(weighted(ModAmmoItems.AMMO_P9_SP.get(), 12, 12, 10))
+                .add(weighted(ModAmmoItems.AMMO_P9_FMJ.get(), 6, 6, 10))
+                .add(weighted(ModAmmoItems.AMMO_R762_SP.get(), 6, 6, 5))
+                .add(weighted(ModAmmoItems.AMMO_G12_BP.get(), 6, 6, 10))
+                .add(weighted(ModAmmoItems.AMMO_ROCKET_HE.get(), 1, 1, 3));
     }
 }

@@ -28,6 +28,7 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.UUID;
 
@@ -39,6 +40,8 @@ public class EntityBulletBaseMK4 extends ThrowableProjectile implements IEntityA
             SynchedEntityData.defineId(EntityBulletBaseMK4.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> HEADING_Z =
             SynchedEntityData.defineId(EntityBulletBaseMK4.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Vector3f> MOTION =
+            SynchedEntityData.defineId(EntityBulletBaseMK4.class, EntityDataSerializers.VECTOR3);
 
     private Vec3 heading = Vec3.ZERO;
 
@@ -52,6 +55,9 @@ public class EntityBulletBaseMK4 extends ThrowableProjectile implements IEntityA
     public double velocity = 0;
     public double prevVelocity = 0;
     public double accel;
+    private Vec3 previousTracerStart;
+    private Vec3 tracerStart;
+    private Vec3 tracerEnd;
 
     private BlockPos stuckPos;
     private Direction stuckSide;
@@ -61,6 +67,34 @@ public class EntityBulletBaseMK4 extends ThrowableProjectile implements IEntityA
     private static int packedLight;
 
     private UUID ownerUUID;
+    private UUID counterWeaponId;
+
+    public void bindCounterWeapon(net.minecraft.world.item.ItemStack stack) {
+        if (!level().isClientSide() && stack.getItem() instanceof com.hbm.items.weapon.sedna.impl.ItemGunCounter) {
+            counterWeaponId = com.hbm.items.weapon.sedna.impl.ItemGunCounter.identity(stack);
+        }
+    }
+
+    public void recordCounterKill() {
+        if (level().isClientSide() || counterWeaponId == null) return;
+        Entity owner = getOwner();
+        if (owner instanceof net.minecraft.world.entity.player.Player player) {
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                var stack = player.getInventory().getItem(i);
+                if (com.hbm.items.weapon.sedna.impl.ItemGunCounter.matches(stack, counterWeaponId)) {
+                    com.hbm.items.weapon.sedna.impl.ItemGunCounter.recordKill(stack);
+                    return;
+                }
+            }
+        } else if (owner instanceof LivingEntity living) {
+            for (var stack : living.getHandSlots()) {
+                if (com.hbm.items.weapon.sedna.impl.ItemGunCounter.matches(stack, counterWeaponId)) {
+                    com.hbm.items.weapon.sedna.impl.ItemGunCounter.recordKill(stack);
+                    return;
+                }
+            }
+        }
+    }
 
     public MultiBufferSource.BufferSource getBufferSource() {
         return bufferSource;
@@ -203,6 +237,30 @@ public class EntityBulletBaseMK4 extends ThrowableProjectile implements IEntityA
         this.entityData.define(HEADING_X, 0.0F);
         this.entityData.define(HEADING_Y, 0.0F);
         this.entityData.define(HEADING_Z, 0.0F);
+        this.entityData.define(MOTION, new Vector3f());
+    }
+
+    @Override
+    public void setDeltaMovement(Vec3 movement) {
+        super.setDeltaMovement(movement);
+        if (!this.level().isClientSide) {
+            this.entityData.set(MOTION, new Vector3f((float) movement.x, (float) movement.y, (float) movement.z));
+        }
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (MOTION.equals(key) && this.level().isClientSide) {
+            Vector3f movement = this.entityData.get(MOTION);
+            super.setDeltaMovement(new Vec3(movement.x, movement.y, movement.z));
+        }
+    }
+
+    @Override
+    public void lerpMotion(double x, double y, double z) {
+        // Spawn and motion packets clamp each axis to 3.9 blocks per tick.
+        // Use the synced motion vector to preserve the direction of faster bullets.
     }
 
     public void setHeading(Vec3 heading) {
@@ -218,6 +276,16 @@ public class EntityBulletBaseMK4 extends ThrowableProjectile implements IEntityA
                 this.entityData.get(HEADING_Y),
                 this.entityData.get(HEADING_Z)
         );
+    }
+
+    @Nullable
+    public Vec3 getTracerTail(float partialTick) {
+        if (this.tracerEnd == null || !this.tracerEnd.equals(this.position())) return null;
+        return this.previousTracerStart.lerp(this.tracerStart, partialTick);
+    }
+
+    public Vec3 getTracerHead(float partialTick) {
+        return this.tracerStart.lerp(this.tracerEnd, partialTick);
     }
 
     @Override
@@ -253,6 +321,13 @@ public class EntityBulletBaseMK4 extends ThrowableProjectile implements IEntityA
         Vec3 delta = currentPos.subtract(prevPos);
         this.prevVelocity = this.velocity;
         this.velocity = delta.length();
+        if (this.level().isClientSide) {
+            // A position correction between ticks is not part of the bullet's flight.
+            this.previousTracerStart = this.tracerEnd != null && this.tracerEnd.distanceToSqr(prevPos) < 1.0E-6D
+                    ? this.tracerStart : prevPos;
+            this.tracerStart = prevPos;
+            this.tracerEnd = currentPos;
+        }
 
         // Lock-on targeting
         if (this.lockonTarget == null && this.lockonTargetUUID != null) {
@@ -374,6 +449,7 @@ public class EntityBulletBaseMK4 extends ThrowableProjectile implements IEntityA
     public void addAdditionalSaveData(@NotNull CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putFloat("Damage", this.damage);
+        if (counterWeaponId != null) compound.putUUID("CounterWeapon", counterWeaponId);
         compound.putInt("Ricochets", this.ricochets);
         compound.putInt("ConfigId", config != null ? config.id : -1);
 
@@ -390,6 +466,7 @@ public class EntityBulletBaseMK4 extends ThrowableProjectile implements IEntityA
     public void readAdditionalSaveData(@NotNull CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.damage = compound.getFloat("Damage");
+        counterWeaponId = compound.hasUUID("CounterWeapon") ? compound.getUUID("CounterWeapon") : null;
         this.ricochets = compound.getInt("Ricochets");
 
         int configId = compound.getInt("ConfigId");

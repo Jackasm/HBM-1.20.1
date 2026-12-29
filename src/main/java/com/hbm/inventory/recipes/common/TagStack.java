@@ -11,11 +11,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Аналог OreDictStack для работы с тегами в Minecraft 1.20.1+
+ * Ингредиент рецепта на основе тега предметов Minecraft.
  */
 public class TagStack extends AStack {
     public final TagKey<Item> tag;
-    public final int stacksize;
 
     public TagStack(TagKey<Item> tag) {
         this(tag, 1);
@@ -27,9 +26,9 @@ public class TagStack extends AStack {
     }
 
     @Override
-    public boolean matchesRecipe(ItemStack stack, boolean container) {
-        if(stack.isEmpty()) return false;
-        return stack.is(tag) && stack.getCount() >= stacksize;
+    public boolean matchesRecipe(ItemStack stack, boolean ignoreSize) {
+        if(stack == null || stack.isEmpty()) return false;
+        return stack.is(tag) && (ignoreSize || stack.getCount() >= stacksize);
     }
 
     @Override

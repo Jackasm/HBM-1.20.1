@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "hbm:block/lamp_tritium_green_off_off"
+    },
+    "powered=true": {
+      "model": "hbm:block/lamp_tritium_green_off_on"
+    }
+  }
+}

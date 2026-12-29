@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ams_catalyst_blank": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:ams_catalyst_blank"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:ams_catalyst_cobalt"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_ams_catalyst_blank",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:ams_catalyst_cobalt"
+    ]
+  },
+  "sends_telemetry_event": false
+}

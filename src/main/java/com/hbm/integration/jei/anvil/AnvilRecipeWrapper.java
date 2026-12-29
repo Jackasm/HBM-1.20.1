@@ -17,9 +17,14 @@ public class AnvilRecipeWrapper implements HBMRecipeWrapper { // Изменил�
         this.recipe = recipe;
     }
 
+    void drawTier(net.minecraft.client.gui.GuiGraphics graphics) {
+        AnvilJeiTiers.draw(graphics, recipe.getTier(), -1);
+    }
+
     @Override
     public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull IFocusGroup focuses) {
         setupSmithingRecipe(builder, recipe);
+        AnvilJeiTiers.addSlot(builder, recipe.getTier(), -1);
     }
 
     private void setupSmithingRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull AnvilSmithingRecipe recipe) {

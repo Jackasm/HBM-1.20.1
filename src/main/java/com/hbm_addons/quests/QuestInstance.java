@@ -5,6 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 public class QuestInstance {
     private final String questId;
     private final long startTime;
+    private final CompoundTag progress = new CompoundTag();
     private boolean completed;
     private long lastCompletionTime;
 
@@ -28,6 +29,9 @@ public class QuestInstance {
     public long getLastCompletionTime() { return lastCompletionTime; }
     public void setCompleted(boolean completed) { this.completed = completed; }
     public void setLastCompletionTime(long time) { this.lastCompletionTime = time; }
+
+    public int progress(String goal) { return Math.max(0, progress.getInt(goal)); }
+    void setProgress(String goal, int value) { progress.putInt(goal, value); }
 
     public boolean isExpired(int timeLimit) {
         if (timeLimit <= 0) return false;
@@ -57,15 +61,18 @@ public class QuestInstance {
         tag.putLong("startTime", startTime);
         tag.putBoolean("completed", completed);
         tag.putLong("lastCompletionTime", lastCompletionTime);
+        tag.put("objectives", progress.copy());
         return tag;
     }
 
     public static QuestInstance load(CompoundTag tag) {
-        return new QuestInstance(
+        var instance = new QuestInstance(
                 tag.getString("questId"),
                 tag.getLong("startTime"),
                 tag.getBoolean("completed"),
                 tag.getLong("lastCompletionTime")
         );
+        instance.progress.merge(tag.getCompound("objectives"));
+        return instance;
     }
 }

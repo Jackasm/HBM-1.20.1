@@ -63,7 +63,7 @@ public class FluidDuctExhaust extends FluidDuctBox {
 
     @Override
     public boolean canConnectTo(BlockGetter world, BlockPos pos, Direction dir, FluidTypeHBM type) {
-        return Library.canConnectFluid(world, pos.relative(dir), dir.getOpposite(), type) &&
+        return Library.canConnectFluid(world, pos.relative(dir), dir, type) &&
                 (type == Fluids.SMOKE.get() || type == Fluids.SMOKE_LEADED.get() || type == Fluids.SMOKE_POISON.get());
     }
 
@@ -106,6 +106,11 @@ public class FluidDuctExhaust extends FluidDuctBox {
 
         sections.add(mainSection);
         return sections;
+    }
+
+    @Override
+    public ResourceLocation getJunctionTexture(BlockState state) {
+        return ResLocation(RefStrings.MODID, "textures/block/storage/fluid_duct_exhaust_junction.png");
     }
 
     // Статические текстуры для выхлопной трубы

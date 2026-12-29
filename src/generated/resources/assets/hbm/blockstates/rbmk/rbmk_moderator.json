@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "hbm:block/rbmk/rbmk_moderator"
+      }
+    },
+    {
+      "apply": {
+        "model": "hbm:block/rbmk/rbmk_moderator_lid_opaque"
+      },
+      "when": {
+        "lid": "opaque"
+      }
+    },
+    {
+      "apply": {
+        "model": "hbm:block/rbmk/rbmk_moderator_lid_glass"
+      },
+      "when": {
+        "lid": "glass"
+      }
+    }
+  ]
+}

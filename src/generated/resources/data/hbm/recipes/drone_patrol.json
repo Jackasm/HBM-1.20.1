@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:shell_steel"
+    },
+    "C": {
+      "item": "hbm:circuit_vacuum_tube"
+    },
+    "H": {
+      "item": "hbm:pipe_steel"
+    },
+    "P": {
+      "tag": "hbm:any_plastic"
+    }
+  },
+  "pattern": [
+    " P ",
+    "HCH",
+    " B "
+  ],
+  "result": {
+    "count": 2,
+    "item": "hbm:drone_patrol"
+  },
+  "show_notification": true
+}

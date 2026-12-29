@@ -1,6 +1,7 @@
 package com.hbm.render.block;
 
 import com.hbm.main.HBMResourceManager;
+import com.hbm.blocks.network.MachineBatterySocket;
 
 import com.hbm.tileentity.network.TileEntityCableBaseNT;
 import com.hbm.util.Library;
@@ -27,6 +28,10 @@ public class RedCableRenderer implements BlockEntityRenderer<TileEntityCableBase
     public void render(TileEntityCableBaseNT tileEntity, float partialTicks, @NotNull PoseStack poseStack,
                               @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
 
+        // Socket extra blocks share the cable BE for energy connectivity,
+        // but their visual geometry is already supplied by RenderBatterySocket.
+        if (tileEntity.getBlockState().getBlock() instanceof MachineBatterySocket) return;
+        if (tileEntity.getBlockState().getBlock() instanceof com.hbm.blocks.network.BlockCableClassic) return;
         Level level = tileEntity.getLevel();
         BlockPos pos = tileEntity.getBlockPos();
 

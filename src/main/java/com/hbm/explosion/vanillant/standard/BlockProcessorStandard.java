@@ -72,7 +72,7 @@ public class BlockProcessorStandard implements IBlockProcessor {
                 block.onBlockExploded(state, world, pos, explosion.compat);
 
                 if(this.convert != null) {
-                    this.convert.mutatePre(explosion, block, 0, pos);
+                    this.convert.mutatePre(explosion, state, pos);
                 }
             } else {
                 iterator.remove();

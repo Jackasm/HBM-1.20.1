@@ -2,8 +2,16 @@
   "parent": "hbm:chemplant",
   "criteria": {
     "desh": {
-      "conditions": {},
-      "trigger": "hbm:desh"
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:ingot_desh"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {

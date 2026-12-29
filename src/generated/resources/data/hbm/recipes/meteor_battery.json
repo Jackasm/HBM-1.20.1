@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "M": {
+      "item": "hbm:meteor_polished"
+    },
+    "S": {
+      "item": "hbm:block_starmetal"
+    },
+    "W": {
+      "item": "hbm:wire_schrabidium"
+    }
+  },
+  "pattern": [
+    "MSM",
+    "MWM",
+    "MSM"
+  ],
+  "result": {
+    "item": "hbm:meteor_battery"
+  },
+  "show_notification": true
+}

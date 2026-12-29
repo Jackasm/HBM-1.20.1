@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "hbm:brick_light"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IBI",
+    " I "
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:vinyl_tile_large"
+  },
+  "show_notification": true
+}

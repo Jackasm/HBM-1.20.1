@@ -1,0 +1,20 @@
+{
+  "type": "hbm:container_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "hbm:any_tar"
+    },
+    {
+      "type": "hbm:fluid_container",
+      "fluid": "WATER",
+      "item": "hbm:fluid_tank"
+    },
+    {
+      "item": "minecraft:white_dye"
+    }
+  ],
+  "result": {
+    "item": "hbm:bdcl"
+  }
+}

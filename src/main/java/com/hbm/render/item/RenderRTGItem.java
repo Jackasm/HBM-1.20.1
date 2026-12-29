@@ -1,14 +1,11 @@
 package com.hbm.render.item;
 
-import com.hbm.blocks.ModBlocks;
-import com.hbm.items.ModItems;
 import com.hbm.main.HBMResourceManager;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -68,18 +65,9 @@ public class RenderRTGItem extends BlockEntityWithoutLevelRenderer {
             }
         }
 
-        ResourceLocation texture = getTexture(stack);
         HBMResourceManager.rtg.renderPart(poseStack, buffer, "Gen",
-                texture, combinedLight, combinedOverlay);
+                HBMResourceManager.rtg_tex, combinedLight, combinedOverlay);
 
         poseStack.popPose();
-    }
-
-    private ResourceLocation getTexture(ItemStack stack) {
-        var item = stack.getItem();
-        if (item == com.hbm.items.ModItems.MACHINE_RTG_GREY.get()) return HBMResourceManager.rtg_tex;
-        if (item == com.hbm.items.ModItems.MACHINE_POWERRTG.get()) return HBMResourceManager.rtg_polonium_tex;
-        if (item == com.hbm.items.ModItems.MACHINE_MINIRTG.get())  return HBMResourceManager.rtg_cell_tex;
-        return HBMResourceManager.rtg_tex;
     }
 }

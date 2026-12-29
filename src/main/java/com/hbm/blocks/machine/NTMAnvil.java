@@ -2,17 +2,16 @@ package com.hbm.blocks.machine;
 
 import com.hbm.blocks.BlockFallingNT;
 
-import com.hbm.inventory.container.ModContainers;
+import com.hbm.inventory.container.ContainerAnvil;
 import com.hbm.tileentity.deco.TileEntitySimpleOBJ;
-import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
@@ -38,7 +37,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-public class NTMAnvil extends BlockFallingNT implements EntityBlock {
+public class NTMAnvil extends BlockFallingNT implements EntityBlock, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.ANVIL; }
 
     public static final int TIER_IRON = 1;
     public static final int TIER_STEEL = 2;
@@ -123,12 +123,9 @@ public class NTMAnvil extends BlockFallingNT implements EntityBlock {
         if(world.isClientSide) {
             return InteractionResult.SUCCESS;
         } else if(!player.isShiftKeyDown()) {
-            FriendlyByteBuf extraData = new FriendlyByteBuf(Unpooled.buffer());
-            extraData.writeInt(this.tier); // Пишем tier в buffer
-
             NetworkHooks.openScreen((ServerPlayer) player, new SimpleMenuProvider(
                     (windowId, playerInventory, playerEntity) ->
-                            ModContainers.ANVIL.get().create(windowId, playerInventory, extraData),
+                            new ContainerAnvil(windowId, playerInventory, this.tier, ContainerLevelAccess.create(world, pos)),
                     Component.translatable("container.anvil.tier." + this.tier)
             ), buf -> buf.writeInt(this.tier));
             return InteractionResult.CONSUME;

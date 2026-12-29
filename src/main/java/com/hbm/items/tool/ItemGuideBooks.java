@@ -29,13 +29,6 @@ public final class ItemGuideBooks {
         }
     }
 
-    /** Справочник по адронному коллайдеру. */
-    public static class Hadron extends ItemGuideBook {
-        @Override
-        public BookType getType() {
-            return BookType.HADRON;
-        }
-    }
 
     /** Отладочная книга: страницы для проверки самого механизма. */
     public static class Test extends ItemGuideBook {

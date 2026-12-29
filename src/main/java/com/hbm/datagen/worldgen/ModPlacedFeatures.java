@@ -98,6 +98,13 @@ public class ModPlacedFeatures {
     public static final ResourceKey<PlacedFeature> ANCIENT_TOMB_PLACED = registerKey("ancient_tomb_placed");
     public static final ResourceKey<PlacedFeature> LIBRARY_DUNGEON_PLACED = registerKey("library_dungeon_placed");
 
+    // #135: бывшие структуры со spacing=1 — теперь по одной попытке на чанк.
+    public static final ResourceKey<PlacedFeature> ORE_CAVE_SULFUR_PLACED = registerKey("ore_cave_sulfur_placed");
+    public static final ResourceKey<PlacedFeature> ORE_CAVE_ASBESTOS_PLACED = registerKey("ore_cave_asbestos_placed");
+    public static final ResourceKey<PlacedFeature> SCHIST_STRATUM_PLACED = registerKey("schist_stratum_placed");
+    public static final ResourceKey<PlacedFeature> OIL_BUBBLE_PLACED = registerKey("oil_bubble_placed");
+    public static final ResourceKey<PlacedFeature> SAND_BUBBLE_PLACED = registerKey("sand_bubble_placed");
+
 
 
     public static final ResourceKey<PlacedFeature> DUD_PLACED = registerKey("dud_placed");
@@ -504,7 +511,24 @@ public class ModPlacedFeatures {
                         HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(255))
                 ));
 
-// Dud — редко, на поверхности
+        // #135: ровно одна попытка на чанк — частота внутри фичи, как у декораторов 1.7.10.
+        register(context, ORE_CAVE_SULFUR_PLACED, configuredFeatures.getOrThrow(ModConfiguredFeatures.ORE_CAVE_SULFUR),
+                List.of(CountPlacement.of(1), InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(255))));
+        register(context, ORE_CAVE_ASBESTOS_PLACED, configuredFeatures.getOrThrow(ModConfiguredFeatures.ORE_CAVE_ASBESTOS),
+                List.of(CountPlacement.of(1), InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(255))));
+        register(context, SCHIST_STRATUM_PLACED, configuredFeatures.getOrThrow(ModConfiguredFeatures.SCHIST_STRATUM),
+                List.of(CountPlacement.of(1), InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(255))));
+        register(context, OIL_BUBBLE_PLACED, configuredFeatures.getOrThrow(ModConfiguredFeatures.OIL_BUBBLE),
+                List.of(CountPlacement.of(1), InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(255))));
+        register(context, SAND_BUBBLE_PLACED, configuredFeatures.getOrThrow(ModConfiguredFeatures.SAND_BUBBLE),
+                List.of(CountPlacement.of(1), InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(255))));
+
+        // Dud — редко, на поверхности
         register(context, DUD_PLACED,
                 configuredFeatures.getOrThrow(ModConfiguredFeatures.DUD),
                 List.of(

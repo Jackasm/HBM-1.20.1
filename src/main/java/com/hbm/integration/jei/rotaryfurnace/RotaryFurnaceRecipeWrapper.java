@@ -2,6 +2,9 @@ package com.hbm.integration.jei.rotaryfurnace;
 
 import com.hbm.integration.jei.FluidColorIngredient;
 import com.hbm.integration.jei.HBMRecipeWrapper;
+import com.hbm.integration.jei.JeiUtil;
+import com.hbm.items.ModItems;
+import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.Mats;
 import com.hbm.util.RefStrings;
 import com.hbm.util.ResLocation;
@@ -72,6 +75,16 @@ public class RotaryFurnaceRecipeWrapper implements HBMRecipeWrapper {
             );
             builder.addSlot(RecipeIngredientRole.OUTPUT, 98, 54)
                     .addIngredient(FluidColorIngredient.TYPE, outputFluid);
+
+            // Index the castable ingot for JEI lookup (R), without displaying it
+            // as a direct solid output of the rotary furnace.
+            if (outputMaterial.amount >= MaterialShapes.INGOT.q(1)) {
+                ItemStack ingot = JeiUtil.getItemStackFromMaterial(outputMaterial);
+                if (!ingot.isEmpty() && !ingot.is(ModItems.SCRAPS.get())) {
+                    builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
+                            .addItemStack(ingot.copyWithCount(1));
+                }
+            }
         }
     }
 

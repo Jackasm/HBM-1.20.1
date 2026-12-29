@@ -1,5 +1,6 @@
 package com.hbm.itempool;
 
+import com.hbm.items.weapon.ItemGrenadeUniversal.*;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.*;
@@ -29,8 +30,8 @@ public class ItemPoolsLegacy {
                 .add(weighted(ModItems.WIRE_FINE_ADVANCED_ALLOY.get(), 2, 3, 7))
                 .add(weighted(ModItems.CIRCUIT_VACUUM_TUBE.get(), 1, 1, 4))
                 .add(weighted(ModItems.CIRCUIT_CAPACITOR.get(), 1, 1, 2))
-                .add(weighted(ModItems.BATTERY_GENERIC.get(), 1, 1, 4))
-                .add(weighted(ModItems.BATTERY_ADVANCED.get(), 1, 1, 3))
+                .add(weighted(ModItems.BATTERY_PACK_BATTERY_REDSTONE.get(), 1, 1, 4))
+                .add(weighted(ModItems.BATTERY_PACK_BATTERY_REDSTONE.get(), 1, 1, 3))
                 .add(weighted(ModItems.POWDER_IODINE.get(), 1, 1, 1))
                 .add(weighted(ModItems.POWDER_BROMINE.get(), 1, 1, 1))
                 .add(weighted(ModBlocks.STEEL_POLES.get().asItem(), 1, 4, 8))
@@ -69,7 +70,7 @@ public class ItemPoolsLegacy {
                 .add(weighted(ModItems.BLUEPRINT_FOLDER.get(), 1, 1, 1, 1));
 
         new ItemPool(POOL_EXPENSIVE) {{
-            //add(weighted(ModItems.CHLORINE_PINWHEEL.get(), 1, 1, 1));
+            add(weighted(ModItems.CHLORINE_PINWHEEL.get(), 1, 1, 1));
             add(weighted(ModItems.CIRCUIT_VACUUM_TUBE.get(), 1, 1, 4));
             add(weighted(ModItems.CIRCUIT_ANALOG.get(), 1, 1, 3));
             add(weighted(ModItems.CIRCUIT_CHIP.get(), 1, 1, 2));
@@ -79,11 +80,11 @@ public class ItemPoolsLegacy {
             add(weighted(ModAmmoItems.AMMO_ROCKET_HE.get(), 1, 4, 5));
             add(weighted(ModAmmoItems.AMMO_G26_FLARE_SUPPLY.get(), 1, 1, 5));
             add(weighted(ModAmmoItems.AMMO_G26_FLARE.get(), 1, 1, 3));
-            add(weighted(ModItems.GRENADE_NUKE.get(), 1, 1, 2));
-            add(weighted(ModItems.GRENADE_CLUSTER.get(), 1, 3, 3));
-            //add(weighted(ModItems.GRENADE_IF_TRIPLEX.get(), 1, 1, 1));
+            add(weighted(new Parts(Shell.NUKE, Filling.NUCLEAR, Fuze.S7, null).stack(), 1, 1, 2));
+            add(weighted(new Parts(Shell.FRAG, Filling.CLUSTER, Fuze.S7, null).stack(), 1, 3, 3));
+            add(weighted(com.hbm.items.ItemEnumMulti.stackFromEnum(ModItems.GRENADE_EXTRA.get(), Extra.TRIPLEX), 1, 1, 1));
             add(weighted(ModItems.STEALTH_BOY.get(), 1, 1, 2));
-            add(weighted(ModItems.BATTERY_LITHIUM.get(), 1, 1, 1));
+            add(weighted(ModItems.BATTERY_PACK_BATTERY_LITHIUM.get(), 1, 1, 1));
             add(weighted(ModItems.SYRINGE_AWESOME.get(), 1, 1, 1));
             add(weighted(ModItems.FUSION_CORE.get(), 1, 1, 4));
             add(weighted(ModItems.BOTTLE_NUKA.get(), 1, 3, 6));
@@ -118,7 +119,7 @@ public class ItemPoolsLegacy {
             add(weighted(ModItems.CASING_SMALL.get(), 4, 10, 3));
             add(weighted(ModItems.CASING_BUCKSHOT.get(), 4, 10, 3));
             add(weighted(ModItems.CORDITE.get(), 4, 6, 5));
-            add(weighted(ModItems.BATTERY_GENERIC.get(), 1, 1, 1));
+            add(weighted(ModItems.BATTERY_PACK_BATTERY_REDSTONE.get(), 1, 1, 1));
             add(weighted(ModItems.SCRAP.get(), 1, 3, 10));
             add(weighted(ModItems.DUST.get(), 2, 4, 9));
             add(weighted(ModToolItems.BOTTLE_OPENER.get(), 1, 1, 2));
@@ -138,9 +139,6 @@ public class ItemPoolsLegacy {
             add(weighted(ModItems.NUGGET_U238.get(), 3, 12, 5));
             add(weighted(ModItems.NUGGET_PU240.get(), 3, 8, 5));
             add(weighted(ModItems.NUGGET_NEPTUNIUM.get(), 1, 4, 3));
-            //add(weighted(ModItems.PILE_ROD_U238.get(), 1, 1, 3));
-            //add(weighted(ModItems.PILE_ROD_U238_DUAL.get(), 1, 1, 3));
-            //add(weighted(ModItems.PILE_ROD_U238_QUAD.get(), 1, 1, 3));
             add(weighted(ModItems.BOTTLE_QUANTUM.get(), 1, 1, 1));
             add(weightedDamaged(ModArmorItems.GAS_MASK_M65.get(), 60, 1, 1, 5));
             add(weighted(ModItems.HAZMAT_KIT.get(), 1, 1, 1));
@@ -152,18 +150,16 @@ public class ItemPoolsLegacy {
             add(weighted(ModItems.NUGGET_U235.get(), 3, 12, 5));
             add(weighted(ModItems.NUGGET_PU238.get(), 3, 12, 5));
             add(weighted(ModItems.NUGGET_RA226.get(), 3, 6, 5));
-            //TODO стержни
-            //add(weighted(ModItems.PILE_ROD_U235.get(), 1, 1, 3));
-            //add(weighted(ModItems.PILE_ROD_U235_DUAL.get(), 1, 1, 3));
-            //add(weighted(ModItems.PILE_ROD_U235_QUAD.get(), 1, 1, 3));
-            //add(weighted(ModItems.ROD_ZIRNOX_URANIUM_FUEL.get(), 1, 1, 4));
-            //add(weighted(ModItems.ROD_ZIRNOX_MOX_FUEL.get(), 1, 1, 4));
-            //add(weighted(ModItems.ROD_ZIRNOX_LITHIUM.get(), 1, 1, 3));
-            //add(weighted(ModItems.ROD_ZIRNOX_THORIUM_FUEL.get(), 1, 1, 3));
-            //add(weighted(ModItems.PILE_ROD_THF_DUAL.get(), 1, 1, 3));
+            add(weighted(ModItems.ROD_U235.get(), 1, 1, 3));
+            add(weighted(ModItems.ROD_DUAL_U235.get(), 1, 1, 3));
+            add(weighted(ModItems.ROD_QUAD_U235.get(), 1, 1, 3));
+            add(weighted(ModItems.ROD_ZIRNOX_URANIUM.get(), 1, 1, 4));
+            add(weighted(ModItems.ROD_ZIRNOX_MOX.get(), 1, 1, 4));
+            add(weighted(ModItems.ROD_ZIRNOX_LITHIUM.get(), 1, 1, 3));
+            add(weighted(ModItems.ROD_ZIRNOX_THORIUM.get(), 1, 1, 3));
             add(weighted(ModItems.ROD_ZIRNOX_TRITIUM.get(), 1, 1, 1));
-            //add(weighted(ModItems.ROD_ZIRNOX_U233_FUEL.get(), 1, 1, 1));
-            //add(weighted(ModItems.ROD_ZIRNOX_U235_FUEL.get(), 1, 1, 1));
+            add(weighted(ModItems.ROD_ZIRNOX_U233.get(), 1, 1, 1));
+            add(weighted(ModItems.ROD_ZIRNOX_U235.get(), 1, 1, 1));
             add(weighted(ModItems.PELLET_RTG.get(), 1, 1, 3));
             add(weighted(ModItems.POWDER_THORIUM.get(), 1, 1, 1));
             add(weighted(ModItems.POWDER_NEPTUNIUM.get(), 1, 1, 1));
@@ -187,7 +183,6 @@ public class ItemPoolsLegacy {
             add(weighted(ModAmmoItems.AMMO_M357_FMJ.get(), 1, 24, 4));
             add(weighted(ModAmmoItems.AMMO_G40_HE.get(), 1, 6, 3));
             add(weighted(ModAmmoItems.AMMO_G26_FLARE.get(), 1, 1, 5));
-            //add(weighted(ModItems.PILE_ROD_U235.get(), 1, 1, 2));
             add(weighted(ModItems.BILLET_URANIUM_FUEL.get(), 1, 1, 2));
             add(weighted(ModItems.INGOT_URANIUM_FUEL.get(), 1, 1, 2));
             add(weighted(ModItems.BOTTLE_NUKA.get(), 1, 3, 6));
@@ -195,7 +190,7 @@ public class ItemPoolsLegacy {
             add(weighted(ModItems.STEALTH_BOY.get(), 1, 1, 7));
             add(weighted(ModArmorItems.GAS_MASK_M65.get(), 1, 1, 5));
             add(weighted(ModItems.GAS_MASK_FILTER.get(), 1, 1, 5));
-            add(weighted(ModItems.GRENADE_NUKE.get(), 1, 2, 2));
+            add(weighted(new Parts(Shell.NUKE, Filling.NUCLEAR, Fuze.S7, null).stack(), 1, 2, 2));
             add(weighted(ModItems.BOMB_CALLER_CARPET.get(), 1, 1, 1));
             add(weighted(ModItems.BOMB_CALLER_ORANGE.get(), 1, 1, 1));
             add(weighted(ModItems.BOMB_CALLER_ORANGE.get(), 1, 1, 2));  // третий вариант — поправь Item
@@ -212,7 +207,7 @@ public class ItemPoolsLegacy {
             add(weighted(ModItems.POWDER_NIOBIUM.get(), 1, 1, 1));
             add(weighted(ModItems.WIRE_DENSE_RED_COPPER.get(), 2, 4, 5));
             add(weighted(ModItems.WIRE_DENSE_GOLD.get(), 1, 3, 5));
-            //add(weighted(ModBlocks.PWR_FUEL.get().asItem(), 1, 2, 5));
+            add(weighted(ModBlocks.PWR_FUEL.get().asItem(), 1, 2, 5));
             add(weighted(ModBlocks.BLOCK_TUNGSTEN.get().asItem(), 3, 8, 5));
             add(weighted(ModBlocks.RED_WIRE_COATED.get().asItem(), 4, 8, 5));
             add(weighted(ModBlocks.RED_CABLE.get().asItem(), 8, 16, 5));

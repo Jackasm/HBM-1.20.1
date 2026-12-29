@@ -31,6 +31,7 @@ public final class RadiationSourceTicker {
     /** Тот же период, что у бочки и блоков отходов в эталоне. */
     private static final int FIRST_TICK_DELAY = 20;
 
+    /** Настоящие источники: руды с явной прямой эмиссией, бочки, waste и структуры. */
     private static final Predicate<BlockState> SOURCE =
             state -> state.getBlock() instanceof IRadiationSource source && source.emitsRadiation();
 
@@ -41,8 +42,11 @@ public final class RadiationSourceTicker {
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         if (level.isClientSide) return;
+        activate(level, event.getChunk());
+    }
 
-        ChunkAccess chunk = event.getChunk();
+    /** Ровно то, что делает загрузка чанка; публично для стендов и повторной активации. */
+    public static void activate(ServerLevel level, ChunkAccess chunk) {
         LevelChunkSection[] sections = chunk.getSections();
         int minSection = level.getMinSection();
         int baseX = chunk.getPos().getMinBlockX();

@@ -46,7 +46,7 @@ public class ArmorFSBFueled extends ArmorFSB implements IFillableItem {
             setFill(stack, maxFuel);
             return maxFuel;
         }
-        return stack.getOrCreateTag().getInt("fuel");
+        return Math.max(0, Math.min(maxFuel, stack.getOrCreateTag().getInt("fuel")));
     }
 
     @Override
@@ -55,7 +55,7 @@ public class ArmorFSBFueled extends ArmorFSB implements IFillableItem {
     }
 
     public void setFill(ItemStack stack, int fill) {
-        stack.getOrCreateTag().putInt("fuel", Math.min(fill, maxFuel));
+        stack.getOrCreateTag().putInt("fuel", Math.max(0, Math.min(fill, maxFuel)));
     }
 
     public int getMaxFill(ItemStack stack) {
@@ -72,8 +72,19 @@ public class ArmorFSBFueled extends ArmorFSB implements IFillableItem {
 
     @Override
     public void setDamage(ItemStack stack, int damage) {
-        this.setFill(stack, Math.max(this.getFill(stack) - (damage * consumption), 0));
+        if (damage > 0 && consumption > 0) {
+            this.setFill(stack, (int) Math.max(0L, (long) this.getFill(stack) - (long) damage * consumption));
+        }
     }
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) { return getFill(stack) < getMaxFill(stack); }
+
+    @Override
+    public int getBarWidth(ItemStack stack) { return Math.round(13F * getFill(stack) / Math.max(1, getMaxFill(stack))); }
+
+    @Override
+    public int getBarColor(ItemStack stack) { return 0xFFAA00; }
 
     @Override
     public boolean isArmorEnabled(ItemStack stack) {
@@ -85,9 +96,9 @@ public class ArmorFSBFueled extends ArmorFSB implements IFillableItem {
         super.onInventoryTick(stack, level, player, slotIndex, selectedIndex);
 
         // Проверяем, что предмет находится в слоте брони (36-39)
-        boolean isInArmorSlot = slotIndex >= 36 && slotIndex <= 39;
+        boolean isInArmorSlot = player.getItemBySlot(getEquipmentSlot()) == stack;
 
-        if (isInArmorSlot && this.drain > 0 && ArmorFSB.hasFSBArmor(player) && !player.getAbilities().instabuild && level.getGameTime() % 10 == 0) {
+        if (!level.isClientSide && isInArmorSlot && this.drain > 0 && ArmorFSB.hasFSBArmor(player) && !player.getAbilities().instabuild && level.getGameTime() % 10 == 0) {
             this.setFill(stack, Math.max(this.getFill(stack) - this.drain, 0));
         }
     }
@@ -111,7 +122,7 @@ public class ArmorFSBFueled extends ArmorFSB implements IFillableItem {
 
     @Override
     public int tryFill(FluidTypeHBM type, int amount, ItemStack stack) {
-        if (!acceptsFluid(type, stack)) {
+        if (amount <= 0 || !acceptsFluid(type, stack)) {
             return amount;
         }
 
@@ -134,6 +145,6 @@ public class ArmorFSBFueled extends ArmorFSB implements IFillableItem {
 
     @Override
     public FluidTypeHBM getFirstFluidType(ItemStack stack) {
-        return null;
+        return getFuelType();
     }
 }

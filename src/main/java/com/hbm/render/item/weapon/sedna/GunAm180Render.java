@@ -203,11 +203,11 @@ public class GunAm180Render extends BaseGunRenderer {
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
             xOffset = 0.6f;
         }
-        float yOffset = 0.25F;
+
         float scale = 0.23f;
         z = z + 0.85;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

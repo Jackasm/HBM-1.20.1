@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:plate_aluminium"
+    },
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "M": {
+      "item": "hbm:ingot_mercury"
+    }
+  },
+  "pattern": [
+    "G",
+    "M",
+    "A"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:spotlight_fluoro"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "hbm:plate_steel"
+    },
+    "P": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    "IPI",
+    "I I",
+    "IPI"
+  ],
+  "result": {
+    "item": "hbm:storage/barrel_steel"
+  },
+  "show_notification": true
+}

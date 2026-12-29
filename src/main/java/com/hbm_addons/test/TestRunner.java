@@ -53,6 +53,42 @@ public abstract class TestRunner {
         logLines.add(line);
     }
 
+    /**
+     * Разбирает всё вокруг точки, включая чужие мультиблоки: мир между
+     * прогонами сохраняется, а снос ядра без {@code safeRem} уносит заглушки
+     * и оставляет после себя воздух вместо новой машины.
+     */
+    protected void clearArea(net.minecraft.core.BlockPos center, int rx, int ry, int rz) {
+        boolean previousSafeRem = com.hbm.blocks.BlockDummyable.safeRem;
+        com.hbm.blocks.BlockDummyable.setSafeRem(true);
+        try {
+            for (int dx = -rx; dx <= rx; dx++) {
+                for (int dy = -1; dy <= ry; dy++) {
+                    for (int dz = -rz; dz <= rz; dz++) {
+                        var p = center.offset(dx, dy, dz);
+                        level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                        // Блок-сущность новая постановка иначе переиспользует старую:
+                        // в мире остаётся BE прошлой машины, и ядро «принадлежит» ей.
+                        level.removeBlockEntity(p);
+                    }
+                }
+            }
+        } finally {
+            com.hbm.blocks.BlockDummyable.setSafeRem(previousSafeRem);
+        }
+    }
+
+    /**
+     * Ставит блок с повтором: первая установка на «холодной» секции чанка
+     * может вернуть null и оставить воздух.
+     */
+    protected void placeCore(net.minecraft.core.BlockPos pos,
+                             net.minecraft.world.level.block.state.BlockState state) {
+        for (int attempt = 0; attempt < 3 && level.getBlockState(pos).isAir(); attempt++) {
+            level.setBlock(pos, state, 3);
+        }
+    }
+
     protected void check(String name, boolean pass) {
         checks.add(new CheckResult(name, pass));
         System.out.println("HBM_TEST_INFO: check_" + name + "=" + (pass ? "PASS" : "FAIL"));

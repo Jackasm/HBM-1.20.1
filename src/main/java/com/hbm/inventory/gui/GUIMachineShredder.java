@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static com.hbm.util.ResLocation.ResLocation;
 
-public class GUIMachineShredder extends AbstractContainerScreen<ContainerMachineShredder> {
+public class GUIMachineShredder extends AbstractContainerScreen<ContainerMachineShredder>  implements IGuiInfoContainer{
 
     private static final ResourceLocation TEXTURE = ResLocation(RefStrings.MODID, "textures/gui/machine/gui_shredder.png");
     private final TileEntityMachineShredder shredder;
@@ -27,6 +27,7 @@ public class GUIMachineShredder extends AbstractContainerScreen<ContainerMachine
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
 
@@ -85,7 +86,7 @@ public class GUIMachineShredder extends AbstractContainerScreen<ContainerMachine
         // Предупреждение
         boolean warn = (leftGear == 0 || leftGear == 3) || (rightGear == 0 || rightGear == 3);
         if (warn) {
-            graphics.blit(TEXTURE, leftPos - 16, topPos + 36, 176, 118, 16, 16);
+            drawInfoPanel(graphics, leftPos - 16, topPos + 36, 16, 16, 6);
         }
     }
 

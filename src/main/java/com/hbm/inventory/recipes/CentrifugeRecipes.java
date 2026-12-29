@@ -5,11 +5,10 @@ import com.hbm.config.GeneralConfig;
 import com.hbm.inventory.recipes.common.AStack;
 import com.hbm.inventory.recipes.common.ComparableStack;
 import com.hbm.inventory.recipes.common.TagStack;
-import com.hbm.items.DictFrame;
 import com.hbm.items.ItemEnumMulti;
 import com.hbm.items.ModItems;
-import com.hbm.items.special.ItemBedrockOre;
-import com.hbm.items.special.ItemByproduct;
+import com.hbm.items.special.ItemBedrockOreNew;
+import com.hbm.items.special.ItemBedrockOreNew.BedrockOreGrade;
 import com.hbm.util.HBMEnums;
 import com.hbm.util.ItemStackUtil;
 import net.minecraft.core.registries.Registries;
@@ -32,19 +31,19 @@ public class CentrifugeRecipes {
 
         boolean lbs = GeneralConfig.ENABLE_LBSM && GeneralConfig.enableLBSMSimpleCentrifugeValue;
 
-        recipes.put(new ComparableStack(ModItems.CHUNK_ORE_RARE.get()), new ItemStack[] {
+        recipes.put(new ComparableStack(ModItems.RARE_EARTH_CHUNK.get()), new ItemStack[] {
                 new ItemStack(ModItems.POWDER_COBALT_TINY.get(), 2),
                 new ItemStack(ModItems.POWDER_BORON_TINY.get(), 2),
                 new ItemStack(ModItems.POWDER_NIOBIUM_TINY.get(), 2),
                 new ItemStack(ModItems.NUGGET_ZIRCONIUM.get(), 3) });
 
-        recipes.put(new ComparableStack(Items.COAL), new ItemStack[] {
+        recipes.put(new ComparableStack(Items.COAL_ORE), new ItemStack[] {
                 new ItemStack(ModItems.POWDER_COAL.get(), 2),
                 new ItemStack(ModItems.POWDER_COAL.get(), 2),
                 new ItemStack(ModItems.POWDER_COAL.get(), 2),
                 new ItemStack(Blocks.GRAVEL, 1) });
 
-        recipes.put(new ComparableStack(ModItems.LIGNITE.get()), new ItemStack[] {
+        recipes.put(new ComparableStack(ModBlocks.ORE_LIGNITE.get().asItem()), new ItemStack[] {
                 new ItemStack(ModItems.POWDER_LIGNITE.get(), 2),
                 new ItemStack(ModItems.POWDER_LIGNITE.get(), 2),
                 new ItemStack(ModItems.POWDER_LIGNITE.get(), 2),
@@ -164,13 +163,6 @@ public class CentrifugeRecipes {
                 new ItemStack(ModItems.POWDER_NIOBIUM.get(), 2),
                 new ItemStack(Blocks.END_STONE, 1) });
 
-        // Raw-тикит — второй вариант входа: руда теперь падает предметом, рецепт блока остаётся.
-        recipes.put(new ComparableStack(ModItems.RAW_TIKITE.get()), new ItemStack[] {
-                new ItemStack(ModItems.POWDER_PLUTONIUM.get(), 1),
-                new ItemStack(ModItems.POWDER_COBALT.get(), 2),
-                new ItemStack(ModItems.POWDER_NIOBIUM.get(), 2),
-                new ItemStack(Blocks.END_STONE, 1) });
-
         recipes.put(new ComparableStack(Items.LAPIS_ORE), new ItemStack[] {
                 new ItemStack(ModItems.POWDER_LAPIS.get(), 6),
                 new ItemStack(ModItems.POWDER_COBALT_TINY.get(), 1),
@@ -185,7 +177,7 @@ public class CentrifugeRecipes {
 
         recipes.put(new ComparableStack(ModBlocks.ORE_NETHER_FIRE.get()), new ItemStack[] {
                 new ItemStack(Items.BLAZE_POWDER, 2),
-                new ItemStack(ModItems.POWDER_FIRE.get(), 2),
+                new ItemStack(ModItems.POWDER_RED_PHOSPHORUS.get(), 2),
                 new ItemStack(ModItems.INGOT_PHOSPHORUS.get()),
                 new ItemStack(Blocks.NETHERRACK) });
 
@@ -203,62 +195,34 @@ public class CentrifugeRecipes {
 
         recipes.put(new ComparableStack(ModBlocks.BLOCK_SLAG.get()), new ItemStack[] {
                 new ItemStack(Blocks.GRAVEL, 1),
-                new ItemStack(ModItems.POWDER_FIRE.get(), 1),
+                new ItemStack(ModItems.POWDER_RED_PHOSPHORUS.get(), 1),
                 new ItemStack(ModItems.POWDER_CALCIUM.get()),
                 new ItemStack(ModItems.DUST.get()) });
 
-        recipes.put(new ComparableStack(DictFrame.fromOne(ModItems.POWDER_ASH.get(), HBMEnums.EnumAshType.COAL)), new ItemStack[] {
+        recipes.put(new ComparableStack(ItemEnumMulti.stackFromEnum(ModItems.POWDER_ASH.get(), HBMEnums.EnumAshType.COAL)), new ItemStack[] {
                 new ItemStack(ModItems.POWDER_COAL_TINY.get(), 2),
                 new ItemStack(ModItems.POWDER_BORON_TINY.get(), 1),
                 new ItemStack(ModItems.DUST_TINY.get(), 6)});
 
-        for(ItemBedrockOre.EnumBedrockOre ore : ItemBedrockOre.EnumBedrockOre.values()) {
-            int i = ore.ordinal();
-
-            recipes.put(new ComparableStack(ModItems.ORE_BEDROCK.get(), 1, i), new ItemStack[] {
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_CENTRIFUGED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_CENTRIFUGED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_CENTRIFUGED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_CENTRIFUGED, 1, i) });
-
-            recipes.put(new ComparableStack(ModItems.ORE_CLEANED.get(), 1, i), new ItemStack[] {
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_SEPARATED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_SEPARATED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_SEPARATED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_SEPARATED, 1, i) });
-
-            recipes.put(new ComparableStack(ModItems.ORE_PURIFIED.get(), 1, i), new ItemStack[] {
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_ENRICHED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_ENRICHED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_ENRICHED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_ENRICHED, 1, i) });
-
-            ItemByproduct.EnumByproduct tier1 = ore.byproducts[0];
-            ItemStack by1 = tier1 == null ? new ItemStack(ModItems.DUST.get()) : DictFrame.fromOne(ModItems.ORE_BYPRODUCT.get(), tier1, 1);
-            recipes.put(new ComparableStack(ModItems.ORE_NITRATED.get(), 1, i), new ItemStack[] {
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_NITROCRYSTALLINE, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_NITROCRYSTALLINE, 1, i),
-                    ItemStackUtil.carefulCopy(by1),
-                    ItemStackUtil.carefulCopy(by1) });
-
-            ItemByproduct.EnumByproduct tier2 = ore.byproducts[1];
-            ItemStack by2 = tier2 == null ? new ItemStack(ModItems.DUST.get()) : DictFrame.fromOne(ModItems.ORE_BYPRODUCT.get(), tier2, 1);
-            recipes.put(new ComparableStack(ModItems.ORE_DEEPCLEANED.get(), 1, i), new ItemStack[] {
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_ENRICHED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_ENRICHED, 1, i),
-                    ItemStackUtil.carefulCopy(by2),
-                    ItemStackUtil.carefulCopy(by2) });
-
-            ItemByproduct.EnumByproduct tier3 = ore.byproducts[2];
-            ItemStack by3 = tier3 == null ? new ItemStack(ModItems.DUST.get()) : DictFrame.fromOne(ModItems.ORE_BYPRODUCT.get(), tier3, 1);
-            recipes.put(new ComparableStack(ModItems.ORE_SEARED.get(), 1, i), new ItemStack[] {
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_ENRICHED, 1, i),
-                    ItemEnumMulti.createStackWithMeta(ModItems.ORE_ENRICHED, 1, i),
-                    ItemStackUtil.carefulCopy(by3),
-                    ItemStackUtil.carefulCopy(by3) });
+        // Current HBM bedrock ore processing: six ore types and their new processing grades.
+        for (ItemBedrockOreNew.BedrockOreType type : ItemBedrockOreNew.BedrockOreType.values()) {
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.BASE, type)), new ItemStack[] {ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY, type), new ItemStack(Blocks.GRAVEL)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.BASE_ROASTED, type)), new ItemStack[] {ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY, type), new ItemStack(Blocks.GRAVEL)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.BASE_WASHED, type)), new ItemStack[] {ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY, type), ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY, type), new ItemStack(Blocks.GRAVEL)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_SULFURIC, type)), new ItemStack[] {ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_NOSULFURIC, type, 2), ItemBedrockOreNew.make(BedrockOreGrade.SULFURIC_BYPRODUCT, type, 2)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_SOLVENT, type)), new ItemStack[] {ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_NOSOLVENT, type, 2), ItemBedrockOreNew.make(BedrockOreGrade.SULFURIC_BYPRODUCT, type, 2), ItemBedrockOreNew.make(BedrockOreGrade.SOLVENT_BYPRODUCT, type, 2)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_RAD, type)), new ItemStack[] {ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_NORAD, type, 2), ItemBedrockOreNew.make(BedrockOreGrade.SULFURIC_BYPRODUCT, type, 2), ItemBedrockOreNew.make(BedrockOreGrade.SOLVENT_BYPRODUCT, type, 2), ItemBedrockOreNew.make(BedrockOreGrade.RAD_BYPRODUCT, type, 2)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.primary1, 1), ItemBedrockOreNew.extract(type.primary2, 1)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_ROASTED, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.primary1, 1), ItemBedrockOreNew.extract(type.primary2, 1)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_NOSULFURIC, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.primary1, 1), ItemBedrockOreNew.extract(type.primary2, 1), ItemBedrockOreNew.make(BedrockOreGrade.CRUMBS, type)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_NOSOLVENT, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.primary1, 1), ItemBedrockOreNew.extract(type.primary2, 1), ItemBedrockOreNew.make(BedrockOreGrade.CRUMBS, type)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_NORAD, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.primary1, 1), ItemBedrockOreNew.extract(type.primary2, 1), ItemBedrockOreNew.make(BedrockOreGrade.CRUMBS, type)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_FIRST, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.primary1, 1), ItemBedrockOreNew.extract(type.primary1, 1), ItemBedrockOreNew.extract(type.primary2, 1), ItemBedrockOreNew.make(BedrockOreGrade.CRUMBS, type)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.PRIMARY_SECOND, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.primary1, 1), ItemBedrockOreNew.extract(type.primary2, 1), ItemBedrockOreNew.extract(type.primary2, 1), ItemBedrockOreNew.make(BedrockOreGrade.CRUMBS, type)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.SULFURIC_WASHED, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.byproductAcid1, 1), ItemBedrockOreNew.extract(type.byproductAcid2, 1), ItemBedrockOreNew.extract(type.byproductAcid3, 1), ItemBedrockOreNew.make(BedrockOreGrade.CRUMBS, type)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.SOLVENT_WASHED, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.byproductSolvent1, 1), ItemBedrockOreNew.extract(type.byproductSolvent2, 1), ItemBedrockOreNew.extract(type.byproductSolvent3, 1), ItemBedrockOreNew.make(BedrockOreGrade.CRUMBS, type)});
+            recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.RAD_WASHED, type)), new ItemStack[] {ItemBedrockOreNew.extract(type.byproductRad1, 1), ItemBedrockOreNew.extract(type.byproductRad2, 1), ItemBedrockOreNew.extract(type.byproductRad3, 1), ItemBedrockOreNew.make(BedrockOreGrade.CRUMBS, type)});
         }
-
-
 
         TagKey<Item> oreCertusQuartz = TagKey.create(Registries.ITEM, ResLocation("forge", "ores/certus_quartz"));
         TagKey<Item> crystalCertusQuartz = TagKey.create(Registries.ITEM, ResLocation("forge", "crystals/certus_quartz"));
@@ -279,7 +243,7 @@ public class CentrifugeRecipes {
             });
         }
 
-        recipes.put(new ComparableStack(Items.BLAZE_ROD), new ItemStack[] {new ItemStack(Items.BLAZE_POWDER, 1), new ItemStack(Items.BLAZE_POWDER, 1), new ItemStack(ModItems.POWDER_FIRE.get(), 1), new ItemStack(ModItems.POWDER_FIRE.get(), 1) });
+        recipes.put(new ComparableStack(Items.BLAZE_ROD), new ItemStack[] {new ItemStack(Items.BLAZE_POWDER, 1), new ItemStack(Items.BLAZE_POWDER, 1), new ItemStack(ModItems.POWDER_RED_PHOSPHORUS.get(), 1), new ItemStack(ModItems.POWDER_RED_PHOSPHORUS.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_COAL.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_COAL.get(), 3), new ItemStack(ModItems.POWDER_COAL.get(), 3), new ItemStack(ModItems.POWDER_COAL.get(), 3), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_IRON.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_IRON.get(), 2), new ItemStack(ModItems.POWDER_IRON.get(), 2), new ItemStack(ModItems.POWDER_TITANIUM.get(), 1), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_GOLD.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_GOLD.get(), 2), new ItemStack(ModItems.POWDER_GOLD.get(), 2), new ItemStack(ModItems.INGOT_MERCURY.get(), 1), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
@@ -294,18 +258,85 @@ public class CentrifugeRecipes {
         recipes.put(new ComparableStack(ModItems.CRYSTAL_NITER.get()), new ItemStack[] { new ItemStack(ModItems.NITER.get(), 3), new ItemStack(ModItems.NITER.get(), 3), new ItemStack(ModItems.NITER.get(), 3), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_COPPER.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_COPPER.get(), 2), new ItemStack(ModItems.POWDER_COPPER.get(), 2), new ItemStack(ModItems.SULFUR.get(), 1), new ItemStack(ModItems.POWDER_COBALT_TINY.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_TUNGSTEN.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_TUNGSTEN.get(), 2), new ItemStack(ModItems.POWDER_TUNGSTEN.get(), 2), new ItemStack(ModItems.POWDER_IRON.get(), 1), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
-        recipes.put(new ComparableStack(ModItems.CRYSTAL_ALUMINIUM.get()), new ItemStack[] { new ItemStack(ModItems.CHUNK_ORE_CRYOLITE.get()), new ItemStack(ModItems.POWDER_TITANIUM.get(), 1), new ItemStack(ModItems.POWDER_IRON.get(), 1), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
+        recipes.put(new ComparableStack(ModItems.CRYSTAL_ALUMINIUM.get()), new ItemStack[] { new ItemStack(ModItems.CHUNK_ORE_CRYOLITE.get(), 3), new ItemStack(ModItems.POWDER_TITANIUM.get(), 1), new ItemStack(ModItems.POWDER_IRON.get(), 1), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_FLUORITE.get()), new ItemStack[] { new ItemStack(ModItems.FLUORITE.get(), 4), new ItemStack(ModItems.FLUORITE.get(), 4), new ItemStack(ModItems.GEM_SODALITE.get(), 2), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_BERYLLIUM.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_BERYLLIUM.get(), 2), new ItemStack(ModItems.POWDER_BERYLLIUM.get(), 2), new ItemStack(ModItems.POWDER_QUARTZ.get(), 1), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_LEAD.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_LEAD.get(), 2), new ItemStack(ModItems.POWDER_LEAD.get(), 2), new ItemStack(ModItems.POWDER_GOLD.get(), 1), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_SCHRARANIUM.get()), new ItemStack[] { new ItemStack(ModItems.NUGGET_SCHRABIDIUM.get(), 2), new ItemStack(ModItems.NUGGET_SCHRABIDIUM.get(), 2), new ItemStack(ModItems.NUGGET_URANIUM.get(), 2), new ItemStack(ModItems.NUGGET_NEPTUNIUM.get(), 2) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_SCHRABIDIUM.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_SCHRABIDIUM.get(), 2), new ItemStack(ModItems.POWDER_SCHRABIDIUM.get(), 2), new ItemStack(ModItems.POWDER_PLUTONIUM.get(), 1), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_RARE.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_DESH_MIX.get(), 1), new ItemStack(ModItems.POWDER_DESH_MIX.get(), 1), new ItemStack(ModItems.NUGGET_ZIRCONIUM.get(), 2), new ItemStack(ModItems.NUGGET_ZIRCONIUM.get(), 2) });
-        recipes.put(new ComparableStack(ModItems.CRYSTAL_PHOSPHORUS.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_FIRE.get(), 3), new ItemStack(ModItems.POWDER_FIRE.get(), 3), new ItemStack(ModItems.INGOT_PHOSPHORUS.get(), 2), new ItemStack(Items.BLAZE_POWDER, 2) });
+        recipes.put(new ComparableStack(ModItems.CRYSTAL_PHOSPHORUS.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_RED_PHOSPHORUS.get(), 3), new ItemStack(ModItems.POWDER_RED_PHOSPHORUS.get(), 3), new ItemStack(ModItems.INGOT_PHOSPHORUS.get(), 2), new ItemStack(Items.BLAZE_POWDER, 2) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_TRIXITE.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_PLUTONIUM.get(), 2), new ItemStack(ModItems.POWDER_COBALT.get(), 3), new ItemStack(ModItems.POWDER_NIOBIUM.get(), 2), new ItemStack(ModItems.POWDER_NITAN_MIX.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_LITHIUM.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_LITHIUM.get(), 2), new ItemStack(ModItems.POWDER_LITHIUM.get(), 2), new ItemStack(ModItems.POWDER_QUARTZ.get(), 1), new ItemStack(ModItems.FLUORITE.get(), 1) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_STARMETAL.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_DURA_STEEL.get(), 3), new ItemStack(ModItems.POWDER_COBALT.get(), 3), new ItemStack(ModItems.POWDER_ASTATINE.get(), 2), new ItemStack(ModItems.INGOT_MERCURY.get(), 5) });
         recipes.put(new ComparableStack(ModItems.CRYSTAL_COBALT.get()), new ItemStack[] { new ItemStack(ModItems.POWDER_COBALT.get(), 2), new ItemStack(ModItems.POWDER_IRON.get(), 3), new ItemStack(ModItems.POWDER_COPPER.get(), 3), new ItemStack(ModItems.POWDER_LITHIUM_TINY.get(), 1) });
+
+        registerDeepslateOreAliases();
+        registerRawOreAliases();
+        OreClusterRecipes.forEachAlias(CentrifugeRecipes::addOreAlias);
+    }
+
+    // Сланцевые варианты наследуют зарегистрированный рецепт обычной руды.
+    // Если обычная руда не перерабатывается, новый рецепт не создаём.
+    private static void registerDeepslateOreAliases() {
+        addOreAlias(Items.IRON_ORE, Items.DEEPSLATE_IRON_ORE);
+        addOreAlias(Items.GOLD_ORE, Items.DEEPSLATE_GOLD_ORE);
+        addOreAlias(Items.COPPER_ORE, Items.DEEPSLATE_COPPER_ORE);
+        addOreAlias(Items.DIAMOND_ORE, Items.DEEPSLATE_DIAMOND_ORE);
+        addOreAlias(Items.EMERALD_ORE, Items.DEEPSLATE_EMERALD_ORE);
+        addOreAlias(Items.REDSTONE_ORE, Items.DEEPSLATE_REDSTONE_ORE);
+        addOreAlias(Items.LAPIS_ORE, Items.DEEPSLATE_LAPIS_ORE);
+        addOreAlias(Items.COAL_ORE, Items.DEEPSLATE_COAL_ORE);
+        addOreAlias(ModBlocks.ORE_ALUMINIUM.get().asItem(), ModBlocks.ORE_ALUMINIUM_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_TITANIUM.get().asItem(), ModBlocks.ORE_TITANIUM_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_SULFUR.get().asItem(), ModBlocks.ORE_SULFUR_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_ASBESTOS.get().asItem(), ModBlocks.ORE_ASBESTOS_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_FLUORITE.get().asItem(), ModBlocks.ORE_FLUORITE_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_NITER.get().asItem(), ModBlocks.ORE_NITER_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_TUNGSTEN.get().asItem(), ModBlocks.ORE_TUNGSTEN_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_LEAD.get().asItem(), ModBlocks.ORE_LEAD_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_LIGNITE.get().asItem(), ModBlocks.ORE_LIGNITE_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_BERYLLIUM.get().asItem(), ModBlocks.ORE_BERYLLIUM_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_RARE.get().asItem(), ModBlocks.ORE_RARE_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_CINNABAR.get().asItem(), ModBlocks.ORE_CINNABAR_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_COBALT.get().asItem(), ModBlocks.ORE_COBALT_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_URANIUM.get().asItem(), ModBlocks.ORE_URANIUM_DEEPSLATE.get().asItem());
+        addOreAlias(ModBlocks.ORE_THORIUM.get().asItem(), ModBlocks.ORE_THORIUM_DEEPSLATE.get().asItem());
+    }
+
+    // Сырая руда сохраняет полезные выходы, но вместо породы даёт пыль.
+    private static void registerRawOreAliases() {
+        addRawOreAlias(Items.IRON_ORE, Items.RAW_IRON);
+        addRawOreAlias(Items.GOLD_ORE, Items.RAW_GOLD);
+        addRawOreAlias(Items.COPPER_ORE, Items.RAW_COPPER);
+        addRawOreAlias(ModItems.ORE_ALUMINIUM.get(), ModItems.RAW_ALUMINIUM.get());
+        addRawOreAlias(ModItems.ORE_BERYLLIUM.get(), ModItems.RAW_BERYLLIUM.get());
+        addRawOreAlias(ModItems.ORE_COBALT.get(), ModItems.RAW_COBALT.get());
+        addRawOreAlias(ModItems.ORE_LEAD.get(), ModItems.RAW_LEAD.get());
+        addRawOreAlias(ModItems.ORE_PLUTONIUM.get(), ModItems.RAW_PLUTONIUM.get());
+        addRawOreAlias(ModItems.ORE_THORIUM.get(), ModItems.RAW_THORIUM.get());
+        addRawOreAlias(ModItems.ORE_TITANIUM.get(), ModItems.RAW_TITANIUM.get());
+        addRawOreAlias(ModItems.ORE_TUNGSTEN.get(), ModItems.RAW_TUNGSTEN.get());
+        addRawOreAlias(ModItems.ORE_URANIUM.get(), ModItems.RAW_URANIUM.get());
+        addRawOreAlias(ModItems.ORE_SCHRABIDIUM.get(), ModItems.RAW_SCHRABIDIUM.get());
+        addRawOreAlias(ModBlocks.ORE_TIKITE.get().asItem(), ModItems.RAW_TIKITE.get());
+    }
+
+    private static void addOreAlias(Item ore, Item alias) {
+        ItemStack[] output = recipes.get(new ComparableStack(ore));
+        if (output != null) recipes.put(new ComparableStack(alias), copyStackArray(output));
+    }
+
+    private static void addRawOreAlias(Item ore, Item raw) {
+        ItemStack[] output = copyStackArray(recipes.get(new ComparableStack(ore)));
+        if (output == null) return;
+        for (int i = 0; i < output.length; i++) {
+            ItemStack stack = output[i];
+            if (stack != null && (stack.is(Blocks.GRAVEL.asItem()) || stack.is(Blocks.END_STONE.asItem()))) {
+                output[i] = new ItemStack(ModItems.DUST.get(), stack.getCount());
+            }
+        }
+        recipes.put(new ComparableStack(raw), output);
     }
 
     public static List<CentrifugeRecipeWrapper> getAllRecipes() {

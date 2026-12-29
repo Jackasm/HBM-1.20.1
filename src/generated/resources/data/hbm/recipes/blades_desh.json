@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:blades_titanium"
+    },
+    "P": {
+      "item": "hbm:plate_desh"
+    }
+  },
+  "pattern": [
+    " P ",
+    "PBP",
+    " P "
+  ],
+  "result": {
+    "item": "hbm:blades_desh"
+  },
+  "show_notification": true
+}

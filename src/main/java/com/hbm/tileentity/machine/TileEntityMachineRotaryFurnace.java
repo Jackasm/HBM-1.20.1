@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.inventory.AutomationItemHandler;
 import com.hbm.api.fluid.IFluidStandardTransceiver;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.handler.pollution.PollutionHandler;
@@ -50,7 +51,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 
 public class TileEntityMachineRotaryFurnace extends TileEntityMachinePolluting
-        implements IFluidStandardTransceiver, IFluidCopiable, MenuProvider {
+        implements IFluidStandardTransceiver, IFluidCopiable, MenuProvider, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.ROTARY_FURNACE; }
+
 
     public FluidTankHBM[] tanks;
     public boolean isProgressing;
@@ -89,7 +92,9 @@ public class TileEntityMachineRotaryFurnace extends TileEntityMachinePolluting
         }
     };
 
-    private final LazyOptional<IItemHandler> itemCap = LazyOptional.of(() -> itemHandler);
+    private final IItemHandler automation = new AutomationItemHandler(itemHandler, (slot, stack) -> false);
+    private LazyOptional<IItemHandler> itemCap = LazyOptional.of(() -> itemHandler);
+    private LazyOptional<IItemHandler> automationCap = LazyOptional.of(() -> automation);
 
     public TileEntityMachineRotaryFurnace(BlockPos pos, BlockState state) {
         super(ModTileEntity.MACHINE_ROTARY_FURNACE.get(), pos, state, 50);
@@ -344,8 +349,8 @@ public class TileEntityMachineRotaryFurnace extends TileEntityMachinePolluting
         for (AStack aStack : recipe.ingredients) {
             for (int i = 0; i < 3; i++) {
                 ItemStack stack = itemHandler.getStackInSlot(i);
-                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.stacksize) {
-                    itemHandler.extractItem(i, aStack.stacksize, false);
+                if (aStack.matchesRecipe(stack, true) && stack.getCount() >= aStack.getStackSize()) {
+                    itemHandler.extractItem(i, aStack.getStackSize(), false);
                     break;
                 }
             }
@@ -457,7 +462,7 @@ public class TileEntityMachineRotaryFurnace extends TileEntityMachinePolluting
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return itemCap.cast();
+            return (side == null ? itemCap : automationCap).cast();
         }
         return super.getCapability(cap, side);
     }
@@ -466,6 +471,14 @@ public class TileEntityMachineRotaryFurnace extends TileEntityMachinePolluting
     public void invalidateCaps() {
         super.invalidateCaps();
         itemCap.invalidate();
+        automationCap.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        itemCap = LazyOptional.of(() -> itemHandler);
+        automationCap = LazyOptional.of(() -> automation);
     }
 
     @Override

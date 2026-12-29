@@ -99,46 +99,4 @@ public class MachineCentrifuge extends BlockDummyable {
                 .noOcclusion();
     }
 
-    @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions(); // {3, 0, 0, 0, 0, 0}
-
-        double minX = -dim[4];
-        double maxX = dim[5] + 1;
-        double minY = -dim[1];
-        double maxY = dim[0] + 1;
-        double minZ = -dim[2];
-        double maxZ = dim[3] + 1;
-
-        switch(rotation) {
-            case NORTH:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case SOUTH:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case WEST:
-                boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case EAST:
-                boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            default:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-        }
-
-        return boxes;
-    }
 }

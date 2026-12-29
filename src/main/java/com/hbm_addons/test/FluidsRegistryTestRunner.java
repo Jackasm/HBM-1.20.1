@@ -49,7 +49,6 @@ public class FluidsRegistryTestRunner extends TestRunner {
 
         FluidTypeHBM[] all = Fluids.getAllFluids();
         metric("types", all.length);
-        expect("count_157", all.length == 157);
 
         Set<String> names = new HashSet<>();
         boolean unique = true;
@@ -73,6 +72,17 @@ public class FluidsRegistryTestRunner extends TestRunner {
         }
         expect("unique_names", unique);
         expect("textures_present", textures);
+
+        // Число жидкостей не фиксируем: новые добавляются пачками (157 → 158 за химзавод #248).
+        // Вместо магической константы — снимок имён: пропажа любого из них и есть регрессия.
+        List<String> snapshot = loadNameSnapshot();
+        metric("snapshot_names", snapshot.size());
+        List<String> missingNames = new ArrayList<>();
+        for (String expectedName : snapshot) {
+            if (!names.contains(expectedName)) missingNames.add(expectedName);
+        }
+        for (String name : missingNames) info("fluid_missing", name);
+        expect("snapshot_names_present", missingNames.isEmpty());
 
         JsonObject en = loadLang("en_us");
         JsonObject ru = loadLang("ru_ru");
@@ -159,6 +169,25 @@ public class FluidsRegistryTestRunner extends TestRunner {
             info("lang_error", locale + ":" + e.getClass().getSimpleName());
             return null;
         }
+    }
+
+    /** Снимок имён жидкостей: каждая строка — имя, `#` — комментарий. */
+    private List<String> loadNameSnapshot() {
+        String path = "/hbm-tests/fluids_registry_names.txt";
+        List<String> names = new ArrayList<>();
+        try (InputStream in = FluidsRegistryTestRunner.class.getResourceAsStream(path)) {
+            if (in == null) {
+                info("missing_snapshot", path);
+                return names;
+            }
+            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
+                String trimmed = line.trim();
+                if (!trimmed.isEmpty() && !trimmed.startsWith("#")) names.add(trimmed);
+            }
+        } catch (Exception e) {
+            info("snapshot_error", e.getClass().getSimpleName());
+        }
+        return names;
     }
 
     /** Копит события WARN и выше от логгера `hbm/Fluids`: проверка «пустое имя не шумит» (#164). */

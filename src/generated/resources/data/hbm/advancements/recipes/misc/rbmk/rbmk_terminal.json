@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_rbmk_display_blank": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:rbmk/rbmk_display_blank"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:rbmk/rbmk_terminal"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_rbmk_display_blank",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:rbmk/rbmk_terminal"
+    ]
+  },
+  "sends_telemetry_event": false
+}

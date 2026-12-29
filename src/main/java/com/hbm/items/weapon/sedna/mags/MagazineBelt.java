@@ -65,49 +65,17 @@ public class MagazineBelt implements IMagazine<BulletConfig> {
         if(inventory == null) return;
         if(!IMagazine.shouldUseUpTrenchie(inventory)) return;
 
-        BulletConfig first = this.getFirstConfig(stack, inventory);
-        if (first == null || first.ammo == null || first.ammo.isEmpty()) {
-            return; // Нет аммо для использования
-        }
+        var sources = AmmoSources.inPriorityOrder(inventory);
+        BulletConfig first = AmmoSources.firstCompatible(sources, acceptedBullets, ItemStack::isSameItemSameTags);
+        if (first == null || amount <= 0) return;
 
-        for(int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack slot = inventory.getItem(i);
-
-            if(!slot.isEmpty()) {
-                if(ItemStack.isSameItemSameTags(slot, first.ammo)) {
-                    int toRemove = Math.min(slot.getCount(), amount);
-                    amount -= toRemove;
-                    slot.shrink(toRemove);
-                    if(slot.isEmpty()) {
-                        inventory.setItem(i, ItemStack.EMPTY);
-                    }
-                    IMagazine.handleAmmoBag(inventory, first, toRemove);
-                    if(amount <= 0) return;
-                }
-
-                boolean infBag = slot.getItem() == ModItems.AMMO_BAG_INFINITE.get();
-                if(slot.getItem() == ModItems.AMMO_BAG.get() || infBag) {
-                    InventoryAmmoBag bag = new InventoryAmmoBag(slot);
-                    for(int j = 0; j < bag.getContainerSize(); j++) {
-                        ItemStack bagslot = bag.getItem(j);
-
-                        if(!bagslot.isEmpty()) {
-                            if(ItemStack.isSameItemSameTags(bagslot, first.ammo)) {
-                                int toRemove = Math.min(bagslot.getCount(), amount);
-                                amount -= toRemove;
-                                if(!infBag) {
-                                    bagslot.shrink(toRemove);
-                                    if(bagslot.isEmpty()) {
-                                        bag.setItem(j, ItemStack.EMPTY);
-                                    }
-                                }
-                                IMagazine.handleAmmoBag(inventory, first, toRemove);
-                                if(amount <= 0) return;
-                            }
-                        }
-                    }
-                }
-            }
+        int remaining = amount;
+        for (var source : sources) {
+            if (!ItemStack.isSameItemSameTags(source.stack(), first.ammo)) continue;
+            int taken = source.take(remaining);
+            remaining -= taken;
+            IMagazine.handleAmmoBag(inventory, first, taken);
+            if (remaining == 0) break;
         }
     }
 
@@ -195,30 +163,9 @@ public class MagazineBelt implements IMagazine<BulletConfig> {
             return null;
         }
 
-        for(int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack slot = inventory.getItem(i);
-
-            if(!slot.isEmpty()) {
-                for(BulletConfig config : this.acceptedBullets) {
-                    if (config == null || config.ammo == null) continue;
-                    if(ItemStack.isSameItemSameTags(slot, config.ammo)) return config;
-                }
-
-                if(slot.getItem() == ModItems.AMMO_BAG.get() || slot.getItem() == ModItems.AMMO_BAG_INFINITE.get()) {
-                    InventoryAmmoBag bag = new InventoryAmmoBag(slot);
-                    for(int j = 0; j < bag.getContainerSize(); j++) {
-                        ItemStack bagslot = bag.getItem(j);
-
-                        if(!bagslot.isEmpty()) {
-                            for(BulletConfig config : this.acceptedBullets) {
-                                if (config == null || config.ammo == null) continue;
-                                if(ItemStack.isSameItemSameTags(bagslot, config.ammo)) return config;
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        BulletConfig available = AmmoSources.firstCompatible(
+                AmmoSources.inPriorityOrder(inventory), acceptedBullets, ItemStack::isSameItemSameTags);
+        if (available != null) return available;
 
         BulletConfig cached = BulletConfig.configs.get(this.getMagType(stack));
         if (cached != null && acceptedBullets.contains(cached)) {

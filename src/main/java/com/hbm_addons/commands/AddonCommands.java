@@ -28,6 +28,14 @@ public final class AddonCommands {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         dispatcher.register(Commands.literal(RefStrings.MODID)
+                .then(Commands.literal("legacy_light")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.argument("radius", IntegerArgumentType.integer(0, 4))
+                                .executes(ctx -> LegacyLightCleanup.run(ctx.getSource(),
+                                        IntegerArgumentType.getInteger(ctx, "radius"), false))
+                                .then(Commands.literal("remove")
+                                        .executes(ctx -> LegacyLightCleanup.run(ctx.getSource(),
+                                                IntegerArgumentType.getInteger(ctx, "radius"), true)))))
                 .then(Commands.literal("encounter")
                         .requires(src -> src.hasPermission(2))
                         // /hbm encounter — случайно всё, для игрока-источника
@@ -185,6 +193,10 @@ public final class AddonCommands {
     }
 
     private static int reportResult(CommandSourceStack source, EncounterGroup group) {
+        if (!AddonConfig.enableEncounters) {
+            source.sendFailure(Component.literal("[Encounter] Disabled by addon config"));
+            return 0;
+        }
         if (group == null || group.members.isEmpty()) {
             source.sendFailure(Component.literal(
                     "[Encounter] Failed to spawn: no valid LOS position or blocked"));

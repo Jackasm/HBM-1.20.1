@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "tag": "hbm:any_plastic"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "P": {
+      "item": "hbm:centrifuge_element"
+    },
+    "T": {
+      "item": "hbm:machine_transformer"
+    },
+    "U": {
+      "item": "hbm:upgrade/upgrade_shredder"
+    }
+  },
+  "pattern": [
+    "PHP",
+    "PUP",
+    "DTD"
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_centrifuge"
+  },
+  "show_notification": true
+}

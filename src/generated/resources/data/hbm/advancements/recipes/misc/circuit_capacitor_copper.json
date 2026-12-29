@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_niobium_nugget": {
+    "has_niobium": {
       "conditions": {
         "items": [
           {
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_niobium_nugget",
+      "has_niobium",
       "has_the_recipe"
     ]
   ],

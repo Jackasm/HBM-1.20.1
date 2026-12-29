@@ -24,7 +24,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -70,10 +69,6 @@ public class MachineFluidTank extends BlockDummyable implements ILookOverlay {
         return this.defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection())
                 .setValue(DUMMY_STATE, 0);
-    }
-
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
     }
 
     @Nullable
@@ -325,11 +320,6 @@ public class MachineFluidTank extends BlockDummyable implements ILookOverlay {
     }
 
     @Override
-    protected int getGuiID() {
-        return 0; // ID GUI для танка
-    }
-
-    @Override
     public int[] getDimensions() {
         return new int[] {2, 0, 1, 1, 2, 2}; // up, down, north, south, west, east
     }
@@ -339,45 +329,13 @@ public class MachineFluidTank extends BlockDummyable implements ILookOverlay {
         return -1; // смещение ядра от места установки
     }
 
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        switch(rotation) {
-            case NORTH:
-                boxes.add(new AABB(-2, 0, -1, 3, 3, 2).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case SOUTH:
-                boxes.add(new AABB(-2, 0, -1, 3, 3, 2).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case WEST:
-                boxes.add(new AABB(-1, 0, -2, 2, 3, 3).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case EAST:
-                boxes.add(new AABB(-1, 0, -2, 2, 3, 3).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-        }
-        return boxes;
-    }
-
     @Override
-    protected void fillSpace(LevelAccessor level, BlockPos pos, BlockPos corePos, Direction dir) {
-        super.fillSpace(level, pos, corePos, dir);
-
-        int y = corePos.getY();
-
-        for (int dx : new int[]{-1, 1}) {
-            for (int dz : new int[]{-1, 1}) {
-                BlockPos extraPos = new BlockPos(
-                        corePos.getX() + dx,
-                        y,
-                        corePos.getZ() + dz
-                );
-
-                if (level.getBlockState(extraPos).is(this)) {
-                    this.makeExtra(level, extraPos);
-                }
-            }
-        }
+    public int[][] getAllPorts(Direction dir) {
+        return new int[][] {
+                {-1, 0, 1, Direction.SOUTH.ordinal()},
+                {1, 0, 1, Direction.SOUTH.ordinal()},
+                {-1, 0, -1, Direction.NORTH.ordinal()},
+                {1, 0, -1, Direction.NORTH.ordinal()}
+        };
     }
-
 }

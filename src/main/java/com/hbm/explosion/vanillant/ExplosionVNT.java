@@ -1,4 +1,5 @@
 package com.hbm.explosion.vanillant;
+import com.hbm.blocks.turret.DamagedTurretHits;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.explosion.vanillant.interfaces.*;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import java.util.*;
 
@@ -117,7 +119,31 @@ public class ExplosionVNT {
             }
         }
 
-        // Наши эффекты
+        playEffects();
+    }
+
+    /** Порядок VNT из оригинала: урон до разрушения блоков и одна обработка сущностей. */
+    public void explodeWithProcessors() {
+        if (world.isClientSide || ForgeEventFactory.onExplosionStart(world, compat)) return;
+
+        HashSet<BlockPos> affectedBlocks = blockAllocator != null && blockProcessor != null
+                ? blockAllocator.allocate(this, world, posX, posY, posZ, size) : new HashSet<>();
+        compat.getToBlow().addAll(affectedBlocks);
+        var affectedPlayers = entityProcessor != null && playerProcessor != null
+                ? entityProcessor.process(this, world, posX, posY, posZ, size) : null;
+        // This path bypasses vanilla Explosion.explode().
+        if (entityProcessor != null && !(entityProcessor instanceof EntityProcessorNoDamage)) {
+            DamagedTurretHits.explode(world, compat.getPosition(), size);
+        }
+        if (!affectedBlocks.isEmpty()) blockProcessor.process(this, world, posX, posY, posZ, affectedBlocks);
+        if (affectedPlayers != null && !affectedPlayers.isEmpty()) {
+            compatPlayers.putAll(affectedPlayers);
+            playerProcessor.process(this, world, posX, posY, posZ, affectedPlayers);
+        }
+        playEffects();
+    }
+
+    private void playEffects() {
         if (sfx != null) {
             for (IExplosionSFX fx : sfx) {
                 fx.doEffect(this, world, posX, posY, posZ, size);

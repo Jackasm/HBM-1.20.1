@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:powder_desh_mix"
+    },
+    "I": {
+      "tag": "hbm:any_plastic"
+    },
+    "P": {
+      "item": "hbm:rad_absorber_red"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "CPC",
+    "ICI"
+  ],
+  "result": {
+    "item": "hbm:rad_absorber_green"
+  },
+  "show_notification": true
+}

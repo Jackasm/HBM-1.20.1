@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "H": {
+      "item": "hbm:circuit_basic"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    },
+    "T": {
+      "item": "hbm:storage/pneumatic_tube"
+    }
+  },
+  "pattern": [
+    "STS",
+    "CHC",
+    "STS"
+  ],
+  "result": {
+    "item": "hbm:storage/pneumatic_storage_clutter"
+  },
+  "show_notification": true
+}

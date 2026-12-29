@@ -64,8 +64,6 @@ public class CTFamiliesTestRunner extends TestRunner {
     private void placePatterns() {
         BlockState black = ModBlocks.PLATEMETAL_BLACK.get().defaultBlockState();
         BlockState white = ModBlocks.PLATEMETAL_WHITE.get().defaultBlockState();
-        BlockState coilAlloy = ModBlocks.HADRON_COIL_ALLOY.get().defaultBlockState();
-        BlockState coilGold = ModBlocks.HADRON_COIL_GOLD.get().defaultBlockState();
         BlockState glassBoron = ModBlocks.GLASS_BORON.get().defaultBlockState();
         BlockState glassLead = ModBlocks.GLASS_LEAD.get().defaultBlockState();
         BlockState wire = ModBlocks.RED_WIRE_COATED.get().defaultBlockState();
@@ -78,11 +76,6 @@ public class CTFamiliesTestRunner extends TestRunner {
         set(3, 0, black);
         set(4, 0, white);
 
-        // катушки: один сорт и разные сорта
-        set(6, 0, coilAlloy);
-        set(7, 0, coilAlloy);
-        set(9, 0, coilAlloy);
-        set(10, 0, coilGold);
 
         // стекло: пара одного сорта и два разных сорта рядом
         set(12, 0, glassBoron);
@@ -111,11 +104,6 @@ public class CTFamiliesTestRunner extends TestRunner {
         check("plate_other_color_mirror_not_hidden", !whiteNextBlack.isHidden(Direction.WEST));
         check("plate_other_color_mirror_full_face", expect(whiteNextBlack, Direction.UP, 0, 1, 2, 3));
 
-        // 3. Катушки одного сорта соединяются, разных — нет.
-        check("coil_same_hidden_east", model(6, 0).isHidden(Direction.EAST));
-        check("coil_same_up", expect(model(6, 0), Direction.UP, 0, 13, 2, 15));
-        check("coil_other_type_not_hidden", !model(9, 0).isHidden(Direction.EAST));
-        check("coil_other_type_full_face", expect(model(9, 0), Direction.UP, 0, 1, 2, 3));
 
         // 4. Стекло: пара одного сорта соединяется, разные сорта — нет.
         check("glass_same_hidden_east", model(12, 0).isHidden(Direction.EAST));

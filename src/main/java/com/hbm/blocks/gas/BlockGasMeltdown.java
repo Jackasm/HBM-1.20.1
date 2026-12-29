@@ -52,7 +52,7 @@ public class BlockGasMeltdown extends BlockGasBase {
     @OnlyIn(Dist.CLIENT)
     public void animateTick(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull RandomSource random) {
         super.animateTick(state, level, pos, random);
-        level.addParticle(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING,
+        level.addParticle(net.minecraft.core.particles.ParticleTypes.MYCELIUM,
                 pos.getX() + random.nextFloat(),
                 pos.getY() + random.nextFloat(),
                 pos.getZ() + random.nextFloat(),

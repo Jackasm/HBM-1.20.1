@@ -69,8 +69,8 @@ public class GUIArmorTable extends AbstractContainerScreen<ContainerArmorTable> 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         String name = Component.translatable("container.armorTable").getString();
-        guiGraphics.drawString(this.font, name, (this.imageWidth - 22) / 2 - this.font.width(name) / 2 + 22, 6, 0x404040);
-        guiGraphics.drawString(this.font, I18n.get("container.inventory"), 8 + 22, this.imageHeight - 96 + 2, 0x404040);
+        guiGraphics.drawString(this.font, name, (this.imageWidth - 22) / 2 - this.font.width(name) / 2 + 22, 6, 0x404040, false);
+        guiGraphics.drawString(this.font, I18n.get("container.inventory"), 8 + 22, this.imageHeight - 96 + 2, 0x404040, false);
     }
 
     @Override

@@ -2,8 +2,16 @@
   "parent": "hbm:desh",
   "criteria": {
     "technetium": {
-      "conditions": {},
-      "trigger": "hbm:technetium"
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:ingot_tcalloy"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {

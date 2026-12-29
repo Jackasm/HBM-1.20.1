@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_quantum_battery_pack": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:battery_pack_battery_quantum"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:ams_core_thingy"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_quantum_battery_pack",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:ams_core_thingy"
+    ]
+  },
+  "sends_telemetry_event": false
+}

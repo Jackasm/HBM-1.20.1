@@ -1,0 +1,52 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "hbm:variant",
+      "item": "hbm:page_of",
+      "variant": 0
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:page_of",
+      "variant": 1
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:page_of",
+      "variant": 2
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:page_of",
+      "variant": 3
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:page_of",
+      "variant": 4
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:page_of",
+      "variant": 5
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:page_of",
+      "variant": 6
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:page_of",
+      "variant": 7
+    },
+    {
+      "item": "hbm:egg_balefire"
+    }
+  ],
+  "result": {
+    "item": "hbm:book_of_"
+  }
+}

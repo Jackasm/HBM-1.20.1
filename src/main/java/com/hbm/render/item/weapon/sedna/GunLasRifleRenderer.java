@@ -100,10 +100,9 @@ public class GunLasRifleRenderer extends BaseGunRenderer {
             xOffset = 1.5f;
         }
 
-        float yOffset = 0.50F;
         float scale = 0.3125f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

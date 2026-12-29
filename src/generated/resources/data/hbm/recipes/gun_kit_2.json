@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:gun_kit_1"
+    },
+    {
+      "item": "hbm:weapon/wrench"
+    },
+    {
+      "item": "hbm:duct_tape"
+    },
+    {
+      "type": "hbm:fluid_tank",
+      "fluid": "lubricant"
+    }
+  ],
+  "result": {
+    "item": "hbm:gun_kit_2"
+  }
+}

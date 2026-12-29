@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "B": {
-      "item": "hbm:battery_lithium"
+      "item": "hbm:battery_pack_battery_lead"
     },
     "D": {
       "item": "hbm:ingot_dura_steel"

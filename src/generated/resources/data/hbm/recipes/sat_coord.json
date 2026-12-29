@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:circuit_advanced"
+    },
+    "C": {
+      "item": "hbm:sat_chip"
+    },
+    "I": {
+      "item": "hbm:ingot_steel"
+    },
+    "P": {
+      "item": "hbm:plate_polymer"
+    },
+    "S": {
+      "item": "hbm:ingot_starmetal"
+    }
+  },
+  "pattern": [
+    "SII",
+    "SCA",
+    "SPP"
+  ],
+  "result": {
+    "item": "hbm:sat_coord"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "hbm:ingot_titanium"
+    },
+    "P": {
+      "item": "hbm:plate_titanium"
+    }
+  },
+  "pattern": [
+    " P ",
+    "PIP",
+    " P "
+  ],
+  "result": {
+    "item": "hbm:blades_titanium"
+  },
+  "show_notification": true
+}

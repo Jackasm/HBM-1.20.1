@@ -1,0 +1,65 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    [
+      {
+        "item": "hbm:spotlight_incandescent"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_off"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_white"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_orange"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_magenta"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_light_blue"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_yellow"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_lime"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_pink"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_gray"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_light_gray"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_cyan"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_purple"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_blue"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_brown"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_red"
+      },
+      {
+        "item": "hbm:spotlight_incandescent_black"
+      }
+    ],
+    {
+      "item": "minecraft:green_dye"
+    }
+  ],
+  "result": {
+    "item": "hbm:spotlight_incandescent_green"
+  }
+}

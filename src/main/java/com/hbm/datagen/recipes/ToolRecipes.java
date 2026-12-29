@@ -86,7 +86,7 @@ public class ToolRecipes {
                 .pattern(" B ")
                 .define('P', ModItemTags.ANY_PLASTIC_INGOT)
                 .define('R', ModItems.BOLT_DURA_STEEL.get())
-                .define('B', ModItems.BATTERY_LITHIUM.get())
+                .define('B', ModItems.BATTERY_PACK_BATTERY_LEAD.get())
                 .unlockedBy("has_plastic", hasTag(ModItemTags.ANY_PLASTIC_INGOT))
                 .save(pWriter);
 
@@ -98,7 +98,7 @@ public class ToolRecipes {
                 .define('D', ModItems.INGOT_DURA_STEEL.get())
                 .define('R', ModItems.BOLT_DURA_STEEL.get())
                 .define('M', ModItems.MOTOR.get())
-                .define('B', ModItems.BATTERY_LITHIUM.get())
+                .define('B', ModItems.BATTERY_PACK_BATTERY_LEAD.get())
                 .unlockedBy("has_plastic", hasTag(ModItemTags.ANY_PLASTIC_INGOT))
                 .save(pWriter);
 
@@ -110,7 +110,7 @@ public class ToolRecipes {
                 .define('D', ModItems.INGOT_DURA_STEEL.get())
                 .define('R', ModItems.BOLT_DURA_STEEL.get())
                 .define('M', ModItems.MOTOR.get())
-                .define('B', ModItems.BATTERY_LITHIUM.get())
+                .define('B', ModItems.BATTERY_PACK_BATTERY_LEAD.get())
                 .unlockedBy("has_plastic", hasTag(ModItemTags.ANY_PLASTIC_INGOT))
                 .save(pWriter);
 
@@ -121,7 +121,7 @@ public class ToolRecipes {
                 .define('P', ModItemTags.ANY_PLASTIC_INGOT)
                 .define('R', ModItems.BOLT_DURA_STEEL.get())
                 .define('M', ModItems.MOTOR.get())
-                .define('B', ModItems.BATTERY_LITHIUM.get())
+                .define('B', ModItems.BATTERY_PACK_BATTERY_LEAD.get())
                 .unlockedBy("has_plastic", hasTag(ModItemTags.ANY_PLASTIC_INGOT))
                 .save(pWriter);
 
@@ -365,9 +365,9 @@ public class ToolRecipes {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.MATCHSTICK.get(), 24)
                 .pattern("I")
                 .pattern("S")
-                .define('I', ModItems.POWDER_FIRE.get())
+                .define('I', ModItems.POWDER_RED_PHOSPHORUS.get())
                 .define('S', Items.STICK)
-                .unlockedBy("has_red_phosphorus", has.apply(ModItems.POWDER_FIRE.get()))
+                .unlockedBy("has_red_phosphorus", has.apply(ModItems.POWDER_RED_PHOSPHORUS.get()))
                 .save(pWriter, MODID + ":matchstick_phosphorus");
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModToolItems.WOOD_GAVEL.get(), 1)
@@ -673,7 +673,7 @@ public class ToolRecipes {
                 .define('W', ModItems.WIRE_FINE_RED_COPPER.get())
                 .define('R', Items.REDSTONE)
                 .define('I', Items.IRON_INGOT)
-                .define('B', ModItems.BATTERY_GENERIC.get())
+                .define('B', ModItems.BATTERY_PACK_BATTERY_LEAD.get())
                 .unlockedBy("has_wire", has.apply(ModItems.WIRE_FINE_RED_COPPER.get()))
                 .save(pWriter);
 

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "hbm:flame_conspiracy"
+    },
+    "H": {
+      "item": "hbm:flame_pony"
+    },
+    "O": {
+      "item": "hbm:flame_opinion"
+    },
+    "P": {
+      "item": "hbm:flame_politics"
+    },
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "WHW",
+    "CTP",
+    "WOW"
+  ],
+  "result": {
+    "item": "hbm:flame_war"
+  },
+  "show_notification": true
+}

@@ -54,6 +54,8 @@ public class ArmorHEV extends ArmorFSBPowered {
 
                 int slotIndex = slot.getIndex();
                 if (slotIndex >= 0 && slotIndex < 4) {
+                    models[slotIndex].setEntity(living);
+                    models[slotIndex].young = living.isBaby();
                     return models[slotIndex];
                 }
                 return defaultModel;

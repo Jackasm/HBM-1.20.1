@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_deco_pipe_rim": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:deco_pipe_rim"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:deco_pipe_framed_from_rim"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_deco_pipe_rim",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:deco_pipe_framed_from_rim"
+    ]
+  },
+  "sends_telemetry_event": false
+}

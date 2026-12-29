@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:glass_boron"
+    },
+    "L": {
+      "item": "hbm:glass_lead"
+    },
+    "P": {
+      "item": "hbm:plate_steel"
+    }
+  },
+  "pattern": [
+    "LLL",
+    "BBB",
+    "P P"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:rbmk_lid_glass"
+  },
+  "show_notification": true
+}

@@ -15,6 +15,8 @@ import static com.hbm.util.ResLocation.ResLocation;
 
 public class ConnectorRedItemRenderer extends BlockEntityWithoutLevelRenderer {
 
+    private static final ResourceLocation SUPER_TEX =
+            ResLocation(RefStrings.MODID, "textures/block/network/connector_super.png");
     private static final ResourceLocation CONNECTOR_TEX =
             ResLocation(RefStrings.MODID, "textures/block/network/red_connector.png");
 
@@ -32,7 +34,7 @@ public class ConnectorRedItemRenderer extends BlockEntityWithoutLevelRenderer {
 
         switch (context) {
             case GUI:
-                poseStack.translate(0.5, 0.2, 0);
+                poseStack.translate(0.5, 0.05, 0);
                 poseStack.scale(0.9f, 0.9f, 0.9f);
                 poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(15));
                 poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(45));
@@ -61,7 +63,11 @@ public class ConnectorRedItemRenderer extends BlockEntityWithoutLevelRenderer {
                 poseStack.scale(0.75f, 0.75f, 0.75f);
         }
 
-        HBMResourceManager.connector.renderAll(poseStack, buffer, CONNECTOR_TEX, packedLight, packedOverlay);
+        if (stack.is(com.hbm.blocks.ModBlocks.RED_CONNECTOR_SUPER.get().asItem())) {
+            HBMResourceManager.connectorSuper.renderAll(poseStack, buffer, SUPER_TEX, packedLight, packedOverlay);
+        } else {
+            HBMResourceManager.connector.renderAll(poseStack, buffer, CONNECTOR_TEX, packedLight, packedOverlay);
+        }
 
         poseStack.popPose();
     }

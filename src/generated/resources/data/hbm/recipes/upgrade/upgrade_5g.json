@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:upgrade/upgrade_template"
+    },
+    {
+      "item": "hbm:gem_alexandrite"
+    }
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_5g"
+  }
+}

@@ -4,6 +4,7 @@ import com.hbm.api.tile.ILoadedTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.math.BigInteger;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -14,6 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * @param <L> Node (link) type
  */
 public abstract class NodeNet<R, P, L extends GenNode> {
+
+    private static final int PARTICIPANT_TIMEOUT_TICKS = 60;
 
     /** Global random for distribution */
     public static final Random RANDOM = new Random();
@@ -37,7 +40,7 @@ public abstract class NodeNet<R, P, L extends GenNode> {
     }
 
     public void addReceiver(R receiver) {
-        receivers.put(receiver, System.currentTimeMillis());
+        receivers.put(receiver, UniNodespace.currentTick());
     }
 
     public void removeReceiver(R receiver) {
@@ -57,7 +60,7 @@ public abstract class NodeNet<R, P, L extends GenNode> {
     }
 
     public void addProvider(P provider) {
-        providers.put(provider, System.currentTimeMillis());
+        providers.put(provider, UniNodespace.currentTick());
     }
 
     public void removeProvider(P provider) {
@@ -118,11 +121,10 @@ public abstract class NodeNet<R, P, L extends GenNode> {
         other.links.clear();
 
         // Transfer all receivers and providers
-        other.receivers.forEach((receiver, timestamp) -> this.addReceiver(receiver));
-        other.providers.forEach((provider, timestamp) -> this.addProvider(provider));
+        other.receivers.forEach((receiver, tick) -> receivers.merge(receiver, tick, Math::max));
+        other.providers.forEach((provider, tick) -> providers.merge(provider, tick, Math::max));
 
-        // Clean up the other network
-        other.invalidate();
+        other.destroy();
     }
 
     // ------------------------------------------------------------------------
@@ -199,5 +201,23 @@ public abstract class NodeNet<R, P, L extends GenNode> {
      */
     public static boolean isLoaded(BlockPos pos, BlockEntity be) {
         return be != null && !be.isRemoved() && be.getLevel() != null && be.getLevel().isLoaded(pos);
+    }
+
+    protected void cleanupExpiredParticipants() {
+        cleanup();
+        long oldest = UniNodespace.currentTick() - PARTICIPANT_TIMEOUT_TICKS;
+        receivers.values().removeIf(tick -> tick < oldest);
+        providers.values().removeIf(tick -> tick < oldest);
+    }
+
+    protected static long addCapacity(long total, long amount) {
+        return total + Math.min(Long.MAX_VALUE - total, amount);
+    }
+
+    protected static long share(long budget, long capacity, long totalCapacity) {
+        if (totalCapacity <= budget || capacity >= totalCapacity) return Math.min(budget, capacity);
+        if (budget <= Long.MAX_VALUE / capacity) return budget * capacity / totalCapacity;
+        return BigInteger.valueOf(budget).multiply(BigInteger.valueOf(capacity))
+                .divide(BigInteger.valueOf(totalCapacity)).longValueExact();
     }
 }

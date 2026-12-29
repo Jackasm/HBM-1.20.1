@@ -16,6 +16,7 @@
     "hbm:block_scrap",
     "hbm:dirt_dead",
     "hbm:dirt_oily",
+    "hbm:barricade",
     "hbm:foam_layer",
     "hbm:sand_boron_layer",
     "hbm:oil_spill",
@@ -32,7 +33,13 @@
     "hbm:sand_polonium",
     "hbm:sand_quartz",
     "hbm:ash_digamma",
+    "hbm:ore_oil_sand",
     "hbm:sandbags",
+    "hbm:sand_mix_boron",
+    "hbm:sand_mix_lead",
+    "hbm:sand_mix_uranium",
+    "hbm:sand_mix_polonium",
+    "hbm:sand_mix_quartz",
     "hbm:fallout"
   ]
 }

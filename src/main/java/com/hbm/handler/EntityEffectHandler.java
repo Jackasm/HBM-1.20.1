@@ -123,7 +123,7 @@ public class EntityEffectHandler {
                 }
             }
 
-            if (GeneralConfig.enable528Value && GeneralConfig.enable528NetherBurnValue &&
+            if (GeneralConfig.ENABLE_528 && GeneralConfig.enable528NetherBurnValue &&
                     entity instanceof Player && !entity.fireImmune() &&
                     entity.level().dimension() == Level.NETHER) {
                 entity.setRemainingFireTicks(100); // 5 секунд огня

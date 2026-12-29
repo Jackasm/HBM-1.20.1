@@ -44,9 +44,10 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
 
-public class TileEntityMachineGasCent extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IFluidStandardReceiver{
+public class TileEntityMachineGasCent extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IFluidStandardReceiver, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.GAS_CENTRIFUGE; }
+
 
     private long power;
     public int progress;
@@ -110,7 +111,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase implements M
             // энергия (потребление)
             this.trySubscribe(level, pos.pos(), pos.dir());
             // жидкость (приём реальной жидкости)
-            if (GasCentrifugeRecipes.fluidConversions.containsKey(tank.getTankType())) {
+            if (acceptsPipeInput()) {
                 this.trySubscribe(tank.getTankType(), level, pos.pos(), pos.dir());
             }
         }
@@ -127,9 +128,13 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase implements M
     }
 
     // ---------- Жидкости (IFluidStandardReceiver) ----------
+    public boolean acceptsPipeInput() {
+        return GasCentrifugeRecipes.fluidConversions.get(tank.getTankType()) == inputTank.getTankType();
+    }
+
     @Override
     public FluidTankHBM[] getReceivingTanks() {
-        return new FluidTankHBM[]{tank};
+        return acceptsPipeInput() ? getAllTanks() : new FluidTankHBM[0];
     }
 
     @Override
@@ -139,7 +144,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase implements M
 
     @Override
     public boolean canConnect(FluidTypeHBM type, Direction dir) {
-        return type == tank.getTankType() && dir != null;
+        return type == tank.getTankType() && dir != null && acceptsPipeInput();
     }
 
     // ---------- Логика центрифуги ----------
@@ -194,14 +199,19 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase implements M
             if (other.tank.getTankType() == tank.getTankType()) {
                 // синхронизация псевдо-типов
                 if (other.inputTank.getTankType() != outputTank.getTankType() && outputTank.getTankType() != PseudoFluidType.NONE) {
+                    // Changing stage resets both tanks. Wait for the previous contents to drain.
+                    if (other.tank.getFill() > 0 || other.inputTank.getFill() > 0 || other.outputTank.getFill() > 0) return true;
                     other.inputTank.setTankType(outputTank.getTankType());
                     other.outputTank.setTankType(outputTank.getTankType().getOutputType());
+                    other.setChanged();
                 }
                 // перекачка псевдо-жидкости
                 if (other.inputTank.getFill() < other.inputTank.getMaxFill() && outputTank.getFill() > 0) {
                     int transfer = Math.min(other.inputTank.getMaxFill() - other.inputTank.getFill(), outputTank.getFill());
                     outputTank.setFill(outputTank.getFill() - transfer);
                     other.inputTank.setFill(other.inputTank.getFill() + transfer);
+                    other.setChanged();
+                    setChanged();
                 }
                 return true;
             }
@@ -218,7 +228,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase implements M
             power = Library.chargeTEFromItems(inventory, 4, power, MAX_POWER);
             setTankType(5);
 
-            if (GasCentrifugeRecipes.fluidConversions.containsValue(inputTank.getTankType())) {
+            if (acceptsPipeInput()) {
                  attemptConversion();
             }
 
@@ -245,7 +255,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase implements M
             }
 
             if (level.getGameTime() % 10 == 0) {
-                Direction dir = getFacing();
+                Direction dir = getOutputDirection();
                 BlockPos neighborPos = worldPosition.relative(dir);
                 BlockEntity neighbor = level.getBlockEntity(neighborPos);
 
@@ -330,15 +340,17 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase implements M
         power = buf.readLong();
         progress = buf.readInt();
         isProgressing = buf.readBoolean();
-        inputTank.setFill(buf.readInt());
-        outputTank.setFill(buf.readInt());
+        int inputFill = buf.readInt();
+        int outputFill = buf.readInt();
         inputTank.setTankType(PseudoFluidType.types.get(BufferUtil.readString(buf)));
         outputTank.setTankType(PseudoFluidType.types.get(BufferUtil.readString(buf)));
+        inputTank.setFill(inputFill);
+        outputTank.setFill(outputFill);
         tank.deserialize(buf);
     }
 
-    private Direction getFacing() {
-        BlockState state = Objects.requireNonNull(level).getBlockState(worldPosition);
+    public Direction getOutputDirection() {
+        BlockState state = getBlockState();
         if (state.getBlock() instanceof BlockDummyable) {
             return state.getValue(BlockDummyable.FACING);
         }
@@ -346,6 +358,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase implements M
     }
 
     private void setTankType(int slot) {
+        if (tank.getFill() > 0 || inputTank.getFill() > 0 || outputTank.getFill() > 0) return;
         ItemStack stack = inventory.getStackInSlot(slot);
         if (!stack.isEmpty() && stack.getItem() instanceof IItemFluidIdentifier identifier) {
             FluidTypeHBM type = identifier.getType(level, worldPosition, stack);

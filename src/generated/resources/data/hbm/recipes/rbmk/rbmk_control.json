@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:motor"
+    },
+    "G": {
+      "item": "hbm:ingot_graphite"
+    },
+    "R": {
+      "item": "hbm:rbmk/rbmk_absorber"
+    }
+  },
+  "pattern": [
+    " B ",
+    "GRG",
+    " B "
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_control"
+  },
+  "show_notification": true
+}

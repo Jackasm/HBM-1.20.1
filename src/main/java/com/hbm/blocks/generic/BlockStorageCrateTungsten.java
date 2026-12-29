@@ -1,9 +1,13 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.storage.TileEntityCrateTungsten;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -23,6 +27,13 @@ public class BlockStorageCrateTungsten extends BlockStorageCrate {
     protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(HEATED);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
+            @NotNull Level level, @NotNull BlockState state, @NotNull BlockEntityType<T> type) {
+        return createTickerHelper(type, ModTileEntity.CRATE_TUNGSTEN.get(),
+                (world, pos, blockState, crate) -> crate.tick());
     }
 
     @Nullable

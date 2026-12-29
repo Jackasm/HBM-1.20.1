@@ -1,10 +1,14 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.MachineStorageInventory;
 import com.hbm.inventory.SlotCraftingOutputItemHandler;
+import com.hbm.inventory.UpgradeTooltipSlot;
+import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemStamp;
 import com.hbm.tileentity.machine.TileEntityMachinePress;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -16,6 +20,9 @@ import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 public class ContainerMachinePress extends AbstractContainerMenu {
+    private static final int PLAYER_START = 4;
+    private static final int PLAYER_END = 40;
+    private static final int UPGRADE_SLOT = 40;
     private final TileEntityMachinePress press;
     private final ContainerData data;
 
@@ -45,8 +52,38 @@ public class ContainerMachinePress extends AbstractContainerMenu {
         for(int i = 0; i < 9; i++) {
             this.addSlot(new Slot(invPlayer, i, 8 + i * 18, 142));
         }
+        MachineStorageInventory storage = press.getStorage();
+        this.addSlot(new UpgradeTooltipSlot(storage, 0, 183, 35,
+                Component.translatable("hbm.upgrade_slot.press.storage"),
+                Component.translatable("hbm.upgrade_slot.press.storage_slots", storage.getSlots() - 1)) {
+            @Override
+            public boolean mayPickup(Player player) {
+                return storage.isStorageEmpty() && super.mayPickup(player);
+            }
+        });
+        for (int i = 0; i < 4; i++) {
+            this.addSlot(new SlotItemHandler(storage, i + 1, 181, 56 + i * 18) {
+                @Override
+                public boolean isActive() {
+                    return storage.isInstalled();
+                }
+
+                @Override
+                public boolean mayPickup(Player player) {
+                    return isActive() && super.mayPickup(player);
+                }
+
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return isActive() && super.mayPlace(stack);
+                }
+            });
+        }
     }
 
+    public boolean hasStorageUpgrade() {
+        return press.getStorage().isInstalled();
+    }
 
     public int getMachineSpeed() {
         return data.get(0);
@@ -66,18 +103,20 @@ public class ContainerMachinePress extends AbstractContainerMenu {
         ItemStack stack = ItemStack.EMPTY;
         Slot slot = this.slots.get(slotIndex);
 
-        if(slot.hasItem()) {
+        if(slot.hasItem() && slot.isActive() && slot.mayPickup(player)) {
             ItemStack stackInSlot = slot.getItem();
             stack = stackInSlot.copy();
 
-            if(slotIndex < 4) {
-                if(!this.moveItemStackTo(stackInSlot, 4, this.slots.size(), true)) {
+            if(slotIndex < PLAYER_START || slotIndex >= PLAYER_END) {
+                if(!this.moveItemStackTo(stackInSlot, PLAYER_START, PLAYER_END, true)) {
                     return ItemStack.EMPTY;
                 }
             } else {
                 boolean moved;
 
-                if(ForgeHooks.getBurnTime(stackInSlot, RecipeType.SMELTING) > 0) {
+                if(stackInSlot.is(ModItems.UPGRADE_STORAGE.get())) {
+                    moved = this.moveItemStackTo(stackInSlot, UPGRADE_SLOT, UPGRADE_SLOT + 1, false);
+                } else if(ForgeHooks.getBurnTime(stackInSlot, RecipeType.SMELTING) > 0) {
                     moved = this.moveItemStackTo(stackInSlot, 0, 1, false);
                 } else if(stackInSlot.getItem() instanceof ItemStamp) {
                     moved = this.moveItemStackTo(stackInSlot, 1, 2, false);

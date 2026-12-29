@@ -1,13 +1,11 @@
 package com.hbm.inventory.gui;
 
 import com.hbm.inventory.container.ContainerAnvil;
-import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.recipes.AnvilRecipes;
 import com.hbm.inventory.recipes.AnvilRecipes.AnvilConstructionRecipe;
 import com.hbm.inventory.recipes.common.AStack;
 import com.hbm.inventory.recipes.common.ComparableStack;
 import com.hbm.inventory.recipes.common.TagStack;
-import com.hbm.items.fluid.ItemFluidID;
 import com.hbm.util.RefStrings;
 import com.hbm.network.PacketDispatcher;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -55,12 +53,11 @@ public class GUIAnvil extends AbstractContainerScreen<ContainerAnvil> {
         ALL,
         CONSTRUCTION,
         RECYCLING,
-        SMITHING,
-        FLUID_ID
+        SMITHING
     }
 
     private TabType currentTab = TabType.ALL;
-    private final List<TabType> tabs = List.of(TabType.ALL, TabType.CONSTRUCTION, TabType.RECYCLING, TabType.SMITHING, TabType.FLUID_ID);
+    private final List<TabType> tabs = List.of(TabType.ALL, TabType.CONSTRUCTION, TabType.RECYCLING, TabType.SMITHING);
 
     private long lastTagUpdate = 0;
     private final Map<Integer, Integer> tagAnimationIndices = new HashMap<>();
@@ -83,11 +80,7 @@ public class GUIAnvil extends AbstractContainerScreen<ContainerAnvil> {
 
     private void updateFilteredRecipes() {
         this.filteredRecipes.clear();
-        if (currentTab == TabType.FLUID_ID) {
-            // Получаем жидкостные рецепты из AnvilRecipes
-            this.filteredRecipes.addAll(AnvilRecipes.fluidRecipes);
-            return;
-        }
+
         for (AnvilConstructionRecipe recipe : this.allRecipes) {
             if (recipe.tierLower > this.tier) continue;
             boolean matchesTab;
@@ -285,10 +278,6 @@ public class GUIAnvil extends AbstractContainerScreen<ContainerAnvil> {
             if (tab == TabType.ALL) {
                 // Для ALL пишем букву A текстом
                 guiGraphics.drawString(this.font, Component.translatable("hbm.text.all"), iconX + 8, iconY + 8, 0xFFFFFF, false);
-            } else if (tab == TabType.FLUID_ID) {
-                // Иконка воды
-                ItemStack fluidIcon = ItemFluidID.createForFluid(Fluids.WATER.get());
-                guiGraphics.renderItem(fluidIcon, iconX + 4, iconY + 4);
             } else {
                 // Для остальных используем оверлей из текстуры
                 int u = switch (tab) {

@@ -24,6 +24,11 @@ import java.util.List;
 
 public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyReceiver {
 
+    private static final EquipmentSlot[] SLOTS = {
+            EquipmentSlot.MAINHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS,
+            EquipmentSlot.CHEST, EquipmentSlot.HEAD
+    };
+
     private List<Player> players = List.of();
     private long charge = 0;
     private int lastOp = 0;
@@ -38,7 +43,11 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
     }
 
     public void tick() {
-        if (level == null || level.isClientSide) return;
+        if (level == null) return;
+        if (level.isClientSide) {
+            updateAnimation();
+            return;
+        }
 
         Direction facing = getBlockState().getValue(Charger.FACING);
         Direction dir = facing.getOpposite();
@@ -54,13 +63,8 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
         players = level.getEntitiesOfClass(Player.class, box);
         charge = 0;
 
-        EquipmentSlot[] slots = {
-                EquipmentSlot.MAINHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS,
-                EquipmentSlot.CHEST, EquipmentSlot.HEAD
-        };
-
         for (Player player : players) {
-            for (EquipmentSlot slot : slots) {
+            for (EquipmentSlot slot : SLOTS) {
                 ItemStack stack = player.getItemBySlot(slot);
                 if (!stack.isEmpty() && stack.getItem() instanceof IBatteryItem battery) {
                     charge += Math.min(battery.getMaxCharge(stack) - battery.getCharge(stack),
@@ -81,24 +85,7 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
 
         networkPackNT(50);
 
-        lastUsingTicks = usingTicks;
-
-        if ((charge > 0 || particles) && usingTicks < delay) {
-            usingTicks++;
-            if (usingTicks == 2) {
-                level.playSound(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
-                        worldPosition.getZ() + 0.5, SoundEvents.PISTON_EXTEND,
-                        SoundSource.BLOCKS, 0.5F, 0.5F);
-            }
-        }
-        if ((charge <= 0 && !particles) && usingTicks > 0) {
-            usingTicks--;
-            if (usingTicks == 4) {
-                level.playSound(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
-                        worldPosition.getZ() + 0.5, SoundEvents.PISTON_CONTRACT,
-                        SoundSource.BLOCKS, 0.5F, 0.5F);
-            }
-        }
+        updateAnimation();
 
         if (particles && level instanceof ServerLevel server) {
             double px = worldPosition.getX() + 0.5 + level.random.nextDouble() * 0.0625 + dir.getStepX() * 0.75;
@@ -109,6 +96,27 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
                     0,
                     -dir.getStepZ() + level.random.nextGaussian() * 0.1,
                     0.0);
+        }
+    }
+
+    private void updateAnimation() {
+        lastUsingTicks = usingTicks;
+
+        if ((charge > 0 || particles) && usingTicks < delay) {
+            usingTicks++;
+            if (!level.isClientSide && usingTicks == 2) {
+                level.playSound(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
+                        worldPosition.getZ() + 0.5, SoundEvents.PISTON_EXTEND,
+                        SoundSource.BLOCKS, 0.5F, 0.5F);
+            }
+        }
+        if ((charge <= 0 && !particles) && usingTicks > 0) {
+            usingTicks--;
+            if (!level.isClientSide && usingTicks == 4) {
+                level.playSound(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
+                        worldPosition.getZ() + 0.5, SoundEvents.PISTON_CONTRACT,
+                        SoundSource.BLOCKS, 0.5F, 0.5F);
+            }
         }
     }
 
@@ -132,23 +140,20 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
 
     @Override
     public long transferPower(long power) {
-        if (this.usingTicks < delay || power == 0) return power;
-
-        EquipmentSlot[] slots = {
-                EquipmentSlot.MAINHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS,
-                EquipmentSlot.CHEST, EquipmentSlot.HEAD
-        };
+        if (this.usingTicks < delay || power <= 0) return power;
 
         for (Player player : players) {
-            for (EquipmentSlot slot : slots) {
+            for (EquipmentSlot slot : SLOTS) {
                 ItemStack stack = player.getItemBySlot(slot);
                 if (!stack.isEmpty() && stack.getItem() instanceof IBatteryItem battery) {
                     long toCharge = Math.min(battery.getMaxCharge(stack) - battery.getCharge(stack),
                             battery.getChargeRate());
                     toCharge = Math.min(toCharge, Math.max(power / 5, 1));
+                    if (toCharge <= 0) continue;
                     battery.chargeBattery(stack, toCharge);
                     power -= toCharge;
                     lastOp = 4;
+                    if (power == 0) return 0;
                 }
             }
         }

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:rbmk/rbmk_display_blank"
+    },
+    "C": {
+      "item": "hbm:circuit_numitron"
+    },
+    "R": {
+      "item": "hbm:radio_torch_receiver"
+    }
+  },
+  "pattern": [
+    " R ",
+    "CCC",
+    " B "
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_numitron"
+  },
+  "show_notification": true
+}

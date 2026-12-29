@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:green_dye"
+    },
+    "P": {
+      "item": "hbm:deco_pipe_rim"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:deco_pipe_rim_green"
+  },
+  "show_notification": true
+}

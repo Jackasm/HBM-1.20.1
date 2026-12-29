@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_tantalium_nugget": {
+    "has_tantalium": {
       "conditions": {
         "items": [
           {
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_tantalium_nugget",
+      "has_tantalium",
       "has_the_recipe"
     ]
   ],

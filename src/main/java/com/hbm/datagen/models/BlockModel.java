@@ -1,16 +1,24 @@
 package com.hbm.datagen.models;
 
 public enum BlockModel {
+    CLASSIC_CABLE,
+    PNEUMATIC_TUBE,
     CUBE_ALL,             // обычный куб с одной текстурой
     CUBE_ALL_TRANSLUCENT,
     CUBE_ALL_SWITCH,
+    SLAG,
     BLAST_FURNACE,
+    BRICK_FURNACE,
+    ELECTRIC_FURNACE,
     ORE,                  // руда
     CUBE_TOP_BOTTOM,      // верх, низ и сторона
     CROSS,                // крест для растений/крестовых моделей
     LAYERED,              // блок со слоями (например, foam_layer, sand_boron_layer)
     DECO_CT,              // CT-блок (историческое имя, то же, что CT)
     CT,                   // блок с connected textures: общий лоадер hbm:ct_geometry
+    PWR_CT,               // CT корпуса сформированной машины и его портов
+    PILE_CT,              // CT с разными атласами граней и состояниями частей
+    CUBE_AXIS_TEXTURES,   // отдельная текстура для каждой пары противоположных граней
     CT_TRANSLUCENT,       // то же, но в RenderType.translucent (стёкла)
     AIR,
     MULTIBLOCK,

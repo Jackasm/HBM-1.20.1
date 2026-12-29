@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:shell_steel"
+    },
+    "R": {
+      "item": "hbm:rbmk/rbmk_blank"
+    },
+    "Z": {
+      "item": "hbm:ingot_zirconium"
+    }
+  },
+  "pattern": [
+    "ZCZ",
+    "ZRZ",
+    "ZCZ"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_rod_reasim"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:nugget_bismuth"
+    },
+    "C": {
+      "item": "hbm:wire_dense_neodymium"
+    },
+    "D": {
+      "item": "hbm:ingot_dura_steel"
+    },
+    "S": {
+      "item": "hbm:plate_cast_steel"
+    }
+  },
+  "pattern": [
+    "BCB",
+    "SDS",
+    "BCB"
+  ],
+  "result": {
+    "item": "hbm:motor_bismuth"
+  },
+  "show_notification": true
+}

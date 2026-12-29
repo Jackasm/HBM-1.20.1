@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:powder_cobalt"
+    },
+    "E": {
+      "item": "minecraft:redstone"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    },
+    "W": {
+      "item": "hbm:wire_gold"
+    }
+  },
+  "pattern": [
+    " W ",
+    "ICI",
+    "IEI"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:hev_battery"
+  },
+  "show_notification": true
+}

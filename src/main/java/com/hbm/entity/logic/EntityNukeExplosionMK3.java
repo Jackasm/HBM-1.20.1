@@ -54,7 +54,7 @@ public class EntityNukeExplosionMK3 extends EntityExplosionChunkloading {
         super.tick();
 
         if (!level().isClientSide) {
-            loadChunk(new BlockPos((int) Math.floor(getX() / 16D), 0, (int) Math.floor(getZ() / 16D)));
+            loadChunk(blockPosition());
         }
 
         if (!this.did) {
@@ -187,7 +187,7 @@ public class EntityNukeExplosionMK3 extends EntityExplosionChunkloading {
         }
 
         if (!entity.isRemoved()) {
-            entity.loadChunk(new BlockPos((int) Math.floor(x / 16D), 0, (int) Math.floor(z / 16D)));
+            entity.loadChunk(BlockPos.containing(x, 0, z));
         }
 
         return entity;

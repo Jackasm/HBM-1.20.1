@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:deco/steel_grate"
+    },
+    "P": {
+      "item": "hbm:part_generic_piston_hydraulic"
+    },
+    "S": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "SPS"
+  ],
+  "result": {
+    "count": 3,
+    "item": "hbm:cargo_elevator"
+  },
+  "show_notification": true
+}

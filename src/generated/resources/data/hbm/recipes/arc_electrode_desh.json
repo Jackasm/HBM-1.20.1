@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:ingot_desh"
+    },
+    "T": {
+      "item": "hbm:ingot_titanium"
+    }
+  },
+  "pattern": [
+    "C",
+    "T",
+    "C"
+  ],
+  "result": {
+    "item": "hbm:arc_electrode_desh"
+  },
+  "show_notification": true
+}

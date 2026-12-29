@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:book"
+    },
+    "I": {
+      "item": "minecraft:black_dye"
+    },
+    "L": {
+      "item": "minecraft:blue_dye"
+    }
+  },
+  "pattern": [
+    "IBI",
+    "LBL",
+    "IBI"
+  ],
+  "result": {
+    "item": "hbm:book_guide"
+  },
+  "show_notification": true
+}

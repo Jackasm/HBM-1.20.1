@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import java.util.UUID;
 import org.jetbrains.annotations.NotNull;
 
 public class TileEntitySoyuzCapsule extends BlockEntity
@@ -21,6 +22,18 @@ public class TileEntitySoyuzCapsule extends BlockEntity
 
     public static final int SLOTS = 19;
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    /** Метка только сюжетного экземпляра: у worldgen-капсул отсутствует. */
+    private UUID introDeliveryId;
+
+    public UUID getIntroDeliveryId() {
+        return introDeliveryId;
+    }
+
+    public void setIntroDeliveryId(UUID id) {
+        introDeliveryId = id;
+        setChanged();
+    }
+
 
     public TileEntitySoyuzCapsule(BlockPos pos, BlockState state) {
         super(ModTileEntity.SOYUZ_CAPSULE.get(), pos, state);
@@ -87,12 +100,14 @@ public class TileEntitySoyuzCapsule extends BlockEntity
     protected void saveAdditional(@NotNull CompoundTag tag) {
         super.saveAdditional(tag);
         ContainerHelper.saveAllItems(tag, items);
+        if (introDeliveryId != null) tag.putUUID("hbmIntroDelivery", introDeliveryId);
     }
 
     @Override
     public void load(@NotNull CompoundTag tag) {
         super.load(tag);
         ContainerHelper.loadAllItems(tag, items);
+        introDeliveryId = tag.hasUUID("hbmIntroDelivery") ? tag.getUUID("hbmIntroDelivery") : null;
     }
 
     // === содержимое ===

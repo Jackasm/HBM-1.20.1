@@ -7,7 +7,6 @@ import com.hbm.config.*;
 import com.hbm.creativetabs.HbmCreativeTabs;
 import com.hbm.datagen.worldgen.MobSpawnBiomeModifier;
 import com.hbm.datagen.worldgen.ModFeatures;
-import com.hbm.datagen.worldgen.feature.BedrockOre;
 import com.hbm.datagen.worldgen.structure.ModStructurePieceTypes;
 import com.hbm.datagen.worldgen.structure.ModStructureTypes;
 import com.hbm.entity.ModEntities;
@@ -55,6 +54,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.spongepowered.asm.launch.MixinBootstrap;
 
+import net.minecraft.world.level.GameRules;
+
 import java.io.File;
 
 import static com.hbm.util.RefStrings.MODID;
@@ -63,6 +64,21 @@ import static com.hbm.util.RefStrings.MODID;
 public class MainRegistry {
 
     public static final Logger logger = LogManager.getLogger(MODID);
+    static {
+        com.hbm.tileentity.machine.rbmk.RBMKDials.register();
+    }
+
+    public static final GameRules.Key<GameRules.BooleanValue> RBMK_REASIM_BOILERS =
+            GameRules.register("dialReasimBoilers", GameRules.Category.MISC, GameRules.BooleanValue.create(false));
+
+    public static final GameRules.Key<GameRules.BooleanValue> RBMK_PERMANENT_SCRAP =
+            GameRules.register("dialEnablePermaScrap", GameRules.Category.MISC, GameRules.BooleanValue.create(true));
+
+    public static final GameRules.Key<GameRules.BooleanValue> RBMK_MELTDOWN_OVERPRESSURE =
+            GameRules.register("dialEnableMeltdownOverpressure", GameRules.Category.MISC, GameRules.BooleanValue.create(false));
+
+    public static final GameRules.Key<GameRules.BooleanValue> RBMK_DISABLE_MELTDOWNS =
+            GameRules.register("dialDisableMeltdowns", GameRules.Category.MISC, GameRules.BooleanValue.create(false));
 
     public static CommonProxy proxy;
     public static int generalOverride = 0;
@@ -81,9 +97,7 @@ public class MainRegistry {
         proxy = ProxyFactory.create();
 
         // === РЕГИСТРАЦИЯ CALLBACK ДЛЯ ЧАНКОВ ===
-        ForgeChunkManager.setForcedChunkLoadingCallback(MODID, (level, ticket) -> {
-            logger.debug("Chunk loading callback triggered for mod: {}", MODID);
-        });
+        ForgeChunkManager.setForcedChunkLoadingCallback(MODID, com.hbm.entity.logic.ChunkTicketRecovery::validate);
 
         if(generalOverride > 0 && generalOverride < 19) {
             polaroidID = generalOverride;
@@ -125,6 +139,7 @@ public class MainRegistry {
         Fluids.HBM_FLUID_INSTANCES.register(modEventBus);
 
         ModItems.register(modEventBus);
+        com.hbm.inventory.recipes.ContainerCraftingRecipes.SERIALIZERS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
 
         ModAmmoItems.register(modEventBus);
@@ -132,6 +147,7 @@ public class MainRegistry {
         ModGunItems.register(modEventBus);
         ModArmorItems.register(modEventBus);
         ModToolItems.register(modEventBus);
+        com.hbm.handler.ability.ToolLootModifier.SERIALIZERS.register(modEventBus);
         ModFluids.FLUID_TYPES.register(modEventBus);
         ModFluids.FLUIDS.register(modEventBus);
 
@@ -154,6 +170,9 @@ public class MainRegistry {
         AddonRegistry.init(modEventBus);
 
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartedEvent event) ->
+                com.hbm.inventory.recipes.ArcFurnaceRecipes.registerFurnaceSmeltables(
+                        event.getServer().getRecipeManager(), event.getServer().registryAccess()));
 
         MinecraftForge.EVENT_BUS.register(new NeutronHandler());
 
@@ -215,15 +234,39 @@ public class MainRegistry {
             AmmoPressRecipes.register();
             PedestalRecipes.register();
             FractionRecipes.register();
+            CompressorRecipes.register();
+            RefineryRecipes.register();
+            CrackingRecipes.register();
+            com.hbm.inventory.recipes.CokerRecipes.register();
+            com.hbm.inventory.recipes.LiquefactionRecipes.register();
+            com.hbm.inventory.recipes.MixerRecipes.registerDefaults();
+            com.hbm.inventory.recipes.SolidificationRecipes.register();
+            VacuumRefineryRecipes.register();
+            HydrotreatingRecipes.register();
+            ReformingRecipes.register();
+            ArcFurnaceRecipes.init();
+            ElectrolyserFluidRecipes.registerDefaults();
+            ElectrolyserMetalRecipes.registerDefaults();
+            ChemicalPlantRecipes.INSTANCE.initializeBuiltins();
+            RockMillRecipes.INSTANCE.registerDefaults();
+            PUREXRecipes.INSTANCE.initializeBuiltins();
+            SuperComputerRecipes.INSTANCE.registerDefaults();
+            PrecAssRecipes.INSTANCE.initializeBuiltins();
+            AssemblyMachineRecipes.INSTANCE.initializeBuiltins();
+            com.hbm.inventory.recipes.FusionRecipes.INSTANCE.registerDefaults();
+            com.hbm.inventory.recipes.FluidBreederRecipes.INSTANCE.registerDefaults();
+            com.hbm.inventory.recipes.OutgasserRecipes.INSTANCE.registerDefaults();
+            com.hbm.inventory.recipes.PlasmaForgeRecipes.INSTANCE.registerDefaults();
 
             Fluids.init();
+
             HazardRegistration.registerAll();
             ArmorRegistry.registerAll();
             TileEntityNukeCustom.registerBombItems();
 
             ItemPool.initAll();
+            com.hbm.saveddata.satellites.Satellite.register();
 
-            BedrockOre.init();
 
         });
     }

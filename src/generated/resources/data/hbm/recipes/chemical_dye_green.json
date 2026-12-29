@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "hbm:variant",
+      "item": "hbm:chemical_dye",
+      "variant": 4
+    },
+    {
+      "type": "hbm:variant",
+      "item": "hbm:chemical_dye",
+      "variant": 11
+    }
+  ],
+  "result": {
+    "count": 2,
+    "item": "hbm:chemical_dye",
+    "nbt": {
+      "CustomModelData": 2
+    }
+  }
+}

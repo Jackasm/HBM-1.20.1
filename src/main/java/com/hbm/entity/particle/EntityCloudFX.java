@@ -36,19 +36,25 @@ public class EntityCloudFX extends EntityModFX {
         this.noPhysics = false;
     }
 
+    protected int cloudLifetime() {
+        return random.nextInt(301) + 900;
+    }
+
+    protected void applyCloudEffect(BlockPos pos) {
+        ExplosionChaos.cloud(level(), pos.getX(), pos.getY(), pos.getZ(), 2);
+    }
+
     @Override
     public void tick() {
         this.xo = this.getX();
         this.yo = this.getY();
         this.zo = this.getZ();
 
-        if (maxAge < 900) {
-            maxAge = random.nextInt(301) + 900;
-        }
+        if (maxAge == 0) maxAge = cloudLifetime();
 
         if (!this.level().isClientSide && random.nextInt(50) == 0) {
             BlockPos pos = BlockPos.containing(this.getX(), this.getY(), this.getZ());
-            ExplosionChaos.cloud(this.level(), pos.getX(), pos.getY(), pos.getZ(), 2);
+            applyCloudEffect(pos);
         }
 
         this.particleAge++;

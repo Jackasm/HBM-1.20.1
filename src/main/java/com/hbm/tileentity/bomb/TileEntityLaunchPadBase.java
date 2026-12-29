@@ -153,7 +153,16 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase impl
 
     // ------ Конструктор ------
     public TileEntityLaunchPadBase(BlockPos pos, BlockState state) {
-        super(ModTileEntity.LAUNCH_PAD.get(), pos, state); // предполагаем, что у вас зарегистрирован такой тип
+        this(ModTileEntity.LAUNCH_PAD.get(), pos, state);
+    }
+
+    /**
+     * Тип БЭ передаётся явно: у обычной и большой площадок разные типы, и без этого
+     * блок-сущность большой площадки не переживает сохранение чанка.
+     */
+    protected TileEntityLaunchPadBase(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+                                      BlockPos pos, BlockState state) {
+        super(type, pos, state);
         this.tanks = new FluidTankHBM[2];
         this.tanks[0] = new FluidTankHBM(Fluids.NONE.get(), 24_000);
         this.tanks[1] = new FluidTankHBM(Fluids.NONE.get(), 24_000);

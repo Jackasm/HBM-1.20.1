@@ -123,11 +123,6 @@ public class LaunchTable extends BlockDummyable implements IBomb {
     }
 
     @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
-    @Override
     public BombReturnCode explode(Level level, BlockPos pos) {
         if (level.isClientSide) return BombReturnCode.UNDEFINED;
 
@@ -160,22 +155,4 @@ public class LaunchTable extends BlockDummyable implements IBomb {
         }
     }
 
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions();
-
-        double minX = -dim[4];
-        double maxX = dim[5] + 1;
-        double minY = -dim[1];
-        double maxY = dim[0] + 1;
-        double minZ = -dim[2];
-        double maxZ = dim[3] + 1;
-
-        AABB box = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-
-        boxes.add(box.move(corePos.getX(), corePos.getY(), corePos.getZ()));
-
-        return boxes;
-    }
 }

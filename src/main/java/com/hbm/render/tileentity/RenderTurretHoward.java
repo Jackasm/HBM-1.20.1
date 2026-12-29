@@ -54,7 +54,7 @@ public class RenderTurretHoward implements BlockEntityRenderer<TileEntityTurretH
         VertexConsumer baseConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(baseTex));
         HBMResourceManager.turret_chekhov.renderPart(poseStack, baseConsumer, "Base", packedLight, packedOverlay);
 
-        double yaw = -Math.toDegrees(turret.lastRotationYaw + (turret.rotationYaw - turret.lastRotationYaw) * partialTick) - 180D;
+        double yaw = -Math.toDegrees(turret.lastRotationYaw + (turret.rotationYaw - turret.lastRotationYaw) * partialTick) - 90D;
         double pitch = Math.toDegrees(turret.lastRotationPitch + (turret.rotationPitch - turret.lastRotationPitch) * partialTick);
 
         poseStack.mulPose(Axis.YP.rotationDegrees((float) yaw));

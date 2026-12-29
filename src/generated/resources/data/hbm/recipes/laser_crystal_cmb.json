@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:ingot_combine_steel"
+    },
+    "C": {
+      "item": "hbm:ingot_schrabidate"
+    },
+    "Q": {
+      "item": "hbm:glass_quartz"
+    },
+    "S": {
+      "item": "hbm:cell_antischrabidium"
+    }
+  },
+  "pattern": [
+    "QBQ",
+    "CSC",
+    "QBQ"
+  ],
+  "result": {
+    "item": "hbm:laser_crystal_cmb"
+  },
+  "show_notification": true
+}

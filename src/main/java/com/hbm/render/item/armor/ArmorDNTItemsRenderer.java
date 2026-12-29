@@ -57,13 +57,13 @@ public class ArmorDNTItemsRenderer extends BlockEntityWithoutLevelRenderer {
 
         Item item = stack.getItem();
 
-        if (item == ModArmorItems.DNT_HELMET.get()) {
+        if (item == ModArmorItems.DNS_HELMET.get()) {
             poseStack.translate(0.5D, -0.15D, 0.0D);
             VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(
                     ResLocation(RefStrings.MODID, "textures/models/armor/dnt_helmet.png")));
             this.head.render(poseStack, consumer, packedLight, packedOverlay, scale);
 
-        } else if (item == ModArmorItems.DNT_CHESTPLATE.get()) {
+        } else if (item == ModArmorItems.DNS_CHESTPLATE.get()) {
             poseStack.scale(0.8F, 0.8F, 0.8F);
             poseStack.translate(0.6D, -0.9D, 0.0D);
 
@@ -76,14 +76,14 @@ public class ArmorDNTItemsRenderer extends BlockEntityWithoutLevelRenderer {
             this.leftArm.render(poseStack, consumerArm, packedLight, packedOverlay, scale);
             this.rightArm.render(poseStack, consumerArm, packedLight, packedOverlay, scale);
 
-        } else if (item == ModArmorItems.DNT_LEGGINGS.get()) {
+        } else if (item == ModArmorItems.DNS_LEGGINGS.get()) {
             poseStack.translate(0.5D, -1.4D, 0.0D);
             VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(
                     ResLocation(RefStrings.MODID, "textures/models/armor/dnt_leg.png")));
             this.leftLeg.render(poseStack, consumer, packedLight, packedOverlay, scale);
             this.rightLeg.render(poseStack, consumer, packedLight, packedOverlay, scale);
 
-        } else if (item == ModArmorItems.DNT_BOOTS.get()) {
+        } else if (item == ModArmorItems.DNS_BOOTS.get()) {
             poseStack.translate(0.5D, -1.8D, 0.0D);
             VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(
                     ResLocation(RefStrings.MODID, "textures/models/armor/dnt_leg.png")));

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "hbm:any_bismoid_bronze_ingot"
+    },
+    "P": {
+      "tag": "hbm:any_bismoid_plate_cast"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IPI",
+    " I "
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:cm_block_bismoid"
+  },
+  "show_notification": true
+}

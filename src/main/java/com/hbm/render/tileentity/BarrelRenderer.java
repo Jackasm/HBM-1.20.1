@@ -27,9 +27,7 @@ public class BarrelRenderer implements BlockEntityRenderer<TileEntityBarrel> {
 
         ResourceLocation texture;
         Block block = tile.getBlockState().getBlock();
-        if (block == ModBlocks.BARREL_IRON.get()) {
-            texture = HBMResourceManager.barrel_iron_tex;
-        } else if (block == ModBlocks.BARREL_STEEL.get()) {
+        if (block == ModBlocks.BARREL_STEEL.get()) {
             texture = HBMResourceManager.barrel_steel_tex;
         }else if (block == ModBlocks.BARREL_PLASTIC.get()) {
             texture = HBMResourceManager.barrel_plastic_tex;

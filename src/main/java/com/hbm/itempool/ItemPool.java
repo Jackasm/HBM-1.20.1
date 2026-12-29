@@ -103,6 +103,11 @@ public class ItemPool {
         return ItemStack.EMPTY;
     }
 
+    public List<PoolEntry> displayEntries() {
+        return entries.stream().map(entry -> new PoolEntry(
+                entry.stack.copy(), entry.weight, entry.minCount, entry.maxCount)).toList();
+    }
+
     public String getName() {
         return name;
     }

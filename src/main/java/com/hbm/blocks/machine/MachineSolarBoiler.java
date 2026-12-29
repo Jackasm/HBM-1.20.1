@@ -3,6 +3,8 @@ package com.hbm.blocks.machine;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ILookOverlay;
 import com.hbm.inventory.fluid.tank.FluidTankHBM;
+import com.hbm.render.overlay.OverlayContext;
+import com.hbm.render.overlay.OverlaySection;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.TileEntityProxyCombo;
 import com.hbm.tileentity.machine.TileEntitySolarBoiler;
@@ -19,12 +21,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class MachineSolarBoiler extends BlockDummyable implements ILookOverlay {
@@ -67,16 +69,6 @@ public class MachineSolarBoiler extends BlockDummyable implements ILookOverlay {
     }
 
     @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-    @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
-    @Override
     protected void fillSpace(LevelAccessor level, BlockPos pos, BlockPos corePos, Direction dir) {
         super.fillSpace(level, pos, corePos, dir);
 
@@ -85,28 +77,35 @@ public class MachineSolarBoiler extends BlockDummyable implements ILookOverlay {
     }
 
     @Override
-    public void printHook(RenderGuiOverlayEvent.Pre event, Level level, BlockPos pos) {
-        BlockPos corePos = findCore(level, pos);
-        if (corePos == null) return;
+    @OnlyIn(Dist.CLIENT)
+    public List<OverlaySection> getSections(Level level, BlockPos pos, OverlayContext context) {
+        BlockPos core = findCore(level, pos);
+        if (core == null || !(level.getBlockEntity(core) instanceof TileEntitySolarBoiler boiler)) {
+            return List.of();
+        }
 
-        BlockEntity te = level.getBlockEntity(corePos);
-        if (!(te instanceof TileEntitySolarBoiler boiler)) return;
-
-        List<Component> text = new ArrayList<>();
+        OverlaySection section = new OverlaySection(OverlaySection.Type.BLOCK_MAIN);
+        section.setIcon(new ItemStack(this));
+        section.addLine(Component.translatable(getDescriptionId()).withStyle(ChatFormatting.YELLOW));
 
         FluidTankHBM[] tanks = boiler.getAllTanks();
-
         for (int i = 0; i < tanks.length; i++) {
-            String arrow = i < 1 ? (ChatFormatting.GREEN + "-> ") : (ChatFormatting.RED + "<- ");
-            text.add(Component.literal(arrow + ChatFormatting.RESET + tanks[i].getTankType().getLocalizedName() + ": " + tanks[i].getFill() + "/" + tanks[i].getMaxFill() + "mB"));
+            FluidTankHBM tank = tanks[i];
+            String arrow = i == 0 ? ChatFormatting.GREEN + "-> " : ChatFormatting.RED + "<- ";
+            section.addLine(Component.literal(arrow + ChatFormatting.RESET + tank.getTankType().getLocalizedName()
+                    + ": " + tank.getFill() + "/" + tank.getMaxFill() + " mB"));
         }
 
-        if (boiler.display < 1) {
-            int color = BobMathUtil.getBlink() ? 0xff0000 : 0xffff00;
-            text.add(Component.literal("[").append(Component.translatable("hbm.text.too_cold").withStyle(style -> style.withColor(color))).append(Component.literal("]")));
+        if (boiler.activeMirrors >= 0) {
+            section.addLine(Component.translatable("overlay.hbm.solar_boiler.mirrors", boiler.activeMirrors));
+            section.addLine(Component.translatable("overlay.hbm.solar_boiler.heat", boiler.lastHeat, TileEntitySolarBoiler.HEAT_PER_MB));
+            section.addLine(Component.translatable("overlay.hbm.solar_boiler.steam", boiler.steamProduced));
         }
-
-        ILookOverlay.printGeneric(event, Component.translatable(this.getDescriptionId() + ".name").getString(), 0xffff00, 0x404000, text);
+        if (boiler.lastHeat < TileEntitySolarBoiler.HEAT_PER_MB) {
+            section.addLine(Component.translatable("hbm.text.too_cold")
+                    .withStyle(BobMathUtil.getBlink() ? ChatFormatting.RED : ChatFormatting.YELLOW));
+        }
+        return List.of(section);
     }
 
     public static Properties createProperties() {

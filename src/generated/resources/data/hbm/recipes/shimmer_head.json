@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbm:block_desh"
+    },
+    "S": {
+      "item": "hbm:ingot_steel"
+    },
+    "T": {
+      "item": "hbm:block_tungsten"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "DTD",
+    "SSS"
+  ],
+  "result": {
+    "item": "hbm:shimmer_head"
+  },
+  "show_notification": true
+}

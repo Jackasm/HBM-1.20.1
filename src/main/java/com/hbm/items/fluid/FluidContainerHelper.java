@@ -12,7 +12,8 @@ public class FluidContainerHelper {
 
     public static void setFluid(ItemStack stack, FluidTypeHBM fluid) {
         if (fluid == Fluids.NONE.get()) {
-            stack.getOrCreateTag().putString(FLUID_KEY, Fluids.NONE.get().getName());
+            stack.removeTagKey(FLUID_KEY);
+            if (stack.getTag() != null && stack.getTag().isEmpty()) stack.setTag(null);
         } else {
             stack.getOrCreateTag().putString(FLUID_KEY, fluid.getName());
         }

@@ -32,11 +32,11 @@ public class ItemStackUtil {
     }
 
     /**
-     * Returns a List<String> of all ore dict names (tags) for this stack. Stack cannot be null, list is empty when there are no tag entries.
+     * Returns a List<String> of all item tag IDs for this stack. Stack cannot be null, list is empty when there are no tag entries.
      * @param stack
      * @return
      */
-    public static List<String> getOreDictNames(ItemStack stack) {
+    public static List<String> getItemTagNames(ItemStack stack) {
         List<String> list = new ArrayList<>();
 
         if (stack.isEmpty()) return list;

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "forge:glass_blocks"
+    },
+    {
+      "item": "hbm:powder_red_phosphorus"
+    },
+    {
+      "type": "hbm:fluid_tank",
+      "fluid": "tritium"
+    },
+    {
+      "item": "hbm:powder_aluminium"
+    }
+  ],
+  "result": {
+    "item": "hbm:lamp_tritium_blue_off"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:conveyor_regular"
+    },
+    "C": {
+      "item": "hbm:ingot_steel"
+    },
+    "P": {
+      "item": "hbm:part_generic_piston_pneumatic"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "CPC",
+    "CBC"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:crane_extractor"
+  },
+  "show_notification": true
+}

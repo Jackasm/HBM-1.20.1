@@ -1,4 +1,3 @@
 {
-  "loader": "hbm:hfr_obj",
-  "model": "models/block/machines/machine_blast_furnace.obj"
+  "parent": "hbm:block/machines/machine_electric_furnace"
 }

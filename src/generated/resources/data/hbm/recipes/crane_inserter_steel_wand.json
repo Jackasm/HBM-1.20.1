@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:conveyor_regular"
+    },
+    "C": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "C C",
+    "CBC"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:crane_inserter"
+  },
+  "show_notification": true
+}

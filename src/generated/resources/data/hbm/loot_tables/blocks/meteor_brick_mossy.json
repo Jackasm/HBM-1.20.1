@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:air"
+          "name": "hbm:meteor_brick_mossy"
         }
       ],
       "rolls": 1.0

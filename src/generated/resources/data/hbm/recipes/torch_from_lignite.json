@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
+    "L": {
       "item": "hbm:lignite"
     },
     "S": {
@@ -10,11 +10,11 @@
     }
   },
   "pattern": [
-    "C",
+    "L",
     "S"
   ],
   "result": {
-    "count": 4,
+    "count": 3,
     "item": "minecraft:torch"
   },
   "show_notification": true

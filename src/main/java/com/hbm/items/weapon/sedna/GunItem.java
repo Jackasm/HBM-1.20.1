@@ -63,7 +63,6 @@ import javax.annotation.Nullable;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -98,7 +97,7 @@ public class GunItem extends Item implements IKeybindReceiver {
     public static float offsetHorizontal = 0;
 
     // Sound tracking
-    public static ConcurrentHashMap<LivingEntity, Object> loopedSounds = new ConcurrentHashMap<>();
+    public static final Map<LivingEntity, com.hbm.sound.AudioWrapper> loopedSounds = Collections.synchronizedMap(new WeakHashMap<>());
 
     // Aiming interpolation
     public static float prevAimingProgress;
@@ -139,6 +138,12 @@ public class GunItem extends Item implements IKeybindReceiver {
         }
     }
 
+    /** Сервер обновляет NBT анимации каждый тик: это состояние той же пушки, а не экипировка. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || oldStack.getItem() != newStack.getItem();
+    }
+
     @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
@@ -163,7 +168,8 @@ public class GunItem extends Item implements IKeybindReceiver {
         SPECIAL,
         UTILITY,
         SECRET,
-        DEBUG
+        DEBUG,
+        CORRUPTED
     }
 
     public enum GunState {
@@ -410,13 +416,14 @@ public class GunItem extends Item implements IKeybindReceiver {
         for (int i = 0; i < configs.length; i++) {
             GunConfig config = getConfig(stack, i);
             for (Receiver rec : config.getReceivers(stack)) {
-                IMagazine mag = Objects.requireNonNull(rec).getMagazine(stack);
-                if (!(mag instanceof MagazineInfinite)) {
+                if (rec == null) continue;
+                IMagazine mag = rec.getMagazine(stack);
+                if (mag != null && !(mag instanceof MagazineInfinite)) {
                     ItemStack icon = ItemStack.EMPTY;
                     String ammoState = "N/A";
                     // Передаем localPlayer вместо null
                     if (localPlayer != null) {
-                        icon = Objects.requireNonNull(mag).getIconForHUD(stack, localPlayer);
+                        icon = mag.getIconForHUD(stack, localPlayer);
                         ammoState = mag.reportAmmoStateForHUD(stack, localPlayer);
                     }
                     if (!icon.isEmpty()) {
@@ -434,8 +441,7 @@ public class GunItem extends Item implements IKeybindReceiver {
                         .append(Component.literal(FORMAT_DMG.format(dmg))));
 
 
-                if (Objects.requireNonNull(mag).getType(stack, playerContainer) instanceof BulletConfig) {
-                    BulletConfig bullet = (BulletConfig) mag.getType(stack, playerContainer);
+                if (mag != null && mag.getType(stack, playerContainer) instanceof BulletConfig bullet) {
                     int min = (int) (bullet.projectilesMin * rec.getSplitProjectiles(stack));
                     int max = (int) (bullet.projectilesMax * rec.getSplitProjectiles(stack));
 
@@ -478,6 +484,7 @@ public class GunItem extends Item implements IKeybindReceiver {
             case A_SIDE -> { color = ChatFormatting.YELLOW; qualityKey = "gui.weapon.quality.aside"; }
             case B_SIDE -> { color = ChatFormatting.GOLD; qualityKey = "gui.weapon.quality.bside"; }
             case LEGENDARY -> { color = ChatFormatting.RED; qualityKey = "gui.weapon.quality.legendary"; }
+            case CORRUPTED -> { color = ChatFormatting.DARK_PURPLE; qualityKey = "gui.weapon.quality.corrupted"; }
             case SPECIAL -> { color = ChatFormatting.AQUA; qualityKey = "gui.weapon.quality.special"; }
             case UTILITY -> { color = ChatFormatting.GREEN; qualityKey = "gui.weapon.quality.utility"; }
             case SECRET -> {

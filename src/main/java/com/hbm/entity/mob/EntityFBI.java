@@ -50,24 +50,24 @@ public class EntityFBI extends Monster implements RangedAttackMob {
         CAN_DESTROY.add(Blocks.IRON_DOOR);
         CAN_DESTROY.add(Blocks.OAK_TRAPDOOR);
         CAN_DESTROY.add(ModBlocks.MACHINE_PRESS.get());
+        CAN_DESTROY.add(ModBlocks.MACHINE_EPRESS.get());
+        CAN_DESTROY.add(ModBlocks.MACHINE_CHEMICAL_PLANT.get());
+        //CAN_DESTROY.add(ModBlocks.MACHINE_CHEMICAL_FACTORY.get());
+        CAN_DESTROY.add(ModBlocks.MACHINE_CRYSTALLIZER.get());
+        CAN_DESTROY.add(ModBlocks.MACHINE_INDUSTRIAL_TURBINE.get());
+        CAN_DESTROY.add(ModBlocks.MACHINE_CHUNGUS.get());
+        //CAN_DESTROY.add(ModBlocks.MACHINE_PUREX.get());
         CAN_DESTROY.add(ModBlocks.CRATE_IRON.get());
         CAN_DESTROY.add(ModBlocks.CRATE_STEEL.get());
         CAN_DESTROY.add(ModBlocks.MACHINE_DIESEL.get());
+        CAN_DESTROY.add(ModBlocks.MACHINE_RTG_GREY.get());
+        CAN_DESTROY.add(ModBlocks.MACHINE_CYCLOTRON.get());
         CAN_DESTROY.add(Blocks.CHEST);
         CAN_DESTROY.add(Blocks.TRAPPED_CHEST);
-        //TODO портировать машины
-        /*
-        CAN_DESTROY.add(ModBlocks.MACHINE_EPRESS.get());
-        CAN_DESTROY.add(ModBlocks.MACHINE_CHEMPLANT.get());
-        CAN_DESTROY.add(ModBlocks.MACHINE_CRYSTALLIZER.get());
-        CAN_DESTROY.add(ModBlocks.MACHINE_TURBINE.get());
-        CAN_DESTROY.add(ModBlocks.MACHINE_LARGE_TURBINE.get());
-        CAN_DESTROY.add(ModBlocks.MACHINE_RTG_GREY.get());
-        CAN_DESTROY.add(ModBlocks.MACHINE_MINIRTG.get());
-        CAN_DESTROY.add(ModBlocks.MACHINE_POWERTG.get());
-        CAN_DESTROY.add(ModBlocks.MACHINE_CYCLOTRON.get());
 
-         */
+
+
+
     }
 
     public EntityFBI(EntityType<? extends EntityFBI> type, Level level) {

@@ -64,7 +64,12 @@ public class RenderDoorItem extends BlockEntityWithoutLevelRenderer {
         float zOffset = 0f;
 
         // Индивидуальные параметры по двери
-        if (decl == DoorDecl.SLIDE_DOOR) {
+        if (decl == DoorDecl.TRANSITION_SEAL) {
+            guiScale = 0.036f; groundScale = 0.05f; handScale = 0.05f;
+        } else if (decl == DoorDecl.VERTICAL_BLAST_DOOR) {
+            guiScale = 0.13f; groundScale = 0.18f; handScale = 0.23f;
+            yOffset = 0.1f;
+        } else if (decl == DoorDecl.SLIDE_DOOR) {
             guiScale = 0.17f; groundScale = 0.28f; handScale = 0.32f;
             yOffset = 0.15f;
             xOffset = 0f;

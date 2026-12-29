@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:machines/anvil_steel"
+    },
+    "U": {
+      "item": "hbm:undefined"
+    }
+  },
+  "pattern": [
+    "UUU",
+    "UAU",
+    "UUU"
+  ],
+  "result": {
+    "item": "hbm:machines/anvil_murky"
+  },
+  "show_notification": true
+}

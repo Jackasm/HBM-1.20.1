@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_colored_platemetal": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:platemetal_yellow"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:platemetal_base_from_platemetal_yellow"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_colored_platemetal",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:platemetal_base_from_platemetal_yellow"
+    ]
+  },
+  "sends_telemetry_event": false
+}

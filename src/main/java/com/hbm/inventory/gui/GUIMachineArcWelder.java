@@ -1,10 +1,8 @@
 package com.hbm.inventory.gui;
 
 import com.hbm.inventory.container.ContainerMachineArcWelder;
-import com.hbm.items.machine.ItemMachineUpgrade.UpgradeType;
 import com.hbm.tileentity.machine.TileEntityMachineArcWelder;
 import com.hbm.util.RefStrings;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -13,9 +11,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static com.hbm.util.ResLocation.ResLocation;
 
@@ -47,13 +42,6 @@ public class GUIMachineArcWelder extends AbstractContainerScreen<ContainerMachin
             graphics.renderTooltip(font, Component.literal(text), mouseX, mouseY);
         }
 
-        // Upgrade info tooltip
-        if (isHovering(78, 67, 8, 8, mouseX, mouseY)) {
-            List<Component> info = getUpgradeInfo();
-            if (!info.isEmpty()) {
-                graphics.renderComponentTooltip(font, info, mouseX, mouseY);
-            }
-        }
     }
 
     @Override
@@ -84,25 +72,9 @@ public class GUIMachineArcWelder extends AbstractContainerScreen<ContainerMachin
             graphics.blit(TEXTURE, leftPos + 156, topPos + 4, 176, 52, 9, 12);
         }
 
-        // Upgrade info panel button
-        graphics.blit(TEXTURE, leftPos + 78, topPos + 67, 176, 64, 8, 8);
 
         // Tank
         welder.tank.renderTank(graphics, leftPos + 35, topPos + 79, 34, 16, 1);
-    }
-
-    private List<Component> getUpgradeInfo() {
-        List<Component> list = new ArrayList<>();
-        for (UpgradeType type : UpgradeType.values()) {
-            int level = welder.upgradeManager.getLevel(type);
-            if (level > 0) {
-                list.add(Component.literal(type.name() + ": " + level));
-            }
-        }
-        if (list.isEmpty()) {
-            list.add(Component.translatable("hbm.text.no_upgrades_installed").withStyle(ChatFormatting.GRAY));
-        }
-        return list;
     }
 
     protected boolean isHovering(int x, int y, int w, int h, double mouseX, double mouseY) {

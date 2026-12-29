@@ -32,8 +32,8 @@ public class ItemSwordAbility extends SwordItem {
 
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
-    public ItemSwordAbility(Tier tier, int attackDamage, float attackSpeed, Properties properties) {
-        super(tier, attackDamage, attackSpeed, properties);
+    public ItemSwordAbility(Tier tier, float attackDamage, float attackSpeed, Properties properties) {
+        super(tier, (int) attackDamage, attackSpeed, properties);
         this.rarity = Rarity.COMMON;
         this.attackDamage = attackDamage;
         this.attackSpeed = attackSpeed;
@@ -57,7 +57,7 @@ public class ItemSwordAbility extends SwordItem {
 
     public static class Builder {
         private final Tier tier;
-        private int attackDamage = 3;
+        private float attackDamage = 3;
         private float attackSpeed = -2.4F;
         private Rarity rarity = Rarity.COMMON;
         private AvailableAbilities abilities = new AvailableAbilities();
@@ -66,7 +66,7 @@ public class ItemSwordAbility extends SwordItem {
             this.tier = tier;
         }
 
-        public Builder attackDamage(int damage) {
+        public Builder attackDamage(float damage) {
             this.attackDamage = damage;
             return this;
         }

@@ -36,7 +36,7 @@ public abstract class JetpackFueledBase extends JetpackBase implements IFillable
     }
 
     protected void useUpFuel(Player player, ItemStack stack, int rate) {
-        if (player.tickCount % rate == 0) {
+        if (!player.level().isClientSide && player.tickCount % rate == 0) {
             setFuel(stack, getFuel(stack) - 1);
         }
     }
@@ -44,12 +44,23 @@ public abstract class JetpackFueledBase extends JetpackBase implements IFillable
     public static int getFuel(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         if (tag == null) return 0;
-        return tag.getInt("fuel");
+        int amount = Math.max(0, tag.getInt("fuel"));
+        return stack.getItem() instanceof JetpackFueledBase pack ? Math.min(amount, pack.maxFuel) : amount;
     }
 
     public static void setFuel(ItemStack stack, int fuel) {
-        stack.getOrCreateTag().putInt("fuel", Math.max(0, fuel));
+        int capacity = stack.getItem() instanceof JetpackFueledBase pack ? pack.maxFuel : Integer.MAX_VALUE;
+        stack.getOrCreateTag().putInt("fuel", Math.max(0, Math.min(fuel, capacity)));
     }
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) { return getFuel(stack) < maxFuel; }
+
+    @Override
+    public int getBarWidth(ItemStack stack) { return Math.round(13F * getFuel(stack) / Math.max(1, maxFuel)); }
+
+    @Override
+    public int getBarColor(ItemStack stack) { return 0xD6A53B; }
 
     @Override
     public boolean isFull(ItemStack stack) {
@@ -71,7 +82,7 @@ public abstract class JetpackFueledBase extends JetpackBase implements IFillable
 
     @Override
     public int tryFill(FluidTypeHBM type, int amount, ItemStack stack) {
-        if (!acceptsFluid(type, stack)) return amount;
+        if (amount <= 0 || !acceptsFluid(type, stack)) return amount;
 
         int fill = getFuel(stack);
         int req = maxFuel - fill;

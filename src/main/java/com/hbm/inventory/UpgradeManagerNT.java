@@ -1,6 +1,7 @@
 package com.hbm.inventory;
 
 import com.hbm.items.machine.ItemMachineUpgrade;
+import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemMachineUpgrade.UpgradeType;
 import com.hbm.tileentity.IUpgradeInfoProvider;
 import net.minecraft.world.item.ItemStack;
@@ -73,6 +74,8 @@ public class UpgradeManagerNT {
         for (int i = 0; i <= end - start; i++) {
 
             if (upgradeSlots[i] != null && upgradeSlots[i].getItem() instanceof ItemMachineUpgrade item) {
+
+                if (upgradeSlots[i].is(ModItems.UPGRADE_STORAGE.get())) continue;
 
                 if (upgradable.getValidUpgrades() == null)
                     return;

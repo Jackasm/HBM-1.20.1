@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:red_cable"
+    },
+    "D": {
+      "item": "hbm:storage/fluid_duct"
+    },
+    "S": {
+      "item": "hbm:deco/steel_scaffold_steel"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "DCD",
+    "SSS"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:struct_scaffold"
+  },
+  "show_notification": true
+}

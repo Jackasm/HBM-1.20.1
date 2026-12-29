@@ -237,29 +237,29 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                             null,
                             FrameType.GOAL,
                             true, true, false)
-                    .addCriterion("blast_furnace", BlastFurnaceTrigger.Instance.instance())
+                    .addCriterion("blast_furnace", net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.MACHINE_BLAST_FURNACE.get()))
                     .save(writer, ResLocation(MODID, "blast_furnace"), existingFileHelper);
 
             Advancement assembly = Advancement.Builder.advancement()
                     .parent(blastFurnace)
-                    .display(new ItemStack(ModItems.NOTHING.get()),
+                    .display(new ItemStack(ModItems.MACHINE_ASSEMBLY_MACHINE.get()),
                             Component.translatable("achievement.assembly"),
                             Component.translatable("achievement.assembly.desc"),
                             null,
                             FrameType.GOAL,
                             true, true, false)
-                    .addCriterion("assembly", AssemblyTrigger.Instance.instance())
+                    .addCriterion("assembly", net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.MACHINE_ASSEMBLY_MACHINE.get()))
                     .save(writer, ResLocation(MODID, "assembly"), existingFileHelper);
 
             Advancement chemplant = Advancement.Builder.advancement()
                     .parent(assembly)
-                    .display(new ItemStack(ModItems.NOTHING.get()),
+                    .display(new ItemStack(ModItems.MACHINE_CHEMICAL_PLANT.get()),
                             Component.translatable("achievement.chemplant"),
                             Component.translatable("achievement.chemplant.desc"),
                             null,
                             FrameType.GOAL,
                             true, true, false)
-                    .addCriterion("chemplant", ChemplantTrigger.Instance.instance())
+                    .addCriterion("chemplant", net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.MACHINE_CHEMICAL_PLANT.get()))
                     .save(writer, ResLocation(MODID, "chemplant"), existingFileHelper);
 
             Advancement desh = Advancement.Builder.advancement()
@@ -270,7 +270,7 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                             null,
                             FrameType.GOAL,
                             true, true, false)
-                    .addCriterion("desh", DeshTrigger.Instance.instance())
+                    .addCriterion("desh", net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.INGOT_DESH.get()))
                     .save(writer, ResLocation(MODID, "desh"), existingFileHelper);
 
             Advancement technetium = Advancement.Builder.advancement()
@@ -281,7 +281,7 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                             null,
                             FrameType.GOAL,
                             true, true, false)
-                    .addCriterion("technetium", TechnetiumTrigger.Instance.instance())
+                    .addCriterion("technetium", net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.INGOT_TCALLOY.get()))
                     .save(writer, ResLocation(MODID, "technetium"), existingFileHelper);
 
             Advancement.Builder.advancement()

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "hbm:powder_power"
+    },
+    "I": {
+      "item": "hbm:ingot_euphemium"
+    }
+  },
+  "pattern": [
+    "EEE",
+    "EIE",
+    "EEE"
+  ],
+  "result": {
+    "item": "hbm:crystal_xen"
+  },
+  "show_notification": true
+}

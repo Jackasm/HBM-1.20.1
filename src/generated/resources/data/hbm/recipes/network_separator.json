@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_basic"
+    },
+    "D": {
+      "item": "hbm:coil_copper"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    },
+    "T": {
+      "item": "hbm:machine_transformer"
+    }
+  },
+  "pattern": [
+    "SCS",
+    "DTD",
+    "SCS"
+  ],
+  "result": {
+    "item": "hbm:network_separator"
+  },
+  "show_notification": true
+}

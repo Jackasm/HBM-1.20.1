@@ -38,12 +38,6 @@ public class GUIMachineElectricFurnace extends AbstractContainerScreen<Container
                 mouseY >= topPos + 17 && mouseY <= topPos + 69) {
             graphics.renderTooltip(font, Component.literal(furnace.power + " / " + TileEntityMachineElectricFurnace.MAX_POWER + " HE"), mouseX, mouseY);
         }
-
-        // Upgrade info
-        if (mouseX >= leftPos + 151 && mouseX <= leftPos + 159 &&
-                mouseY >= topPos + 19 && mouseY <= topPos + 27) {
-            graphics.renderTooltip(font, Component.translatable("hbm.text.upgrade_slot"), mouseX, mouseY);
-        }
     }
 
     @Override
@@ -73,8 +67,5 @@ public class GUIMachineElectricFurnace extends AbstractContainerScreen<Container
         if (progress > 0) {
             graphics.blit(TEXTURE, leftPos + 79, topPos + 34, 176, 17, progress + 1, 17);
         }
-
-        // Upgrade icon
-        graphics.blit(TEXTURE, leftPos + 151, topPos + 19, 208, 0, 8, 8);
     }
 }

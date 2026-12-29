@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.inventory.AutomationItemHandler;
 import com.hbm.api.fluid.IFluidStandardSender;
 import com.hbm.api.fluid.IFluidCopiable;
 import com.hbm.api.tile.IHeatSource;
@@ -45,7 +46,9 @@ import java.util.List;
 import java.util.Objects;
 
 public class TileEntityFurnaceCombination extends TileEntityMachinePolluting implements
-        IFluidStandardSender, IFluidCopiable, IPersistentNBT, MenuProvider {
+        IFluidStandardSender, IFluidCopiable, IPersistentNBT, MenuProvider, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.COMBINATION_FURNACE; }
+
 
     public boolean wasOn;
     public int progress;
@@ -73,7 +76,9 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
         }
     };
 
-    private final LazyOptional<IItemHandler> itemHandlerCap = LazyOptional.of(() -> inventory);
+    private final IItemHandler automation = new AutomationItemHandler(inventory, (slot, stack) -> slot == 1);
+    private LazyOptional<IItemHandler> itemHandlerCap = LazyOptional.of(() -> inventory);
+    private LazyOptional<IItemHandler> automationCap = LazyOptional.of(() -> automation);
     private final LazyOptional<FluidTankHBM> fluidHandlerCap;
 
     private final ContainerData dataAccess = new ContainerData() {
@@ -394,7 +399,7 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
     @Override
     public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return itemHandlerCap.cast();
+            return (side == null ? itemHandlerCap : automationCap).cast();
         }
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
             return fluidHandlerCap.cast();
@@ -406,7 +411,15 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
     public void invalidateCaps() {
         super.invalidateCaps();
         itemHandlerCap.invalidate();
+        automationCap.invalidate();
         fluidHandlerCap.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        itemHandlerCap = LazyOptional.of(() -> inventory);
+        automationCap = LazyOptional.of(() -> automation);
     }
 
     @Override

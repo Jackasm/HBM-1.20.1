@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "hbm:wire_red_copper"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "hbm:coil_tungsten"
+    }
+  },
+  "pattern": [
+    "IRI",
+    "CTC",
+    "IRI"
+  ],
+  "result": {
+    "item": "hbm:machine_detector"
+  },
+  "show_notification": true
+}

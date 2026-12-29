@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.inventory.AutomationItemHandler;
 import com.hbm.api.tile.IHeatSource;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.handler.pollution.PollutionHandler;
@@ -8,7 +9,9 @@ import com.hbm.inventory.container.ContainerFurnaceSteel;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.util.BufferUtil;
-import com.hbm.util.ItemStackUtil;
+import net.minecraft.tags.ItemTags;
+import net.minecraftforge.common.Tags;
+import com.hbm.items.ModItemTags;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +40,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-public class TileEntityFurnaceSteel extends TileEntityMachineBase implements MenuProvider {
+public class TileEntityFurnaceSteel extends TileEntityMachineBase implements MenuProvider, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.SMELTING; }
+
 
     public int[] progress = new int[3];
     public int[] bonus = new int[3];
@@ -66,7 +71,9 @@ public class TileEntityFurnaceSteel extends TileEntityMachineBase implements Men
         }
     };
 
-    private final LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private final IItemHandler automation = new AutomationItemHandler(inventory, (slot, stack) -> slot >= 3);
+    private LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private LazyOptional<IItemHandler> automationCap = LazyOptional.of(() -> automation);
 
     public TileEntityFurnaceSteel(BlockPos pos, BlockState state) {
         super(ModTileEntity.FURNACE_STEEL.get(), pos, state);
@@ -225,21 +232,10 @@ public class TileEntityFurnaceSteel extends TileEntityMachineBase implements Men
     }
 
     protected void addBonus(ItemStack stack, int index) {
-        List<String> names = ItemStackUtil.getOreDictNames(stack);
-
-        for (String name : names) {
-            if (name.startsWith("ore")) {
-                this.bonus[index] += 25;
-                return;
-            }
-            if (name.startsWith("log")) {
-                this.bonus[index] += 50;
-                return;
-            }
-            if (name.equals("anyTar")) {
-                this.bonus[index] += 50;
-                return;
-            }
+        if (stack.is(Tags.Items.ORES)) {
+            this.bonus[index] += 25;
+        } else if (stack.is(ItemTags.LOGS) || stack.is(ModItemTags.ANY_TAR)) {
+            this.bonus[index] += 50;
         }
     }
 
@@ -304,7 +300,7 @@ public class TileEntityFurnaceSteel extends TileEntityMachineBase implements Men
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return inventoryCap.cast();
+            return (side == null ? inventoryCap : automationCap).cast();
         }
         return super.getCapability(cap, side);
     }
@@ -313,6 +309,14 @@ public class TileEntityFurnaceSteel extends TileEntityMachineBase implements Men
     public void invalidateCaps() {
         super.invalidateCaps();
         inventoryCap.invalidate();
+        automationCap.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        inventoryCap = LazyOptional.of(() -> inventory);
+        automationCap = LazyOptional.of(() -> automation);
     }
 
     @Nullable

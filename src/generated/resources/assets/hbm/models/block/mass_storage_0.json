@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "hbm:block/mass_storage_top_iron",
+    "east": "hbm:block/mass_storage_side_iron",
+    "north": "hbm:block/mass_storage_front_iron",
+    "particle": "hbm:block/mass_storage_front_iron",
+    "south": "hbm:block/mass_storage_side_iron",
+    "up": "hbm:block/mass_storage_top_iron",
+    "west": "hbm:block/mass_storage_side_iron"
+  }
+}

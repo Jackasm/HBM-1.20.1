@@ -1,5 +1,6 @@
 package com.hbm.datagen;
 
+import com.hbm.blocks.ModBlockTags;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.util.RefStrings;
 import net.minecraft.core.HolderLookup;
@@ -97,6 +98,28 @@ public class ModBlockTagGenerator extends BlockTagsProvider {
                         ModBlocks.RAIL_NARROW.get(),
                         ModBlocks.RAIL_HIGHSPEED.get()
                 );
+
+        // OreDictionary oreUranium / oreAsbestos -> Forge BLOCK tags.
+        // The item tags with matching names are a different registry and
+        // cannot be queried from the drilled BlockState.
+        this.tag(ModBlockTags.ORE_URANIUM).add(
+                ModBlocks.ORE_URANIUM.get(),
+                ModBlocks.ORE_URANIUM_DEEPSLATE.get(),
+                ModBlocks.ORE_URANIUM_SCORCHED.get(),
+                ModBlocks.ORE_GNEISS_URANIUM.get(),
+                ModBlocks.ORE_GNEISS_URANIUM_SCORCHED.get(),
+                ModBlocks.ORE_NETHER_URANIUM.get(),
+                ModBlocks.ORE_NETHER_URANIUM_SCORCHED.get(),
+                ModBlocks.ORE_SELLAFIELD_URANIUM_SCORCHED.get()
+        );
+        this.tag(ModBlockTags.ORE_ASBESTOS).add(
+                ModBlocks.ORE_ASBESTOS.get(),
+                ModBlocks.ORE_ASBESTOS_DEEPSLATE.get(),
+                ModBlocks.ORE_GNEISS_ASBESTOS.get()
+        );
+        // BlockOreBasalt encodes mineral TYPE as a blockstate property.
+        // Putting the entire basalt block in an asbestos tag would also
+        // classify its sulfur, fluorite, gem and molysite variants.
 
         // Общие теги для совместимости
         this.tag(Tags.Blocks.ORES)

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:rbmk/rbmk_display_blank"
+    },
+    "C": {
+      "item": "hbm:crt_display"
+    }
+  },
+  "pattern": [
+    "C",
+    "B"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_display"
+  },
+  "show_notification": true
+}

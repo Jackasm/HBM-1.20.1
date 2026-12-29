@@ -43,7 +43,7 @@ public class EncounterCompileTestRunner extends TestRunner {
                         && !EncounterPools.ENCOUNTER_HOSTILE_ARMOR_POOLS.isEmpty());
 
         boolean entityRegistered = ForgeRegistries.ENTITY_TYPES
-                .containsKey(ResLocation("hbm", "encounter_villager"));
+                .containsKey(ResLocation.ResLocation("encounter_villager"));
         check("entity_registered", entityRegistered);
 
         check("nt_target_class", classPresent("com.hbm.entity.mob.ai.EntityAINearestAttackableTargetNT"));
@@ -106,7 +106,4 @@ public class EncounterCompileTestRunner extends TestRunner {
         }
     }
 
-    private static net.minecraft.resources.ResourceLocation ResLocation(String ns, String path) {
-        return new net.minecraft.resources.ResourceLocation(ns, path);
-    }
 }

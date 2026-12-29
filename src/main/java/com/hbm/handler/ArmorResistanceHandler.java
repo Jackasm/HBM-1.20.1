@@ -29,8 +29,8 @@ import static com.hbm.util.ResLocation.ResLocation;
 
 public class ArmorResistanceHandler {
 
-    public static float currentPierceDT = 0F;
-    public static float currentPierceDR = 0F;
+    public record PierceContext(LivingEntity target, DamageSource source, float dt, float dr) {}
+    private static final ThreadLocal<PierceContext> PIERCE = new ThreadLocal<>();
 
     public static final String CATEGORY_PHYSICAL = "PHYS";
     public static final String CATEGORY_EXPLOSION = "EXPL";
@@ -74,9 +74,9 @@ public class ArmorResistanceHandler {
                 .addCategory(CATEGORY_EXPLOSION, 2.0F, 0.25F));
 
         registerItemResistance(ModArmorItems.JACKET.get(), new DamageResistanceStats()
-                .addCategory(CATEGORY_PHYSICAL, 5.0F, 0.5F));
+                .addCategory(CATEGORY_PHYSICAL, 1.0F, 0.20F));
         registerItemResistance(ModArmorItems.JACKET_2.get(), new DamageResistanceStats()
-                .addCategory(CATEGORY_PHYSICAL, 5.0F, 0.5F));
+                .addCategory(CATEGORY_PHYSICAL, 2.0F, 0.25F));
 
         registerSet(
                 ModArmorItems.STEEL_HELMET.get(),
@@ -84,6 +84,7 @@ public class ArmorResistanceHandler {
                 ModArmorItems.STEEL_LEGGINGS.get(),
                 ModArmorItems.STEEL_BOOTS.get(),
                 new DamageResistanceStats()
+                        .addCategory(CATEGORY_PHYSICAL, 2.0F, 0.10F)
         );
 
         registerSet(
@@ -92,6 +93,7 @@ public class ArmorResistanceHandler {
                 ModArmorItems.TITANIUM_LEGGINGS.get(),
                 ModArmorItems.TITANIUM_BOOTS.get(),
                 new DamageResistanceStats()
+                        .addCategory(CATEGORY_PHYSICAL, 3.0F, 0.10F)
         );
 
         registerSet(
@@ -132,11 +134,15 @@ public class ArmorResistanceHandler {
         );
 
         registerSet(
-                ModArmorItems.DNT_HELMET.get(),
-                ModArmorItems.DNT_CHESTPLATE.get(),
-                ModArmorItems.DNT_LEGGINGS.get(),
-                ModArmorItems.DNT_BOOTS.get(),
+                ModArmorItems.DNS_HELMET.get(),
+                ModArmorItems.DNS_CHESTPLATE.get(),
+                ModArmorItems.DNS_LEGGINGS.get(),
+                ModArmorItems.DNS_BOOTS.get(),
                 new DamageResistanceStats()
+                        .addCategory(CATEGORY_PHYSICAL, 1000.0F, 1.0F)
+                        .addCategory(CATEGORY_EXPLOSION, 100.0F, 0.99F)
+                        .addCategory(CATEGORY_FIRE, 0.0F, 1.0F)
+                        .setOther(1000.0F, 1.0F)
         );
 
         registerSet(
@@ -247,12 +253,40 @@ public class ArmorResistanceHandler {
                 ModArmorItems.RPA_LEGGINGS.get(),
                 ModArmorItems.RPA_BOOTS.get(),
                 new DamageResistanceStats()
+                        .addCategory(CATEGORY_PHYSICAL, 50.0F, 0.75F)
+                        .addCategory(CATEGORY_FIRE, 25.0F, 0.90F)
+                        .addCategory(CATEGORY_EXPLOSION, 15.0F, 0.25F)
+                        .addCategory(CATEGORY_ENERGY, 30.0F, 0.80F)
+                        .addExact("fall", 0.0F, 1.0F)
+                        .setOther(15.0F, 0.45F)
+        );
+
+        registerSet(
+                ModArmorItems.NCRPA_HELMET.get(),
+                ModArmorItems.NCRPA_CHESTPLATE.get(),
+                ModArmorItems.NCRPA_LEGGINGS.get(),
+                ModArmorItems.NCRPA_BOOTS.get(),
+                new DamageResistanceStats()
                         .addCategory(CATEGORY_PHYSICAL, 25.0F, 0.65F)
                         .addCategory(CATEGORY_FIRE, 10.0F, 0.90F)
                         .addCategory(CATEGORY_EXPLOSION, 15.0F, 0.25F)
-                        .addCategory(CATEGORY_ENERGY, 25.0F, 0.75F)
+                        .addCategory(CATEGORY_ENERGY, 10.0F, 0.50F)
                         .addExact("fall", 0.0F, 1.0F)
-                        .setOther(15.0F, 0.30F)
+                        .setOther(15.0F, 0.25F)
+        );
+
+        registerSet(
+                ModArmorItems.NCRPA_HELMET.get(),
+                ModArmorItems.NCRPA_CHESTPLATE.get(),
+                ModArmorItems.NCRPA_LEGGINGS.get(),
+                ModArmorItems.NCRPA_BOOTS.get(),
+                new DamageResistanceStats()
+                        .addCategory(CATEGORY_PHYSICAL, 25.0F, 0.65F)
+                        .addCategory(CATEGORY_FIRE, 10.0F, 0.90F)
+                        .addCategory(CATEGORY_EXPLOSION, 15.0F, 0.25F)
+                        .addCategory(CATEGORY_ENERGY, 10.0F, 0.50F)
+                        .addExact("fall", 0.0F, 1.0F)
+                        .setOther(15.0F, 0.25F)
         );
 
         DamageResistanceStats bjStats = new DamageResistanceStats()
@@ -285,7 +319,7 @@ public class ArmorResistanceHandler {
                 ModArmorItems.ENVSUIT_BOOTS.get(),
                 new DamageResistanceStats()
                         .addCategory(CATEGORY_FIRE, 2.0F, 0.75F)
-                        .addExact("drowning", 0.0F, 1.0F)
+                        .addExact("drown", 0.0F, 1.0F)
                         .addExact("fall", 5.0F, 0.75F)
                         .setOther(0.0F, 0.10F)
         );
@@ -299,7 +333,7 @@ public class ArmorResistanceHandler {
                         .addCategory(CATEGORY_PHYSICAL, 2.0F, 0.25F)
                         .addCategory(CATEGORY_FIRE, 0.5F, 0.50F)
                         .addCategory(CATEGORY_EXPLOSION, 5.0F, 0.25F)
-                        .addExact("inFire", 0.0F, 1.0F)
+                        .addExact("onFire", 0.0F, 1.0F)
                         .addExact("fall", 10.0F, 0.0F)
                         .setOther(2.0F, 0.25F)
         );
@@ -323,8 +357,9 @@ public class ArmorResistanceHandler {
                 ModArmorItems.FAU_LEGGINGS.get(),
                 ModArmorItems.FAU_BOOTS.get(),
                 new DamageResistanceStats()
+                        .addCategory(CATEGORY_PHYSICAL, 100.0F, 0.99F)
                         .addCategory(CATEGORY_EXPLOSION, 50.0F, 0.95F)
-                        .addCategory(CATEGORY_FIRE, 0.0F, 1.0F)
+                        .addCategory(CATEGORY_FIRE, 100.0F, 1.0F)
                         .addExact("laser", 25.0F, 0.95F)
                         .addExact("fall", 0.0F, 1.0F)
                         .setOther(100.0F, 0.99F)
@@ -339,8 +374,34 @@ public class ArmorResistanceHandler {
                         .addCategory(CATEGORY_PHYSICAL, 5.0F, 0.50F)
                         .addCategory(CATEGORY_FIRE, 5.0F, 0.50F)
                         .addCategory(CATEGORY_EXPLOSION, 5.0F, 0.25F)
+                        .addExact("laser", 15.0F, 0.90F)
                         .addExact("fall", 10.0F, 0.50F)
                         .setOther(5.0F, 0.25F)
+        );
+
+        registerSet(
+                ModArmorItems.DIESELSUIT_HELMET.get(),
+                ModArmorItems.DIESELSUIT_CHESTPLATE.get(),
+                ModArmorItems.DIESELSUIT_LEGGINGS.get(),
+                ModArmorItems.DIESELSUIT_BOOTS.get(),
+                new DamageResistanceStats()
+                        .addCategory(CATEGORY_PHYSICAL, 1.0F, 0.15F)
+                        .addCategory(CATEGORY_FIRE, 0.5F, 0.50F)
+                        .addCategory(CATEGORY_EXPLOSION, 2.0F, 0.15F)
+                        .setOther(0.0F, 0.10F)
+        );
+
+        registerSet(
+                ModArmorItems.TAURUN_HELMET.get(),
+                ModArmorItems.TAURUN_CHESTPLATE.get(),
+                ModArmorItems.TAURUN_LEGGINGS.get(),
+                ModArmorItems.TAURUN_BOOTS.get(),
+                new DamageResistanceStats()
+                        .addCategory(CATEGORY_PHYSICAL, 2.0F, 0.15F)
+                        .addCategory(CATEGORY_FIRE, 0.0F, 0.25F)
+                        .addCategory(CATEGORY_EXPLOSION, 0.0F, 0.25F)
+                        .addExact("fall", 4.0F, 0.50F)
+                        .setOther(2.0F, 0.10F)
         );
 
         registerSet(
@@ -584,14 +645,15 @@ public class ArmorResistanceHandler {
         if (source.is(DamageTypeTags.IS_EXPLOSION)) return CATEGORY_EXPLOSION;
         if (source.is(DamageTypeTags.IS_FIRE)) return CATEGORY_FIRE;
         if (source.is(DamageTypeTags.IS_PROJECTILE)) return CATEGORY_PHYSICAL;
-        if (source.is(DamageTypeTags.IS_FALL)) return CATEGORY_PHYSICAL;
+        if (source.is(DamageTypeTags.IS_FALL)) return source.getMsgId();
 
         String msgId = source.getMsgId();
 
-        if (msgId.equals("laser") || source.is(ModDamageSource.LASER)) return CATEGORY_LASER;
-        if (msgId.equals("microwave") || source.is(ModDamageSource.MICROWAVE)) return CATEGORY_MICROWAVE;
-        if (msgId.equals("subatomic") || source.is(ModDamageSource.SUBATOMIC)) return CATEGORY_SUBATOMIC;
-        if (msgId.equals("electricity") || source.is(ModDamageSource.ELECTRICITY)) return CATEGORY_ELECTRIC;
+        if (msgId.equals("laser") || source.is(ModDamageSource.LASER)) return CATEGORY_ENERGY;
+        if (msgId.equals("microwave") || source.is(ModDamageSource.MICROWAVE)) return CATEGORY_ENERGY;
+        if (msgId.equals("subatomic") || source.is(ModDamageSource.SUBATOMIC)) return CATEGORY_ENERGY;
+        if (msgId.equals("electricity") || source.is(ModDamageSource.ELECTRICITY)) return CATEGORY_ENERGY;
+        if (msgId.toLowerCase(Locale.ROOT).startsWith("plasma")) return CATEGORY_ENERGY;
         if (msgId.equals("radiation") || source.is(ModDamageSource.RADIATION)) return CATEGORY_RADIATION;
         if (msgId.equals("acid") || source.is(ModDamageSource.ACID)) return CATEGORY_ACID;
 
@@ -601,7 +663,7 @@ public class ArmorResistanceHandler {
             return CATEGORY_ENERGY;
         }
 
-        return CATEGORY_PHYSICAL;
+        return source.getEntity() != null || msgId.equals("cactus") || msgId.equals("spikes") ? CATEGORY_PHYSICAL : msgId;
     }
 
     public static float[] getDTDR(LivingEntity entity, DamageSource source, float amount) {
@@ -636,6 +698,12 @@ public class ArmorResistanceHandler {
             }
         }
 
+        // Counter protection applies while the weapon is held, not merely carried.
+        if (entity.getMainHandItem().getItem() instanceof com.hbm.items.weapon.sedna.impl.ItemGunCounter
+                || entity.getMainHandItem().is(com.hbm.items.ModGunItems.GUN_MINIGUN_HELL.get())) {
+            totalDT += 30F;
+        }
+
         DamageResistanceStats entityStats = ENTITY_STATS.get(entity.getClass());
         if (entityStats != null) {
             Resistance res = entityStats.getResistance(source);
@@ -659,7 +727,9 @@ public class ArmorResistanceHandler {
         float dt = dtDr[0];
         float dr = dtDr[1];
 
-        dt = Math.max(0F, dt - currentPierceDT);
+        PierceContext context = PIERCE.get();
+        boolean matching = context != null && context.target() == entity && context.source() == source;
+        dt = Math.max(0F, dt - (matching ? context.dt() : 0F));
 
         if (dt >= amount) {
             applyArmorDamage(entity, source, originalDamage, 0);
@@ -668,16 +738,16 @@ public class ArmorResistanceHandler {
 
         amount -= dt;
 
-        float pierceFactor = 1F - currentPierceDR;
+        float pierceFactor = 1F - (matching ? context.dr() : 0F);
         pierceFactor = Math.max(0F, Math.min(pierceFactor, 2F));
         dr *= pierceFactor;
 
-        dr = Math.min(dr, 0.95F);
+        dr = Math.max(0F, Math.min(dr, 1F));
         amount *= (1F - dr);
 
-        applyArmorDamage(entity, source, originalDamage, amount);
+        if (amount <= 0F) applyArmorDamage(entity, source, originalDamage, 0F);
 
-        return Math.max(amount, 0.001F);
+        return Math.max(amount, 0F);
     }
 
     /**
@@ -741,7 +811,7 @@ public class ArmorResistanceHandler {
                 (set.boots == null || set.boots == boots);
     }
 
-    private static void applyArmorDamage(LivingEntity entity, DamageSource source,
+    public static void applyArmorDamage(LivingEntity entity, DamageSource source,
                                          float originalAmount, float finalAmount) {
 
         float damageBlocked = originalAmount - finalAmount;
@@ -783,25 +853,22 @@ public class ArmorResistanceHandler {
         LivingEntity entity = event.getEntity();
         DamageSource source = event.getSource();
 
-        setupPierceFromSource(source);
-
+        if (entity.level().isClientSide || original <= 0F) return;
+        if (source.is(ModDamageSource.ELECTRICITY) && entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof com.hbm.items.armor.ArmorFSBPowered) original *= 5F;
         float afterDTDR = calculateDamage(entity, source, original);
 
         event.setAmount(afterDTDR);
-        resetPierce();
     }
 
-    public static void setupPierce(float pierceDT, float pierceDR) {
-        currentPierceDT = pierceDT;
-        currentPierceDR = pierceDR;
+    public static PierceContext setupPierce(LivingEntity target, DamageSource source, float pierceDT, float pierceDR) {
+        PierceContext prior = PIERCE.get();
+        PIERCE.set(new PierceContext(target, source, pierceDT, pierceDR));
+        return prior;
     }
 
-    public static void resetPierce() {
-        currentPierceDT = 0;
-        currentPierceDR = 0;
-    }
-
-    private static void setupPierceFromSource(DamageSource source) {
+    public static void restorePierce(PierceContext prior) {
+        if (prior == null) PIERCE.remove();
+        else PIERCE.set(prior);
     }
 
     public static String getMaterialDisplayName(ItemStack stack) {
@@ -917,6 +984,7 @@ public class ArmorResistanceHandler {
             case "inFire": return Component.translatable("damage.exact.fire").getString();
             case "onFire": return Component.translatable("damage.exact.fire").getString();
             case "lava": return Component.translatable("damage.exact.lava").getString();
+            case "drown":
             case "drowning": return Component.translatable("damage.exact.drowning").getString();
             case "laser": return Component.translatable("damage.exact.laser").getString();
             case "microwave": return Component.translatable("damage.exact.microwave").getString();

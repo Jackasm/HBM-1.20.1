@@ -293,16 +293,6 @@ public class NukeCustom extends BlockDummyable implements IBomb {
     }
 
     @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-    @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
-    @Override
     public int[] getDimensions() {
         // Размеры: ширина 3 блока (влево 1, вправо 1), высота 1, глубина 1
         // Формат: {up, down, north, south, west, east}
@@ -312,37 +302,6 @@ public class NukeCustom extends BlockDummyable implements IBomb {
     @Override
     public int getZOffset() {
         return 0; // ядро на месте установки
-    }
-
-    public List<AABB> getHighlightBoxes(BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions(); // {up, down, north, south, west, east}
-        // Для бомбы 3 блока по горизонтали: dim[4]=1 (west), dim[5]=1 (east)
-
-        double minX = -dim[4]; // -1
-        double maxX = dim[5] + 1; // 2
-        double minY = -dim[1]; // 0
-        double maxY = dim[0] + 1; // 1 (если высота 1)
-        double minZ = -dim[2]; // 0 (если north=0)
-        double maxZ = dim[3] + 1; // 1 (если south=0)
-
-        AABB box = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-
-        switch (rotation) {
-            case SOUTH:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case WEST, EAST:
-                boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case NORTH:
-            default:
-                boxes.add(box.move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-        }
-
-        return boxes;
     }
 
     public static void explodeCustom(Level level, double x, double y, double z,

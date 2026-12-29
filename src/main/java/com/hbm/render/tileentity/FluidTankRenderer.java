@@ -109,7 +109,7 @@ public class FluidTankRenderer implements BlockEntityRenderer<TileEntityMachineF
         String name = type.getName().toLowerCase();
 
         if (type.isAntimatter() || (type.isCorrosive() && type.getTrait(FT_Corrosive.class).isHighlyCorrosive())) {
-            name = "DANGER";
+            name = "danger";
         }
 
         return ResLocation(RefStrings.MODID, "textures/block/storage/tank/tank_" + name + ".png");

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "type": "hbm:fluid_tank",
+      "fluid": "carbondioxide"
+    },
+    "D": {
+      "item": "hbm:ingot_desh"
+    },
+    "N": {
+      "item": "hbm:ingot_niobium"
+    },
+    "Q": {
+      "item": "hbm:glass_quartz"
+    }
+  },
+  "pattern": [
+    "QDQ",
+    "NCN",
+    "QDQ"
+  ],
+  "result": {
+    "item": "hbm:laser_crystal_co2"
+  },
+  "show_notification": true
+}

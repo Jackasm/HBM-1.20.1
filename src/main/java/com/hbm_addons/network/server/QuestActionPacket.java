@@ -1,6 +1,7 @@
 package com.hbm_addons.network.server;
 
 import com.hbm.network.PacketBase;
+import com.hbm_addons.config.AddonConfig;
 import com.hbm_addons.quests.QuestManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +45,7 @@ public class QuestActionPacket extends PacketBase implements PacketBase.Decodabl
         ServerPlayer player = context.get().getSender();
         if (player != null) {
             context.get().enqueueWork(() -> {
+                if (!AddonConfig.enableQuests) return;
                 switch (action) {
                     case ACCEPT -> QuestManager.assignQuest(player, questId);
                     case ABANDON -> QuestManager.abandonQuest(player, questId);

@@ -26,11 +26,15 @@ public class GunMissileLauncherRenderer extends BaseGunRenderer {
     private HFRWavefrontObject MISSILE_LAUNCHER_MODEL = null;
 
     private static final String LABEL = "AUTO";
+    private final boolean laser;
+
+    public GunMissileLauncherRenderer() { this(false); }
+    public GunMissileLauncherRenderer(boolean laser) { this.laser = laser; }
 
     @Override
     protected ResourceLocation getWeaponTexture() {
         if (MISSILE_LAUNCHER_TEX == null) {
-            MISSILE_LAUNCHER_TEX = HBMResourceManager.missile_launcher_tex;
+            MISSILE_LAUNCHER_TEX = laser ? HBMResourceManager.missile_launcher_laser_tex : HBMResourceManager.missile_launcher_tex;
         }
         return MISSILE_LAUNCHER_TEX;
     }
@@ -74,10 +78,10 @@ public class GunMissileLauncherRenderer extends BaseGunRenderer {
         double z = startZ + (aimZ - startZ) * aimingProgress;
 
         float xOffset = currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND ? 1.5f : 0.0f;
-        float yOffset = 0.4F;
+
         float scale = 0.5f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

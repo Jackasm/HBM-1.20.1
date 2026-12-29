@@ -17,6 +17,30 @@ public class UniNodespace {
 
     public static final Map<Level, UniNodeWorld> WORLDS = new ConcurrentHashMap<>();
     public static final Set<NodeNet> ACTIVE_NODE_NETS = ConcurrentHashMap.newKeySet();
+    // Изменение топологии и продвижение часов выполняются в потоке сервера.
+    private static long tickCount;
+
+    static long currentTick() {
+        return tickCount;
+    }
+
+    public static void unload(Level world) {
+        UniNodeWorld removed = WORLDS.remove(world);
+        if (removed == null) return;
+
+        for (GenNode<?> node : new HashSet<>(removed.nodes.values())) {
+            if (node.getNet() != null) node.getNet().destroy();
+            node.expire();
+        }
+        removed.nodes.clear();
+        removed.snapshot = null;
+    }
+
+    public static void stop() {
+        for (Level world : List.copyOf(WORLDS.keySet())) unload(world);
+        for (NodeNet net : List.copyOf(ACTIVE_NODE_NETS)) net.destroy();
+        tickCount = 0;
+    }
 
     /**
      * Gets a node at a specific position
@@ -93,6 +117,7 @@ public class UniNodespace {
      * Updates the entire nodespace - should be called every tick
      */
     public static void tick() {
+        tickCount++;
         // First pass: check node connections
         for (Map.Entry<Level, UniNodeWorld> worldEntry : WORLDS.entrySet()) {
             Level world = worldEntry.getKey();
@@ -100,20 +125,14 @@ public class UniNodespace {
 
             if (world == null || nodeWorld == null) continue;
 
-            // Create a copy to avoid concurrent modification
-            List<Map.Entry<NodeKey, GenNode<?>>> entries = new ArrayList<>(nodeWorld.nodes.entrySet());
-
-            for (Map.Entry<NodeKey, GenNode<?>> entry : entries) {
-                GenNode<?> node = entry.getValue();
-                NodeKey key = entry.getKey();
-
+            for (GenNode<?> node : nodeWorld.snapshot()) {
                 if (node.isExpired()) {
                     nodeWorld.popNode(node);
                     continue;
                 }
 
                 if (!node.hasValidNet() || node.hasRecentlyChanged()) {
-                    checkNodeConnection(world, node, key.provider);
+                    checkNodeConnection(world, node, node.getNetworkProvider());
                     node.resetChanged();
                 }
             }
@@ -153,7 +172,7 @@ public class UniNodespace {
         for (GenNode.ConnectionPoint conn : node.getConnections()) {
             GenNode<?> conNode = getNode(world, conn.pos(), provider);
 
-            if (conNode != null) {
+            if (conNode != null && !conNode.isExpired()) {
                 // If both nodes are in the same valid net, skip
                 if (conNode.hasValidNet() && conNode.getNet() == node.getNet()) {
                     continue;
@@ -237,11 +256,19 @@ public class UniNodespace {
      */
     public static class UniNodeWorld {
         private final Map<NodeKey, GenNode<?>> nodes = new LinkedHashMap<>();
+        private List<GenNode<?>> snapshot;
+
+        // Один снимок на изменение состава, с обходом каждого многопозиционного узла один раз.
+        private List<GenNode<?>> snapshot() {
+            if (snapshot == null) snapshot = List.copyOf(new LinkedHashSet<>(nodes.values()));
+            return snapshot;
+        }
 
         /**
          * Adds a node at all its positions to the nodespace
          */
         public void pushNode(GenNode<?> node) {
+            snapshot = null;
             for (BlockPos pos : node.getPositions()) {
                 nodes.put(new NodeKey(pos, node.getNetworkProvider()), node);
             }
@@ -251,12 +278,13 @@ public class UniNodespace {
          * Removes the specified node from all positions from nodespace
          */
         public void popNode(GenNode<?> node) {
+            snapshot = null;
             if (node.getNet() != null) {
                 node.getNet().destroy();
             }
 
             for (BlockPos pos : node.getPositions()) {
-                nodes.remove(new NodeKey(pos, node.getNetworkProvider()));
+                nodes.remove(new NodeKey(pos, node.getNetworkProvider()), node);
             }
 
             node.expire();

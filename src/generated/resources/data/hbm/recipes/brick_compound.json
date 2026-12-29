@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "hbm:reinforced_brick"
+    },
+    "F": {
+      "item": "hbm:bolt_steel"
+    },
+    "T": {
+      "tag": "hbm:any_tar"
+    }
+  },
+  "pattern": [
+    "FBF",
+    "BTB",
+    "FBF"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:brick_compound"
+  },
+  "show_notification": true
+}

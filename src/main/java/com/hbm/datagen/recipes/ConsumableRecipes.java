@@ -4,6 +4,8 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.config.GeneralConfig;
 import com.hbm.datagen.recipes.ingredient.FluidBucketIngredient;
 import com.hbm.datagen.recipes.ingredient.FluidTankIngredient;
+import com.hbm.datagen.recipes.ingredient.VariantIngredient;
+import com.hbm.items.weapon.ItemGrenadeUniversal.Filling;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModArmorItems;
@@ -43,9 +45,9 @@ public class ConsumableRecipes {
                 .pattern("TTT")
                 .pattern("TRT")
                 .pattern("TTT")
-                .define('T', ModItems.GRENADE_GASCAN.get())
+                .define('T', new VariantIngredient(ModItems.GRENADE_FILLING.get(), Filling.INC.ordinal()))
                 .define('R', ModItems.RANGEFINDER.get())
-                .unlockedBy("has_grenade_gascan", has.apply(ModItems.GRENADE_GASCAN.get()))
+                .unlockedBy("has_grenade_filling", has.apply(ModItems.GRENADE_FILLING.get()))
                 .save(pWriter);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.BOMB_CALLER_GAS.get(), 1)
@@ -55,15 +57,6 @@ public class ConsumableRecipes {
                 .define('T', ModItems.PELLET_GAS.get())
                 .define('R', ModItems.RANGEFINDER.get())
                 .unlockedBy("has_pellet_gas", has.apply(ModItems.PELLET_GAS.get()))
-                .save(pWriter);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.BOMB_CALLER_ORANGE.get(), 1)
-                .pattern("T")
-                .pattern("R")
-                .pattern("T")
-                .define('T', ModItems.GRENADE_CLOUD.get())
-                .define('R', ModItems.RANGEFINDER.get())
-                .unlockedBy("has_grenade_cloud", has.apply(ModItems.GRENADE_CLOUD.get()))
                 .save(pWriter);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.BOMB_CALLER_NUKE.get(), 1)
@@ -1083,30 +1076,33 @@ public class ConsumableRecipes {
                 .save(pWriter);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ARMOR_BATTERY.get(), 1)
+                .pattern("PWP")
                 .pattern("PCP")
-                .pattern("PCP")
-                .pattern("PCP")
+                .pattern("PWP")
                 .define('P', ModItems.PLATE_STEEL.get())
-                .define('C', ModBlocks.CAPACITOR_GOLD.get().asItem())
-                .unlockedBy("has_capacitor_gold", has.apply(ModBlocks.CAPACITOR_GOLD.get().asItem()))
+                .define('W', ModItems.WIRE_DENSE_RED_COPPER.get())
+                .define('C', ModItems.BATTERY_PACK_CAPACITOR_GOLD.get())
+                .unlockedBy("has_capacitor_gold", has.apply(ModItems.BATTERY_PACK_CAPACITOR_GOLD.get()))
                 .save(pWriter);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ARMOR_BATTERY_MK2.get(), 1)
+                .pattern("PWP")
                 .pattern("PCP")
-                .pattern("PCP")
-                .pattern("PCP")
+                .pattern("PWP")
                 .define('P', ModItemTags.ANY_PLASTIC_INGOT)
-                .define('C', ModBlocks.CAPACITOR_NIOBIUM.get().asItem())
-                .unlockedBy("has_capacitor_niobium", has.apply(ModBlocks.CAPACITOR_NIOBIUM.get().asItem()))
+                .define('W', ModItems.WIRE_DENSE_RED_COPPER.get())
+                .define('C', ModItems.BATTERY_PACK_CAPACITOR_NIOBIUM.get())
+                .unlockedBy("has_capacitor_niobium", has.apply(ModItems.BATTERY_PACK_CAPACITOR_NIOBIUM.get()))
                 .save(pWriter);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ARMOR_BATTERY_MK3.get(), 1)
+                .pattern("PWP")
                 .pattern("PCP")
-                .pattern("PCP")
-                .pattern("PCP")
+                .pattern("PWP")
                 .define('P', ModItems.PLATE_GOLD.get())
-                .define('C', ModBlocks.CAPACITOR_TANTALIUM.get().asItem())
-                .unlockedBy("has_capacitor_tantalium", has.apply(ModBlocks.CAPACITOR_TANTALIUM.get().asItem()))
+                .define('W', ModItems.WIRE_DENSE_RED_COPPER.get())
+                .define('C', ModItems.BATTERY_PACK_CAPACITOR_TANTALUM.get())
+                .unlockedBy("has_capacitor_tantalium", has.apply(ModItems.BATTERY_PACK_CAPACITOR_TANTALUM.get()))
                 .save(pWriter);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.HORSESHOE_MAGNET.get(), 1)

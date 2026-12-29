@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "hbm:red_wire_coated"
+    },
+    {
+      "item": "hbm:ingot_steel"
+    },
+    {
+      "item": "hbm:circuit_basic"
+    }
+  ],
+  "result": {
+    "item": "hbm:red_cable_gauge"
+  }
+}

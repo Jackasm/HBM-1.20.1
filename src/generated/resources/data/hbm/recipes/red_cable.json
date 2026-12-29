@@ -1,18 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "category": "redstone",
   "key": {
-    "P": {
-      "item": "hbm:plate_polymer"
+    "R": {
+      "item": "hbm:wire_red_copper"
     },
     "W": {
-      "item": "hbm:wire_red_copper"
+      "item": "hbm:plate_polymer"
     }
   },
   "pattern": [
-    " P ",
-    "WWW",
-    " P "
+    " W ",
+    "RRR",
+    " W "
   ],
   "result": {
     "count": 16,

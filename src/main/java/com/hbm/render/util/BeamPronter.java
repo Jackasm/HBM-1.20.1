@@ -1,18 +1,23 @@
 package com.hbm.render.util;
 
-import java.util.Random;
-
 import com.hbm.util.RefStrings;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+
+import java.util.Random;
 
 import static com.hbm.util.ResLocation.ResLocation;
 
@@ -27,50 +32,54 @@ public class BeamPronter {
         SOLID, LINE
     }
 
-    private static boolean depthMask = false;
+    private static final RenderStateShard.TransparencyStateShard ADDITIVE =
+            new RenderStateShard.TransparencyStateShard("hbm_beam_additive", () -> {
+                RenderSystem.enableBlend();
+                RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            }, () -> {
+                RenderSystem.disableBlend();
+                RenderSystem.defaultBlendFunc();
+            });
+    private static final RenderType LINE = RenderType.create("hbm_beam_line",
+            DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES, 256, false, false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getRendertypeLinesShader))
+                    .setCullState(new RenderStateShard.CullStateShard(false))
+                    .setWriteMaskState(new RenderStateShard.WriteMaskStateShard(true, false))
+                    .createCompositeState(false));
+    private static final RenderType SOLID = createSolidType(false);
+    private static final RenderType SOLID_WITH_DEPTH = createSolidType(true);
+
+    private static RenderType createSolidType(boolean writeDepth) {
+        return RenderType.create(writeDepth ? "hbm_beam_depth" : "hbm_beam",
+                DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, false, false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorShader))
+                        .setTransparencyState(ADDITIVE)
+                        .setCullState(new RenderStateShard.CullStateShard(false))
+                        .setWriteMaskState(new RenderStateShard.WriteMaskStateShard(true, writeDepth))
+                        .createCompositeState(false));
+    }
 
     public static void prontBeamwithDepth(PoseStack poseStack, MultiBufferSource bufferSource, Vec3 skeleton, EnumWaveType wave, EnumBeamType beam, int outerColor, int innerColor, int start, int segments, float size, int layers, float thickness) {
-        depthMask = true;
-        prontBeam(poseStack, bufferSource, skeleton, wave, beam, outerColor, innerColor, start, segments, size, layers, thickness);
-        depthMask = false;
+        prontBeam(poseStack, bufferSource, skeleton, wave, beam, outerColor, innerColor, start, segments, size, layers, thickness, beam == EnumBeamType.SOLID ? SOLID_WITH_DEPTH : RenderType.lines());
     }
 
     public static void prontBeam(PoseStack poseStack, MultiBufferSource bufferSource, Vec3 skeleton, EnumWaveType wave, EnumBeamType beam, int outerColor, int innerColor, int start, int segments, float size, int layers, float thickness) {
+        prontBeam(poseStack, bufferSource, skeleton, wave, beam, outerColor, innerColor, start, segments, size, layers, thickness, beam == EnumBeamType.SOLID ? SOLID : LINE);
+    }
 
+    private static void prontBeam(PoseStack poseStack, MultiBufferSource bufferSource, Vec3 skeleton, EnumWaveType wave, EnumBeamType beam, int outerColor, int innerColor, int start, int segments, float size, int layers, float thickness, RenderType renderType) {
+        if (skeleton.lengthSqr() == 0 || segments <= 0) return;
         poseStack.pushPose();
 
-        // Управление depth test
-        if (!depthMask) {
-            RenderSystem.disableDepthTest();
-        } else {
-            RenderSystem.enableDepthTest();
-        }
-        RenderSystem.depthMask(depthMask);
+        float yaw = (float) (Math.atan2(skeleton.x, skeleton.z) * 180F / Math.PI);
+        float horizontal = Mth.sqrt((float) (skeleton.x * skeleton.x + skeleton.z * skeleton.z));
+        float pitch = (float) (Math.atan2(skeleton.y, horizontal) * 180F / Math.PI);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180 + yaw));
+        poseStack.mulPose(Axis.XP.rotationDegrees(pitch - 90));
 
-        // Повороты для выравнивания луча по направлению вектора skeleton
-        float sYaw = (float) (Math.atan2(skeleton.x, skeleton.z) * 180F / Math.PI);
-        float sqrt = Mth.sqrt((float) (skeleton.x * skeleton.x + skeleton.z * skeleton.z));
-        float sPitch = (float) (Math.atan2(skeleton.y, sqrt) * 180F / Math.PI);
-
-        poseStack.mulPose(com.mojang.math.Axis.YN.rotationDegrees(180));
-        poseStack.mulPose(com.mojang.math.Axis.YN.rotationDegrees(sYaw));
-        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(sPitch - 90));
-
-        poseStack.pushPose();
-
-        // Выбираем правильный RenderType
-        VertexConsumer consumer;
-
-        if (beam == EnumBeamType.SOLID) {
-            RenderSystem.disableCull();
-            RenderSystem.enableBlend();
-            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            consumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(WHITE_TEXTURE));
-        } else {
-            consumer = bufferSource.getBuffer(RenderType.LINES);
-        }
-
-        Vec3 unit = new Vec3(0, 1, 0);
+        VertexConsumer consumer = bufferSource.getBuffer(renderType);
         Random rand = new Random(start);
         double length = skeleton.length();
         double segLength = length / segments;
@@ -92,32 +101,18 @@ public class BeamPronter {
                 spinner = spinner.yRot((float) Math.PI * 2 * rand.nextFloat());
             }
 
-            double pX = unit.x * segLength * i + spinner.x;
-            double pY = unit.y * segLength * i + spinner.y;
-            double pZ = unit.z * segLength * i + spinner.z;
+            double pX = spinner.x;
+            double pY = segLength * i;
+            double pZ = spinner.z;
 
-            if(beam == EnumBeamType.LINE && i > 0) {
-                VertexConsumer lineConsumer = bufferSource.getBuffer(RenderType.LINES);
-                // Для линий нужны UV координаты (по умолчанию 0,0)
-                lineConsumer.vertex(lastPose, (float) lastX, (float) lastY, (float) lastZ)
-                        .color(outerColor)
-                        .uv(0, 0)
-                        .normal(0, 1, 0)
-                        .endVertex();
-                lineConsumer.vertex(lastPose, (float) pX, (float) pY, (float) pZ)
-                        .color(outerColor)
-                        .uv(0, 0)
-                        .normal(0, 1, 0)
-                        .endVertex();
+            if (beam == EnumBeamType.LINE && i > 0) {
+                drawLine(consumer, poseStack.last(), lastX, lastY, lastZ, pX, pY, pZ, outerColor);
             }
-
             if(beam == EnumBeamType.SOLID && i > 0) {
                 float radius = thickness / layers;
 
                 for(int j = 1; j <= layers; j++) {
-                    float inter = (float) (j - 1) / (float) (layers - 1);
-
-                    float alpha = Math.min(1.0f, (float)j / layers * 1.5f);
+                    float inter = layers == 1 ? 0 : (float) (j - 1) / (layers - 1);
 
                     int r1 = ((outerColor >> 16) & 0xFF);
                     int g1 = ((outerColor >> 8) & 0xFF);
@@ -138,7 +133,7 @@ public class BeamPronter {
                             lastX + (radius * j), lastY, lastZ - (radius * j),
                             pX + (radius * j), pY, pZ - (radius * j),
                             pX + (radius * j), pY, pZ + (radius * j),
-                            r, g, b, alpha);
+                            r, g, b);
 
                     // Сторона -X
                     drawQuad(consumer, lastPose,
@@ -146,7 +141,7 @@ public class BeamPronter {
                             lastX - (radius * j), lastY, lastZ + (radius * j),
                             pX - (radius * j), pY, pZ + (radius * j),
                             pX - (radius * j), pY, pZ - (radius * j),
-                            r, g, b, alpha);
+                            r, g, b);
 
                     // Сторона +Z
                     drawQuad(consumer, lastPose,
@@ -154,7 +149,7 @@ public class BeamPronter {
                             lastX - (radius * j), lastY, lastZ + (radius * j),
                             pX - (radius * j), pY, pZ + (radius * j),
                             pX + (radius * j), pY, pZ + (radius * j),
-                            r, g, b, alpha);
+                            r, g, b);
 
                     // Сторона -Z
                     drawQuad(consumer, lastPose,
@@ -162,7 +157,7 @@ public class BeamPronter {
                             lastX + (radius * j), lastY, lastZ - (radius * j),
                             pX + (radius * j), pY, pZ - (radius * j),
                             pX - (radius * j), pY, pZ - (radius * j),
-                            r, g, b, alpha);
+                            r, g, b);
                 }
             }
 
@@ -171,81 +166,31 @@ public class BeamPronter {
             lastZ = pZ;
         }
 
-        if(beam == EnumBeamType.LINE) {
-            // Рисуем центральную линию
-            VertexConsumer lineConsumer = bufferSource.getBuffer(RenderType.LINES);
-            lineConsumer.vertex(lastPose, 0, 0, 0)
-                    .color(innerColor)
-                    .uv(0, 0)
-                    .normal(0, 1, 0)
-                    .endVertex();
-            lineConsumer.vertex(lastPose, 0, (float) skeleton.length(), 0)
-                    .color(innerColor)
-                    .uv(0, 0)
-                    .normal(0, 1, 0)
-                    .endVertex();
+        if (beam == EnumBeamType.LINE) {
+            drawLine(consumer, poseStack.last(), 0, 0, 0, 0, length, 0, innerColor);
         }
-
-        if(beam == EnumBeamType.SOLID) {
-            RenderSystem.disableBlend();
-            RenderSystem.enableCull();
-        }
-
-        poseStack.popPose();
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(true);
-
         poseStack.popPose();
     }
 
-    // Вспомогательный метод для отрисовки одного quad'а
+    private static void drawLine(VertexConsumer consumer, PoseStack.Pose pose,
+                                 double x1, double y1, double z1, double x2, double y2, double z2, int color) {
+        Vec3 direction = new Vec3(x2 - x1, y2 - y1, z2 - z1).normalize();
+        int opaqueColor = color | 0xFF000000;
+        consumer.vertex(pose.pose(), (float) x1, (float) y1, (float) z1).color(opaqueColor)
+                .normal(pose.normal(), (float) direction.x, (float) direction.y, (float) direction.z).endVertex();
+        consumer.vertex(pose.pose(), (float) x2, (float) y2, (float) z2).color(opaqueColor)
+                .normal(pose.normal(), (float) direction.x, (float) direction.y, (float) direction.z).endVertex();
+    }
+
     private static void drawQuad(VertexConsumer consumer, Matrix4f pose,
                                  double x1, double y1, double z1,
                                  double x2, double y2, double z2,
                                  double x3, double y3, double z3,
                                  double x4, double y4, double z4,
-                                 int r, int g, int b, float alpha) {
-
-        float nx = 0, ny = 1, nz = 0; // нормаль
-        int light = 15728880; // 0x00F000F0 - максимальное освещение
-        int overlay = 655360; // OverlayTexture.NO_OVERLAY
-        //int a = (int)(alpha);
-        int a = 32;
-
-        // Вершина 1
-        consumer.vertex(pose, (float) x1, (float) y1, (float) z1)
-                .color(r, g, b, a)
-                .uv(0, 0)
-                .overlayCoords(overlay)
-                .uv2(light)
-                .normal(nx, ny, nz)
-                .endVertex();
-
-        // Вершина 2
-        consumer.vertex(pose, (float) x2, (float) y2, (float) z2)
-                .color(r, g, b, a)
-                .uv(0, 0)
-                .overlayCoords(overlay)
-                .uv2(light)
-                .normal(nx, ny, nz)
-                .endVertex();
-
-        // Вершина 3
-        consumer.vertex(pose, (float) x3, (float) y3, (float) z3)
-                .color(r, g, b, a)
-                .uv(0, 0)
-                .overlayCoords(overlay)
-                .uv2(light)
-                .normal(nx, ny, nz)
-                .endVertex();
-
-        // Вершина 4
-        consumer.vertex(pose, (float) x4, (float) y4, (float) z4)
-                .color(r, g, b, a)
-                .uv(0, 0)
-                .overlayCoords(overlay)
-                .uv2(light)
-                .normal(nx, ny, nz)
-                .endVertex();
+                                 int r, int g, int b) {
+        consumer.vertex(pose, (float) x1, (float) y1, (float) z1).color(r, g, b, 255).endVertex();
+        consumer.vertex(pose, (float) x2, (float) y2, (float) z2).color(r, g, b, 255).endVertex();
+        consumer.vertex(pose, (float) x3, (float) y3, (float) z3).color(r, g, b, 255).endVertex();
+        consumer.vertex(pose, (float) x4, (float) y4, (float) z4).color(r, g, b, 255).endVertex();
     }
 }

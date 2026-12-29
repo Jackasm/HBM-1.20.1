@@ -41,23 +41,34 @@ public class GUIMachineGasCent extends AbstractContainerScreen<ContainerMachineG
         super.render(graphics, mouseX, mouseY, partialTicks);
         this.renderTooltip(graphics, mouseX, mouseY);
 
-        String[] inTankInfo = new String[] {
-                centrifuge.inputTank.getTankType().getName(),
-                centrifuge.inputTank.getFill() + " / " + centrifuge.inputTank.getMaxFill() + " mB"
-        };
+        int x = leftPos + 15, y = topPos + 15;
+        if (mouseX >= x && mouseX <= x + 24 && mouseY >= y && mouseY <= y + 55) {
+            var input = centrifuge.inputTank;
+            var pipe = centrifuge.tank;
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable(input.getTankType().getName()));
+            lines.add(Component.translatable("desc.gui.gasCent.working", input.getFill(), input.getMaxFill()));
+            if (centrifuge.acceptsPipeInput() || pipe.getFill() > 0) {
+                lines.add(Component.translatable("desc.gui.gasCent.pipe", pipe.getFill(), pipe.getMaxFill()));
+            }
+            if (centrifuge.acceptsPipeInput()) {
+                lines.add(Component.translatable("desc.gui.gasCent.total",
+                        input.getFill() + pipe.getFill(), input.getMaxFill() + pipe.getMaxFill()));
+            }
+            graphics.renderTooltip(font, lines, java.util.Optional.empty(), mouseX, mouseY);
+        }
         String[] outTankInfo = new String[] {
-                centrifuge.outputTank.getTankType().getName(),
+                Component.translatable(centrifuge.outputTank.getTankType().getName()).getString(),
                 centrifuge.outputTank.getFill() + " / " + centrifuge.outputTank.getMaxFill() + " mB"
         };
 
-        this.drawCustomInfoStat(graphics, mouseX, mouseY, leftPos + 15, topPos + 15, 24, 55, inTankInfo);
         this.drawCustomInfoStat(graphics, mouseX, mouseY, leftPos + 137, topPos + 15, 25, 55, outTankInfo);
         this.drawElectricityTooltip(graphics, mouseX, mouseY);
 
-        String[] enrichmentText = Component.translatable("desc.gui.gasCent.enrichment").getString().split("\n");
+        String[] enrichmentText = Component.translatable("desc.gui.gasCent.enrichment").getString().split("[$\n]");
         this.drawCustomInfoStat(graphics, mouseX, mouseY, leftPos - 12, topPos + 16, 16, 16, enrichmentText);
 
-        String[] transferText = Component.translatable("desc.gui.gasCent.output").getString().split("\n");
+        String[] transferText = Component.translatable("desc.gui.gasCent.output").getString().split("[$\n]");
         this.drawCustomInfoStat(graphics, mouseX, mouseY, leftPos - 12, topPos + 32, 16, 16, transferText);
     }
 

@@ -1,6 +1,7 @@
 package com.hbm.handler.ability;
 
 import com.hbm.config.ToolConfig;
+import com.hbm.blocks.ModBlocks;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.handler.ThreeInts;
 import com.hbm.items.tool.ItemToolAbility;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -24,7 +26,7 @@ import java.util.*;
 
 public interface IToolAreaAbility extends IBaseAbility {
 
-    void onDig(int level, Level world, BlockPos pos, Player player, ItemToolAbility tool);
+    void onDig(int level, Level world, BlockPos pos, BlockState reference, Direction face, Player player, ItemToolAbility tool);
 
     default boolean allowsHarvest(int level) {
         return true;
@@ -44,7 +46,7 @@ public interface IToolAreaAbility extends IBaseAbility {
         }
 
         @Override
-        public void onDig(int level, Level world, BlockPos pos, Player player, ItemToolAbility tool) {
+        public void onDig(int level, Level world, BlockPos pos, BlockState reference, Direction face, Player player, ItemToolAbility tool) {
         }
     };
 
@@ -76,7 +78,7 @@ public interface IToolAreaAbility extends IBaseAbility {
             return SORT_ORDER_BASE + 1;
         }
 
-        private final Set<ThreeInts> visited = new HashSet<>();
+
         private final List<ThreeInts> offsets = new ArrayList<>(26) {{
             for(int dx = -1; dx <= 1; dx++) {
                 for(int dy = -1; dy <= 1; dy++) {
@@ -90,87 +92,63 @@ public interface IToolAreaAbility extends IBaseAbility {
         }};
 
         @Override
-        public void onDig(int level, Level world, BlockPos pos, Player player, ItemToolAbility tool) {
-            BlockState state = world.getBlockState(pos);
-            Block block = state.getBlock();
+        public void onDig(int level, Level world, BlockPos pos, BlockState reference, Direction face, Player player, ItemToolAbility tool) {
+            Block block = reference.getBlock();
 
-            if(!isOreBlock(block) && !ToolConfig.RECURSIVE_STONE) {
+            if (!isOreBlock(block)
+                    && !(block == Blocks.STONE && ToolConfig.RECURSIVE_STONE)
+                    && !(block == Blocks.NETHERRACK && ToolConfig.RECURSIVE_NETHERRACK)) {
                 return;
             }
-
-            if(!isOreBlock(block) && !ToolConfig.RECURSIVE_NETHERRACK) {
-                return;
+            record Node(BlockPos pos, int depth) {}
+            Set<BlockPos> visited = new HashSet<>();
+            Deque<Node> queue = new ArrayDeque<>();
+            visited.add(pos);
+            queue.add(new Node(pos, 0));
+            int radius = radiusAtLevel[level];
+            int limit = ToolConfig.RECURSION_DEPTH;
+            int broken = 0;
+            while (!queue.isEmpty() && broken < limit) {
+                Node node = queue.removeFirst();
+                if (node.depth() >= limit) continue;
+                for (ThreeInts offset : offsets) {
+                    ItemStack held = player.getMainHandItem();
+                    if (held.isEmpty() || held.getItem() != tool || !tool.canOperate(held)) return;
+                    BlockPos next = node.pos().offset(offset.x(), offset.y(), offset.z());
+                    if (!visited.add(next) || next.distSqr(pos) > radius * radius || !world.hasChunkAt(next)) continue;
+                    BlockState candidate = world.getBlockState(next);
+                    if (!isSameBlock(candidate, reference)) continue;
+                    tool.breakExtraBlock(world, next, player, true);
+                    if (world.getBlockState(next).getBlock() != block) {
+                        broken++;
+                        queue.addLast(new Node(next, node.depth()+1));
+                        if (broken >= limit) return;
+                    }
+                }
             }
-
-            visited.clear();
-
-            recurse(world, pos, pos, player, tool, 0, radiusAtLevel[level], block);
         }
 
-        private void recurse(Level world, BlockPos current, BlockPos referencePos,
-                             Player player, ItemToolAbility tool, int depth, int radius, Block referenceBlock) {
-            List<ThreeInts> shuffledOffsets = new ArrayList<>(offsets);
-            Collections.shuffle(shuffledOffsets);
-
-            for(ThreeInts offset : shuffledOffsets) {
-                BlockPos neighbor = current.offset(offset.x(), offset.y(), offset.z());
-                breakExtra(world, neighbor, referencePos, player, tool, depth, radius, referenceBlock);
+        private boolean isSameBlock(BlockState candidate, BlockState reference) {
+            if (candidate.getBlock() != reference.getBlock()) return false;
+            // These deposits encode different resources in their block state.
+            if (reference.is(ModBlocks.ORE_BASALT.get()) || reference.is(ModBlocks.STONE_RESOURCE.get())) {
+                return candidate.equals(reference);
             }
-        }
-
-        private void breakExtra(Level world, BlockPos pos, BlockPos referencePos,
-                                Player player, ItemToolAbility tool, int depth, int radius, Block referenceBlock) {
-            ThreeInts key = new ThreeInts(pos.getX(), pos.getY(), pos.getZ());
-            if(visited.contains(key)) return;
-
-            depth++;
-            if(depth > ToolConfig.RECURSION_DEPTH) return;
-
-            visited.add(key);
-
-            if(pos.equals(referencePos)) return;
-
-            double distance = Math.sqrt(pos.distSqr(referencePos));
-            if(distance > radius) return;
-
-            BlockState state = world.getBlockState(pos);
-            Block block = state.getBlock();
-
-            if(!isSameBlock(block, referenceBlock)) return;
-
-            ItemStack heldItem = player.getMainHandItem();
-            if(heldItem.isEmpty()) return;
-
-            tool.breakExtraBlock(world, pos, player, true);
-
-            recurse(world, pos, referencePos, player, tool, depth, radius, referenceBlock);
-        }
-
-        private boolean isSameBlock(Block b1, Block b2) {
-            if (b1 == b2) return true;
-
-            boolean isOre1 = isOreBlock(b1);
-            boolean isOre2 = isOreBlock(b2);
-
-            if (isOre1 && isOre2) {
-                return true;
-            }
-
-            return !isOre1 && !isOre2;
+            return true;
         }
 
         private boolean isOreBlock(Block block) {
+            if (block == Blocks.ANCIENT_DEBRIS || block == ModBlocks.STONE_RESOURCE.get()) return true;
             ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(block);
-            String path = Objects.requireNonNull(blockId).getPath().toLowerCase();
+            if (blockId == null) return false;
+            String path = blockId.getPath();
 
-            boolean isStandardOre = path.endsWith("_ore") ||
-                    path.contains("_ore_") ||
-                    path.startsWith("ore_");
-
-            boolean isMineableWithPickaxe = block.defaultBlockState()
-                    .is(BlockTags.MINEABLE_WITH_PICKAXE);
-
-            return isStandardOre && isMineableWithPickaxe;
+            // Do not use forge:ores here until the legacy tag that includes
+            // all pickaxe-mineable blocks has been corrected and regenerated.
+            boolean isStandardOre = path.endsWith("_ore")
+                    || path.contains("_ore_")
+                    || path.startsWith("ore_");
+            return isStandardOre && block.defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE);
         }
 
     };
@@ -204,7 +182,7 @@ public interface IToolAreaAbility extends IBaseAbility {
         }
 
         @Override
-        public void onDig(int level, Level world, BlockPos pos, Player player, ItemToolAbility tool) {
+        public void onDig(int level, Level world, BlockPos pos, BlockState reference, Direction face, Player player, ItemToolAbility tool) {
             int range = rangeAtLevel[level];
 
             for (int dx = -range; dx <= range; dx++) {
@@ -248,14 +226,11 @@ public interface IToolAreaAbility extends IBaseAbility {
         }
 
         @Override
-        public void onDig(int level, Level world, BlockPos pos, Player player, ItemToolAbility tool) {
+        public void onDig(int level, Level world, BlockPos pos, BlockState reference, Direction face, Player player, ItemToolAbility tool) {
             int range = rangeAtLevel[level];
 
-            HitResult hit = getPlayerPOVHitResult(world, player);
-            if (hit.getType() != HitResult.Type.BLOCK) return;
-
-            BlockHitResult blockHit = (BlockHitResult) hit;
-            Direction side = blockHit.getDirection();
+            if (face == null) return;
+            Direction side = face;
 
             int xRange = range, yRange = range, zRange;
 
@@ -335,7 +310,7 @@ public interface IToolAreaAbility extends IBaseAbility {
         }
 
         @Override
-        public void onDig(int level, Level world, BlockPos pos, Player player, ItemToolAbility tool) {
+        public void onDig(int level, Level world, BlockPos pos, BlockState reference, Direction face, Player player, ItemToolAbility tool) {
             float strength = strengthAtLevel[level];
 
             ExplosionVNT ex = new ExplosionVNT(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, strength, player);

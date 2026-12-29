@@ -28,6 +28,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -54,7 +56,6 @@ public abstract class BlockBarrelBase extends BaseEntityBlock implements ILookOv
     public abstract BarrelType getBarrelType();
 
     public enum BarrelType {
-        IRON,
         STEEL,
         PLASTIC,
         CORRODED,
@@ -107,6 +108,22 @@ public abstract class BlockBarrelBase extends BaseEntityBlock implements ILookOv
     }
 
     @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+        List<ItemStack> drops = super.getDrops(state, builder);
+        if (builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof TileEntityBarrel barrel
+                && barrel.tank.getFill() > 0) {
+            for (ItemStack drop : drops) {
+                if (drop.is(asItem())) {
+                    CompoundTag fluid = drop.getOrCreateTagElement("FluidData");
+                    fluid.putString("type", barrel.tank.getTankType().getName());
+                    fluid.putInt("fill", barrel.tank.getFill());
+                }
+            }
+        }
+        return drops;
+    }
+
+    @Override
     public void setPlacedBy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable LivingEntity placer, @NotNull ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
 
@@ -156,12 +173,6 @@ public abstract class BlockBarrelBase extends BaseEntityBlock implements ILookOv
 
         // Добавляем информацию о типе бочки
         switch (getBarrelType()) {
-            case IRON:
-                tooltip.add(Component.translatable("hbm.text.capacity", getCapacity()));
-                tooltip.add(Component.translatable("hbm.text.can_store_hot_fluids"));
-                tooltip.add(Component.translatable("hbm.text.cannot_store_corrosive_fluids_properly"));
-                tooltip.add(Component.translatable("hbm.text.cannot_store_antimatter"));
-                break;
             case STEEL:
                 tooltip.add(Component.translatable("hbm.text.capacity", getCapacity()));
                 tooltip.add(Component.translatable("hbm.text.can_store_hot_fluids"));

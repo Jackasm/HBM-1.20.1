@@ -10,6 +10,11 @@ import com.hbm.blocks.generic.BlockPipe.PipeColor;
 import com.hbm.blocks.generic.BlockPipe.PipeType;
 import com.hbm.blocks.machine.*;
 import com.hbm.blocks.machine.pile.*;
+import com.hbm.blocks.machine.rbmk.RBMKColumn;
+
+import com.hbm.blocks.machine.rbmk.RBMKConsole;
+import com.hbm.blocks.machine.rbmk.RBMKCraneConsole;
+import com.hbm.blocks.machine.rbmk.RBMKMiniPanel;
 import com.hbm.blocks.machine.rbmk.RBMKDebris;
 import com.hbm.blocks.network.*;
 import com.hbm.blocks.turret.TurretHoward;
@@ -45,6 +50,8 @@ import static com.hbm.util.ResLocation.ResLocation;
 public class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, RefStrings.MODID);
+    public static final RegistryObject<Block> TEMPORARY_LIGHT =
+            BLOCKS.register("temporary_light", TemporaryLightBlock::new);
 
     public static final Map<RegistryObject<Block>, BlockModel> BLOCK_MODELS = new LinkedHashMap<>();
     public static final Map<RegistryObject<Block>, Object[]> MODEL_DATA = new LinkedHashMap<>();
@@ -82,6 +89,60 @@ public class ModBlocks {
                                                       String texturePrefix, Class<? extends Enum<?>> enumClass) {
         return registerBlock(name, supplier, type, loot, tool, texturePrefix, (Object) enumClass);
     }
+
+    public static final RegistryObject<Block> CRANE_PARTITIONER = registerBlock("crane_partitioner",
+            CranePartitioner::new, BlockModel.OBJ_MODEL_HORIZONTAL,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE),
+            "crane_buffer", "crane_top");
+
+    public static final RegistryObject<Block> CRANE_SPLITTER = registerBlock("crane_splitter",
+            CraneSplitter::new, BlockModel.OBJ_MODEL_HORIZONTAL,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE),
+            "splitter", "crane_splitter_top_left");
+
+    public static final RegistryObject<Block> CRANE_UNBOXER = registerBlock("crane_unboxer",
+            CraneUnboxer::new, BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE), "crane_side", "crane_top", "crane_top");
+
+    public static final RegistryObject<Block> CRANE_BOXER = registerBlock("crane_boxer",
+            CraneBoxer::new, BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE), "crane_side", "crane_top", "crane_top");
+
+    public static final RegistryObject<Block> CRANE_ROUTER = registerBlock("crane_router",
+            CraneRouter::new, BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE), "crane_side", "crane_top", "crane_top");
+
+    public static final RegistryObject<Block> CRANE_GRABBER = registerBlock("crane_grabber",
+            CraneGrabber::new, BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE), "crane_side", "crane_top", "crane_top");
+
+    public static final RegistryObject<Block> CRANE_INSERTER = registerBlock("crane_inserter",
+            CraneInserter::new, BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE), "crane_side", "crane_top", "crane_top");
+
+    public static final RegistryObject<Block> CRANE_EXTRACTOR = registerBlock("crane_extractor",
+            CraneExtractor::new, BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE), "crane_side", "crane_top", "crane_top");
+
+    // Конвейеры возвращают расходуемый предмет соответствующего типа.
+    public static final RegistryObject<Block> CONVEYOR = registerBlock("conveyor",
+            () -> new BlockConveyor(BlockConveyor.Kind.REGULAR), BlockModel.NONE,
+            LootInfo.item(ModItems.CONVEYOR_REGULAR, 1, 1), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE));
+    public static final RegistryObject<Block> CONVEYOR_EXPRESS = registerBlock("conveyor_express",
+            () -> new BlockConveyor(BlockConveyor.Kind.EXPRESS), BlockModel.NONE,
+            LootInfo.item(ModItems.CONVEYOR_EXPRESS, 1, 1), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE));
+    public static final RegistryObject<Block> CONVEYOR_DOUBLE = registerBlock("conveyor_double",
+            () -> new BlockConveyor(BlockConveyor.Kind.DOUBLE), BlockModel.NONE,
+            LootInfo.item(ModItems.CONVEYOR_DOUBLE, 1, 1), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE));
+    public static final RegistryObject<Block> CONVEYOR_TRIPLE = registerBlock("conveyor_triple",
+            () -> new BlockConveyor(BlockConveyor.Kind.TRIPLE), BlockModel.NONE,
+            LootInfo.item(ModItems.CONVEYOR_TRIPLE, 1, 1), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE));
+    public static final RegistryObject<Block> CONVEYOR_LIFT = registerBlock("conveyor_lift",
+            () -> new BlockConveyor(BlockConveyor.Kind.LIFT), BlockModel.NONE,
+            LootInfo.item(ModItems.CONVEYOR_REGULAR, 1, 1), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE));
+    public static final RegistryObject<Block> CONVEYOR_CHUTE = registerBlock("conveyor_chute",
+            () -> new BlockConveyor(BlockConveyor.Kind.CHUTE), BlockModel.NONE,
+            LootInfo.item(ModItems.CONVEYOR_REGULAR, 1, 1), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE));
 
     // Регистрация блоков
     public static final RegistryObject<Block> ORE_ALUMINIUM = registerBlock("ore_aluminium",
@@ -193,12 +254,40 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "ore_australium");
 
+    public static final RegistryObject<Block> DFC_EMITTER = registerBlock("dfc_emitter",
+            () -> new CoreEmitter(BlockBehaviour.Properties.of().strength(5F, 10F).noOcclusion().requiresCorrectToolForDrops()),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+
+    public static final RegistryObject<Block> DECO_EMITTER = registerBlock("deco_emitter",
+            () -> new DecoEmitter(BlockBehaviour.Properties.of().strength(5F, 20F).noOcclusion()),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "emitter");
+
+    public static final RegistryObject<Block> CRYSTAL_VIRUS = registerBlock("crystal_virus",
+            () -> new DarkCrystal(BlockBehaviour.Properties.of().strength(15F, Float.POSITIVE_INFINITY).requiresCorrectToolForDrops()),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "crystal_virus");
+
+    public static final RegistryObject<Block> CRYSTAL_PULSAR = registerBlock("crystal_pulsar",
+            () -> new DarkCrystal.Pulsar(BlockBehaviour.Properties.of().strength(15F, Float.POSITIVE_INFINITY).requiresCorrectToolForDrops()),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "crystal_pulsar");
+
+    public static final RegistryObject<Block> CRYSTAL_HARDENED = registerBlock("crystal_hardened",
+            () -> new Block(BlockBehaviour.Properties.of().strength(15F, Float.POSITIVE_INFINITY).requiresCorrectToolForDrops()),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "crystal_hardened");
+
     public static final RegistryObject<Block> ANCIENT_SCRAP = registerBlock("ancient_scrap",
             () -> new BlockOutgas(BlockOutgas.createProperties(MapColor.RAW_IRON, 100F, 6000.0F, true), 1, true, true),
             BlockModel.CUBE_ALL,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "ancient_scrap");
+
+    public static final RegistryObject<Block> BLOCK_CORIUM = registerBlock("block_corium",
+            () -> new BlockHazard(BlockBehaviour.Properties.of().mapColor(MapColor.RAW_IRON)
+                    .strength(100F, 6000F).requiresCorrectToolForDrops()),
+            BlockModel.CUBE_ALL,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "block_corium");
 
     public static final RegistryObject<Block> BLOCK_CORIUM_COBBLE = registerBlock("block_corium_cobble",
             () -> new BlockOutgas(BlockOutgas.createProperties(MapColor.RAW_IRON, 100F, 6000.0F, true), 1, true, true),
@@ -274,7 +363,7 @@ public class ModBlocks {
     public static final RegistryObject<Block> ORE_COLTAN = registerBlock("ore_coltan",
             () -> new BlockOre(BlockOre.createOreProperties(MapColor.STONE, 15.0F, 10.0F).sound(SoundType.STONE), 0.0F),
             BlockModel.CUBE_ALL,
-            LootInfo.self(),
+            LootInfo.item(ModItems.FRAGMENT_COLTAN, 1, 1),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "ore_coltan");
 
@@ -463,7 +552,7 @@ public class ModBlocks {
     public static final RegistryObject<Block> ORE_NETHER_SMOLDERING = registerBlock("ore_nether_smoldering",
             () -> new BlockSmolder(BlockSmolder.createProperties()),
             BlockModel.CUBE_ALL,
-            LootInfo.item(ModItems.POWDER_FIRE, 1, 1),
+            LootInfo.item(ModItems.POWDER_RED_PHOSPHORUS, 1, 1),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "ore_nether_smoldering");
 
@@ -480,13 +569,6 @@ public class ModBlocks {
             LootInfo.item(ModItems.RAW_THORIUM, 1, 1),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "ore_thorium", "deepslate");
-
-    public static final RegistryObject<Block> STONE_RESOURCE_LIMESTONE = registerBlock("stone_resource_limestone",
-            () -> new Block(ModBlockProperties.ORE_PROPERTIES()),
-            BlockModel.CUBE_ALL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
-            "stone_resource_limestone");
 
     public static final RegistryObject<Block> STONE_GNEISS = registerBlock("stone_gneiss",
             () -> new BlockGeneric(Block.Properties.of()
@@ -925,10 +1007,87 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/filing_cabinet");
 
-    public static final RegistryObject<Block> MACHINE_PRESS = registerBlock("machines/press",
-            () -> new MachinePress(MachinePress.createProperties()),
+    public static final RegistryObject<Block> PA_BEAMLINE = registerBlock("machines/pa_beamline",
+            () -> new com.hbm.blocks.machine.albion.BlockParticleAccelerator(BlockDummyable.createProperties().noLootTable(),
+                    com.hbm.blocks.machine.albion.BlockParticleAccelerator.Module.BEAMLINE),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/pa_beamline");
+
+    public static final RegistryObject<Block> PA_SOURCE = registerBlock("machines/pa_source",
+            () -> new com.hbm.blocks.machine.albion.BlockParticleAccelerator(BlockDummyable.createProperties().noLootTable(),
+                    com.hbm.blocks.machine.albion.BlockParticleAccelerator.Module.SOURCE),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/pa_source");
+
+    public static final RegistryObject<Block> FUSION_KLYSTRON_CREATIVE = registerBlock("machines/fusion_klystron_creative",
+            () -> new com.hbm.blocks.machine.fusion.MachineFusionKlystronCreative(BlockDummyable.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> FUSION_COUPLER = registerBlock("machines/fusion_coupler",
+            () -> new com.hbm.blocks.machine.fusion.MachineFusionCoupler(BlockDummyable.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> FUSION_COLLECTOR = registerBlock("machines/fusion_collector",
+            () -> new com.hbm.blocks.machine.fusion.MachineFusionCollector(BlockDummyable.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> FUSION_BOILER = registerBlock("machines/fusion_boiler",
+            () -> new com.hbm.blocks.machine.fusion.MachineFusionBoiler(BlockDummyable.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> FUSION_PLASMA_FORGE = registerBlock("machines/fusion_plasma_forge",
+            () -> new com.hbm.blocks.machine.fusion.MachineFusionPlasmaForge(BlockDummyable.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> FUSION_BREEDER = registerBlock("machines/fusion_breeder",
+            () -> new com.hbm.blocks.machine.fusion.MachineFusionBreeder(BlockDummyable.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> FUSION_MHDT = registerBlock("machines/fusion_mhdt",
+            () -> new com.hbm.blocks.machine.fusion.MachineFusionMHDT(BlockDummyable.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> FUSION_KLYSTRON = registerBlock("machines/fusion_klystron",
+            () -> new com.hbm.blocks.machine.fusion.MachineFusionKlystron(BlockDummyable.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> FUSION_TORUS = registerBlock("machines/fusion_torus",
+            () -> new com.hbm.blocks.machine.fusion.MachineFusionTorus(BlockDummyable.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> PA_RFC = registerBlock("machines/pa_rfc",
+            () -> new com.hbm.blocks.machine.albion.BlockParticleAccelerator(BlockDummyable.createProperties().noLootTable(),
+                    com.hbm.blocks.machine.albion.BlockParticleAccelerator.Module.RFC),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/pa_rfc");
+
+    public static final RegistryObject<Block> PA_QUADRUPOLE = registerBlock("machines/pa_quadrupole",
+            () -> new com.hbm.blocks.machine.albion.BlockParticleAccelerator(BlockDummyable.createProperties().noLootTable(),
+                    com.hbm.blocks.machine.albion.BlockParticleAccelerator.Module.QUADRUPOLE),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/pa_quadrupole");
+
+    public static final RegistryObject<Block> PA_DIPOLE = registerBlock("machines/pa_dipole",
+            () -> new com.hbm.blocks.machine.albion.BlockParticleAccelerator(BlockDummyable.createProperties().noLootTable(),
+                    com.hbm.blocks.machine.albion.BlockParticleAccelerator.Module.DIPOLE),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/pa_dipole");
+
+    public static final RegistryObject<Block> PA_DETECTOR = registerBlock("machines/pa_detector",
+            () -> new com.hbm.blocks.machine.albion.BlockParticleAccelerator(BlockDummyable.createProperties().noLootTable(),
+                    com.hbm.blocks.machine.albion.BlockParticleAccelerator.Module.DETECTOR),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/pa_detector");
+
+    public static final RegistryObject<Block> MACHINE_CYCLOTRON = registerBlock("machines/machine_cyclotron",
+            () -> new MachineCyclotron(MachineCyclotron.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_cyclotron");
+
+    public static final RegistryObject<Block> MACHINE_EPRESS = registerBlock("machines/machine_epress",
+            () -> new MachineEPress(MachineEPress.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_epress");
+
+    public static final RegistryObject<Block> MACHINE_PRESS = registerBlock("machines/press",
+            () -> new MachinePress(MachinePress.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/press");
 
@@ -940,77 +1099,201 @@ public class ModBlocks {
             "machines/machine_blast_furnace");
 
     public static final RegistryObject<Block> MACHINE_FLUIDTANK = registerBlock("storage/fluid_tank",
-            () -> new MachineFluidTank(MachineFluidTank.createProperties()),
+            () -> new MachineFluidTank(MachineFluidTank.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/fluid_tank");
 
     public static final RegistryObject<Block> MACHINE_STIRLING = registerBlock("machines/machine_stirling",
-            () -> new MachineStirling(MachineStirling.createProperties(), MachineStirling.StirlingType.NORMAL),
+            () -> new MachineStirling(MachineStirling.createProperties().noLootTable(), MachineStirling.StirlingType.NORMAL),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/stirling");
 
     public static final RegistryObject<Block> MACHINE_STIRLING_STEEL = registerBlock("machines/machine_stirling_steel",
-            () -> new MachineStirling(MachineStirling.createProperties(), MachineStirling.StirlingType.STEEL),
+            () -> new MachineStirling(MachineStirling.createProperties().noLootTable(), MachineStirling.StirlingType.STEEL),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/stirling");
 
     public static final RegistryObject<Block> MACHINE_STIRLING_CREATIVE = registerBlock("machines/machine_stirling_creative",
-            () -> new MachineStirling(MachineStirling.createProperties(), MachineStirling.StirlingType.CREATIVE),
+            () -> new MachineStirling(MachineStirling.createProperties().noLootTable(), MachineStirling.StirlingType.CREATIVE),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/stirling");
 
     public static final RegistryObject<Block> MACHINE_STEAM_ENGINE = registerBlock("machines/machine_steam_engine",
-            () -> new MachineSteamEngine(MachineSteamEngine.createProperties()),
+            () -> new MachineSteamEngine(MachineSteamEngine.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/machine_steam_engine");
 
-    public static final RegistryObject<Block> MACHINE_SOLDERING_STATION = registerBlock("machines/machine_soldering_station",
-            () -> new MachineSolderingStation(MachineSolderingStation.createProperties()),
+    public static final RegistryObject<Block> MACHINE_INDUSTRIAL_TURBINE = registerBlock("machines/machine_industrial_turbine",
+            () -> new MachineIndustrialTurbine(MachineIndustrialTurbine.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_industrial_turbine");
+
+    public static final RegistryObject<Block> MACHINE_TURBOFAN = registerBlock("machines/machine_turbofan",
+            () -> new MachineTurbofan(MachineTurbofan.createProperties()), BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turbofan");
+
+    public static final RegistryObject<Block> MACHINE_STRAND_CASTER = registerBlock("machines/machine_strand_caster",
+            () -> new MachineStrandCaster(MachineStrandCaster.createProperties().noLootTable()), BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "strand_caster");
+
+    public static final RegistryObject<Block> MACHINE_RADGEN = registerBlock("machines/machine_radgen",
+            () -> new MachineRadGen(MachineRadGen.createProperties()), BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radgen");
+
+    public static final RegistryObject<Block> MACHINE_FORCEFIELD = registerBlock("machines/machine_forcefield",
+            () -> new com.hbm.blocks.machine.MachineForceField(com.hbm.blocks.machine.MachineForceField.createProperties()), BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/machine_forcefield_base", "machines/machine_forcefield_base");
+
+    public static final RegistryObject<Block> MACHINE_RADAR_LARGE = registerBlock("machines/machine_radar_large",
+            () -> new MachineRadarLarge(MachineRadarLarge.createProperties()), BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "radar_large");
+
+    public static final RegistryObject<Block> MACHINE_SATLINK = registerBlock("machines/machine_satlink",
+            () -> new com.hbm.blocks.machine.MachineSatLink(com.hbm.blocks.machine.MachineSatLink.createProperties()), BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "satlink");
+
+    public static final RegistryObject<Block> MACHINE_LARGE_TURBINE = registerBlock("machines/machine_large_turbine",
+            () -> new MachineLargeTurbine(MachineSteamEngine.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_large_turbine");
+
+    public static final RegistryObject<Block> MACHINE_CHUNGUS = registerBlock("machines/machine_chungus",
+            () -> new MachineChungus(MachineSteamEngine.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_chungus");
+
+    public static final RegistryObject<Block> MACHINE_TURBINEGAS = registerBlock("machines/machine_turbinegas",
+            () -> new MachineTurbineGas(MachineSteamEngine.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_turbinegas");
+
+    public static final RegistryObject<Block> MACHINE_SOLDERING_STATION = registerBlock("machines/machine_soldering_station",
+            () -> new MachineSolderingStation(MachineSolderingStation.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/machine_soldering_station");
 
     public static final RegistryObject<Block> MACHINE_ARC_WELDER = registerBlock("machines/machine_arc_welder",
-            () -> new MachineArcWelder(BlockDummyable.createProperties()),
+            () -> new MachineArcWelder(BlockDummyable.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/machine_arc_welder");
 
+    public static final RegistryObject<Block> MACHINE_PRECASS = registerBlock("machines/machine_precass",
+            () -> new com.hbm.blocks.machine.MachinePrecAss(com.hbm.blocks.machine.MachinePrecAss.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_assembly_machine");
+
+    public static final RegistryObject<Block> MACHINE_ASSEMBLY_MACHINE = registerBlock("machines/machine_assembly_machine",
+            () -> new MachineAssemblyMachine(MachineAssemblyMachine.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_assembly_machine");
+
+    public static final RegistryObject<Block> MACHINE_ASSEMBLY_FACTORY = registerBlock("machines/machine_assembly_factory",
+            () -> new MachineAssemblyFactory(MachineAssemblyFactory.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_assembly_factory");
+
+    public static final RegistryObject<Block> MACHINE_CHEMICAL_FACTORY = registerBlock("machines/machine_chemical_factory",
+            () -> new MachineChemicalFactory(MachineChemicalFactory.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_chemical_factory");
+
+    public static final RegistryObject<Block> MACHINE_CHEMICAL_PLANT = registerBlock("machines/machine_chemical_plant",
+            () -> new MachineChemicalPlant(MachineChemicalPlant.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_chemical_plant");
+
+    public static final RegistryObject<Block> MACHINE_ORE_SLOPPER = registerBlock("machines/machine_ore_slopper",
+            () -> new com.hbm.blocks.machine.MachineOreSlopper(com.hbm.blocks.machine.MachineOreSlopper.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/machine_ore_slopper");
+
     public static final RegistryObject<Block> MACHINE_CRYSTALLIZER = registerBlock("machines/machine_crystallizer",
-            () -> new MachineCrystallizer(MachineCrystallizer.createProperties()),
+            () -> new MachineCrystallizer(MachineCrystallizer.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/machine_crystallizer");
 
+    public static final RegistryObject<Block> PIPE_ANCHOR = registerBlock("pipe_anchor",
+            () -> new FluidPipeAnchor(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).noOcclusion()),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "storage/fluid_duct");
+
+    public static final RegistryObject<Block> PIPE_ANCHOR_EXHAUST = registerBlock("pipe_anchor_exhaust",
+            () -> new FluidPipeAnchor(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).noOcclusion()),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "storage/fluid_duct");
+
+    public static final RegistryObject<Block> PIPE_ANCHOR_PNEUMATIC = registerBlock("storage/pipe_anchor_pneumatic",
+            () -> new com.hbm.blocks.network.pneumatic.PneumoPipeAnchor(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).noOcclusion()),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "storage/pneumatic_tube");
+
+    public static final RegistryObject<Block> PNEUMATIC_STORAGE_ACCESS = registerBlock("storage/pneumatic_storage_access",
+            () -> new com.hbm.blocks.network.pneumatic.PneumoAccessBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F)),
+            BlockModel.CUBE_FRONT_SIDE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "storage/pneumatic_storage_access_front", "storage/pneumatic_storage_access", "storage/pneumatic_storage_access");
+
+    public static final RegistryObject<Block> PNEUMATIC_STORAGE_IMPORTER = registerBlock("storage/pneumatic_storage_importer",
+            () -> new com.hbm.blocks.network.pneumatic.PneumoDeviceBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F),
+                    com.hbm.blocks.network.pneumatic.PneumoDeviceBlock.Kind.IMPORTER),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "storage/pneumatic_storage_importer");
+
+    public static final RegistryObject<Block> PNEUMATIC_STORAGE_EXPORTER = registerBlock("storage/pneumatic_storage_exporter",
+            () -> new com.hbm.blocks.network.pneumatic.PneumoDeviceBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F),
+                    com.hbm.blocks.network.pneumatic.PneumoDeviceBlock.Kind.EXPORTER),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "storage/pneumatic_storage_exporter");
+
+    public static final RegistryObject<Block> PNEUMATIC_STORAGE_MONO = registerBlock("storage/pneumatic_storage_mono",
+            () -> new com.hbm.blocks.network.pneumatic.PneumoStorageBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F), true),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "storage/pneumatic_storage_mono");
+
+    public static final RegistryObject<Block> PNEUMATIC_STORAGE_CLUTTER = registerBlock("storage/pneumatic_storage_clutter",
+            () -> new com.hbm.blocks.network.pneumatic.PneumoStorageBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F), false),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "storage/pneumatic_storage_clutter");
+
+    public static final RegistryObject<Block> PNEUMATIC_TUBE = registerBlock("storage/pneumatic_tube",
+            () -> new com.hbm.blocks.network.pneumatic.PneumoTube(BlockBehaviour.Properties.of().strength(2.0F, 10.0F).noOcclusion()),
+            BlockModel.PNEUMATIC_TUBE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "storage/pneumatic_tube");
+
+    public static final RegistryObject<Block> PNEUMATIC_TUBE_PAINTABLE = registerBlock("storage/pneumatic_tube_paintable",
+            () -> new com.hbm.blocks.network.pneumatic.PneumoTube(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).noOcclusion()),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "storage/pneumatic_tube_paintable");
+
+    public static final RegistryObject<Block> FLUID_VALVE = registerBlock("fluid_valve",
+            () -> new FluidValve(FluidValve.Control.MANUAL), BlockModel.NONE,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+
+    public static final RegistryObject<Block> FLUID_SWITCH = registerBlock("fluid_switch",
+            () -> new FluidValve(FluidValve.Control.REDSTONE), BlockModel.NONE,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+
+    public static final RegistryObject<Block> FLUID_COUNTER_VALVE = registerBlock("fluid_counter_valve",
+            () -> new FluidValve(FluidValve.Control.COUNTER), BlockModel.NONE,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+
     public static final RegistryObject<Block> FLUID_DUCT = registerBlock("storage/fluid_duct",
-            () -> new FluidDuctStandard(BlockBehaviour.Properties.of(), FluidDuctStandard.FluidDuctType.FLUID_DUCT),
+            () -> new FluidDuctStandard(BlockBehaviour.Properties.of().strength(5.0F, 10.0F), FluidDuctStandard.FluidDuctType.FLUID_DUCT),
             BlockModel.STATIC_OBJ,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/fluid_duct");
 
     public static final RegistryObject<Block> FLUID_DUCT_SILVER = registerBlock("storage/fluid_duct_silver",
-            () -> new FluidDuctStandard(BlockBehaviour.Properties.of(), FluidDuctStandard.FluidDuctType.FLUID_DUCT_SILVER),
+            () -> new FluidDuctStandard(BlockBehaviour.Properties.of().strength(5.0F, 10.0F), FluidDuctStandard.FluidDuctType.FLUID_DUCT_SILVER),
             BlockModel.STATIC_OBJ,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/fluid_duct");
 
     public static final RegistryObject<Block> FLUID_DUCT_COLORED = registerBlock("storage/fluid_duct_colored",
-            () -> new FluidDuctStandard(BlockBehaviour.Properties.of(), FluidDuctStandard.FluidDuctType.FLUID_DUCT_COLORED),
+            () -> new FluidDuctStandard(BlockBehaviour.Properties.of().strength(5.0F, 10.0F), FluidDuctStandard.FluidDuctType.FLUID_DUCT_COLORED),
             BlockModel.STATIC_OBJ,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
@@ -1018,28 +1301,28 @@ public class ModBlocks {
 
 
     public static final RegistryObject<Block> FLUID_DUCT_BOX_SILVER = registerBlock("storage/fluid_duct_box_silver",
-            () -> new FluidDuctBox(Block.Properties.of(), FluidDuctBox.FluidDuctBoxMaterial.SILVER),
+            () -> new FluidDuctBox(Block.Properties.of().strength(5.0F, 10.0F), FluidDuctBox.FluidDuctBoxMaterial.SILVER),
             BlockModel.ENTITYBLOCK_ANIMATED,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/fluid_duct_box_silver_end");
 
     public static final RegistryObject<Block> FLUID_DUCT_BOX_COPPER = registerBlock("storage/fluid_duct_box_copper",
-            () -> new FluidDuctBox(Block.Properties.of(), FluidDuctBox.FluidDuctBoxMaterial.COPPER),
+            () -> new FluidDuctBox(Block.Properties.of().strength(5.0F, 10.0F), FluidDuctBox.FluidDuctBoxMaterial.COPPER),
             BlockModel.ENTITYBLOCK_ANIMATED,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/fluid_duct_box_copper_end");
 
     public static final RegistryObject<Block> FLUID_DUCT_BOX_WHITE = registerBlock("storage/fluid_duct_box_white",
-            () -> new FluidDuctBox(Block.Properties.of(), FluidDuctBox.FluidDuctBoxMaterial.WHITE),
+            () -> new FluidDuctBox(Block.Properties.of().strength(5.0F, 10.0F), FluidDuctBox.FluidDuctBoxMaterial.WHITE),
             BlockModel.ENTITYBLOCK_ANIMATED,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/fluid_duct_box_white_end");
 
     public static final RegistryObject<Block> FLUID_DUCT_EXHAUST = registerBlock("storage/fluid_duct_exhaust",
-            () -> new FluidDuctExhaust(Block.Properties.of(), FluidDuctExhaust.FluidDuctBoxMaterial.WHITE),
+            () -> new FluidDuctExhaust(Block.Properties.of().strength(5.0F, 10.0F), FluidDuctExhaust.FluidDuctBoxMaterial.WHITE),
             BlockModel.ENTITYBLOCK_ANIMATED,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
@@ -1068,17 +1351,6 @@ public class ModBlocks {
                     BlockBarrel.createProperties(MapColor.METAL, SoundType.METAL),
                     6000,
                     BlockBarrel.BarrelType.CORRODED
-            ),
-            BlockModel.STATIC_OBJ,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "storage/barrel");
-
-    public static final RegistryObject<Block> BARREL_IRON = registerBlock("storage/barrel_iron",
-            () -> new BlockBarrel(
-                    BlockBarrel.createProperties(MapColor.METAL, SoundType.METAL),
-                    8000,
-                    BlockBarrel.BarrelType.IRON
             ),
             BlockModel.STATIC_OBJ,
             LootInfo.self(),
@@ -1361,7 +1633,7 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE), 0.0F),
             BlockModel.ORE,
-            LootInfo.item(ModItems.POWDER_FIRE, 1, 3),
+            LootInfo.item(ModItems.POWDER_RED_PHOSPHORUS, 1, 3),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "ore_nether_fire", "netherrack");
 
@@ -1683,6 +1955,11 @@ public class ModBlocks {
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.DIAMOND),
             "brick_obsidian");
+
+    public static final RegistryObject<Block> RED_CABLE_PAINTABLE = registerBlock("red_cable_paintable",
+            () -> new com.hbm.blocks.network.PaintableCable(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(5.0F, 10.0F).noOcclusion().requiresCorrectToolForDrops()),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
 
     public static final RegistryObject<Block> RED_CABLE = registerBlock("red_cable",
             () -> new BlockCable(BlockBehaviour.Properties.of()
@@ -2324,6 +2601,11 @@ public class ModBlocks {
             BlockModel.CUBE_ALL,
             "rad_lava_still");
 
+    public static final RegistryObject<Block> CORIUM_BLOCK = registerBlock("corium_block",
+            () -> new CoriumBlock(ModFluids.CORIUM_FLUID.get(), CoriumBlock.createProperties()),
+            BlockModel.CUBE_ALL,
+            "corium_still");
+
     public static final RegistryObject<Block> MUD_BLOCK = registerBlock("mud_block",
             () -> new MudBlock(ModFluids.MUD_FLUID.get(), MudBlock.createProperties()),
             BlockModel.CUBE_ALL,
@@ -2357,11 +2639,67 @@ public class ModBlocks {
             "sellafield_0");
 
     public static final RegistryObject<Block> PWR_CASING = registerBlock("pwr_casing",
-            () -> new Block(ModBlockProperties.ORE_PROPERTIES()), // new BlockGenericPWR(Material.iron).setBlockName("pwr_casing").setHardness(5.0F).setResistance(10.0F).setCreativeTab(MainRegistry.machineTab).setBlockTextureName(RefStrings.MODID + ":pwr_casing");
+            () -> new BlockPWRComponent(BlockPWRComponent.createProperties()),
             BlockModel.CUBE_ALL,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "pwr_casing");
+
+    public static final RegistryObject<Block> PWR_HEATEX = registerBlock("pwr_heatex",
+            () -> new BlockPWRComponent(BlockPWRComponent.createProperties()),
+            BlockModel.CUBE_ALL,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "pwr_heatex");
+
+    public static final RegistryObject<Block> PWR_HEATSINK = registerBlock("pwr_heatsink",
+            () -> new BlockPWRComponent(BlockPWRComponent.createProperties()),
+            BlockModel.CUBE_ALL,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "pwr_heatsink");
+
+    public static final RegistryObject<Block> PWR_NEUTRON_SOURCE = registerBlock("pwr_neutron_source",
+            () -> new BlockPWRComponent(BlockPWRComponent.createProperties()),
+            BlockModel.CUBE_ALL,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "pwr_neutron_source");
+
+    public static final RegistryObject<Block> PWR_REFLECTOR = registerBlock("pwr_reflector",
+            () -> new BlockPWRComponent(BlockPWRComponent.createProperties()),
+            BlockModel.CUBE_ALL,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "pwr_reflector");
+
+    public static final RegistryObject<Block> PWR_PORT = registerBlock("pwr_port",
+            () -> new BlockPWRComponent(BlockPWRComponent.createProperties()),
+            BlockModel.CUBE_ALL,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "pwr_port");
+
+    public static final RegistryObject<Block> REFUELER = registerBlock("refueler",
+            BlockRefueler::new, BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "block_steel");
+
+    public static final RegistryObject<Block> MACHINE_STORAGE_DRUM = registerBlock("machine_storage_drum",
+            StorageDrum::new, BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machine_storage_drum");
+
+    public static final RegistryObject<Block> MACHINE_WASTE_DRUM = registerBlock("machine_waste_drum",
+            WasteDrum::new, BlockModel.CUBE_TOP_BOTTOM,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "waste_drum_side", "waste_drum", "waste_drum");
+
+    public static final RegistryObject<Block> PWR_CONTROLLER = registerBlock("pwr_controller",
+            MachinePWRController::new, BlockModel.CUBE_FRONT_SIDE_HORIZONTAL,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "pwr_controller", "pwr_casing_blank", "pwr_casing_blank", "pwr_casing_blank");
+
+    public static final RegistryObject<Block> PWR_BLOCK = registerBlock("pwr_block",
+            BlockPWR::new, BlockModel.PWR_CT, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
 
     public static final RegistryObject<Block> DUMMY_BLOCK = registerBlock("dummy_block",
             () -> new Block(Block.Properties.of()
@@ -2396,32 +2734,33 @@ public class ModBlocks {
             "block_coke_petroleum");
 
     public static final RegistryObject<Block> HEATER_FIREBOX = registerBlock("machines/heater_firebox",
-            () -> new HeaterFirebox(HeaterFirebox.createProperties()),
+            () -> new HeaterFirebox(HeaterFirebox.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/heater_firebox");
 
     public static final RegistryObject<Block> MACHINE_ASHPIT = registerBlock("machines/machine_ashpit",
-            () -> new MachineAshpit(MachineAshpit.createProperties()),
+            () -> new MachineAshpit(MachineAshpit.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/heater_oven");
 
     public static final RegistryObject<Block> HEATER_OVEN = registerBlock("machines/heater_oven",
-            () -> new HeaterOven(HeaterOven.createProperties()),
+            () -> new HeaterOven(HeaterOven.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/heater_oven");
 
     public static final RegistryObject<Block> HEATER_OILBURNER = registerBlock("machines/heater_oilburner",
-            () -> new HeaterOilburner(HeaterOilburner.createProperties()),
+            () -> new HeaterOilburner(HeaterOilburner.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/heater_oilburner");
+    public static final RegistryObject<Block> HEATER_HEATEX = registerBlock("machines/heater_heatex",
+            () -> new HeaterHeatex(HeaterHeatex.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/heater_heatex");
 
     public static final RegistryObject<Block> FURNACE_STEEL = registerBlock("machines/furnace_steel",
             () -> new FurnaceSteel(FurnaceSteel.createProperties().noLootTable()),
@@ -2430,23 +2769,20 @@ public class ModBlocks {
             "machines/furnace_steel");
 
     public static final RegistryObject<Block> FURNACE_IRON = registerBlock("machines/furnace_iron",
-            () -> new FurnaceIron(FurnaceIron.createProperties()),
+            () -> new FurnaceIron(FurnaceIron.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/furnace_iron");
 
     public static final RegistryObject<Block> FURNACE_COMBINATION = registerBlock("machines/furnace_combination",
-            () -> new FurnaceCombination(FurnaceCombination.createProperties()),
+            () -> new FurnaceCombination(FurnaceCombination.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/furnace_combination");
 
     public static final RegistryObject<Block> MACHINE_SAWMILL = registerBlock("machines/sawmill",
-            () -> new MachineSawmill(MachineSawmill.createProperties()),
+            () -> new MachineSawmill(MachineSawmill.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/sawmill");
 
@@ -2455,6 +2791,25 @@ public class ModBlocks {
             BlockModel.MULTIBLOCK,
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/heat_boiler");
+    public static final RegistryObject<Block> MACHINE_ANNIHILATOR = registerBlock("machines/annihilator",
+            () -> new MachineAnnihilator(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).noOcclusion()),
+            BlockModel.MULTIBLOCK, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/annihilator");
+
+    public static final RegistryObject<Block> MACHINE_DEUTERIUM_TOWER = registerBlock("machines/deuterium_tower",
+            () -> new DeuteriumTower(BlockBehaviour.Properties.of().strength(10.0F, 20.0F).noOcclusion()),
+            BlockModel.MULTIBLOCK, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/deuterium_tower");
+
+    public static final RegistryObject<Block> MACHINE_DEUTERIUM_EXTRACTOR = registerBlock("machines/deuterium_extractor",
+            () -> new MachineDeuteriumExtractor(BlockBehaviour.Properties.of().strength(5.0F, 10.0F)
+                    .requiresCorrectToolForDrops()),
+            BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/deuterium_extractor_side", "machines/deuterium_extractor_top", "machines/deuterium_extractor_top");
+
+    public static final RegistryObject<Block> MACHINE_INDUSTRIAL_BOILER = registerBlock("machines/industrial_boiler",
+            () -> new MachineHeatBoilerIndustrial(MachineHeatBoilerIndustrial.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/industrial_boiler");
 
     public static final RegistryObject<Block> MACHINE_AUTOSAW = registerBlock("machines/autosaw",
             () -> new MachineAutosaw(MachineAutosaw.createProperties()),
@@ -2463,10 +2818,16 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/autosaw");
 
-    public static final RegistryObject<Block> MACHINE_CRUCIBLE = registerBlock("machines/machine_crucible",
-            () -> new MachineCrucible(MachineCrucible.createProperties()),
-            BlockModel.MULTIBLOCK,
+    public static final RegistryObject<Block> MACHINE_THRESHER = registerBlock("machines/thresher",
+            () -> new MachineThresher(MachineAutosaw.createProperties()),
+            BlockModel.STATIC_OBJ,
             LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/thresher");
+
+    public static final RegistryObject<Block> MACHINE_CRUCIBLE = registerBlock("machines/machine_crucible",
+            () -> new MachineCrucible(MachineCrucible.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/machine_crucible");
 
@@ -2539,31 +2900,157 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "ore_oil_empty", "stone");
 
+    public static final RegistryObject<Block> MACHINE_HEPHAESTUS = registerBlock("machines/machine_hephaestus",
+            () -> new MachineHephaestus(MachineHephaestus.createProperties()),
+            BlockModel.MULTIBLOCK,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/hephaestus");
+
+    /** Нефтепереработка: предмет с NBT (пять танков) выдаёт playerWillDestroy, лут-таблицы нет. */
+    public static final RegistryObject<Block> MACHINE_REFINERY = registerBlock("machines/machine_refinery",
+            () -> new MachineRefinery(MachineRefinery.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/refinery");
+
+    /** Качалка: предмет с NBT выдаёт playerWillDestroy, лут-таблицы нет — как у вышки (#251). */
+    public static final RegistryObject<Block> MACHINE_PUMPJACK = registerBlock("machines/machine_pumpjack",
+            () -> new MachinePumpjack(MachinePumpjack.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/pumpjack");
+
+    public static final RegistryObject<Block> MACHINE_FRACKING_TOWER = registerBlock("machines/machine_fracking_tower",
+            () -> new com.hbm.blocks.machine.MachineFrackingTower(com.hbm.blocks.machine.MachineFrackingTower.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/fracking_tower");
+
+    public static final RegistryObject<Block> MACHINE_COKER = registerBlock("machines/machine_coker",
+            () -> new com.hbm.blocks.machine.MachineCoker(com.hbm.blocks.machine.MachineCoker.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/coker");
+
+    public static final RegistryObject<Block> MACHINE_LIQUEFACTOR = registerBlock("machines/machine_liquefactor",
+            () -> new com.hbm.blocks.machine.MachineLiquefactor(com.hbm.blocks.machine.MachineLiquefactor.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/liquefactor");
+    public static final RegistryObject<Block> MACHINE_MIXER = registerBlock("machines/machine_mixer",
+            () -> new com.hbm.blocks.machine.MachineMixer(com.hbm.blocks.machine.MachineMixer.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/mixer");
+
+    public static final RegistryObject<Block> MACHINE_COMPRESSOR_COMPACT = registerBlock("machines/machine_compressor_compact",
+            () -> new com.hbm.blocks.machine.MachineCompressorCompact(com.hbm.blocks.machine.MachineCompressorCompact.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_compressor");
+
+    public static final RegistryObject<Block> MACHINE_SOLIDIFIER = registerBlock("machines/machine_solidifier",
+            () -> new com.hbm.blocks.machine.MachineSolidifier(com.hbm.blocks.machine.MachineSolidifier.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/solidifier");
+
+    public static final RegistryObject<Block> MACHINE_FEL = registerBlock("machines/machine_fel",
+            () -> new com.hbm.blocks.machine.MachineFEL(com.hbm.blocks.machine.MachineFEL.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_fel");
+
+    public static final RegistryObject<Block> MACHINE_SILEX = registerBlock("machines/machine_silex",
+            () -> new com.hbm.blocks.machine.MachineSILEX(com.hbm.blocks.machine.MachineSILEX.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_silex");
+
+    public static final RegistryObject<Block> MACHINE_WOOD_BURNER = registerBlock("machines/machine_wood_burner",
+            () -> new com.hbm.blocks.machine.MachineWoodBurner(com.hbm.blocks.machine.MachineWoodBurner.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/wood_burner");
+    public static final RegistryObject<Block> MACHINE_COMBUSTION_ENGINE = registerBlock("machines/machine_combustion_engine",
+            () -> new com.hbm.blocks.machine.MachineCombustionEngine(com.hbm.blocks.machine.MachineCombustionEngine.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/machine_combustion_engine");
+    public static final RegistryObject<Block> MACHINE_ORBUS = registerBlock("machines/machine_orbus",
+            () -> new com.hbm.blocks.machine.MachineOrbus(com.hbm.blocks.machine.MachineOrbus.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/machine_orbus");
+    public static final RegistryObject<Block> MACHINE_BAT9000 = registerBlock("machines/bat9000",
+            () -> new MachineBat9000(MachineBigAssTank.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/bat9000");
+
+    public static final RegistryObject<Block> MACHINE_BIGASSTANK = registerBlock("machines/machine_bigasstank",
+            () -> new com.hbm.blocks.machine.MachineBigAssTank(com.hbm.blocks.machine.MachineBigAssTank.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/machine_bigasstank");
+    public static final RegistryObject<Block> MACHINE_EXPOSURE_CHAMBER = registerBlock("machines/machine_exposure_chamber",
+            () -> new com.hbm.blocks.machine.MachineExposureChamber(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F, 10.0F).noOcclusion().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/machine_exposure_chamber");
+
+    public static final RegistryObject<Block> MACHINE_MINING_LASER = registerBlock("machines/machine_mining_laser",
+            () -> new com.hbm.blocks.machine.MachineMiningLaser(com.hbm.blocks.machine.MachineMiningLaser.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_mining_laser", "machines/mining_laser_base");
+
+    public static final RegistryObject<Block> MACHINE_RADIOLYSIS = registerBlock("machines/machine_radiolysis",
+            () -> new com.hbm.blocks.machine.MachineRadiolysis(com.hbm.blocks.machine.MachineRadiolysis.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_radiolysis");
+
+    public static final RegistryObject<Block> MACHINE_INTAKE = registerBlock("machines/machine_intake",
+            () -> new MachineIntake(BlockBehaviour.Properties.of().strength(5F, 10F).noOcclusion().requiresCorrectToolForDrops()),
+            BlockModel.MULTIBLOCK, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/intake");
+
+    public static final RegistryObject<Block> MACHINE_FLARE = registerBlock("machines/machine_flare",
+            () -> new com.hbm.blocks.machine.MachineGasFlare(com.hbm.blocks.machine.MachineGasFlare.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/flare_stack");
+
+    /** Вышка: предмет с NBT (питание и танки) выдаёт playerWillDestroy, лут-таблицы нет — как getDrops эталона. */
+    public static final RegistryObject<Block> MACHINE_OIL_WELL = registerBlock("machines/machine_oil_well",
+            () -> new MachineOilWell(MachineOilWell.createProperties()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/derrick");
+
+    /** Скважинная труба: её ставит бурильная основа, дропа нет — как BlockNoDrop в 1.7.10. */
+    public static final RegistryObject<Block> OIL_PIPE = registerBlock("oil_pipe",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 10.0F)
+                    .noLootTable()),
+            BlockModel.CUBE_ALL,
+            "oil_pipe");
+
     public static final RegistryObject<Block> CLUSTER_IRON = registerBlock("cluster_iron",
             () -> new Block(ModBlockProperties.ORE_PROPERTIES()),
             BlockModel.CUBE_ALL,
-            LootInfo.item(ModItems.CRYSTAL_IRON, 1, 1),
+            LootInfo.itemSilk(ModItems.CRYSTAL_IRON, 1, 1),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "cluster_iron");
 
     public static final RegistryObject<Block> CLUSTER_TITANIUM = registerBlock("cluster_titanium",
             () -> new Block(ModBlockProperties.ORE_PROPERTIES()),
             BlockModel.CUBE_ALL,
-            LootInfo.item(ModItems.CRYSTAL_TITANIUM, 1, 1),
+            LootInfo.itemSilk(ModItems.CRYSTAL_TITANIUM, 1, 1),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "cluster_titanium");
 
     public static final RegistryObject<Block> CLUSTER_ALUMINIUM = registerBlock("cluster_aluminium",
             () -> new Block(ModBlockProperties.ORE_PROPERTIES()),
             BlockModel.CUBE_ALL,
-            LootInfo.item(ModItems.CRYSTAL_ALUMINIUM, 1, 1),
+            LootInfo.itemSilk(ModItems.CRYSTAL_ALUMINIUM, 1, 1),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "cluster_aluminium");
 
     public static final RegistryObject<Block> CLUSTER_COPPER = registerBlock("cluster_copper",
             () -> new Block(ModBlockProperties.ORE_PROPERTIES()),
             BlockModel.CUBE_ALL,
-            LootInfo.item(ModItems.CRYSTAL_COPPER, 1, 1),
+            LootInfo.itemSilk(ModItems.CRYSTAL_COPPER, 1, 1),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "cluster_copper");
 
@@ -2659,9 +3146,8 @@ public class ModBlocks {
             "storage/barrel");
 
     public static final RegistryObject<Block> NUKE_CUSTOM = registerBlock("bomb/nuke_custom",
-            () -> new NukeCustom(NukeCustom.createProperties()),
+            () -> new NukeCustom(NukeCustom.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "bomb/nuke_custom");
 
@@ -2695,7 +3181,7 @@ public class ModBlocks {
 
     public static final RegistryObject<Block> BLOCK_SLAG = registerBlock("block_slag",
             () -> new BlockSlag(BlockSlag.createProperties()),
-            BlockModel.CUBE_ALL,
+            BlockModel.SLAG,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "block_slag");
@@ -3004,6 +3490,19 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "cage_lamp", "spotlight_incandescent_off");
 
+    public static final java.util.Map<net.minecraft.world.item.DyeColor, RegistryObject<Block>> COLORED_LAMPS = registerColoredLamps();
+
+    private static java.util.Map<net.minecraft.world.item.DyeColor, RegistryObject<Block>> registerColoredLamps() {
+        var lamps = new java.util.EnumMap<net.minecraft.world.item.DyeColor, RegistryObject<Block>>(net.minecraft.world.item.DyeColor.class);
+        for (var color : net.minecraft.world.item.DyeColor.values()) {
+            lamps.put(color, registerBlock("spotlight_incandescent_" + color.getName(),
+                    () -> new BlockSpotlight(0, HBMEnums.LightType.INCANDESCENT, true, color),
+                    BlockModel.OBJ_MODEL_FULL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+                    "cage_lamp", "spotlight_incandescent"));
+        }
+        return java.util.Collections.unmodifiableMap(lamps);
+    }
+
     public static final RegistryObject<Block> SPOTLIGHT_FLUORO = registerBlock("spotlight_fluoro",
             () -> new BlockSpotlight(8, HBMEnums.LightType.FLUORESCENT, true),
             BlockModel.OBJ_MODEL_FULL,
@@ -3050,37 +3549,73 @@ public class ModBlocks {
             "machines/floodlight_beam");
 
     public static final RegistryObject<Block> CARGO_CONTAINER = registerBlock("storage/cargo_container",
-            () -> new CargoContainer(CargoContainer.createProperties()),
+            () -> new CargoContainer(CargoContainer.createProperties().noLootTable()),
             BlockModel.OBJ_MODEL_FULL,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/cargo_container");
 
     public static final RegistryObject<Block> MACHINE_GAS_CENT = registerBlock("machines/machine_gas_cent",
-            () -> new MachineGasCent(MachineGasCent.createProperties()),
+            () -> new MachineGasCent(MachineGasCent.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/machine_gas_cent");
 
-    public static final RegistryObject<Block> MACHINE_CENTRIFUGE = registerBlock("machines/machine_centrifuge",
-            () -> new MachineCentrifuge(MachineCentrifuge.createProperties()),
+    /** Temporary sandbag wall placed by the Excavator; deliberately drops nothing. */
+    public static final RegistryObject<Block> BARRICADE = registerBlock("barricade",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .strength(1.0F, 2.5F)
+                    .sound(SoundType.SAND)
+                    .noLootTable()),
+            BlockModel.CUBE_ALL,
+            ToolInfo.shovel(ToolInfo.ToolLevel.NONE),
+            "barricade");
+
+    public static final RegistryObject<Block> MACHINE_ARC_FURNACE_LARGE = registerBlock("machines/machine_arc_furnace",
+            () -> new MachineArcFurnaceLarge(MachineArcFurnaceLarge.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_arc_furnace");
+
+    public static final RegistryObject<Block> MACHINE_ELECTROLYSER = registerBlock("machines/machine_electrolyser",
+            () -> new com.hbm.blocks.machine.MachineElectrolyser(com.hbm.blocks.machine.MachineElectrolyser.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_electrolyser");
+
+    public static final RegistryObject<Block> MACHINE_PYRO_OVEN = registerBlock("machines/machine_pyro_oven",
+            () -> new MachinePyroOven(MachinePyroOven.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_pyro_oven");
+
+    public static final RegistryObject<Block> MACHINE_EXCAVATOR = registerBlock("machines/machine_excavator",
+            () -> new MachineExcavator(MachineExcavator.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_excavator");
+
+    public static final RegistryObject<Block> MACHINE_CENTRIFUGE = registerBlock("machines/machine_centrifuge",
+            () -> new MachineCentrifuge(MachineCentrifuge.createProperties().noLootTable()),
+            BlockModel.MULTIBLOCK,
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/machine_centrifuge");
 
-    public static final RegistryObject<Block> PUMP_STEAM = registerBlock("machines/pump_steam",
-            () -> new MachinePump(MachinePump.createProperties(), false),
+    public static final RegistryObject<Block> MACHINE_COMPRESSOR = registerBlock("machines/machine_compressor",
+            () -> new MachineCompressor(MachineCompressor.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/compressor");
+
+    public static final RegistryObject<Block> PUMP_STEAM = registerBlock("machines/pump_steam",
+            () -> new MachinePump(MachinePump.createProperties().noLootTable(), false),
+            BlockModel.MULTIBLOCK,
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/pump", "machines/pump_steam");
 
     public static final RegistryObject<Block> PUMP_ELECTRIC = registerBlock("machines/pump_electric",
-            () -> new MachinePump(MachinePump.createProperties(), true),
+            () -> new MachinePump(MachinePump.createProperties().noLootTable(), true),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/pump", "machines/pump_electric");
 
@@ -3092,6 +3627,89 @@ public class ModBlocks {
             BlockModel.STATIC_OBJ,
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/conduit");
+
+    public static final RegistryObject<Block> MACHINE_FURNACE_BRICK = registerBlock("machine_furnace_brick",
+            MachineBrickFurnace::new, BlockModel.BRICK_FURNACE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE));
+
+    public static final RegistryObject<Block> FLAME_WAR = registerBlock("flame_war",
+            BombFlameWar::new, BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "flame_war");
+
+    public static final RegistryObject<Block> DET_MINER = registerBlock("det_miner",
+            DetMiner::new, BlockModel.PILLAR, ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE));
+
+    public static final RegistryObject<Block> BOMB_MULTI = registerBlock("bomb_multi",
+            BombMulti::new, BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+
+    public static final RegistryObject<Block> MACHINE_MISSILE_ASSEMBLY = registerBlock("machine_missile_assembly",
+            MachineMissileAssembly::new, BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machine_missile_assembly");
+
+    public static final RegistryObject<Block> DRONE_WAYPOINT_REQUEST = registerBlock("drone_waypoint_request",
+            () -> new DroneWaypoint(true), BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(), ToolInfo.none(), "drone_waypoint_request");
+    public static final RegistryObject<Block> DRONE_WAYPOINT = registerBlock("drone_waypoint",
+            DroneWaypoint::new, BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(), ToolInfo.none(), "drone_waypoint");
+    public static final RegistryObject<Block> DRONE_CRATE_REQUESTER = registerBlock("drone_crate_requester",
+            DroneStation::new, BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "drone_crate_requester_side", "drone_crate_requester_top", "drone_crate_requester_bottom");
+    public static final RegistryObject<Block> DRONE_CRATE_PROVIDER = registerBlock("drone_crate_provider",
+            DroneStation::new, BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "drone_crate_provider_side", "drone_crate_provider_top", "drone_crate_provider_bottom");
+    public static final RegistryObject<Block> DRONE_DOCK = registerBlock("drone_dock",
+            DroneStation::new, BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "drone_dock_side", "drone_dock_top", "drone_dock_bottom");
+    public static final RegistryObject<Block> DRONE_CRATE = registerBlock("drone_crate",
+            DroneCrate::new, BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "drone_crate_side", "drone_crate_top", "drone_crate_bottom");
+
+    public static final RegistryObject<Block> MACHINE_DRAIN = registerBlock("machine_drain",
+            MachineDrain::new, BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/drain", "machines/drain");
+    public static final RegistryObject<Block> MACHINE_CONVEYOR_PRESS = registerBlock("machine_conveyor_press",
+            MachineConveyorPress::new, BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/conveyor_press", "machines/conveyor_press");
+
+    public static final RegistryObject<Block> CARGO_ELEVATOR = registerBlock("cargo_elevator",
+            BlockCargoElevator::new, BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/elevator", "machines/elevator");
+
+    public static final RegistryObject<Block> FIREWORKS = registerBlock("fireworks",
+            BlockFireworks::new, BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.STONE),
+            "fireworks_side", "fireworks_top", "fireworks_bottom");
+
+    public static final RegistryObject<Block> DECON = registerBlock("decon",
+            BlockDecon::new, BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "decon_side", "decon_top", "decon_side");
+
+    public static final RegistryObject<Block> VENT_CHLORINE = registerBlock("vent_chlorine",
+            () -> new BlockChlorineVent(false), BlockModel.CUBE_TOP_BOTTOM, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "vent_chlorine", "vent_blank", "vent_blank");
+
+    public static final RegistryObject<Block> VENT_CHLORINE_SEAL = registerBlock("vent_chlorine_seal",
+            () -> new BlockChlorineVent(true), BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "vent_chlorine_seal_side", "vent_chlorine_seal_top", "vent_chlorine_seal_side");
+
+    public static final RegistryObject<Block> MACHINE_TAPE_DRIVE = registerBlock("machine_tape_drive",
+            MachineTapeDrive::new, BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+
+    public static final RegistryObject<Block> MACHINE_SATLINKER = registerBlock("machine_satlinker",
+            MachineSatLinker::new, BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machine_satlinker_side", "machine_satlinker_top", "machine_satlinker_top");
+
+    public static final RegistryObject<Block> MACHINE_SIREN = registerBlock("machine_siren",
+            MachineSiren::new, BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machine_siren");
+
+    public static final RegistryObject<Block> MACHINE_AUTOCRAFTER = registerBlock("machine_autocrafter",
+            MachineAutocrafter::new, BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machine_autocrafter_side", "machine_autocrafter_top", "machine_autocrafter_bottom");
+
+    public static final RegistryObject<Block> MACHINE_DETECTOR = registerBlock("machine_detector",
+            () -> new PowerDetector(BlockBehaviour.Properties.of().strength(5F, 10F).sound(SoundType.METAL).requiresCorrectToolForDrops()),
+            BlockModel.CUBE_ALL_SWITCH, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machine_detector_off", "machine_detector");
+
+    public static final RegistryObject<Block> RED_CONNECTOR_SUPER = registerBlock("red_connector_super",
+            () -> new ConnectorRedWire(BlockBehaviour.Properties.of().strength(5F, 10F).noOcclusion().requiresCorrectToolForDrops(), true),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/connector_super");
 
     public static final RegistryObject<Block> RED_CONNECTOR =
             registerBlock("network/red_connector",
@@ -3110,9 +3728,9 @@ public class ModBlocks {
                     .mapColor(MapColor.METAL)
                     .strength(5.0F, 10.0F)
                     .noOcclusion()
-                    .requiresCorrectToolForDrops()),
+                    .requiresCorrectToolForDrops()
+                    .noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/rotary_furnace");
 
@@ -3166,10 +3784,10 @@ public class ModBlocks {
                     .strength(5.0F, 10.0F)
                     .noOcclusion()
                     .requiresCorrectToolForDrops()),
-            BlockModel.OBJ_MODEL_HORIZONTAL,
+            BlockModel.ENTITYBLOCK_ANIMATED,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "network/foundry_basin");
+            "network/foundry_tank/side");
 
     public static final RegistryObject<Block> FOUNDRY_OUTLET = registerBlock("network/foundry_outlet",
             () -> new FoundryOutlet(BlockBehaviour.Properties.of()
@@ -3218,6 +3836,12 @@ public class ModBlocks {
     public static final RegistryObject<Block> LAMP_DEMON = registerBlock("machines/lamp_demon",
             () -> new DemonLamp(DemonLamp.createProperties()),
             BlockModel.STATIC_OBJ, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/lamp_demon");
+
+    public static final RegistryObject<Block> TNT_NTM = registerBlock("tnt_ntm",
+            () -> new BlockActualTnt(BlockBehaviour.Properties.of().mapColor(MapColor.FIRE)
+                    .instabreak().sound(SoundType.GRASS)),
+            BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.none(),
+            "tnt_side", "tnt_top", "tnt_bottom");
 
     public static final RegistryObject<Block> DET_CHARGE = registerBlock("det_charge",
             () -> new ExplosiveCharge(ExplosiveCharge.createChargeProperties()),
@@ -3331,6 +3955,11 @@ public class ModBlocks {
             "bomb/dud",
             BlockCrashedBomb.EnumDudType.class);
 
+    public static final RegistryObject<Block> MACHINE_ROCKMILL = registerBlock("machines/rockmill",
+            () -> new com.hbm.blocks.machine.RockMill(Block.Properties.of().strength(5.0F, 60.0F).noOcclusion()),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/rockmill");
+
     public static final RegistryObject<Block> MACHINE_SHREDDER = registerBlock("machines/machine_shredder",
             () -> new MachineShredder(MachineShredder.createProperties()),
             BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(),
@@ -3378,6 +4007,17 @@ public class ModBlocks {
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "meteor_brick_cracked");
+
+    public static final RegistryObject<Block> METEOR_BRICK_CHISELED = registerBlock("meteor_brick_chiseled",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(15.0F, 360.0F)
+                    .sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops()),
+            BlockModel.CUBE_ALL,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "meteor_brick_chiseled");
 
     public static final RegistryObject<Block> STEEL_CHAIN = registerBlock("steel_chain",
             () -> new BlockChain(Block.Properties.of().strength(0.5F, 3.0F).noOcclusion()),
@@ -3443,6 +4083,22 @@ public class ModBlocks {
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "storage/crate_iron_side", "storage/crate_iron_top", "storage/crate_iron_top");
+
+    public static final RegistryObject<Block> MASS_STORAGE_0 = registerBlock("mass_storage_0",
+            () -> new MassStorage(10_000), BlockModel.CUBE_FRONT_SIDE_HORIZONTAL, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "mass_storage_front_iron", "mass_storage_side_iron", "mass_storage_top_iron", "mass_storage_top_iron");
+
+    public static final RegistryObject<Block> MASS_STORAGE_1 = registerBlock("mass_storage_1",
+            () -> new MassStorage(100_000), BlockModel.CUBE_FRONT_SIDE_HORIZONTAL, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "mass_storage_front_desh", "mass_storage_side_desh", "mass_storage_top_desh", "mass_storage_top_desh");
+
+    public static final RegistryObject<Block> MASS_STORAGE_2 = registerBlock("mass_storage_2",
+            () -> new MassStorage(1_000_000), BlockModel.CUBE_FRONT_SIDE_HORIZONTAL, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "mass_storage_front", "mass_storage_side", "mass_storage_top", "mass_storage_top");
+
+    public static final RegistryObject<Block> MASS_STORAGE_3 = registerBlock("mass_storage_3",
+            () -> new MassStorage(100), BlockModel.CUBE_FRONT_SIDE_HORIZONTAL, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "mass_storage_front_wood", "mass_storage_side_wood", "mass_storage_top_wood", "mass_storage_top_wood");
 
     public static final RegistryObject<Block> CRATE_STEEL = registerBlock("storage/crate_steel",
             () -> new BlockStorageCrate(BlockStorageCrate.createPropertiesMetal()),
@@ -3559,6 +4215,29 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "block_meteor_treasure");
 
+    // Новая поленница, независимо от старых графитовых блоков.
+    public static final RegistryObject<Block> PILE_BRICK = registerBlock("pile_brick",
+            () -> new BlockPileBrick(BlockPileBrick.createProperties()),
+            BlockModel.CUBE_AXIS_TEXTURES, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "pile_brick_side", "pile_brick_top", "pile_brick");
+
+    public static final RegistryObject<Block> PILE = registerBlock("pile",
+            BlockPile::new, BlockModel.PILE_CT,
+            LootInfo.item(() -> ModItems.PILE_BRICK.get(), 1, 1),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+
+    public static final RegistryObject<Block> PILE_MK2_LOADER = registerBlock("pile_device_loader",
+            () -> new BlockPileDevice(PileDeviceKind.LOADER), BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "block_graphite");
+
+    public static final RegistryObject<Block> PILE_MK2_VENT = registerBlock("pile_device_vent",
+            () -> new BlockPileDevice(PileDeviceKind.VENT), BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "block_graphite");
+
+    public static final RegistryObject<Block> PILE_MK2_CONTROL = registerBlock("pile_device_control",
+            () -> new BlockPileDevice(PileDeviceKind.CONTROL), BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "block_graphite");
+
     public static final RegistryObject<Block> BLOCK_GRAPHITE = registerBlock("block_graphite",
             () -> new BlockGraphite(BlockGraphite.createProperties()),
             BlockModel.CUBE_ALL,
@@ -3566,62 +4245,13 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "block_graphite");
 
-    public static final RegistryObject<Block> BLOCK_GRAPHITE_DRILLED = registerBlock("block_graphite_drilled",
-            () -> new BlockGraphiteDrilled(BlockGraphiteDrilled.createProperties()),
-            BlockModel.CUBE_ALL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "block_graphite_drilled");
 
-    // Графитовые блоки для сваи
-    public static final RegistryObject<Block> BLOCK_GRAPHITE_FUEL = registerBlock("block_graphite_fuel",
-            () -> new BlockGraphiteFuel(BlockGraphiteFuel.createProperties()),
-            BlockModel.CUBE_ALL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "block_graphite_fuel");
 
-    public static final RegistryObject<Block> BLOCK_GRAPHITE_PLUTONIUM = registerBlock("block_graphite_plutonium",
-            () -> new BlockGraphiteSource(BlockGraphiteSource.createProperties()),
-            BlockModel.CUBE_ALL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "block_graphite_plutonium");
 
-    public static final RegistryObject<Block> BLOCK_GRAPHITE_ROD = registerBlock("block_graphite_rod",
-            () -> new BlockGraphiteRod(BlockGraphiteRod.createProperties()),
-            BlockModel.CUBE_ALL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "block_graphite_rod");
 
-    public static final RegistryObject<Block> BLOCK_GRAPHITE_SOURCE = registerBlock("block_graphite_source",
-            () -> new BlockGraphiteSource(BlockGraphiteSource.createProperties()),
-            BlockModel.CUBE_ALL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "block_graphite_source");
 
-    public static final RegistryObject<Block> BLOCK_GRAPHITE_LITHIUM = registerBlock("block_graphite_lithium",
-            () -> new BlockGraphiteBreedingFuel(BlockGraphiteBreedingFuel.createProperties()),
-            BlockModel.CUBE_ALL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "block_graphite_lithium");
 
-    public static final RegistryObject<Block> BLOCK_GRAPHITE_TRITIUM = registerBlock("block_graphite_tritium",
-            () -> new BlockGraphiteBreedingProduct(BlockGraphiteBreedingProduct.createProperties()),
-            BlockModel.CUBE_ALL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "block_graphite_tritium");
 
-    public static final RegistryObject<Block> BLOCK_GRAPHITE_DETECTOR = registerBlock("block_graphite_detector",
-            () -> new BlockGraphiteNeutronDetector(BlockGraphiteNeutronDetector.createProperties()),
-            BlockModel.CUBE_ALL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "block_graphite_detector");
 
     public static final RegistryObject<Block> DECO_CRT = registerBlock("deco_crt",
             BlockDecoCRT::new,
@@ -3694,9 +4324,9 @@ public class ModBlocks {
             () -> new MachineSatDock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(5.0F, 10.0F)
+                    .noLootTable()
                     .noOcclusion()),
             BlockModel.STATIC_OBJ,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "sat/sat_dock");
 
@@ -3736,21 +4366,95 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "rbmk/rbmk_debris");
 
+    public static final RegistryObject<Block> PRIBRIS_BURNING = registerBlock("rbmk/rbmk_debris_burning",
+            () -> new RBMKDebris(RBMKDebris.Kind.BURNING), BlockModel.CUBE_ALL, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "rbmk/rbmk_debris_burning");
+    public static final RegistryObject<Block> PRIBRIS_RADIATING = registerBlock("rbmk/rbmk_debris_radiating",
+            () -> new RBMKDebris(RBMKDebris.Kind.RADIATING), BlockModel.CUBE_ALL, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "rbmk/rbmk_debris_radiating");
+
+    public static final RegistryObject<Block> PRIBRIS_DIGAMMA = registerBlock("rbmk/rbmk_debris_digamma",
+            () -> new RBMKDebris(RBMKDebris.Kind.DIGAMMA), BlockModel.CUBE_ALL, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "rbmk/rbmk_debris_digamma");
+
+    public static final RegistryObject<Block> REACTOR_ZIRNOX = registerBlock("reactor_zirnox",
+            () -> new ReactorZirnox(ReactorZirnox.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "reactor_zirnox");
+
     public static final RegistryObject<Block> ZIRNOX_DESTROYED = registerBlock("zirnox_destroyed",
-            () -> new ZirnoxDestroyed(ZirnoxDestroyed.createProperties()),
+            () -> new ZirnoxDestroyed(ZirnoxDestroyed.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "zirnox_destroyed");
 
-    public static final RegistryObject<Block> CAPACITOR_BUS = registerBlock("capacitor_bus",
-            () -> new MachineCapacitorBus(Block.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .strength(5.0F, 10.0F)
-                    .sound(SoundType.METAL)),
-            BlockModel.CUBE_TOP_BOTTOM,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "capacitor_bus_side", "capacitor_bus", "capacitor_bus");
+    public static final RegistryObject<Block> MACHINE_BATTERY_SOCKET = registerBlock("machine_battery_socket",
+            () -> new com.hbm.blocks.network.MachineBatterySocket(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5F, 10F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/battery_socket", "machines/battery_socket");
+
+    public static final RegistryObject<Block> MACHINE_BATTERY_REDD = registerBlock("machine_battery_redd",
+            () -> new com.hbm.blocks.network.MachineBatteryREDD(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5F, 10F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/fensu2", "machines/fensu2");
+
+    public static final RegistryObject<Block> RADIO_AUTOCAL = registerBlock("radio_autocal",
+            () -> new RadioAutocal(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(3F, 10F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/autocal", "network/autocal");
+
+    public static final RegistryObject<Block> FLOW_CONTROL_PUMP = registerBlock("flow_control_pump",
+            () -> new FlowControlPump(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5F, 10F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/flow_control_pump", "network/flow_control_pump");
+
+    public static final RegistryObject<Block> NETWORK_SEPARATOR = registerBlock("network_separator",
+            () -> new com.hbm.blocks.network.BlockNetworkSeparator(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5F, 10F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/network_separator", "network/network_separator");
+
+    public static final RegistryObject<Block> RED_PYLON = registerBlock("red_pylon",
+            () -> new PowerPylon(PowerPylon.Kind.SMALL, false),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/pylon", "network/pylon");
+
+    public static final RegistryObject<Block> RED_PYLON_STEEL = registerBlock("red_pylon_steel",
+            () -> new PowerPylon(PowerPylon.Kind.SMALL, true),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/pylon", "network/pylon_steel");
+
+    public static final RegistryObject<Block> RED_PYLON_MEDIUM_WOOD = registerBlock("red_pylon_medium_wood",
+            () -> new PowerPylon(PowerPylon.Kind.MEDIUM, false),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/pylon_medium", "network/pylon_medium");
+
+    public static final RegistryObject<Block> RED_PYLON_MEDIUM_WOOD_TRANSFORMER = registerBlock("red_pylon_medium_wood_transformer",
+            () -> new PowerPylon(PowerPylon.Kind.MEDIUM_TRANSFORMER, false),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/pylon_medium", "network/pylon_medium");
+
+    public static final RegistryObject<Block> RED_PYLON_MEDIUM_STEEL = registerBlock("red_pylon_medium_steel",
+            () -> new PowerPylon(PowerPylon.Kind.MEDIUM, true),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/pylon_medium", "network/pylon_medium_steel");
+
+    public static final RegistryObject<Block> RED_PYLON_MEDIUM_STEEL_TRANSFORMER = registerBlock("red_pylon_medium_steel_transformer",
+            () -> new PowerPylon(PowerPylon.Kind.MEDIUM_TRANSFORMER, true),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/pylon_medium", "network/pylon_medium_steel");
+
+    public static final RegistryObject<Block> RED_PYLON_LARGE = registerBlock("machines/pylon_large",
+            () -> new com.hbm.blocks.network.LargePylon(Block.Properties.of().strength(5.0F, 6.0F).noOcclusion()),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/pylon_large");
+
+    public static final RegistryObject<Block> SUBSTATION = registerBlock("substation",
+            () -> new com.hbm.blocks.network.BlockSubstation(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5F, 10F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "network/substation", "network/substation");
+
+    public static final RegistryObject<Block> MACHINE_CONVERTER_RF_HE = registerBlock("machine_converter_rf_he",
+            () -> new MachineEnergyConverter(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5F, 10F).sound(SoundType.METAL).requiresCorrectToolForDrops(), false),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machine_converter_rf_he");
+
+    public static final RegistryObject<Block> MACHINE_CONVERTER_HE_RF = registerBlock("machine_converter_he_rf",
+            () -> new MachineEnergyConverter(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5F, 10F).sound(SoundType.METAL).requiresCorrectToolForDrops(), true),
+            BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machine_converter_he_rf");
 
     public static final RegistryObject<Block> CAPACITOR_COPPER = registerBlock("capacitor_copper",
             () -> new MachineCapacitor(Block.Properties.of()
@@ -3762,52 +4466,17 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "capacitor", "capacitor_copper_side");
 
-    public static final RegistryObject<Block> CAPACITOR_GOLD = registerBlock("capacitor_gold",
-            () -> new MachineCapacitor(Block.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .strength(5.0F, 10.0F)
-                    .sound(SoundType.METAL), 5_000_000L),
-            BlockModel.OBJ_MODEL_FULL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "capacitor", "capacitor_gold_side");
-
-    public static final RegistryObject<Block> CAPACITOR_NIOBIUM = registerBlock("capacitor_niobium",
-            () -> new MachineCapacitor(Block.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .strength(5.0F, 10.0F)
-                    .sound(SoundType.METAL), 25_000_000L),
-            BlockModel.OBJ_MODEL_FULL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "capacitor", "capacitor_niobium_side");
-
-    public static final RegistryObject<Block> CAPACITOR_TANTALIUM = registerBlock("capacitor_tantalium",
-            () -> new MachineCapacitor(Block.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .strength(5.0F, 10.0F)
-                    .sound(SoundType.METAL), 150_000_000L),
-            BlockModel.OBJ_MODEL_FULL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "capacitor", "capacitor_tantalium_side");
-
-    public static final RegistryObject<Block> CAPACITOR_SCHRABIDATE = registerBlock("capacitor_schrabidate",
-            () -> new MachineCapacitor(Block.Properties.of()
-                    .mapColor(MapColor.METAL)
-                    .strength(5.0F, 10.0F)
-                    .sound(SoundType.METAL), 50_000_000_000L),
-            BlockModel.OBJ_MODEL_FULL,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "capacitor", "capacitor_schrabidate_side");
-
     public static final RegistryObject<Block> TESLA = registerBlock("tesla",
             () -> new MachineTesla(MachineTesla.createProperties()),
             BlockModel.STATIC_OBJ,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "tesla");
+
+    public static final RegistryObject<Block> METEOR_SPAWNER = registerBlock("meteor_spawner",
+            BlockMeteorSpawner::new, BlockModel.CUBE_TOP_BOTTOM,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "meteor_spawner_side", "meteor_spawner_top", "meteor_polished");
 
     public static final RegistryObject<Block> METEOR_BATTERY = registerBlock("meteor_battery",
             () -> new BlockPillar(Block.Properties.of()
@@ -3832,15 +4501,28 @@ public class ModBlocks {
             ToolInfo.none());
 
     public static final RegistryObject<Block> LAUNCH_PAD = registerBlock("launch_pad",
-            () -> new LaunchPad(Block.Properties.of()
+            () -> new LaunchPad(Block.Properties.of().noLootTable()
                     .mapColor(MapColor.METAL)
                     .strength(5.0F, 10.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()),
             BlockModel.STATIC_OBJ,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "launch_pad");
+
+    public static final RegistryObject<Block> LAUNCH_PAD_LAMBDA = registerBlock("machines/launch_pad_lambda",
+            () -> new com.hbm.blocks.machine.LaunchPadLambda(BlockGeneric.createMetalProperties(MapColor.METAL, 5.0F, 10.0F).noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/launch_pad_lambda");
+
+    public static final RegistryObject<Block> LAUNCH_PAD_SOYUZ = registerBlock("machines/launch_pad_soyuz",
+            () -> new com.hbm.blocks.machine.LaunchPadSoyuz(BlockGeneric.createMetalProperties(MapColor.METAL, 5.0F, 10.0F).noLootTable()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/launch_pad_soyuz");
+
+    public static final RegistryObject<Block> LAUNCH_PAD_LARGE = registerBlock("machines/launch_pad_large",
+            () -> new LaunchPadLarge(BlockGeneric.createMetalProperties(MapColor.METAL, 5.0F, 10.0F).noLootTable()),
+            BlockModel.MULTIBLOCK,
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/launch_pad_large");
 
     public static final RegistryObject<Block> MACHINE_RADAR = registerBlock("machines/machine_radar",
             () -> new MachineRadar(MachineRadar.createProperties()),
@@ -3850,9 +4532,8 @@ public class ModBlocks {
             "machines/machine_radar");
 
     public static final RegistryObject<Block> RADAR_SCREEN = registerBlock("machines/radar_screen",
-            () -> new MachineRadarScreen(MachineRadarScreen.createProperties()),
+            () -> new MachineRadarScreen(MachineRadarScreen.createProperties().noLootTable()),
             BlockModel.STATIC_OBJ,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/radar_screen");
 
@@ -3878,9 +4559,8 @@ public class ModBlocks {
             "machines/solar_mirror");
 
     public static final RegistryObject<Block> MACHINE_SOLAR_BOILER = registerBlock("machines/machine_solar_boiler",
-            () -> new MachineSolarBoiler(MachineSolarBoiler.createProperties()),
+            () -> new MachineSolarBoiler(MachineSolarBoiler.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/machine_solar_boiler");
 
@@ -4011,25 +4691,22 @@ public class ModBlocks {
             "struct_launcher_core_large");
 
     public static final RegistryObject<Block> COMPACT_LAUNCHER = registerBlock("machines/compact_launcher",
-            () -> new CompactLauncher(BlockGeneric.createMetalProperties(MapColor.METAL, 5.0F, 10.0F)),
+            () -> new CompactLauncher(BlockGeneric.createMetalProperties(MapColor.METAL, 5.0F, 10.0F).noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.item(ModItems.STRUCT_LAUNCHER_CORE, 1, 1),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/compact_launcher");
 
     public static final RegistryObject<Block> LAUNCH_TABLE = registerBlock("machines/launch_table",
-            () -> new LaunchTable(BlockGeneric.createMetalProperties(MapColor.METAL, 5.0F, 10.0F)),
+            () -> new LaunchTable(BlockGeneric.createMetalProperties(MapColor.METAL, 5.0F, 10.0F).noLootTable()),
             BlockModel.MULTIBLOCK_NO_ITEM,
-            LootInfo.item(ModItems.STRUCT_LAUNCHER_CORE_LARGE, 1, 1),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/launch_table");
 
     public static final RegistryObject<Block> LAUNCH_PAD_RUSTED = registerBlock("machines/launch_pad_rusted",
-            () -> new LaunchPadRusted(BlockGeneric.createMetalProperties(MapColor.METAL, 5.0F, 10.0F)),
-            BlockModel.MULTIBLOCK_NO_ITEM,
-            LootInfo.self(),
+            () -> new LaunchPadRusted(BlockGeneric.createMetalProperties(MapColor.METAL, 5.0F, 10.0F).noLootTable()),
+            BlockModel.MULTIBLOCK,
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "machines/launch_pad_rusted");
+            "machines/launch_pad_silo", "machines/launch_pad_rusted");
 
     public static final RegistryObject<Block> GEYSIR_WATER = registerBlock("geysir_water",
             () -> new BlockGeysir(BlockGeysir.createProperties(BlockGeysir.GeyserType.WATER), BlockGeysir.GeyserType.WATER),
@@ -4055,45 +4732,9 @@ public class ModBlocks {
             ToolInfo.none(),
             "geysir_nether");
 
-    public static final RegistryObject<Block> MACHINE_BATTERY = registerBlock("machine_battery",
-            () -> new MachineBattery(MachineBattery.createProperties(), 1_000_000L),
-            BlockModel.CUBE_FRONT_SIDE,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "battery_front", "battery_side", "battery_top");
-
-    public static final RegistryObject<Block> MACHINE_BATTERY_POTATO = registerBlock("machine_battery_potato",
-            () -> new MachineBattery(MachineBattery.createProperties(), 10_000L),
-            BlockModel.CUBE_FRONT_SIDE,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "battery_potato_front", "battery_potato_side", "battery_potato_top");
-
-    public static final RegistryObject<Block> MACHINE_LITHIUM_BATTERY = registerBlock("machine_lithium_battery",
-            () -> new MachineBattery(MachineBattery.createProperties(), 50_000_000L),
-            BlockModel.CUBE_FRONT_SIDE,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "battery_lithium_front", "battery_lithium_side", "battery_lithium_top");
-
-    public static final RegistryObject<Block> MACHINE_SCHRABIDIUM_BATTERY = registerBlock("machine_schrabidium_battery",
-            () -> new MachineBattery(MachineBattery.createProperties(), 25_000_000_000L),
-            BlockModel.CUBE_FRONT_SIDE,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "battery_schrabidium_front", "battery_schrabidium_side", "battery_schrabidium_top");
-
-    public static final RegistryObject<Block> MACHINE_DINEUTRONIUM_BATTERY = registerBlock("machine_dineutronium_battery",
-            () -> new MachineBattery(MachineBattery.createProperties(), 1_000_000_000_000L),
-            BlockModel.CUBE_FRONT_SIDE,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "battery_dineutronium_front", "battery_dineutronium_side", "battery_dineutronium_top");
-
     public static final RegistryObject<Block> MACHINE_AMMO_PRESS = registerBlock("machines/machine_ammo_press",
-            () -> new MachineAmmoPress(MachineAmmoPress.createProperties()),
+            () -> new MachineAmmoPress(MachineAmmoPress.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/machine_ammo_press");
 
@@ -4147,6 +4788,10 @@ public class ModBlocks {
             ToolInfo.shovel(ToolInfo.ToolLevel.IRON),
             "sand_quartz");
 
+    public static final RegistryObject<Block> DIGAMMA_MATTER = registerBlock("digamma_matter",
+            com.hbm.blocks.bomb.DigammaMatter::new, BlockModel.CUBE_ALL);
+    public static final RegistryObject<Block> FIRE_DIGAMMA = registerBlock("fire_digamma",
+            com.hbm.blocks.bomb.DigammaFlame::new, BlockModel.CROSS);
     public static final RegistryObject<Block> ASH_DIGAMMA = registerBlock("ash_digamma",
             () -> new BlockAshes(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.SAND)
@@ -5332,15 +5977,49 @@ public class ModBlocks {
 
     public static final RegistryObject<Block> MACHINE_ELECTRIC_FURNACE = registerBlock("machines/machine_electric_furnace",
             () -> new MachineElectricFurnace(MachineElectricFurnace.createProperties()),
-            BlockModel.STATIC_OBJ,
+            BlockModel.ELECTRIC_FURNACE,
             LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "machines/machine_blast_furnace");
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+
+    public static final RegistryObject<Block> TURRET_CHEKHOV = registerBlock("turrets/turret_chekhov",
+            () -> new com.hbm.blocks.turret.StandardTurretBlock(com.hbm.blocks.turret.StandardTurret.CHEKHOV),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turrets/turret_chekhov");
+
+    public static final RegistryObject<Block> TURRET_FRIENDLY = registerBlock("turrets/turret_friendly",
+            () -> new com.hbm.blocks.turret.StandardTurretBlock(com.hbm.blocks.turret.StandardTurret.FRIENDLY),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turrets/turret_base_friendly");
+
+    public static final RegistryObject<Block> TURRET_JEREMY = registerBlock("turrets/turret_jeremy",
+            () -> new com.hbm.blocks.turret.StandardTurretBlock(com.hbm.blocks.turret.StandardTurret.JEREMY),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turrets/turret_jeremy");
+
+    public static final RegistryObject<Block> TURRET_TAUON = registerBlock("turrets/turret_tauon",
+            () -> new com.hbm.blocks.turret.StandardTurretBlock(com.hbm.blocks.turret.StandardTurret.TAUON),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turrets/turret_tauon");
+
+    public static final RegistryObject<Block> TURRET_RICHARD = registerBlock("turrets/turret_richard",
+            () -> new com.hbm.blocks.turret.StandardTurretBlock(com.hbm.blocks.turret.StandardTurret.RICHARD),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turrets/turret_richard");
+
+    public static final RegistryObject<Block> TURRET_MAXWELL = registerBlock("turrets/turret_maxwell",
+            () -> new com.hbm.blocks.turret.StandardTurretBlock(com.hbm.blocks.turret.StandardTurret.MAXWELL),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turrets/turret_maxwell");
+
+    public static final RegistryObject<Block> TURRET_FRITZ = registerBlock("turrets/turret_fritz",
+            () -> new com.hbm.blocks.turret.StandardTurretBlock(com.hbm.blocks.turret.StandardTurret.FRITZ),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turrets/turret_fritz");
+
+    public static final RegistryObject<Block> TURRET_ARTY = registerBlock("turrets/turret_arty",
+            () -> new com.hbm.blocks.turret.ArtilleryTurretBlock(com.hbm.blocks.turret.StandardTurret.ARTY),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turrets/turret_arty");
+
+    public static final RegistryObject<Block> TURRET_HIMARS = registerBlock("turrets/turret_himars",
+            () -> new com.hbm.blocks.turret.ArtilleryTurretBlock(com.hbm.blocks.turret.StandardTurret.HIMARS),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "turrets/turret_himars");
 
     public static final RegistryObject<Block> TURRET_HOWARD = registerBlock("turrets/turret_howard",
-            () -> new TurretHoward(TurretHoward.createProperties()),
+            () -> new TurretHoward(TurretHoward.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "turrets/turret_howard");
 
@@ -5442,7 +6121,6 @@ public class ModBlocks {
             () -> new BlockNTMGlassPane(Block.Properties.of()
                     .strength(2.0F, 25.0F)
                     .noOcclusion()
-                    .noLootTable()
                     .isValidSpawn((s, l, p, e) -> false)
                     .isRedstoneConductor((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false)
@@ -5450,6 +6128,7 @@ public class ModBlocks {
                     .sound(SoundType.GLASS),
                     false),
             BlockModel.PANE,
+            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "reinforced_glass_pane", "reinforced_glass_pane_edge", "translucent"
     );
@@ -5471,11 +6150,22 @@ public class ModBlocks {
     );
 
     public static final RegistryObject<Block> FRACTION_SPACER = registerBlock("machines/fraction_spacer",
-            () -> new FractionSpacer(FractionSpacer.createProperties()),
+            () -> new FractionSpacer(FractionSpacer.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/fraction_spacer");
+
+    public static final RegistryObject<Block> MACHINE_PUREX = registerBlock("machines/machine_purex",
+            () -> new MachinePUREX(MachinePUREX.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_purex");
+
+    public static final RegistryObject<Block> MACHINE_SUPERCOMPUTER = registerBlock("machines/machine_supercomputer",
+            () -> new MachineSuperComputer(MachineSuperComputer.createProperties()),
+            BlockModel.MULTIBLOCK,
+            LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_supercomputer");
 
     public static final RegistryObject<Block> MACHINE_FRACTION_TOWER = registerBlock("machines/machine_fraction_tower",
             () -> new MachineFractionTower(MachineFractionTower.createProperties()),
@@ -5555,24 +6245,10 @@ public class ModBlocks {
                     .sound(SoundType.SAND)),
             BlockModel.CUBE_ALL,
             LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD));
+            ToolInfo.shovel(ToolInfo.ToolLevel.WOOD));
 
     public static final RegistryObject<Block> MACHINE_RTG_GREY = registerBlock("machines/machine_rtg_grey",
             () -> new MachineRTG(MachineRTG.createProperties()),
-            BlockModel.STATIC_OBJ,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "machines/machine_rtg", "machines/machine_rtg");
-
-    public static final RegistryObject<Block> MACHINE_POWERRTG = registerBlock("machines/machine_powerrtg",
-            () -> new MachineMiniRTG(MachineMiniRTG.createProperties()),
-            BlockModel.STATIC_OBJ,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "machines/machine_rtg", "machines/machine_rtg");
-
-    public static final RegistryObject<Block> MACHINE_MINIRTG = registerBlock("machines/machine_minirtg",
-            () -> new MachineMiniRTG(MachineMiniRTG.createProperties()),
             BlockModel.STATIC_OBJ,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
@@ -5769,16 +6445,14 @@ public class ModBlocks {
             "wood_barrier");
 
     public static final RegistryObject<Block> VENDING_MACHINE_SODA = registerBlock("vending_machine_soda",
-            () -> new BlockVendingMachine(BlockVendingMachine.createProperties(), BlockVendingMachine.VendingVariant.SODA),
+            () -> new BlockVendingMachine(BlockVendingMachine.createProperties().noLootTable(), BlockVendingMachine.VendingVariant.SODA),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/vending_machine", "machines/vending_machine");
 
     public static final RegistryObject<Block> VENDING_MACHINE_OBAMNA = registerBlock("vending_machine_obamna",
-            () -> new BlockVendingMachine(BlockVendingMachine.createProperties(), BlockVendingMachine.VendingVariant.OBAMNA),
+            () -> new BlockVendingMachine(BlockVendingMachine.createProperties().noLootTable(), BlockVendingMachine.VendingVariant.OBAMNA),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/vending_machine", "machines/vending_machine");
 
@@ -5790,9 +6464,8 @@ public class ModBlocks {
             "sandbags");
 
     public static final RegistryObject<Block> RADIO_TELEX = registerBlock("machines/radio_telex",
-            () -> new RadioTelex(RadioTelex.createProperties()),
+            () -> new RadioTelex(RadioTelex.createProperties().noLootTable()),
             BlockModel.MULTIBLOCK,
-            LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "machines/radio_telex");
 
@@ -5856,6 +6529,14 @@ public class ModBlocks {
             LootInfo.self(),
             ToolInfo.none(),
             "bomb/charge_c4", "bomb/charge_semtex");
+
+    public static final RegistryObject<Block> TRANSITION_SEAL = registerBlock("transition_seal",
+            () -> new BlockDoorGeneric(BlockDoorGeneric.createProperties(10.0F, 1_000.0F).dynamicShape(), DoorDecl.TRANSITION_SEAL),
+            BlockModel.MULTIBLOCK, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "doors/transition_seal");
+
+    public static final RegistryObject<Block> VERTICAL_BLAST_DOOR = registerBlock("blast_door",
+            () -> new BlockDoorGeneric(BlockDoorGeneric.createProperties(10.0F, 1_000.0F).dynamicShape(), DoorDecl.VERTICAL_BLAST_DOOR),
+            BlockModel.MULTIBLOCK, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "doors/vertical_blast_base");
 
     public static final RegistryObject<Block> SLIDING_BLAST_DOOR = registerBlock("sliding_blast_door",
             () -> new BlockDoorGeneric(BlockDoorGeneric.createProperties(10.0F, 750.0F), DoorDecl.SLIDE_DOOR),
@@ -6095,68 +6776,21 @@ public class ModBlocks {
             "block_tungsten",      // top
             "block_tungsten");     // bottom
 
+
+
+
+
+
+
+
+
+
     public static final RegistryObject<Block> HADRON_COIL_ALLOY = registerBlock("hadron_coil_alloy",
-            () -> new BlockHadronCoil(BlockHadronCoil.createProperties(), 10),
+            () -> new com.hbm.blocks.generic.BlockCTBase(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).sound(net.minecraft.world.level.block.SoundType.METAL).requiresCorrectToolForDrops()),
             BlockModel.CT,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "hadron_coil_alloy");
-
-    public static final RegistryObject<Block> HADRON_COIL_GOLD = registerBlock("hadron_coil_gold",
-            () -> new BlockHadronCoil(BlockHadronCoil.createProperties(), 25),
-            BlockModel.CT,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "hadron_coil_gold");
-
-    public static final RegistryObject<Block> HADRON_COIL_NEODYMIUM = registerBlock("hadron_coil_neodymium",
-            () -> new BlockHadronCoil(BlockHadronCoil.createProperties(), 50),
-            BlockModel.CT,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "hadron_coil_neodymium");
-
-    public static final RegistryObject<Block> HADRON_COIL_MAGTUNG = registerBlock("hadron_coil_magtung",
-            () -> new BlockHadronCoil(BlockHadronCoil.createProperties(), 100),
-            BlockModel.CT,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "hadron_coil_magtung");
-
-    public static final RegistryObject<Block> HADRON_COIL_SCHRABIDIUM = registerBlock("hadron_coil_schrabidium",
-            () -> new BlockHadronCoil(BlockHadronCoil.createProperties(), 250),
-            BlockModel.CT,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "hadron_coil_schrabidium");
-
-    public static final RegistryObject<Block> HADRON_COIL_SCHRABIDATE = registerBlock("hadron_coil_schrabidate",
-            () -> new BlockHadronCoil(BlockHadronCoil.createProperties(), 500),
-            BlockModel.CT,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "hadron_coil_schrabidate");
-
-    public static final RegistryObject<Block> HADRON_COIL_STARMETAL = registerBlock("hadron_coil_starmetal",
-            () -> new BlockHadronCoil(BlockHadronCoil.createProperties(), 1000),
-            BlockModel.CT,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "hadron_coil_starmetal");
-
-    public static final RegistryObject<Block> HADRON_COIL_CHLOROPHYTE = registerBlock("hadron_coil_chlorophyte",
-            () -> new BlockHadronCoil(BlockHadronCoil.createProperties(), 2500),
-            BlockModel.CT,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "hadron_coil_chlorophyte");
-
-    public static final RegistryObject<Block> HADRON_COIL_MESE = registerBlock("hadron_coil_mese",
-            () -> new BlockHadronCoil(BlockHadronCoil.createProperties(), 10000),
-            BlockModel.CT,
-            LootInfo.self(),
-            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "hadron_coil_mese");
 
     public static final RegistryObject<Block> NUKE_MAN = registerBlock("nuke_man",
             () -> new BlockNukeMan(BlockNukeMan.createProperties()),
@@ -6164,6 +6798,72 @@ public class ModBlocks {
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "bomb/bomb_man", "bomb/bomb_man");
+
+    public static final RegistryObject<Block> NUKE_FLEIJA = registerBlock("nuke_fleija",
+            () -> new BlockNukeFleija(BlockNukeFleija.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "bomb/fleija", "bomb/fleija");
+
+    public static final RegistryObject<Block> NUKE_FSTBMB = registerBlock("nuke_fstbmb",
+            () -> new BlockNukeFstbmb(BlockNukeFstbmb.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "bomb/fstbmb", "bomb/fstbmb");
+
+    public static final RegistryObject<Block> NUKE_PROTOTYPE = registerBlock("nuke_prototype",
+            () -> new BlockNukePrototype(BlockNukePrototype.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "bomb/prototype", "bomb/prototype");
+
+    public static final RegistryObject<Block> THERM_ENDO = registerBlock("therm_endo",
+            () -> new BombThermo(true),
+            BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "therm_endo", "therm_top", "therm_top");
+
+    public static final RegistryObject<Block> THERM_EXO = registerBlock("therm_exo",
+            () -> new BombThermo(false),
+            BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "therm_exo", "therm_top", "therm_top");
+
+    public static final RegistryObject<Block> NUKE_SOLINIUM = registerBlock("nuke_solinium",
+            () -> new BlockNukeSolinium(BlockNukeSolinium.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "bomb/solinium", "bomb/solinium");
+
+    public static final RegistryObject<Block> NUKE_BOY = registerBlock("nuke_boy",
+            () -> new BlockNukeBoy(BlockNukeBoy.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "bomb/boy", "bomb/boy");
+
+    public static final RegistryObject<Block> NUKE_MIKE = registerBlock("nuke_mike",
+            () -> new BlockNukeMike(BlockNukeMike.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "bomb/mike", "bomb/mike");
+
+    public static final RegistryObject<Block> NUKE_TSAR = registerBlock("nuke_tsar",
+            () -> new BlockNukeTsar(BlockNukeTsar.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "bomb/tsar", "bomb/tsar");
+
+    public static final RegistryObject<Block> NUKE_GADGET = registerBlock("nuke_gadget",
+            () -> new BlockNukeGadget(BlockNukeGadget.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "bomb/gadget", "bomb/gadget");
 
     public static final RegistryObject<Block> MACHINE_UF6_TANK = registerBlock("machine_uf6_tank",
             () -> new BlockUF6Tank(BlockUF6Tank.createProperties()),
@@ -6215,12 +6915,48 @@ public class ModBlocks {
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
             "trapdoor_steel");
 
+    public static final RegistryObject<Block> HEATER_ELECTRIC = registerBlock("machines/electric_heater",
+            () -> new com.hbm.blocks.machine.ElectricHeater(Block.Properties.of().strength(5.0F, 6.0F).noOcclusion()),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/electric_heater");
+
+    public static final RegistryObject<Block> CHIMNEY_BRICK = registerBlock("machines/chimney_brick",
+            () -> new com.hbm.blocks.machine.MachineChimney(
+                    Block.Properties.of().strength(5.0F, 60.0F).noOcclusion(), false),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/chimney_brick");
+
+    public static final RegistryObject<Block> CHIMNEY_INDUSTRIAL = registerBlock("machines/chimney_industrial",
+            () -> new com.hbm.blocks.machine.MachineChimney(
+                    Block.Properties.of().strength(5.0F, 60.0F).noOcclusion(), true),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/chimney_industrial");
+
+    public static final RegistryObject<Block> MACHINE_TOWER_SMALL = registerBlock("machines/machine_tower_small",
+            () -> new com.hbm.blocks.machine.MachineTowerSmall(
+                    Block.Properties.of().strength(5.0F, 10.0F).noOcclusion()),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/machine_tower_small");
+
+    public static final RegistryObject<Block> MACHINE_TOWER_LARGE = registerBlock("machines/machine_tower_large",
+            () -> new com.hbm.blocks.machine.MachineTowerLarge(
+                    Block.Properties.of().strength(5.0F, 10.0F).noOcclusion()),
+            BlockModel.ENTITYBLOCK_ANIMATED, LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/machine_tower_large");
+
+    public static final RegistryObject<Block> MACHINE_CONDENSER_POWERED = registerBlock("machines/machine_condenser_powered",
+            () -> new com.hbm.blocks.machine.MachineCondenserPowered(MachineCondenser.createProperties()),
+            BlockModel.ENTITYBLOCK_ANIMATED,
+            LootInfo.self(),
+            ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+            "machines/machine_condenser_powered");
+
     public static final RegistryObject<Block> MACHINE_CONDENSER = registerBlock("machine_condenser",
             () -> new MachineCondenser(MachineCondenser.createProperties()),
             BlockModel.CUBE_ALL,
             LootInfo.self(),
             ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
-            "condenser");
+            "machine_condenser");
 
     public static final RegistryObject<Block> CABLE_DETECTOR = registerBlock("cable_detector",
             () -> new CableDetector(CableDetector.createProperties()),
@@ -6293,11 +7029,260 @@ public class ModBlocks {
             ToolInfo.none(),
             "rtty_reader");
 
+    public static final RegistryObject<Block> MACHINE_CATALYTIC_CRACKER = registerBlock("machines/machine_catalytic_cracker",
+            () -> new com.hbm.blocks.machine.MachineCatalyticCracker(com.hbm.blocks.machine.MachineCatalyticCracker.createProperties()),
+            BlockModel.MULTIBLOCK, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/catalytic_cracker");
+
+    public static final RegistryObject<Block> MACHINE_VACUUM_DISTILL = registerBlock("machines/machine_vacuum_distill",
+            () -> new com.hbm.blocks.machine.MachineVacuumDistill(com.hbm.blocks.machine.MachineVacuumDistill.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/vacuum_distill");
+
+    public static final RegistryObject<Block> MACHINE_HYDROTREATER = registerBlock("machines/machine_hydrotreater",
+            () -> new com.hbm.blocks.machine.MachineHydrotreater(com.hbm.blocks.machine.MachineHydrotreater.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/hydrotreater");
+
+    public static final RegistryObject<Block> MACHINE_CATALYTIC_REFORMER = registerBlock("machines/machine_catalytic_reformer",
+            () -> new com.hbm.blocks.machine.MachineCatalyticReformer(com.hbm.blocks.machine.MachineCatalyticReformer.createProperties()),
+            BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "machines/catalytic_reformer");
+
     public static final RegistryObject<Block> RADIO_TORCH_CONTROLLER = registerBlock("radio_torch_controller",
             () -> new RadioTorchController(RadioTorchController.createProperties()),
             BlockModel.ENTITYBLOCK_ANIMATED,
             LootInfo.self(),
             ToolInfo.none(),
             "rtty_controller");
+
+
+    // #319: самостоятельные декоративные блоки, без контроллеров реакторов и CM.
+    public static final RegistryObject<Block> GNEISS_TILE = registerBlock("gneiss_tile", () -> new Block(BlockBehaviour.Properties.of().strength(1.5F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "gneiss_tile");
+    public static final RegistryObject<Block> GNEISS_BRICK = registerBlock("gneiss_brick", () -> new Block(BlockBehaviour.Properties.of().strength(1.5F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "gneiss_brick");
+    public static final RegistryObject<Block> BASALT_POLISHED = registerBlock("basalt_polished", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "basalt_polished");
+    public static final RegistryObject<Block> BASALT_BRICK = registerBlock("basalt_brick", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "basalt_brick");
+    public static final RegistryObject<Block> BASALT_TILES = registerBlock("basalt_tiles", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "basalt_tiles");
+    public static final RegistryObject<Block> DEPTH_BRICK = registerBlock("depth_brick", () -> new BlockDepth(BlockDepth.createProperties()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.NONE), "depth_brick");
+    public static final RegistryObject<Block> DEPTH_DNT = registerBlock("depth_dnt", () -> new BlockDepth(BlockDepth.createProperties().explosionResistance(36000.0F)), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.NONE), "depth_dnt");
+    public static final RegistryObject<Block> DEPTH_TILES = registerBlock("depth_tiles", () -> new BlockDepth(BlockDepth.createProperties()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.NONE), "depth_tiles");
+    public static final RegistryObject<Block> DEPTH_NETHER_BRICK = registerBlock("depth_nether_brick", () -> new BlockDepth(BlockDepth.createProperties()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.NONE), "depth_nether_brick");
+    public static final RegistryObject<Block> DEPTH_NETHER_TILES = registerBlock("depth_nether_tiles", () -> new BlockDepth(BlockDepth.createProperties()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.NONE), "depth_nether_tiles");
+    public static final RegistryObject<Block> METEOR_PILLAR = registerBlock("meteor_pillar", () -> new BlockRotatablePillar(BlockBehaviour.Properties.of().strength(15.0F, 360.0F).requiresCorrectToolForDrops()), BlockModel.PILLAR, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "meteor_pillar", "meteor_pillar_top");
+    public static final RegistryObject<Block> GNEISS_CHISELED = registerBlock("gneiss_chiseled", () -> new BlockPillar(BlockBehaviour.Properties.of().strength(1.5F, 10.0F).requiresCorrectToolForDrops()), BlockModel.PILLAR, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "gneiss_chiseled", "gneiss_tile");
+    public static final RegistryObject<Block> STRUCT_WATZ_CORE = registerBlock("struct_watz_core", () -> new WatzCoreBlock(BlockBehaviour.Properties.of().strength(5F, 10F).lightLevel(state -> 15).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "struct_watz_core");
+    public static final RegistryObject<Block> WATZ = registerBlock("watz", () -> new Watz(BlockBehaviour.Properties.of().strength(5F, 10F).requiresCorrectToolForDrops().noLootTable().noOcclusion()), BlockModel.MULTIBLOCK_NO_ITEM, ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "block_steel");
+    public static final RegistryObject<Block> WATZ_ELEMENT = registerBlock("watz_element", () -> new BlockPillar(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.PILLAR, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "watz_element_side", "watz_element_top");
+    public static final RegistryObject<Block> WATZ_END = registerBlock("watz_end", () -> new WatzCasingBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "watz_casing");
+    public static final RegistryObject<Block> WATZ_END_BOLTED = registerBlock("watz_end_bolted", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "watz_casing_bolted");
+    public static final RegistryObject<Block> WATZ_COOLER = registerBlock("watz_cooler", () -> new BlockPillar(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.PILLAR, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "watz_cooler_side", "watz_cooler_top");
+    public static final RegistryObject<Block> TELEANCHOR = registerBlock("teleanchor", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_TOP_BOTTOM, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "tele_anchor_side", "tele_anchor_top", "tele_anchor_side");
+    public static final RegistryObject<Block> REINFORCED_DUCRETE = registerBlock("reinforced_ducrete", () -> new Block(BlockBehaviour.Properties.of().strength(20.0F, 1000.0F).requiresCorrectToolForDrops().isValidSpawn((state, level, pos, type) -> false)), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "reinforced_ducrete");
+    public static final RegistryObject<Block> REINFORCED_LAMINATE = registerBlock("reinforced_laminate", () -> new BlockNTMGlass(BlockNTMGlass.createProperties(MapColor.COLOR_GRAY, 15, 300, SoundType.GLASS), true), BlockModel.CT_TRANSLUCENT, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "reinforced_laminate");
+    public static final RegistryObject<Block> RBMK_BLANK = registerRbmkColumn("blank");
+    public static final RegistryObject<Block> RBMK_ABSORBER = registerRbmkColumn("absorber");
+    public static final RegistryObject<Block> RBMK_MODERATOR = registerRbmkColumn("moderator");
+    public static final RegistryObject<Block> RBMK_REFLECTOR = registerRbmkColumn("reflector");
+
+    public static final RegistryObject<Block> RBMK_ROD = registerRbmkColumn("rod", "rbmk_element", RBMKColumn.Kind.FUEL);
+    public static final RegistryObject<Block> RBMK_ROD_MOD = registerRbmkColumn("rod_mod", "rbmk_element_mod", RBMKColumn.Kind.MODERATED_FUEL);
+    public static final RegistryObject<Block> RBMK_CONTROL = registerRbmkColumn("control", "rbmk_control", RBMKColumn.Kind.CONTROL);
+    public static final RegistryObject<Block> RBMK_CONTROL_MOD = registerRbmkColumn("control_mod", "rbmk_control_mod", RBMKColumn.Kind.MODERATED_CONTROL);
+
+    public static final RegistryObject<Block> RBMK_BOILER = registerRbmkColumn("boiler", "rbmk_boiler", RBMKColumn.Kind.BOILER);
+    public static final RegistryObject<Block> RBMK_COOLER = registerRbmkColumn("cooler", "rbmk_cooler", RBMKColumn.Kind.COOLER);
+    public static final RegistryObject<Block> RBMK_STEAM_INLET = registerRbmkStandalone("steam_inlet", RBMKColumn.Kind.REASIM_INLET);
+    public static final RegistryObject<Block> RBMK_STEAM_OUTLET = registerRbmkStandalone("steam_outlet", RBMKColumn.Kind.REASIM_OUTLET);
+
+    public static final RegistryObject<Block> RBMK_STORAGE = registerRbmkColumn("storage", "rbmk_storage", RBMKColumn.Kind.STORAGE);
+    public static final RegistryObject<Block> RBMK_AUTOLOADER = registerRbmkStandalone("autoloader", RBMKColumn.Kind.AUTOLOADER);
+    public static final RegistryObject<Block> RBMK_LOADER = registerRbmkStandalone("loader", RBMKColumn.Kind.CONNECTOR);
+
+    public static final RegistryObject<Block> RBMK_CONTROL_AUTO = registerRbmkColumn(
+            "control_auto", "rbmk_control_auto", RBMKColumn.Kind.CONTROL_AUTO);
+    public static final RegistryObject<Block> RBMK_DISPLAY_BLANK = registerBlock("rbmk/rbmk_display_blank",
+            () -> new RBMKMiniPanel(RBMKMiniPanel.Kind.BLANK),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+    public static final RegistryObject<Block> RBMK_DISPLAY = registerBlock("rbmk/rbmk_display",
+            () -> new RBMKMiniPanel(RBMKMiniPanel.Kind.DISPLAY),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+    public static final RegistryObject<Block> RBMK_KEY_PAD = registerBlock("rbmk/rbmk_key_pad",
+            () -> new RBMKMiniPanel(RBMKMiniPanel.Kind.KEYPAD),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+    public static final RegistryObject<Block> RBMK_LEVER = registerBlock("rbmk/rbmk_lever",
+            () -> new RBMKMiniPanel(RBMKMiniPanel.Kind.LEVER),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+    public static final RegistryObject<Block> RBMK_INDICATOR = registerBlock("rbmk/rbmk_indicator",
+            () -> new RBMKMiniPanel(RBMKMiniPanel.Kind.INDICATOR),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+    public static final RegistryObject<Block> RBMK_GAUGE = registerBlock("rbmk/rbmk_gauge",
+            () -> new RBMKMiniPanel(RBMKMiniPanel.Kind.GAUGE),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+    public static final RegistryObject<Block> RBMK_NUMITRON = registerBlock("rbmk/rbmk_numitron",
+            () -> new RBMKMiniPanel(RBMKMiniPanel.Kind.NUMITRON),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+    public static final RegistryObject<Block> RBMK_GRAPH = registerBlock("rbmk/rbmk_graph",
+            () -> new RBMKMiniPanel(RBMKMiniPanel.Kind.GRAPH),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+    public static final RegistryObject<Block> RBMK_TERMINAL = registerBlock("rbmk/rbmk_terminal",
+            () -> new RBMKMiniPanel(RBMKMiniPanel.Kind.TERMINAL),
+            BlockModel.NONE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON));
+    public static final RegistryObject<Block> RBMK_CRANE = registerBlock("rbmk/rbmk_crane_console",
+            () -> new RBMKCraneConsole(BlockBehaviour.Properties.of().strength(3F, 30F).requiresCorrectToolForDrops().noLootTable()),
+            BlockModel.CUBE_ALL, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "rbmk/rbmk_crane_console");
+
+    public static final RegistryObject<Block> RBMK_CONSOLE = registerBlock("rbmk/rbmk_console",
+            () -> new RBMKConsole(BlockBehaviour.Properties.of().strength(3.0F, 30.0F)
+                    .requiresCorrectToolForDrops().noOcclusion().noLootTable()),
+            BlockModel.CUBE_ALL, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), "rbmk/rbmk_console");
+
+    public static final RegistryObject<Block> RBMK_HEATER = registerRbmkColumn("heater", "rbmk_heater", RBMKColumn.Kind.HEATER);
+    public static final RegistryObject<Block> RBMK_OUTGASSER = registerRbmkColumn("outgasser", "rbmk_outgasser", RBMKColumn.Kind.OUTGASSER);
+    public static final RegistryObject<Block> RBMK_ROD_REASIM = registerRbmkColumn("rod_reasim", "rbmk_element_reasim", RBMKColumn.Kind.REASIM_FUEL);
+    public static final RegistryObject<Block> RBMK_ROD_REASIM_MOD = registerRbmkColumn("rod_reasim_mod", "rbmk_element_reasim_mod", RBMKColumn.Kind.MODERATED_REASIM_FUEL);
+    public static final RegistryObject<Block> RBMK_CONTROL_REASIM = registerRbmkColumn("control_reasim", "rbmk_control_reasim", RBMKColumn.Kind.REASIM_CONTROL);
+    public static final RegistryObject<Block> RBMK_CONTROL_REASIM_AUTO = registerRbmkColumn("control_reasim_auto", "rbmk_control_reasim_auto", RBMKColumn.Kind.REASIM_CONTROL_AUTO);
+
+    private static RegistryObject<Block> registerRbmkStandalone(String name, RBMKColumn.Kind kind) {
+        String path = "rbmk/rbmk_" + name;
+        return registerBlock(path, () -> {
+            BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().strength(50.0F, 60.0F)
+                    .requiresCorrectToolForDrops().noLootTable();
+            if (kind == RBMKColumn.Kind.AUTOLOADER) {
+                properties.dynamicShape().noOcclusion();
+            }
+            return new RBMKColumn(properties, kind);
+        }, BlockModel.CUBE_ALL, ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON), path);
+    }
+
+    private static RegistryObject<Block> registerRbmkColumn(String name) {
+        return registerRbmkColumn(name, "rbmk_" + name, RBMKColumn.Kind.PASSIVE);
+    }
+
+    private static RegistryObject<Block> registerRbmkColumn(String name, String texture, RBMKColumn.Kind kind) {
+        String path = "rbmk/rbmk_" + name;
+        String texturePath = "rbmk/" + texture;
+        return registerBlock(path,
+                () -> new RBMKColumn(BlockBehaviour.Properties.of().strength(3.0F, 30.0F)
+                        .requiresCorrectToolForDrops().noLootTable(), kind),
+                BlockModel.CUBE_TOP_BOTTOM,
+                ToolInfo.pickaxe(ToolInfo.ToolLevel.IRON),
+                texturePath + "_side", texturePath + "_top", texturePath + "_top");
+    }
+
+    public static final RegistryObject<Block> DECO_RBMK = registerBlock("deco_rbmk", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 100.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "rbmk/rbmk_top");
+    public static final RegistryObject<Block> DECO_RBMK_SMOOTH = registerBlock("deco_rbmk_smooth", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 100.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "rbmk/rbmk_blank_top");
+    public static final RegistryObject<Block> PINK_PLANKS = registerBlock("pink_planks", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.0F, 0.0F).sound(SoundType.WOOD).ignitedByLava()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.axe(ToolInfo.ToolLevel.WOOD), "pink_planks");
+    public static final RegistryObject<Block> PINK_SLAB = registerBlock("pink_slab", () -> new net.minecraft.world.level.block.SlabBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.0F, 0.0F).sound(SoundType.WOOD).ignitedByLava()), BlockModel.SLAB, LootInfo.self(), ToolInfo.axe(ToolInfo.ToolLevel.WOOD), "pink_planks");
+    public static final RegistryObject<Block> PINK_STAIRS = registerBlock("pink_stairs", () -> new net.minecraft.world.level.block.StairBlock(() -> PINK_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.0F, 0.0F).sound(SoundType.WOOD).ignitedByLava()), BlockModel.STAIRS, LootInfo.self(), ToolInfo.axe(ToolInfo.ToolLevel.WOOD), "pink_planks");
+    public static final RegistryObject<Block> CM_BLOCK_STEEL = registerBlock("cm_block_steel", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_block_steel");
+    public static final RegistryObject<Block> CM_BLOCK_BISMOID = registerBlock("cm_block_bismoid", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_block_alloy");
+    public static final RegistryObject<Block> CM_BLOCK_DESH = registerBlock("cm_block_desh", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_block_desh");
+    public static final RegistryObject<Block> CM_BLOCK_RESISTANT = registerBlock("cm_block_resistant", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_block_tcalloy");
+    public static final RegistryObject<Block> CM_SHEET_STEEL = registerBlock("cm_sheet_steel", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_sheet_steel");
+    public static final RegistryObject<Block> CM_SHEET_BISMOID = registerBlock("cm_sheet_bismoid", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_sheet_alloy");
+    public static final RegistryObject<Block> CM_SHEET_DESH = registerBlock("cm_sheet_desh", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_sheet_desh");
+    public static final RegistryObject<Block> CM_SHEET_RESISTANT = registerBlock("cm_sheet_resistant", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_sheet_tcalloy");
+    public static final RegistryObject<Block> CM_TANK_STEEL = registerBlock("cm_tank_steel", () -> new net.minecraft.world.level.block.GlassBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops().noOcclusion()), BlockModel.CUBE_ALL_TRANSLUCENT, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_tank_steel");
+    public static final RegistryObject<Block> CM_TANK_BISMOID = registerBlock("cm_tank_bismoid", () -> new net.minecraft.world.level.block.GlassBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops().noOcclusion()), BlockModel.CUBE_ALL_TRANSLUCENT, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_tank_alloy");
+    public static final RegistryObject<Block> CM_TANK_DESH = registerBlock("cm_tank_desh", () -> new net.minecraft.world.level.block.GlassBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops().noOcclusion()), BlockModel.CUBE_ALL_TRANSLUCENT, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_tank_desh");
+    public static final RegistryObject<Block> CM_TANK_RESISTANT = registerBlock("cm_tank_resistant", () -> new net.minecraft.world.level.block.GlassBlock(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops().noOcclusion()), BlockModel.CUBE_ALL_TRANSLUCENT, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_tank_tcalloy");
+    public static final RegistryObject<Block> CM_ENGINE_BASIC = registerBlock("cm_engine_basic", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_engine_standard");
+    public static final RegistryObject<Block> CM_ENGINE_DESH = registerBlock("cm_engine_desh", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_engine_desh");
+    public static final RegistryObject<Block> CM_ENGINE_BISMUTH = registerBlock("cm_engine_bismuth", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_engine_bismuth");
+    public static final RegistryObject<Block> CM_CIRCUIT_VACUUM = registerBlock("cm_circuit_vacuum", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_circuit_aluminium");
+    public static final RegistryObject<Block> CM_CIRCUIT_ANALOG = registerBlock("cm_circuit_analog", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_circuit_copper");
+    public static final RegistryObject<Block> CM_CIRCUIT_BASIC = registerBlock("cm_circuit_basic", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_circuit_red_copper");
+    public static final RegistryObject<Block> CM_CIRCUIT_ADVANCED = registerBlock("cm_circuit_advanced", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_circuit_gold");
+    public static final RegistryObject<Block> CM_CIRCUIT_BISMOID = registerBlock("cm_circuit_bismoid", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_circuit_schrabidium");
+    public static final RegistryObject<Block> CM_FLUX = registerBlock("cm_flux", () -> new BlockPillar(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.PILLAR, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_flux_side", "cm_flux_top");
+    public static final RegistryObject<Block> CM_HEAT = registerBlock("cm_heat", () -> new BlockPillar(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.PILLAR, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "cm_heat_side", "cm_heat_top");
+
+    public static final RegistryObject<Block> RAD_ABSORBER_BASE = registerBlock("rad_absorber_base", () -> new BlockAbsorber(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops().randomTicks(), 2.5F), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "absorber");
+    public static final RegistryObject<Block> RAD_ABSORBER_RED = registerBlock("rad_absorber_red", () -> new BlockAbsorber(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops().randomTicks(), 10F), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "absorber_red");
+    public static final RegistryObject<Block> RAD_ABSORBER_GREEN = registerBlock("rad_absorber_green", () -> new BlockAbsorber(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops().randomTicks(), 100F), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "absorber_green");
+    public static final RegistryObject<Block> RAD_ABSORBER_PINK = registerBlock("rad_absorber_pink", () -> new BlockAbsorber(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops().randomTicks(), 10000F), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "absorber_pink");
+    public static final RegistryObject<Block> FIELD_DISTURBER = registerBlock("field_disturber", () -> new MachineFieldDisturber(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "field_disturber");
+    public static final RegistryObject<Block> PRESS_PREHEATER = registerBlock("press_preheater", () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "press_preheater");
+    public static final RegistryObject<Block> RAIL_BOOSTER = registerBlock("rail_booster", () -> new RailBooster(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops().noCollission()), BlockModel.RAIL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "rail_booster");
+    public static final RegistryObject<Block> SAND_MIX_BORON = registerBlock("sand_mix_boron", () -> new FallingBlock(BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.SAND)), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.shovel(ToolInfo.ToolLevel.WOOD), "sand_boron");
+    public static final RegistryObject<Block> SAND_MIX_LEAD = registerBlock("sand_mix_lead", () -> new FallingBlock(BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.SAND)), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.shovel(ToolInfo.ToolLevel.WOOD), "sand_lead");
+    public static final RegistryObject<Block> SAND_MIX_URANIUM = registerBlock("sand_mix_uranium", () -> new FallingBlock(BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.SAND)), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.shovel(ToolInfo.ToolLevel.WOOD), "sand_uranium");
+    public static final RegistryObject<Block> SAND_MIX_POLONIUM = registerBlock("sand_mix_polonium", () -> new FallingBlock(BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.SAND)), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.shovel(ToolInfo.ToolLevel.WOOD), "sand_polonium");
+    public static final RegistryObject<Block> SAND_MIX_QUARTZ = registerBlock("sand_mix_quartz", () -> new FallingBlock(BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.SAND)), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.shovel(ToolInfo.ToolLevel.WOOD), "sand_quartz");
+
+    public static final RegistryObject<Block> TRITIUM_LAMP_BEAM = registerBlock("tritium_lamp_beam", () -> new TritiumLampBeam(BlockBehaviour.Properties.of().noCollission().replaceable().noLootTable().lightLevel(state -> 15)), BlockModel.ENTITYBLOCK_ANIMATED, ToolInfo.none(), "lamp_tritium_green_on");
+    public static final RegistryObject<Block> LAMP_TRITIUM_GREEN_OFF = registerBlock("lamp_tritium_green_off", () -> new TritiumLamp(BlockBehaviour.Properties.of().strength(3F).sound(SoundType.GLASS).lightLevel(state -> state.getValue(TritiumLamp.POWERED) ? 15 : 0)), BlockModel.CUBE_ALL_SWITCH, LootInfo.self(), ToolInfo.none(), "lamp_tritium_green_off", "lamp_tritium_green_on");
+    public static final RegistryObject<Block> LAMP_TRITIUM_BLUE_OFF = registerBlock("lamp_tritium_blue_off", () -> new TritiumLamp(BlockBehaviour.Properties.of().strength(3F).sound(SoundType.GLASS).lightLevel(state -> state.getValue(TritiumLamp.POWERED) ? 15 : 0)), BlockModel.CUBE_ALL_SWITCH, LootInfo.self(), ToolInfo.none(), "lamp_tritium_blue_off", "lamp_tritium_blue_on");
+    public static final RegistryObject<Block> WATZ_PUMP = registerBlock("watz_pump", () -> new WatzPump(BlockBehaviour.Properties.of().strength(5F, 10F).requiresCorrectToolForDrops().noLootTable()), BlockModel.MULTIBLOCK, ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "watz_pump", "watz_pump");
+
+    // ==== Группа 1 #247: обычные блоки ====
+
+    public static final RegistryObject<Block> CMB_BRICK = registerBlock("cmb_brick",
+            () -> new Block(BlockBehaviour.Properties.of().strength(25F, 5000F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "cmb_brick");
+
+    public static final RegistryObject<Block> CMB_BRICK_REINFORCED = registerBlock("cmb_brick_reinforced",
+            () -> new Block(BlockBehaviour.Properties.of().strength(25F, 50000F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "cmb_brick_reinforced");
+
+    public static final RegistryObject<Block> SEAL_CONTROLLER = registerBlock("seal_controller",
+            () -> new com.hbm.blocks.machine.BlockSealController(BlockBehaviour.Properties.of().strength(10F, 100F).requiresCorrectToolForDrops()),
+            BlockModel.CUBE_FRONT_SIDE_HORIZONTAL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "seal_controller", "seal_frame", "seal_frame", "seal_frame");
+
+    public static final RegistryObject<Block> SEAL_HATCH = registerBlock("seal_hatch",
+            () -> new com.hbm.blocks.machine.BlockSealHatch(BlockBehaviour.Properties.of().strength(-1F, Float.MAX_VALUE).noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)),
+            BlockModel.CUBE_ALL, ToolInfo.none(), "seal_hatch");
+
+    public static final RegistryObject<Block> SEAL_FRAME = registerBlock("seal_frame",
+            () -> new Block(BlockBehaviour.Properties.of().strength(10F, 100F).requiresCorrectToolForDrops()), BlockModel.CUBE_ALL, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "seal_frame");
+
+    public static final RegistryObject<Block> BLOCK_CAP_NUKA = registerBlock("block_cap_nuka",
+            () -> new Block(BlockBehaviour.Properties.of().strength(5F, 10F).requiresCorrectToolForDrops()), BlockModel.CUBE_TOP_BOTTOM, LootInfo.item(ModItems.CAP_NUKA, 128, 128), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "block_cap_nuka", "block_cap_nuka_top", "block_cap_nuka_top");
+
+    public static final RegistryObject<Block> BLOCK_CAP_QUANTUM = registerBlock("block_cap_quantum",
+            () -> new Block(BlockBehaviour.Properties.of().strength(5F, 10F).requiresCorrectToolForDrops()), BlockModel.CUBE_TOP_BOTTOM, LootInfo.item(ModItems.CAP_QUANTUM, 128, 128), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "block_cap_quantum", "block_cap_quantum_top", "block_cap_quantum_top");
+
+    public static final RegistryObject<Block> BLOCK_CAP_SPARKLE = registerBlock("block_cap_sparkle",
+            () -> new Block(BlockBehaviour.Properties.of().strength(5F, 10F).requiresCorrectToolForDrops()), BlockModel.CUBE_TOP_BOTTOM, LootInfo.item(ModItems.CAP_SPARKLE, 128, 128), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "block_cap_sparkle", "block_cap_sparkle_top", "block_cap_sparkle_top");
+
+    public static final RegistryObject<Block> BLOCK_CAP_RAD = registerBlock("block_cap_rad",
+            () -> new Block(BlockBehaviour.Properties.of().strength(5F, 10F).requiresCorrectToolForDrops()), BlockModel.CUBE_TOP_BOTTOM, LootInfo.item(ModItems.CAP_RAD, 128, 128), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "block_cap_rad", "block_cap_rad_top", "block_cap_rad_top");
+
+    public static final RegistryObject<Block> BLOCK_CAP_KORL = registerBlock("block_cap_korl",
+            () -> new Block(BlockBehaviour.Properties.of().strength(5F, 10F).requiresCorrectToolForDrops()), BlockModel.CUBE_TOP_BOTTOM, LootInfo.item(ModItems.CAP_KORL, 128, 128), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "block_cap_korl", "block_cap_korl_top", "block_cap_korl_top");
+
+    public static final RegistryObject<Block> BLOCK_CAP_FRITZ = registerBlock("block_cap_fritz",
+            () -> new Block(BlockBehaviour.Properties.of().strength(5F, 10F).requiresCorrectToolForDrops()), BlockModel.CUBE_TOP_BOTTOM, LootInfo.item(ModItems.CAP_FRITZ, 128, 128), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD),
+            "block_cap_fritz", "block_cap_fritz_top", "block_cap_fritz_top");
+
+    public static final RegistryObject<Block> RED_CABLE_BOX = registerBlock("red_cable_box",
+            () -> new com.hbm.blocks.network.PowerCableBox(BlockBehaviour.Properties.of().strength(5F, 10F)
+                    .noOcclusion().requiresCorrectToolForDrops(), 0),
+            BlockModel.CLASSIC_CABLE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "boxduct_cable_junction");
+
+    public static final RegistryObject<Block> RED_CABLE_BOX_1 = registerBlock("red_cable_box_1",
+            () -> new com.hbm.blocks.network.PowerCableBox(BlockBehaviour.Properties.of().strength(5F, 10F)
+                    .noOcclusion().requiresCorrectToolForDrops(), 1),
+            BlockModel.CLASSIC_CABLE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "boxduct_cable_junction");
+
+    public static final RegistryObject<Block> RED_CABLE_BOX_2 = registerBlock("red_cable_box_2",
+            () -> new com.hbm.blocks.network.PowerCableBox(BlockBehaviour.Properties.of().strength(5F, 10F)
+                    .noOcclusion().requiresCorrectToolForDrops(), 2),
+            BlockModel.CLASSIC_CABLE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "boxduct_cable_junction");
+
+    public static final RegistryObject<Block> RED_CABLE_BOX_3 = registerBlock("red_cable_box_3",
+            () -> new com.hbm.blocks.network.PowerCableBox(BlockBehaviour.Properties.of().strength(5F, 10F)
+                    .noOcclusion().requiresCorrectToolForDrops(), 3),
+            BlockModel.CLASSIC_CABLE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "boxduct_cable_junction");
+
+    public static final RegistryObject<Block> RED_CABLE_BOX_4 = registerBlock("red_cable_box_4",
+            () -> new com.hbm.blocks.network.PowerCableBox(BlockBehaviour.Properties.of().strength(5F, 10F)
+                    .noOcclusion().requiresCorrectToolForDrops(), 4),
+            BlockModel.CLASSIC_CABLE, LootInfo.self(), ToolInfo.pickaxe(ToolInfo.ToolLevel.WOOD), "boxduct_cable_junction");
 
 }

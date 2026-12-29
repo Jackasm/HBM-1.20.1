@@ -52,6 +52,13 @@ public class ZirnoxDestroyed extends BlockDummyable {
     }
 
     @Override
+    public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        if (level.isClientSide || !isCore(state) || type != com.hbm.tileentity.ModTileEntity.ZIRNOX_DESTROYED.get()) return null;
+        return (world, pos, placed, tile) -> ((TileEntityZirnoxDestroyed) tile).tick();
+    }
+
+    @Override
     public void tick(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull RandomSource random) {
         Block blockAbove = level.getBlockState(pos.above()).getBlock();
 
@@ -65,7 +72,7 @@ public class ZirnoxDestroyed extends BlockDummyable {
                 if (core != null) {
                     BlockEntity te = level.getBlockEntity(core);
                     if (te instanceof TileEntityZirnoxDestroyed destroyed) {
-                        destroyed.onFire = false;
+                        destroyed.extinguish();
                     }
                 }
             }
@@ -151,11 +158,6 @@ public class ZirnoxDestroyed extends BlockDummyable {
     }
 
     @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
-    @Override
     public int[] getDimensions() {
         return new int[] {1, 0, 2, 2, 2, 2};
     }
@@ -165,37 +167,4 @@ public class ZirnoxDestroyed extends BlockDummyable {
         return -1;
     }
 
-    @Override
-    protected void fillSpace(LevelAccessor level, BlockPos pos, BlockPos corePos, Direction dir) {
-        super.fillSpace(level, pos, corePos, dir);
-    }
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        int[] dim = getDimensions();
-        int o = getZOffset();
-
-        double minX = -dim[4];
-        double maxX = dim[5] + 1;
-        double minY = -dim[1];
-        double maxY = dim[0] + 1;
-        double minZ = -dim[2];
-        double maxZ = dim[3] + 1;
-
-        // Для ZirnoxDestroyed размеры: {1, 0, 2, 2, 2, 2}
-        // minY=0, maxY=2, minZ=-2, maxZ=3
-
-        switch (rotation) {
-            case WEST, EAST -> boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-            default -> boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-        }
-
-        return boxes;
-    }
 }

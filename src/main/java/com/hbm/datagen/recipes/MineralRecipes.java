@@ -1,8 +1,15 @@
 package com.hbm.datagen.recipes;
 
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.generic.BlockResourceStone.EnumStoneType;
+import com.hbm.datagen.recipes.ingredient.VariantIngredient;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemRTGPelletDepleted;
+import com.hbm.items.machine.ItemSilexMaterial;
+import com.google.gson.JsonObject;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -12,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -102,7 +110,7 @@ public class MineralRecipes {
         add1To9Pair(ModBlocks.BLOCK_STARMETAL.get(), ModItems.INGOT_STARMETAL.get());
         add1To9Pair(ModBlocks.BLOCK_LITHIUM.get(), ModItems.LITHIUM.get());
         add1To9Pair(ModBlocks.BLOCK_WHITE_PHOSPHORUS.get(), ModItems.INGOT_PHOSPHORUS.get());
-        add1To9Pair(ModBlocks.BLOCK_RED_PHOSPHORUS.get(), ModItems.POWDER_FIRE.get());
+        add1To9Pair(ModBlocks.BLOCK_RED_PHOSPHORUS.get(), ModItems.POWDER_RED_PHOSPHORUS.get());
         add1To9Pair(ModBlocks.BLOCK_INSULATOR.get(), ModItems.PLATE_POLYMER.get());
         add1To9Pair(ModBlocks.BLOCK_ASBESTOS.get(), ModItems.INGOT_ASBESTOS.get());
         add1To9Pair(ModBlocks.BLOCK_FIBERGLASS.get(), ModItems.INGOT_FIBERGLASS.get());
@@ -135,41 +143,11 @@ public class MineralRecipes {
         add1To9Pair(ModItems.INGOT_GH336.get(), ModItems.NUGGET_GH336.get());
         add1To9Pair(ModItems.INGOT_NEPTUNIUM_FUEL.get(), ModItems.NUGGET_NEPTUNIUM_FUEL.get());
 
-        // TODO: Портировать рецепты для ядерных отходов
-        // Для длинных отходов (WasteLong)
-        // for(int i = 0; i < ItemWasteLong.WasteClass.values().length; i++) {
-        //     add1To9PairSameMeta(ModItems.NUCLEAR_WASTE_LONG.get(), ModItems.NUCLEAR_WASTE_LONG_TINY.get(), i, pWriter);
-        //     add1To9PairSameMeta(ModItems.NUCLEAR_WASTE_LONG_DEPLETED.get(), ModItems.NUCLEAR_WASTE_LONG_DEPLETED_TINY.get(), i, pWriter);
-        // }
-        //
-        // Для коротких отходов (WasteShort)
-        // for(int i = 0; i < ItemWasteShort.WasteClass.values().length; i++) {
-        //     add1To9PairSameMeta(ModItems.NUCLEAR_WASTE_SHORT.get(), ModItems.NUCLEAR_WASTE_SHORT_TINY.get(), i, pWriter);
-        //     add1To9PairSameMeta(ModItems.NUCLEAR_WASTE_SHORT_DEPLETED.get(), ModItems.NUCLEAR_WASTE_SHORT_DEPLETED_TINY.get(), i, pWriter);
-        // }
-        //
-        // Необходимо создать классы:
-        // - ItemWasteLong с enum WasteClass (как в оригинале)
-        // - ItemWasteShort с enum WasteClass (как в оригинале)
-        // И зарегистрировать предметы в ModItems:
-        // - NUCLEAR_WASTE_LONG (ItemEnumMulti<WasteClass>)
-        // - NUCLEAR_WASTE_LONG_TINY (ItemEnumMulti<WasteClass>)
-        // - NUCLEAR_WASTE_LONG_DEPLETED (ItemEnumMulti<WasteClass>)
-        // - NUCLEAR_WASTE_LONG_DEPLETED_TINY (ItemEnumMulti<WasteClass>)
-        // - NUCLEAR_WASTE_SHORT (ItemEnumMulti<WasteClass>)
-        // - NUCLEAR_WASTE_SHORT_TINY (ItemEnumMulti<WasteClass>)
-        // - NUCLEAR_WASTE_SHORT_DEPLETED (ItemEnumMulti<WasteClass>)
-        // - NUCLEAR_WASTE_SHORT_DEPLETED_TINY (ItemEnumMulti<WasteClass>)
-        //
-        // Пример регистрации предмета:
-        // public static final RegistryObject<Item> NUCLEAR_WASTE_LONG = register(PARTS_TAB, "nuclear_waste_long",
-        //         () -> new ItemEnumMulti<>(new Item.Properties(), WasteLongClass.class, true, 0), ItemModelType.ENUM_ITEM, WasteLongClass.class);
-        //
-        // Пример использования add1To9PairSameMeta:
-        // public static void add1To9PairSameMeta(Item one, Item nine, int meta, Consumer<FinishedRecipe> pWriter) {
-        //     // Создаёт рецепты: 1 предмет с meta -> 9 предметов с той же meta, и обратно
-        // }
-
+        // Отходы SILEX: каждый вариант уплотняется и разбирается отдельно.
+        addWastePair(ModItems.NUCLEAR_WASTE_LONG.get(), ModItems.NUCLEAR_WASTE_LONG_TINY.get());
+        addWastePair(ModItems.NUCLEAR_WASTE_LONG_DEPLETED.get(), ModItems.NUCLEAR_WASTE_LONG_DEPLETED_TINY.get());
+        addWastePair(ModItems.NUCLEAR_WASTE_SHORT.get(), ModItems.NUCLEAR_WASTE_SHORT_TINY.get());
+        addWastePair(ModItems.NUCLEAR_WASTE_SHORT_DEPLETED.get(), ModItems.NUCLEAR_WASTE_SHORT_DEPLETED_TINY.get());
 
         // Fallout: 1 блок = 9 единиц
         add1To9Pair(ModBlocks.BLOCK_FALLOUT.get(), ModItems.FALLOUT.get());
@@ -543,47 +521,12 @@ public class MineralRecipes {
         // Огнеупорная глина (4 штуки) из глины, известняка и песка
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.BALL_FIRECLAY.get(), 4)
                 .requires(Items.CLAY_BALL, 2)
-                .requires(ModBlocks.STONE_RESOURCE_LIMESTONE.get()) // известняк
+                .requires(new VariantIngredient(ModItems.STONE_RESOURCE.get(), EnumStoneType.LIMESTONE.ordinal()))
                 .requires(Items.SAND)
                 .unlockedBy("has_clay_ball", has.apply(Items.CLAY_BALL))
                 .save(pWriter, MODID + ":" + "ball_fireclay_from_clay_limestone_sand");
 
-        /*
-TODO: Портировать рецепты для побочных продуктов руды (ore_byproduct)
-Для этого нужно:
-1. Создать класс ItemOreByproduct с enum EnumByproduct (B_IRON, B_COPPER, B_LITHIUM, B_SILICON, B_LEAD, B_TITANIUM, B_ALUMINIUM, B_SULFUR, B_CALCIUM, B_BISMUTH, B_RADIUM, B_TECHNETIUM, B_POLONIUM, B_URANIUM)
-2. Зарегистрировать ORE_BYPRODUCT в ModItems как ItemEnumMulti с ItemModelType.ENUM_ITEM
-3. Для каждого типа создать рецепт сжатия 9 штук в соответствующий предмет
 
-Пример реализации:
-for (ItemOreByproduct.EnumByproduct byproduct : ItemOreByproduct.EnumByproduct.values()) {
-    int meta = byproduct.ordinal();
-    ItemStack input = new ItemStack(ModItems.ORE_BYPRODUCT.get());
-    input.getOrCreateTag().putInt("CustomModelData", meta);
-
-    ItemStack result = switch (byproduct) {
-        case B_IRON -> new ItemStack(ModItems.POWDER_IRON.get());
-        case B_COPPER -> new ItemStack(ModItems.POWDER_COPPER.get());
-        case B_LITHIUM -> new ItemStack(ModItems.POWDER_LITHIUM.get());
-        case B_SILICON -> new ItemStack(ModItems.NUGGET_SILICON.get(), 3);
-        case B_LEAD -> new ItemStack(ModItems.POWDER_LEAD.get());
-        case B_TITANIUM -> new ItemStack(ModItems.POWDER_TITANIUM.get());
-        case B_ALUMINIUM -> new ItemStack(ModItems.POWDER_ALUMINIUM.get());
-        case B_SULFUR -> new ItemStack(ModItems.SULFUR.get());
-        case B_CALCIUM -> new ItemStack(ModItems.POWDER_CALCIUM.get());
-        case B_BISMUTH -> new ItemStack(ModItems.POWDER_BISMUTH.get());
-        case B_RADIUM -> new ItemStack(ModItems.POWDER_RA226.get());
-        case B_TECHNETIUM -> new ItemStack(ModItems.BILLET_TECHNETIUM.get());
-        case B_POLONIUM -> new ItemStack(ModItems.BILLET_POLONIUM.get());
-        case B_URANIUM -> new ItemStack(ModItems.POWDER_URANIUM.get());
-    };
-
-    ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result.getItem(), result.getCount())
-            .requires(input.getItem())
-            .unlockedBy("has_ore_byproduct", has.apply(ModItems.ORE_BYPRODUCT.get()))
-            .save(pWriter, "ore_byproduct_to_" + byproduct.name().toLowerCase());
-}
-*/
 
 
     }
@@ -611,6 +554,45 @@ for (ItemOreByproduct.EnumByproduct byproduct : ItemOreByproduct.EnumByproduct.v
         add9To1(nugget, ingot);
         // 1 блок = 9 слитков
         add1To9Pair(block, ingot);
+    }
+
+    private static void addWastePair(Item one, Item nine) {
+        int variants = ((ItemSilexMaterial) one).variants();
+        if (variants != ((ItemSilexMaterial) nine).variants())
+            throw new IllegalArgumentException("Mismatched waste variants");
+        String oneName = java.util.Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(one)).getPath();
+        String nineName = java.util.Objects.requireNonNull(ForgeRegistries.ITEMS.getKey(nine)).getPath();
+        for (int variant = 0; variant < variants; variant++) {
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, nine, 9)
+                    .requires(new VariantIngredient(one, variant))
+                    .unlockedBy("has_" + oneName, has.apply(one))
+                    .save(withWasteVariant(variant), MODID + ":" + oneName + "_to_" + nineName + "_" + variant);
+
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, one)
+                    .pattern("###").pattern("###").pattern("###")
+                    .define('#', new VariantIngredient(nine, variant))
+                    .unlockedBy("has_" + nineName, has.apply(nine))
+                    .save(withWasteVariant(variant), MODID + ":" + nineName + "_to_" + oneName + "_" + variant);
+        }
+    }
+
+    // Forge читает NBT результата из объекта result стандартного рецепта.
+    // Нулевой класс оставляем без тега, как ItemSilexMaterial.stack().
+    private static Consumer<FinishedRecipe> withWasteVariant(int variant) {
+        return recipe -> writer.accept(new FinishedRecipe() {
+            @Override public void serializeRecipeData(@NotNull JsonObject json) {
+                recipe.serializeRecipeData(json);
+                if (variant != 0) {
+                    JsonObject nbt = new JsonObject();
+                    nbt.addProperty("CustomModelData", variant);
+                    json.getAsJsonObject("result").add("nbt", nbt);
+                }
+            }
+            @Override public @NotNull ResourceLocation getId() { return recipe.getId(); }
+            @Override public @NotNull RecipeSerializer<?> getType() { return recipe.getType(); }
+            @Override public JsonObject serializeAdvancement() { return recipe.serializeAdvancement(); }
+            @Override public ResourceLocation getAdvancementId() { return recipe.getAdvancementId(); }
+        });
     }
 
     // ----- Разжатие (1 -> 9) -----

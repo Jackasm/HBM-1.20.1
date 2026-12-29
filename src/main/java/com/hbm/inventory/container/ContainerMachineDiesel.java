@@ -20,7 +20,7 @@ public class ContainerMachineDiesel extends AbstractContainerMenu {
         this.diesel = te;
         this.handler = te.getItemHandler();
 
-        // Слоты: 0 - вход жидкости, 1 - пустая канистра, 2 - батарея, 3 - идентификатор жидкости, 4 - пустая канистра (выход)
+        // Слоты: 0 - вход жидкости, 1 - пустая канистра, 2 - батарея, 3 - идентификатор жидкости, 4 - идентификатор жидкости (выход)
         this.addSlot(new SlotItemHandler(handler, 0, 44, 17));
         this.addSlot(new SlotItemHandler(handler, 1, 44, 53) {
             @Override
@@ -57,26 +57,24 @@ public class ContainerMachineDiesel extends AbstractContainerMenu {
     public @NotNull ItemStack quickMoveStack(@NotNull Player player, int index) {
         Slot slot = this.slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
-        ItemStack stack = slot.getItem().copy();
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
 
         if (index <= 4) {
             if (!this.moveItemStackTo(stack, 5, this.slots.size(), true))
                 return ItemStack.EMPTY;
         } else {
-            // Попытка положить в слот 0 (вход жидкости)
-            if (!this.moveItemStackTo(stack, 0, 1, false)) {
-                // Или в слот 2 (батарея)
-                if (!this.moveItemStackTo(stack, 2, 3, false)) {
-                    // Или в слот 4 (идентификатор)
-                    if (!this.moveItemStackTo(stack, 4, 5, false))
-                        return ItemStack.EMPTY;
-                }
+            if (stack.getItem() instanceof com.hbm.items.machine.IItemFluidIdentifier) {
+                if (!this.moveItemStackTo(stack, 3, 4, false)) return ItemStack.EMPTY;
+            } else if (!this.moveItemStackTo(stack, 0, 1, false)
+                    && !this.moveItemStackTo(stack, 2, 3, false)) {
+                return ItemStack.EMPTY;
             }
         }
 
         if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
         else slot.setChanged();
-        return stack;
+        return original;
     }
 
     @Override

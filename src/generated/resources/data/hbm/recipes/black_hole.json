@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:singularity"
+    },
+    "S": {
+      "item": "hbm:crystal_xen"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "SCS",
+    "SSS"
+  ],
+  "result": {
+    "item": "hbm:black_hole"
+  },
+  "show_notification": true
+}

@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.inventory.AutomationItemHandler;
 import com.google.gson.JsonObject;
 import com.google.gson.stream.JsonWriter;
 import com.hbm.api.energy.IEnergyReceiver;
@@ -40,7 +41,9 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 
-public class TileEntityMachineCentrifuge extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IUpgradeInfoProvider, IConfigurableMachine {
+public class TileEntityMachineCentrifuge extends TileEntityMachineBase implements MenuProvider, IEnergyReceiver, IUpgradeInfoProvider, IConfigurableMachine, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.CENTRIFUGE; }
+
 
     public int progress;
     public long power;
@@ -52,7 +55,7 @@ public class TileEntityMachineCentrifuge extends TileEntityMachineBase implement
     private static int processingSpeed = 200;
     private static int baseConsumption = 200;
 
-    public UpgradeManagerNT upgradeManager = new UpgradeManagerNT();
+    public UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
     private final ItemStackHandler inventory = new ItemStackHandler(8) {
         @Override
@@ -60,7 +63,9 @@ public class TileEntityMachineCentrifuge extends TileEntityMachineBase implement
             setChanged();
         }
     };
-    private final LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private final IItemHandler automation = new AutomationItemHandler(inventory, (slot, stack) -> slot >= 2 && slot <= 5, (slot, stack) -> slot == 0);
+    private LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private LazyOptional<IItemHandler> automationCap = LazyOptional.of(() -> automation);
 
     public TileEntityMachineCentrifuge(BlockPos pos, BlockState state) {
         super(ModTileEntity.MACHINE_CENTRIFUGE.get(), pos, state);
@@ -277,7 +282,7 @@ public class TileEntityMachineCentrifuge extends TileEntityMachineBase implement
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return inventoryCap.cast();
+            return automationCap.cast();
         }
         return super.getCapability(cap, side);
     }
@@ -286,6 +291,14 @@ public class TileEntityMachineCentrifuge extends TileEntityMachineBase implement
     public void invalidateCaps() {
         super.invalidateCaps();
         inventoryCap.invalidate();
+        automationCap.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        inventoryCap = LazyOptional.of(() -> inventory);
+        automationCap = LazyOptional.of(() -> automation);
     }
 
     // ==================== GUI ====================

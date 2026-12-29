@@ -2,8 +2,16 @@
   "parent": "hbm:blast_furnace",
   "criteria": {
     "assembly": {
-      "conditions": {},
-      "trigger": "hbm:assembly"
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:machines/machine_assembly_machine"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {
@@ -14,7 +22,7 @@
     "frame": "goal",
     "hidden": false,
     "icon": {
-      "item": "hbm:nothing"
+      "item": "hbm:machines/machine_assembly_machine"
     },
     "show_toast": true,
     "title": {

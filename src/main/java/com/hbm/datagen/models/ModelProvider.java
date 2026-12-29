@@ -1,11 +1,14 @@
 package com.hbm.datagen.models;
 
+import com.google.common.hash.Hashing;
 import com.google.gson.JsonObject;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModArmorItems;
+import com.hbm.items.ModGunItems;
 import com.hbm.items.ModItems;
 import com.hbm.items.ModToolItems;
+import com.hbm_addons.main.AddonRegistry;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -96,6 +99,8 @@ public class ModelProvider implements DataProvider {
                         generator.generateEntityBlockAnimated(block, texture);
                     }
                 }
+                case CLASSIC_CABLE -> generator.generateClassicCable(block);
+                case PNEUMATIC_TUBE -> generator.generatePneumaticTube(block, (String) data[0]);
                 case CUBE_ALL -> {
                     String texture = data.length > 0 ? (String) data[0] : Objects.requireNonNull(blockReg.getId()).getPath();
                     generator.generateCubeAll(new Object[][]{{block, texture}});
@@ -118,6 +123,7 @@ public class ModelProvider implements DataProvider {
                     String texture = data.length > 0 ? (String) data[0] : Objects.requireNonNull(blockReg.getId()).getPath();
                     generator.generateCubeAllTranslucent(new Object[][]{{block, texture}});
                 }
+                case SLAG -> generator.generateSlag(block);
                 case CUBE_ALL_SWITCH -> {
                     String offTex = data.length > 0 ? (String) data[0] : Objects.requireNonNull(blockReg.getId()).getPath() + "_off";
                     String onTex = data.length > 1 ? (String) data[1] : Objects.requireNonNull(blockReg.getId()).getPath() + "_on";
@@ -129,6 +135,8 @@ public class ModelProvider implements DataProvider {
                     String renderType = data.length > 2 ? (String) data[2] : null;
                     generator.generatePane(block, paneTex, edgeTex, renderType);
                 }
+                case BRICK_FURNACE -> generator.generateFurnace(block, "lit");
+                case ELECTRIC_FURNACE -> generator.generateFurnace(block, "active");
                 case BLAST_FURNACE -> {
                     String side = data.length > 0 ? (String) data[0] : "blast_furnace_side_alt";
                     String topOff = data.length > 1 ? (String) data[1] : "blast_furnace_top_off_alt";
@@ -154,6 +162,10 @@ public class ModelProvider implements DataProvider {
                     String texture = data.length > 0 ? (String) data[0] : Objects.requireNonNull(blockReg.getId()).getPath();
                     generator.generateCT(block, texture);
                 }
+                case PWR_CT -> generator.generatePWRCT(block);
+                case PILE_CT -> generator.generatePileCT(block);
+                case CUBE_AXIS_TEXTURES -> generator.generateCubeAxisTextures(block,
+                        (String) data[0], (String) data[1], (String) data[2]);
                 case CT_TRANSLUCENT -> {
                     String texture = data.length > 0 ? (String) data[0] : Objects.requireNonNull(blockReg.getId()).getPath();
                     generator.generateCT(block, texture, true);
@@ -172,7 +184,11 @@ public class ModelProvider implements DataProvider {
                 case OBJ_MODEL_HORIZONTAL -> {
                     String objName = data.length > 0 ? (String) data[0] : Objects.requireNonNull(blockReg.getId()).getPath();
                     String textureName = data.length > 1 ? (String) data[1] : Objects.requireNonNull(blockReg.getId()).getPath();
-                    generator.generateObjBlocksHorizontalDirections(new Object[][]{{block, objName, textureName}});
+                    if (block == ModBlocks.CRANE_SPLITTER.get()) {
+                        generator.generateHorizontalObjSplitter(block, objName, textureName);
+                    } else {
+                        generator.generateObjBlocksHorizontalDirections(new Object[][]{{block, objName, textureName}});
+                    }
                 }
                 case ENUM_OBJ -> {
                     String objPrefix = data.length > 0 ? (String) data[0] : Objects.requireNonNull(blockReg.getId()).getPath();
@@ -260,25 +276,44 @@ public class ModelProvider implements DataProvider {
         processItemModels(ModAmmoItems.AMMO_MODELS, ModAmmoItems.AMMO_MODEL_DATA, itemGen);
         processItemModels(ModToolItems.TOOLS_MODELS, ModToolItems.TOOLS_MODEL_DATA, itemGen);
         processItemModels(ModArmorItems.ARMOR_MODELS, ModArmorItems.ARMOR_MODEL_DATA, itemGen);
+        processItemModels(ModGunItems.GUN_MODELS, ModGunItems.GUN_MODEL_DATA, itemGen);
+        processItemModels(AddonRegistry.ADDON_MODELS, AddonRegistry.ADDON_MODEL_DATA, itemGen);
 
-        // Один путь — одна запись. Item-модель осознанно перекрывает блочную
-        // (например, FALLOUT: блок без BlockItem, а предмету нужна своя иконка),
-        // вместо асинхронной гонки двух записей в один файл.
-        Map<Path, JsonObject> models = new LinkedHashMap<>();
+        // Один путь — одна запись. Item-модель исторически перекрывает блочную
+        // (например, FALLOUT: блок без BlockItem, а предмету нужна своя иконка).
+        // Две item-модели на один путь — ошибка, а не order-dependent overwrite.
+        Map<Path, ItemModelGenerator.JsonEntry> models = new LinkedHashMap<>();
+        java.util.Set<Path> blockPaths = new java.util.HashSet<>();
         for (BlockModelGenerator.JsonEntry entry : generator.getEntries()) {
-            models.put(entry.path().toAbsolutePath().normalize(), entry.json());
+            Path path = entry.path().toAbsolutePath().normalize();
+            blockPaths.add(path);
+            models.put(path, new ItemModelGenerator.JsonEntry(entry.json(), entry.path(), null));
         }
         for (ItemModelGenerator.JsonEntry entry : itemGen.getEntries()) {
             Path path = entry.path().toAbsolutePath().normalize();
-            if (models.containsKey(path)) {
+            if (models.containsKey(path) && !blockPaths.contains(path)) {
+                throw new IllegalStateException("Две item-модели на один путь: " + path);
+            }
+            if (blockPaths.contains(path)) {
                 System.out.println("[HBM][Models] item model overrides block model: " + path);
             }
-            models.put(path, entry.json());
+            models.put(path, entry);
         }
 
         List<CompletableFuture<?>> futures = new ArrayList<>();
-        for (Map.Entry<Path, JsonObject> entry : models.entrySet()) {
-            futures.add(DataProvider.saveStable(cache, entry.getValue(), entry.getKey()));
+        for (Map.Entry<Path, ItemModelGenerator.JsonEntry> entry : models.entrySet()) {
+            ItemModelGenerator.JsonEntry model = entry.getValue();
+            if (model.raw() != null) {
+                byte[] raw = model.raw();
+                try {
+                    cache.writeIfNeeded(entry.getKey(), raw, Hashing.sha1().hashBytes(raw));
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException("Не удалось записать legacy-модель: " + entry.getKey(), e);
+                }
+                futures.add(CompletableFuture.completedFuture(null));
+            } else {
+                futures.add(DataProvider.saveStable(cache, model.json(), entry.getKey()));
+            }
         }
 
         return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
@@ -304,6 +339,19 @@ public class ModelProvider implements DataProvider {
 
             String textureName = itemName;
 
+            String modelPath = itemName;
+            int dataOffset = 0;
+            ItemModelFormat format = ItemModelFormat.DEFAULT;
+            if (data.length > 0 && data[0] instanceof ItemModelFormat f) {
+                format = f;
+                dataOffset = 1;
+            }
+            if (data.length > dataOffset && data[dataOffset] instanceof ItemModelGenerator.ModelPath mp) {
+                modelPath = mp.path();
+                dataOffset++;
+            }
+            String override = data.length > dataOffset && data[dataOffset] instanceof String s ? s : null;
+
             if (type == ItemModelType.GENERATED_TINY) {
                 if (itemName.startsWith("powder_tiny_")) {
                     textureName = itemName.replace("powder_tiny_", "powder_");
@@ -322,15 +370,27 @@ public class ModelProvider implements DataProvider {
                     }
                     itemGen.generateNoneWithTexture(itemName, textureName);
                 }
-                case GENERATED -> itemGen.generateGenerated(itemName, textureName);
+                case PROPERTY_VARIANTS -> itemGen.generatePropertyVariants(itemName, (String) data[0], (String[]) data[1]);
+                case GENERATED -> itemGen.generateGenerated(modelPath, override != null ? override : textureName, format);
                 case GENERATED_TINY -> itemGen.generateGeneratedTiny(itemName, textureName);
-                case HANDHELD -> itemGen.generateHandheld(itemName, textureName);
+                case HANDHELD -> itemGen.generateHandheld(modelPath, override != null ? override : textureName, format);
                 case HANDHELD_ROD -> itemGen.generateHandheldRod(itemName, textureName);
                 case SPAWN_EGG -> itemGen.generateSpawnEgg(itemName);
-                case BUILTIN_ENTITY -> itemGen.generateBuiltinEntity(itemName);
+                case BUILTIN_ENTITY -> {
+                    if (format == ItemModelFormat.LEGACY_EXACT) {
+                        itemGen.generateBuiltinEntity(modelPath, override != null ? override : modelPath, format);
+                    } else {
+                        itemGen.generateBuiltinEntity(itemName);
+                    }
+                }
                 case OBJ_ITEM -> {
-                    String objPath = data.length > 0 ? data[0] + ".obj" : "models/item/missile_part" + itemName + ".obj";
-                    itemGen.generateObjItem(itemName, objPath);
+                    if (format == ItemModelFormat.LEGACY_EXACT) {
+                        String objPath = override != null ? override : "models/item/" + modelPath + ".obj";
+                        itemGen.generateObjItem(modelPath, objPath, format);
+                    } else {
+                        String objPath = data.length > dataOffset ? data[dataOffset] + ".obj" : "models/item/missile_part" + itemName + ".obj";
+                        itemGen.generateObjItem(itemName, objPath);
+                    }
                 }
                 case ENUM_ITEM -> {
                     if (data.length > 0 && data[0] instanceof Class<?>) {

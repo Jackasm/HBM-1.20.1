@@ -114,39 +114,6 @@ public class MachineSteamEngine extends BlockDummyable implements ILookOverlay, 
         return sections;
     }
 
-    public List<AABB> getHighlightBoxes(Level ignoredLevel, BlockPos core, Direction dir) {
-        List<AABB> boxes = new ArrayList<>();
-        int[] dim = getDimensions(); // up=1, down=0, north=1, south=1, west=3, east=3
-
-        double minX = -dim[4]; // -3
-        double maxX = dim[5] + 1; // 4
-        double minY = -dim[1]; // 0
-        double maxY = dim[0] + 1; // 2
-        double minZ = -dim[2]; // -1
-        double maxZ = dim[3] + 1; // 2
-
-        // Поворачиваем бокс в зависимости от направления
-        switch (dir) {
-            case NORTH:
-            case SOUTH:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(core.getX(), core.getY(), core.getZ()));
-                break;
-            case WEST:
-            case EAST:
-                // Меняем местами X и Z
-                boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(core.getX(), core.getY(), core.getZ()));
-                break;
-        }
-
-        return boxes;
-    }
-
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
     public static Properties createProperties() {
         return Properties.of()
                 .mapColor(MapColor.METAL)
@@ -155,8 +122,4 @@ public class MachineSteamEngine extends BlockDummyable implements ILookOverlay, 
                 .requiresCorrectToolForDrops();
     }
 
-    @Override
-    protected int getGuiID() {
-        return 0;
-    }
 }

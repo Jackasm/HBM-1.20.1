@@ -28,6 +28,7 @@ public class MobAttributes {
         // глифида получали 25 HP / 5 урона вместо своих. Их собственные createAttributes
         // были при этом мёртвым кодом.
         event.put(ModEntities.CYBER_CRAB.get(), EntityCyberCrab.createAttributes().build());
+        event.put(ModEntities.TESLA_CRAB.get(), EntityTeslaCrab.createAttributes().build());
         event.put(ModEntities.GLYPHID.get(), EntityGlyphid.createAttributes().build());
         event.put(ModEntities.GLYPHID_DIGGER.get(), EntityGlyphidDigger.createAttributes().build());
         event.put(ModEntities.GLYPHID_NUCLEAR.get(), EntityGlyphidNuclear.createAttributes().build());

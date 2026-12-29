@@ -1,0 +1,26 @@
+{
+  "type": "hbm:container_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbm:drone_patrol_chunkloading"
+    },
+    "K": {
+      "type": "hbm:fluid_container",
+      "fluid": "KEROSENE",
+      "item": "hbm:fluid_tank"
+    },
+    "P": {
+      "item": "hbm:plate_welded_titanium"
+    }
+  },
+  "pattern": [
+    " P ",
+    "KDK",
+    " P "
+  ],
+  "result": {
+    "item": "hbm:drone_patrol_express_chunkloading"
+  },
+  "show_notification": true
+}

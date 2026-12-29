@@ -1,7 +1,5 @@
 package com.hbm.client;
 
-import com.hbm.inventory.material.Mats;
-import com.hbm.inventory.material.NTMMaterial;
 import com.hbm.items.ModItems;
 import com.hbm.items.fluid.*;
 import com.hbm.items.fluid.ItemFluidID;
@@ -38,6 +36,11 @@ public class ClientSetup {
         event.enqueueWork(() -> {
 
             RenderInfoSystem.getInstance();
+            ItemProperties.register(ModItems.GUN_B92_AMMO.get(), ResLocation(MODID, "b92_cell_charge"),
+                    (stack, world, entity, seed) -> com.hbm.items.weapon.GunB92Cell.modelVariant(stack));
+
+            ItemProperties.register(ModItems.POLAROID.get(), ResLocation(MODID, "polaroid"),
+                    (stack, world, entity, seed) -> com.hbm.main.MainRegistry.polaroidID - 1);
 
             ItemProperties.register(ModItems.FLUID_IDENTIFIER.get(),
                     ResLocation(MODID, "fluid_color"),
@@ -62,12 +65,7 @@ public class ClientSetup {
 
             ItemProperties.register(ModItems.SCRAPS.get(),
                     ResLocation(MODID, "scrap_type"),
-                    (stack, world, entity, seed) -> {
-                        if (ItemScraps.isLiquid(stack)) return 0.5F; // liquid модель
-                        Mats.MaterialStack contents = ItemScraps.getMats(stack);
-                        if (contents != null && contents.material.smeltable == NTMMaterial.SmeltingBehavior.ADDITIVE) return 0.75F; // additive
-                        return 0.0F; // обычный scraps
-                    });
+                    (stack, world, entity, seed) -> ItemScraps.getModelVariant(stack));
 
 
 
@@ -96,6 +94,7 @@ public class ClientSetup {
     public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         // Голубь: своя модель, слой регистрируется здесь (§ EntityPigeon)
         event.registerLayerDefinition(ModelPigeon.LAYER, ModelPigeon::createBodyLayer);
+        event.registerLayerDefinition(ModelCyberCrab.LAYER, ModelCyberCrab::createLayer);
 
         // Маски и противогазы
         event.registerLayerDefinition(new ModelLayerLocation(ResLocation(RefStrings.MODID, "model_m65"), "main"), ModelHazmatMask::createLayer);
@@ -117,6 +116,7 @@ public class ClientSetup {
 
         // Броня с OBJ моделями
         for (ModelLayerLocation layer : ModelArmorT51.T51_LAYERS) event.registerLayerDefinition(layer, ModelArmorT51::createLayer);
+        for (ModelLayerLocation layer : ModelArmorBismuth.BISMUTH_LAYERS) event.registerLayerDefinition(layer, ModelArmorBismuth::createLayer);
         for (ModelLayerLocation layer : ModelArmorAJR.AJR_LAYERS) event.registerLayerDefinition(layer, ModelArmorAJR::createLayer);
         for (ModelLayerLocation layer : ModelArmorAJRO.AJRO_LAYERS) event.registerLayerDefinition(layer, ModelArmorAJRO::createLayer);
         for (ModelLayerLocation layer : ModelArmorDesh.DESH_LAYERS) event.registerLayerDefinition(layer, ModelArmorDesh::createLayer);
@@ -125,6 +125,7 @@ public class ClientSetup {
         for (ModelLayerLocation layer : ModelArmorFAU.DIGAMMA_LAYERS) event.registerLayerDefinition(layer, ModelArmorFAU::createLayer);
         for (ModelLayerLocation layer : ModelArmorDNT.DNT_LAYERS) event.registerLayerDefinition(layer, ModelArmorDNT::createLayer);
         for (ModelLayerLocation layer : ModelArmorRPA.RPA_LAYERS) event.registerLayerDefinition(layer, ModelArmorRPA::createLayer);
+        for (ModelLayerLocation layer : ModelArmorNCRPA.NCRPA_LAYERS) event.registerLayerDefinition(layer, ModelArmorNCRPA::createLayer);
         for (ModelLayerLocation layer : ModelArmorTrenchmaster.TRENCH_LAYERS) event.registerLayerDefinition(layer, ModelArmorTrenchmaster::createLayer);
         for (ModelLayerLocation layer : ModelArmorEnvsuit.ENV_LAYERS) event.registerLayerDefinition(layer, ModelArmorEnvsuit::createLayer);
         for (ModelLayerLocation layer : ModelArmorBJ.BJ_LAYERS) event.registerLayerDefinition(layer, ModelArmorBJ::createLayer);

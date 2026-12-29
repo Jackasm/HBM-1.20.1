@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_advanced"
+    },
+    "D": {
+      "item": "hbm:crt_display"
+    },
+    "R": {
+      "item": "hbm:rbmk/rbmk_control_reasim"
+    }
+  },
+  "pattern": [
+    "C",
+    "R",
+    "D"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_control_reasim_auto"
+  },
+  "show_notification": true
+}

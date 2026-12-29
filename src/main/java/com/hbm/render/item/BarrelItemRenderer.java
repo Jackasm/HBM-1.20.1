@@ -62,9 +62,7 @@ public class BarrelItemRenderer extends BlockEntityWithoutLevelRenderer {
 
         ResourceLocation texture;
         Item item = stack.getItem();
-        if (item == ModItems.BARREL_IRON.get()) {
-            texture = HBMResourceManager.barrel_iron_tex;
-        } else if (item == ModItems.BARREL_STEEL.get()) {
+        if (item == ModItems.BARREL_STEEL.get()) {
             texture = HBMResourceManager.barrel_steel_tex;
         }else if (item == ModItems.BARREL_PLASTIC.get()) {
             texture = HBMResourceManager.barrel_plastic_tex;

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:powder_bromine"
+    },
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    }
+  },
+  "pattern": [
+    "G",
+    "B",
+    "S"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:spotlight_halogen"
+  },
+  "show_notification": true
+}

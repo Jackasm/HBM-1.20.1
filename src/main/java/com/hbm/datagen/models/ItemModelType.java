@@ -6,6 +6,7 @@ public enum ItemModelType {
     GENERATED_TINY, // parent: item/generated с scale 0.35
     GENERATED_LAYERED,
     OBJ_ITEM,        // для предметов с OBJ моделью (loader: hbm:hfr_obj)
+    PROPERTY_VARIANTS, // варианты по зарегистрированному свойству предмета
     ENUM_ITEM,      // для ItemEnumMulti с overrides
     ENUM_ITEM_TINTED,      // для одноцветного окрашивания
     BEDROCK_ORE_ITEM,  // специальная модель для бедроковой руды (куб с оверлеем)

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_chlorine_pinwheel": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:chlorine_pinwheel"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:vent_chlorine_seal"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_chlorine_pinwheel",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:vent_chlorine_seal"
+    ]
+  },
+  "sends_telemetry_event": false
+}

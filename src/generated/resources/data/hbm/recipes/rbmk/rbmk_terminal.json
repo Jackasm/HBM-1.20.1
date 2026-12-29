@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:rbmk/rbmk_display_blank"
+    },
+    "C": {
+      "item": "hbm:circuit_analog"
+    },
+    "D": {
+      "item": "hbm:crt_display"
+    },
+    "R": {
+      "item": "hbm:radio_torch_sender"
+    }
+  },
+  "pattern": [
+    "R ",
+    "CD",
+    "B "
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_terminal"
+  },
+  "show_notification": true
+}

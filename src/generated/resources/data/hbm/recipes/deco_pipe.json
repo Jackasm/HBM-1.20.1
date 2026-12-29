@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": {
+      "item": "hbm:pipe_steel"
+    }
+  },
+  "pattern": [
+    "PP"
+  ],
+  "result": {
+    "count": 6,
+    "item": "hbm:deco_pipe"
+  },
+  "show_notification": true
+}

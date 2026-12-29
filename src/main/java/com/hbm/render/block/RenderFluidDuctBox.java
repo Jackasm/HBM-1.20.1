@@ -71,87 +71,102 @@ public class RenderFluidDuctBox implements BlockEntityRenderer<TileEntityPipeBas
         ResourceLocation sideTex = duct.getStraightTexture(state);
         ResourceLocation endTex = duct.getEndTexture(state);
 
-        VertexConsumer sideConsumer = buffer.getBuffer(RenderType.entityCutout(sideTex));
-        VertexConsumer endConsumer = buffer.getBuffer(RenderType.entityCutout(endTex));
+        RenderType sideLayer = RenderType.entityCutout(sideTex);
+        RenderType endLayer = RenderType.entityCutout(endTex);
 
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
 
         if (mask == 0) {
-            // Изолированный блок – все грани используют endTex
-            drawCube(poseStack, sideConsumer, endConsumer,
-                    jLower, jLower, jLower, jUpper, jUpper, jUpper,
-                    packedLight, packedOverlay, color, false, true);
+            drawJunction(poseStack, buffer, duct.getJunctionTexture(state), jLower, jUpper, material,
+                    packedLight, packedOverlay, color);
         } else if ((mask & 0b001111) == 0 && count > 0) {
-            // Прямая по оси X (торцы – Z-грани)
-            drawCube(poseStack, sideConsumer, endConsumer,
+            // Прямая по оси X.
+            drawCube(poseStack, buffer, sideLayer, endLayer,
                     0, lower, lower, 1, upper, upper,
-                    packedLight, packedOverlay, color, true, false);
+                    packedLight, packedOverlay, color, Direction.Axis.X);
         } else if ((mask & 0b111100) == 0 && count > 0) {
-            // Прямая по оси Z (торцы – X-грани, но мы не используем endTex, оставляем sideTex)
-            drawCube(poseStack, sideConsumer, endConsumer,
+            // Прямая по оси Z.
+            drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, lower, 0, upper, upper, 1,
-                    packedLight, packedOverlay, color, false, false);
+                    packedLight, packedOverlay, color, Direction.Axis.Z);
         } else if ((mask & 0b110011) == 0 && count > 0) {
-            // Прямая по оси Y (торцов нет, все грани sideTex)
-            drawCube(poseStack, sideConsumer, endConsumer,
+            // Прямая по оси Y.
+            drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, 0, lower, upper, 1, upper,
-                    packedLight, packedOverlay, color, false, false);
+                    packedLight, packedOverlay, color, Direction.Axis.Y);
         } else if (count == 2) {
             // Угол – все грани sideTex (можно расширить специальными текстурами, но пока так)
-            drawCube(poseStack, sideConsumer, endConsumer,
+            drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, lower, lower, upper, upper, upper,
-                    packedLight, packedOverlay, color, false, false);
-            if (nY) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (nY) drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, 0, lower, upper, lower, upper,
-                    packedLight, packedOverlay, color, false, false);
-            if (pY) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (pY) drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, upper, lower, upper, 1, upper,
-                    packedLight, packedOverlay, color, false, false);
-            if (nX) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (nX) drawCube(poseStack, buffer, sideLayer, endLayer,
                     0, lower, lower, lower, upper, upper,
-                    packedLight, packedOverlay, color, false, false);
-            if (pX) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (pX) drawCube(poseStack, buffer, sideLayer, endLayer,
                     upper, lower, lower, 1, upper, upper,
-                    packedLight, packedOverlay, color, false, false);
-            if (nZ) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (nZ) drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, lower, 0, upper, upper, lower,
-                    packedLight, packedOverlay, color, false, false);
-            if (pZ) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (pZ) drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, lower, upper, upper, upper, 1,
-                    packedLight, packedOverlay, color, false, false);
+                    packedLight, packedOverlay, color, null);
         } else {
-            // Узел (3+ соединений) – все грани sideTex
-            drawCube(poseStack, sideConsumer, endConsumer,
-                    jLower, jLower, jLower, jUpper, jUpper, jUpper,
-                    packedLight, packedOverlay, color, false, false);
-            if (nY) drawCube(poseStack, sideConsumer, endConsumer,
+            // Junction housing uses the riveted texture; branches retain the straight texture.
+            drawJunction(poseStack, buffer, duct.getJunctionTexture(state), jLower, jUpper, material,
+                    packedLight, packedOverlay, color);
+            if (nY) drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, 0, lower, upper, jLower, upper,
-                    packedLight, packedOverlay, color, false, false);
-            if (pY) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (pY) drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, jUpper, lower, upper, 1, upper,
-                    packedLight, packedOverlay, color, false, false);
-            if (nX) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (nX) drawCube(poseStack, buffer, sideLayer, endLayer,
                     0, lower, lower, jLower, upper, upper,
-                    packedLight, packedOverlay, color, false, false);
-            if (pX) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (pX) drawCube(poseStack, buffer, sideLayer, endLayer,
                     jUpper, lower, lower, 1, upper, upper,
-                    packedLight, packedOverlay, color, false, false);
-            if (nZ) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (nZ) drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, lower, 0, upper, upper, jLower,
-                    packedLight, packedOverlay, color, false, false);
-            if (pZ) drawCube(poseStack, sideConsumer, endConsumer,
+                    packedLight, packedOverlay, color, null);
+            if (pZ) drawCube(poseStack, buffer, sideLayer, endLayer,
                     lower, lower, jUpper, upper, upper, 1,
-                    packedLight, packedOverlay, color, false, false);
+                    packedLight, packedOverlay, color, null);
         }
 
         poseStack.popPose();
     }
 
-    private void drawCube(PoseStack poseStack, VertexConsumer sideConsumer, VertexConsumer endConsumer,
+    private void drawCube(PoseStack poseStack, MultiBufferSource buffer, RenderType sideLayer, RenderType endLayer,
                           float x1, float y1, float z1, float x2, float y2, float z2,
-                          int light, int overlay, int color,
-                          boolean useEndForZ, boolean useEndForAll) {
+                          int light, int overlay, int color, Direction.Axis endAxis) {
+        // У исходных текстур по два прозрачных столбца с каждого края.
+        drawCube(poseStack, buffer, sideLayer, endLayer, x1, y1, z1, x2, y2, z2,
+                light, overlay, color, endAxis, 2f / 16f, 14f / 16f, 0, 1);
+    }
+
+    private void drawJunction(PoseStack poseStack, MultiBufferSource buffer, ResourceLocation texture,
+                              float lower, float upper, int material, int light, int overlay, int color) {
+        RenderType layer = RenderType.entityCutout(texture);
+        // У белого короба непрозрачная центральная область меньше, чем у остальных.
+        float uvMin = material == 2 ? 5f / 16f : lower;
+        float uvMax = material == 2 ? 11f / 16f : upper;
+        drawCube(poseStack, buffer, layer, layer, lower, lower, lower, upper, upper, upper,
+                light, overlay, color, null, uvMin, uvMax, uvMin, uvMax);
+    }
+
+    private void drawCube(PoseStack poseStack, MultiBufferSource buffer, RenderType sideLayer, RenderType endLayer,
+                          float x1, float y1, float z1, float x2, float y2, float z2,
+                          int light, int overlay, int color, Direction.Axis endAxis,
+                          float uMin, float uMax, float vMin, float vMax) {
         float cx1 = x1 - 0.5f;
         float cy1 = y1 - 0.5f;
         float cz1 = z1 - 0.5f;
@@ -161,48 +176,53 @@ public class RenderFluidDuctBox implements BlockEntityRenderer<TileEntityPipeBas
 
         Matrix4f matrix = poseStack.last().pose();
 
-        VertexConsumer xNeg = useEndForAll ? endConsumer : sideConsumer;
-        VertexConsumer xPos = useEndForAll ? endConsumer : sideConsumer;
-        VertexConsumer yNeg = useEndForAll ? endConsumer : sideConsumer;
-        VertexConsumer yPos = useEndForAll ? endConsumer : sideConsumer;
-        VertexConsumer zNeg = (useEndForAll || useEndForZ) ? endConsumer : sideConsumer;
-        VertexConsumer zPos = (useEndForAll || useEndForZ) ? endConsumer : sideConsumer;
-
         // X- (west)
-        vertex(matrix, xNeg, cx1, cy1, cz1, 0, 1, -1, 0, 0, light, overlay, color);
-        vertex(matrix, xNeg, cx1, cy1, cz2, 1, 1, -1, 0, 0, light, overlay, color);
-        vertex(matrix, xNeg, cx1, cy2, cz2, 1, 0, -1, 0, 0, light, overlay, color);
-        vertex(matrix, xNeg, cx1, cy2, cz1, 0, 0, -1, 0, 0, light, overlay, color);
+        VertexConsumer xNeg = buffer.getBuffer(endAxis == Direction.Axis.X ? endLayer : sideLayer);
+        float xNegU0 = endAxis == Direction.Axis.X ? 0 : uMin, xNegU1 = endAxis == Direction.Axis.X ? 1 : uMax;
+        vertex(matrix, xNeg, cx1, cy1, cz1, xNegU0, vMax, -1, 0, 0, light, overlay, color);
+        vertex(matrix, xNeg, cx1, cy1, cz2, xNegU1, vMax, -1, 0, 0, light, overlay, color);
+        vertex(matrix, xNeg, cx1, cy2, cz2, xNegU1, vMin, -1, 0, 0, light, overlay, color);
+        vertex(matrix, xNeg, cx1, cy2, cz1, xNegU0, vMin, -1, 0, 0, light, overlay, color);
 
         // X+ (east)
-        vertex(matrix, xPos, cx2, cy1, cz1, 0, 1, 1, 0, 0, light, overlay, color);
-        vertex(matrix, xPos, cx2, cy2, cz1, 0, 0, 1, 0, 0, light, overlay, color);
-        vertex(matrix, xPos, cx2, cy2, cz2, 1, 0, 1, 0, 0, light, overlay, color);
-        vertex(matrix, xPos, cx2, cy1, cz2, 1, 1, 1, 0, 0, light, overlay, color);
+        VertexConsumer xPos = buffer.getBuffer(endAxis == Direction.Axis.X ? endLayer : sideLayer);
+        float xPosU0 = endAxis == Direction.Axis.X ? 0 : uMin, xPosU1 = endAxis == Direction.Axis.X ? 1 : uMax;
+        vertex(matrix, xPos, cx2, cy1, cz1, xPosU0, vMax, 1, 0, 0, light, overlay, color);
+        vertex(matrix, xPos, cx2, cy2, cz1, xPosU0, vMin, 1, 0, 0, light, overlay, color);
+        vertex(matrix, xPos, cx2, cy2, cz2, xPosU1, vMin, 1, 0, 0, light, overlay, color);
+        vertex(matrix, xPos, cx2, cy1, cz2, xPosU1, vMax, 1, 0, 0, light, overlay, color);
 
         // Y- (down)
-        vertex(matrix, yNeg, cx2, cy1, cz1, 0, 1, 0, -1, 0, light, overlay, color);
-        vertex(matrix, yNeg, cx2, cy1, cz2, 1, 1, 0, -1, 0, light, overlay, color);
-        vertex(matrix, yNeg, cx1, cy1, cz2, 1, 0, 0, -1, 0, light, overlay, color);
-        vertex(matrix, yNeg, cx1, cy1, cz1, 0, 0, 0, -1, 0, light, overlay, color);
+        VertexConsumer yNeg = buffer.getBuffer(endAxis == Direction.Axis.Y ? endLayer : sideLayer);
+        float yNegU0 = endAxis == Direction.Axis.Y ? 0 : uMin, yNegU1 = endAxis == Direction.Axis.Y ? 1 : uMax;
+        vertex(matrix, yNeg, cx2, cy1, cz1, yNegU0, vMax, 0, -1, 0, light, overlay, color);
+        vertex(matrix, yNeg, cx2, cy1, cz2, yNegU1, vMax, 0, -1, 0, light, overlay, color);
+        vertex(matrix, yNeg, cx1, cy1, cz2, yNegU1, vMin, 0, -1, 0, light, overlay, color);
+        vertex(matrix, yNeg, cx1, cy1, cz1, yNegU0, vMin, 0, -1, 0, light, overlay, color);
 
         // Y+ (up)
-        vertex(matrix, yPos, cx1, cy2, cz1, 0, 1, 0, 1, 0, light, overlay, color);
-        vertex(matrix, yPos, cx1, cy2, cz2, 1, 1, 0, 1, 0, light, overlay, color);
-        vertex(matrix, yPos, cx2, cy2, cz2, 1, 0, 0, 1, 0, light, overlay, color);
-        vertex(matrix, yPos, cx2, cy2, cz1, 0, 0, 0, 1, 0, light, overlay, color);
+        VertexConsumer yPos = buffer.getBuffer(endAxis == Direction.Axis.Y ? endLayer : sideLayer);
+        float yPosU0 = endAxis == Direction.Axis.Y ? 0 : uMin, yPosU1 = endAxis == Direction.Axis.Y ? 1 : uMax;
+        vertex(matrix, yPos, cx1, cy2, cz1, yPosU0, vMax, 0, 1, 0, light, overlay, color);
+        vertex(matrix, yPos, cx1, cy2, cz2, yPosU1, vMax, 0, 1, 0, light, overlay, color);
+        vertex(matrix, yPos, cx2, cy2, cz2, yPosU1, vMin, 0, 1, 0, light, overlay, color);
+        vertex(matrix, yPos, cx2, cy2, cz1, yPosU0, vMin, 0, 1, 0, light, overlay, color);
 
         // Z- (north)
-        vertex(matrix, zNeg, cx1, cy1, cz1, 0, 1, 0, 0, -1, light, overlay, color);
-        vertex(matrix, zNeg, cx1, cy2, cz1, 0, 0, 0, 0, -1, light, overlay, color);
-        vertex(matrix, zNeg, cx2, cy2, cz1, 1, 0, 0, 0, -1, light, overlay, color);
-        vertex(matrix, zNeg, cx2, cy1, cz1, 1, 1, 0, 0, -1, light, overlay, color);
+        VertexConsumer zNeg = buffer.getBuffer(endAxis == Direction.Axis.Z ? endLayer : sideLayer);
+        float zNegU0 = endAxis == Direction.Axis.Z ? 0 : uMin, zNegU1 = endAxis == Direction.Axis.Z ? 1 : uMax;
+        vertex(matrix, zNeg, cx1, cy1, cz1, zNegU0, vMax, 0, 0, -1, light, overlay, color);
+        vertex(matrix, zNeg, cx1, cy2, cz1, zNegU0, vMin, 0, 0, -1, light, overlay, color);
+        vertex(matrix, zNeg, cx2, cy2, cz1, zNegU1, vMin, 0, 0, -1, light, overlay, color);
+        vertex(matrix, zNeg, cx2, cy1, cz1, zNegU1, vMax, 0, 0, -1, light, overlay, color);
 
         // Z+ (south)
-        vertex(matrix, zPos, cx2, cy1, cz2, 0, 1, 0, 0, 1, light, overlay, color);
-        vertex(matrix, zPos, cx2, cy2, cz2, 0, 0, 0, 0, 1, light, overlay, color);
-        vertex(matrix, zPos, cx1, cy2, cz2, 1, 0, 0, 0, 1, light, overlay, color);
-        vertex(matrix, zPos, cx1, cy1, cz2, 1, 1, 0, 0, 1, light, overlay, color);
+        VertexConsumer zPos = buffer.getBuffer(endAxis == Direction.Axis.Z ? endLayer : sideLayer);
+        float zPosU0 = endAxis == Direction.Axis.Z ? 0 : uMin, zPosU1 = endAxis == Direction.Axis.Z ? 1 : uMax;
+        vertex(matrix, zPos, cx2, cy1, cz2, zPosU0, vMax, 0, 0, 1, light, overlay, color);
+        vertex(matrix, zPos, cx2, cy2, cz2, zPosU0, vMin, 0, 0, 1, light, overlay, color);
+        vertex(matrix, zPos, cx1, cy2, cz2, zPosU1, vMin, 0, 0, 1, light, overlay, color);
+        vertex(matrix, zPos, cx1, cy1, cz2, zPosU1, vMax, 0, 0, 1, light, overlay, color);
     }
 
     private void vertex(Matrix4f matrix, VertexConsumer consumer, float x, float y, float z,

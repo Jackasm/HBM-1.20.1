@@ -8,6 +8,8 @@ import net.minecraft.world.level.Level;
 
 public class SatelliteResonator extends Satellite {
 
+    @Override public String getType() { return "XEN_RELAY"; }
+
     public SatelliteResonator() {
         this.coordAcs.add(CoordActions.HAS_Y);
         this.satIface = Interfaces.SAT_COORD;

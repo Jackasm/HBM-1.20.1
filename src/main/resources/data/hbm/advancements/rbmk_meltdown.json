@@ -1,0 +1,12 @@
+{
+  "parent": "hbm:root",
+  "display": {
+    "icon": { "item": "hbm:debris_fuel" },
+    "title": { "translate": "advancement.hbm.rbmk_meltdown" },
+    "description": { "translate": "advancement.hbm.rbmk_meltdown.desc" },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "witnessed": { "trigger": "minecraft:impossible" }
+  }
+}

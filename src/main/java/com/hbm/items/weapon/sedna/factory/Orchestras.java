@@ -20,7 +20,6 @@ import com.hbm.items.weapon.sedna.mods.WeaponModManager;
 import com.hbm.particle.SpentCasing;
 import com.hbm.particle.helper.CasingCreator;
 import com.hbm.render.anim.AnimationEnums.GunAnimation;
-import com.hbm.sound.ClientAudioWrapper;
 
 import com.hbm.util.EntityDamageUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -517,13 +516,35 @@ public class Orchestras {
         }
     };
 
+    public static BiConsumer<ItemStack, LambdaContext> ORCHESTRA_DRILL = (stack, ctx) -> {
+        LivingEntity entity = ctx.entity;
+        if (!entity.level().isClientSide() || !(stack.getItem() instanceof com.hbm.items.weapon.sedna.impl.ItemGunDrill drill)) return;
+        GunAnimation type = GunItem.getLastAnim(stack, ctx.configIndex);
+        AudioWrapper running = GunItem.loopedSounds.get(entity);
+        int timer = GunItem.getAnimTimer(stack, ctx.configIndex);
+        boolean active = type == GunAnimation.CYCLE && timer < 25;
+        if (!active) {
+            if (running != null && running.isPlaying()) running.stopSound();
+            return;
+        }
+        if (running == null || !running.isPlaying()) {
+            var sound = drill.motor(stack).electric() ? DRILL_ELECTRIC_LOOP.get() : DRILL_ENGINE_LOOP.get();
+            running = SoundHelper.createLoopedSound(sound, (float) entity.getX(), (float) entity.getY(),
+                    (float) entity.getZ(), 1F, 15F, 1F, 10);
+            GunItem.loopedSounds.put(entity, running);
+            running.startSound();
+        }
+        running.keepAlive();
+        running.updatePosition((float) entity.getX(), (float) entity.getY(), (float) entity.getZ());
+    };
+
     public static BiConsumer<ItemStack, LambdaContext> ORCHESTRA_FLAMER = (stack, ctx) -> {
         LivingEntity entity = ctx.entity;
         GunAnimation type = GunItem.getLastAnim(stack, ctx.configIndex);
         int timer = GunItem.getAnimTimer(stack, ctx.configIndex);
 
         if(type == GunAnimation.CYCLE && entity.level().isClientSide()) {
-            ClientAudioWrapper runningAudio = (ClientAudioWrapper) GunItem.loopedSounds.get(entity);
+            AudioWrapper runningAudio = GunItem.loopedSounds.get(entity);
 
             if(timer < 5) {
                 //start sound
@@ -544,7 +565,7 @@ public class Orchestras {
         }
         //stop sound due to state change
         if(type != GunAnimation.CYCLE && entity.level().isClientSide()) {
-            ClientAudioWrapper runningAudio = (ClientAudioWrapper) GunItem.loopedSounds.get(entity);
+            AudioWrapper runningAudio = GunItem.loopedSounds.get(entity);
             if(runningAudio != null && runningAudio.isPlaying()) runningAudio.stopSound();
         }
         if(entity.level().isClientSide()) return;
@@ -600,6 +621,82 @@ public class Orchestras {
             if(timer == 8) SoundHelper.playSound(entity, ModSounds.RELOAD_MAGREMOVE.get(), 1F, 1F);
             if(timer == 20) SoundHelper.playSound(entity, ModSounds.RELOAD_IMPACT.get(), 0.5F, 1.6F);
             if(timer == 36) SoundHelper.playSound(entity, ModSounds.RELOAD_MAGINSERT.get(), 1F, 1F);
+        }
+    };
+
+    public static BiConsumer<ItemStack, LambdaContext> ORCHESTRA_MK108 = (stack, ctx) -> {
+        LivingEntity entity = ctx.entity;
+        if (entity.level().isClientSide()) return;
+        GunAnimation type = GunItem.getLastAnim(stack, ctx.configIndex);
+        int timer = GunItem.getAnimTimer(stack, ctx.configIndex);
+        boolean aiming = GunItem.getIsAiming(stack);
+        switch (type) {
+            case CYCLE -> {
+                if (timer == 2) {
+                    var magazine = ctx.config.getReceivers(stack)[0].getMagazine(stack);
+                    SpentCasing casing = magazine == null ? null : magazine.getCasing(stack, ctx.inventory);
+                    if (casing != null) CasingCreator.composeEffect(entity.level(), entity, .5,
+                            aiming ? -.125 : -.3125, aiming ? -.375 : -.3125,
+                            0, .18, -.12, .01, -10F + (float) entity.getRandom().nextGaussian() * 2.5F,
+                            15F - (float) entity.getRandom().nextGaussian() * 20F, casing.getName());
+                }
+            }
+            case CYCLE_DRY -> {
+                if (timer == 0) SoundHelper.playSound(entity, ModSounds.RELOAD_DRYFIRECLICK.get(), 1F, .75F);
+            }
+            case RELOAD -> {
+                if (timer == 0 || timer == 125) SoundHelper.playSound(entity, ModSounds.RELOAD_REVOLVERCLOSE.get(), 1F, .65F);
+                if (timer == 10) SoundHelper.playSound(entity, ModSounds.RELOAD_MAGSMALLREMOVE.get(), 1F, .75F);
+                if (timer == 40) SoundHelper.playSound(entity, ModSounds.RELOAD_MAGREMOVE.get(), 1F, .75F);
+                if (timer == 60) SoundHelper.playSound(entity, ModSounds.RELOAD_IMPACT.get(), .5F, 1F);
+                if (timer == 90) SoundHelper.playSound(entity, ModSounds.RELOAD_MAGINSERT.get(), 1F, .75F);
+                if (timer == 100) SoundHelper.playSound(entity, ModSounds.RELOAD_MAGSMALLINSERT.get(), 1F, .75F);
+                // Magazine mutation remains in the normal Sedna reload state machine.
+            }
+            case INSPECT -> {
+                if (timer == 9 || timer == 14 || timer == 19)
+                    SoundHelper.playSound(entity, ModSounds.RELOAD_IMPACT.get(), .5F, 1.5F);
+            }
+            default -> {}
+        }
+    };
+
+    public static BiConsumer<ItemStack, LambdaContext> ORCHESTRA_STAR_F = (stack, ctx) -> {
+        LivingEntity entity = ctx.entity;
+        if (entity.level().isClientSide()) return;
+        GunAnimation type = GunItem.getLastAnim(stack, ctx.configIndex);
+        int timer = GunItem.getAnimTimer(stack, ctx.configIndex);
+        boolean aiming = GunItem.getIsAiming(stack);
+        switch (type) {
+            case CYCLE -> {
+                if (timer == 0) {
+                    var magazine = ctx.config.getReceivers(stack)[0].getMagazine(stack);
+                    SpentCasing casing = magazine == null ? null : magazine.getCasing(stack, ctx.inventory);
+                    if (casing != null) CasingCreator.composeEffect(entity.level(), entity, .3125,
+                            aiming ? 0 : -.125, aiming ? 0 : -.1875, 0, .18, -.12, .01,
+                            (float) entity.getRandom().nextGaussian() * 5F, 12.5F + entity.getRandom().nextFloat() * 5F, casing.getName());
+                }
+            }
+            case CYCLE_DRY -> {
+                if (timer == 0) SoundHelper.playSound(entity, ModSounds.RELOAD_DRYFIRECLICK.get(), 1F, .9F);
+                if (timer == 5) SoundHelper.playSound(entity, ModSounds.RELOAD_PISTOLCOCK.get(), 1F, 1.1F);
+            }
+            case RELOAD -> {
+                if (timer == 5) {
+                    SoundHelper.playSound(entity, ModSounds.RELOAD_REVOLVERCLOSE.get(), 1F, 1F);
+                    SoundHelper.playSound(entity, ModSounds.RELOAD_MAGREMOVE.get(), 1F, 1F);
+                }
+                if (timer == 22) SoundHelper.playSound(entity, ModSounds.RELOAD_MAGINSERT.get(), 1F, 1F);
+                if (timer == 30) SoundHelper.playSound(entity, ModSounds.RELOAD_REVOLVERCLOSE.get(), 1F, 1.1F);
+            }
+            case JAMMED -> {
+                if (timer == 15 || timer == 19 || timer == 23 || timer == 27)
+                    SoundHelper.playSound(entity, ModSounds.RELOAD_REVOLVERCLOSE.get(), 1F, timer % 8 == 3 ? 1.1F : 1F);
+            }
+            case INSPECT -> {
+                if (timer == 7 || timer == 30) SoundHelper.playSound(entity, ModSounds.RELOAD_REVOLVERCLOSE.get(), 1F, 1F);
+            }
+            default -> {}
         }
     };
 
@@ -753,7 +850,7 @@ public class Orchestras {
         int timer = GunItem.getAnimTimer(stack, ctx.configIndex);
 
         if(entity.level().isClientSide()) {
-            ClientAudioWrapper runningAudio = (ClientAudioWrapper) GunItem.loopedSounds.get(entity);
+            AudioWrapper runningAudio = GunItem.loopedSounds.get(entity);
             if(ItemGunStinger.getLockonProgress(stack) > 0 && !ItemGunStinger.getIsLockedOn(stack)) {
                 //start sound
                 if(runningAudio == null || !runningAudio.isPlaying()) {
@@ -783,7 +880,7 @@ public class Orchestras {
         int timer = GunItem.getAnimTimer(stack, ctx.configIndex);
 
         if(type == GunAnimation.CYCLE && entity.level().isClientSide()) {
-            ClientAudioWrapper runningAudio = (ClientAudioWrapper) GunItem.loopedSounds.get(entity);
+            AudioWrapper runningAudio = GunItem.loopedSounds.get(entity);
 
             if(timer < 5) {
                 //start sound
@@ -804,7 +901,7 @@ public class Orchestras {
         }
         //stop sound due to state change
         if(type != GunAnimation.CYCLE && entity.level().isClientSide()) {
-            ClientAudioWrapper runningAudio = (ClientAudioWrapper) GunItem.loopedSounds.get(entity);
+            AudioWrapper runningAudio = GunItem.loopedSounds.get(entity);
             if(runningAudio != null && runningAudio.isPlaying()) runningAudio.stopSound();
         }
     };
@@ -947,6 +1044,21 @@ public class Orchestras {
                 entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30 * 20, 2));
                 entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 10 * 20, 0));
             }
+        }
+    };
+
+    public static BiConsumer<ItemStack, LambdaContext> ORCHESTRA_FLIEGERFAUST = (stack, ctx) -> {
+        LivingEntity entity = ctx.entity;
+        if (entity.level().isClientSide()) return;
+        GunAnimation type = GunItem.getLastAnim(stack, ctx.configIndex);
+        int timer = GunItem.getAnimTimer(stack, ctx.configIndex);
+        if (type == GunAnimation.RELOAD) {
+            if (timer == 20) SoundHelper.playSound(entity, ModSounds.RELOAD_BOLT_OPEN.get(), 1F, .85F);
+            if (timer == 62) SoundHelper.playSound(entity, ModSounds.RELOAD_INSERT_CANISTER.get(), 1F, 1F);
+            if (timer == 64) SoundHelper.playSound(entity, ModSounds.RELOAD_BOLT_CLOSE.get(), 1F, .85F);
+        } else if (type == GunAnimation.JAMMED) {
+            if (timer == 25) SoundHelper.playSound(entity, ModSounds.RELOAD_BOLT_OPEN.get(), 1F, .85F);
+            if (timer == 32) SoundHelper.playSound(entity, ModSounds.RELOAD_BOLT_CLOSE.get(), 1F, .85F);
         }
     };
 
@@ -1122,7 +1234,7 @@ public class Orchestras {
         int timer = GunItem.getAnimTimer(stack, ctx.configIndex);
 
         if(type == GunAnimation.SPINUP && entity.level().isClientSide()) {
-            ClientAudioWrapper runningAudio = (ClientAudioWrapper) GunItem.loopedSounds.get(entity);
+            AudioWrapper runningAudio = GunItem.loopedSounds.get(entity);
 
             if(timer < 300) {
                 if(runningAudio == null || !runningAudio.isPlaying()) {
@@ -1142,7 +1254,7 @@ public class Orchestras {
         }
         //stop sound due to state change
         if(type != GunAnimation.SPINUP && entity.level().isClientSide()) {
-            ClientAudioWrapper runningAudio = (ClientAudioWrapper) GunItem.loopedSounds.get(entity);
+            AudioWrapper runningAudio = GunItem.loopedSounds.get(entity);
             if(runningAudio != null && runningAudio.isPlaying()) runningAudio.stopSound();
         }
         if(entity.level().isClientSide()) return;

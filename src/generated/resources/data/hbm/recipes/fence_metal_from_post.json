@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:fence_metal_post"
+    }
+  ],
+  "result": {
+    "item": "hbm:fence_metal"
+  }
+}

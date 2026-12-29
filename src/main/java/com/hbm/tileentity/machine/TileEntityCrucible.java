@@ -8,9 +8,8 @@ import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.Mats.MaterialStack;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.NTMMaterial;
+import com.hbm.inventory.recipes.CrucibleRecipes;
 import com.hbm.inventory.recipes.CrucibleRecipes.CrucibleRecipe;
-import com.hbm.items.ModItems;
-import com.hbm.items.machine.ItemCrucibleTemplate;
 import com.hbm.items.machine.ItemScraps;
 import com.hbm.network.PacketDispatcher;
 import com.hbm.network.client.AuxParticlePacketNT;
@@ -47,7 +46,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class TileEntityCrucible extends TileEntityMachineBase implements ICrucibleAcceptor, MenuProvider {
+public class TileEntityCrucible extends TileEntityMachineBase implements ICrucibleAcceptor, MenuProvider, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.CRUCIBLE; }
+
 
     public int heat;
     public int progress;
@@ -60,13 +61,14 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
     public static double diffusion = 0.25D;
     public static int maxHeat = 100_000;
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(10) {
+    public static final int INPUT_SLOTS = 9;
+    private String selectedRecipe = "";
+    private final ItemStackHandler itemHandler = new ItemStackHandler(INPUT_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) { setChanged(); }
 
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            if (slot == 0) return stack.getItem() == ModItems.CRUCIBLE_TEMPLATE.get();
             return isItemSmeltable(stack);
         }
     };
@@ -139,7 +141,7 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
             if (!item.isAlive()) continue;
             ItemStack stack = item.getItem();
             if (isItemSmeltable(stack)) {
-                for (int i = 1; i < 10; i++) {
+                for (int i = 0; i < INPUT_SLOTS; i++) {
                     ItemStack slot = itemHandler.getStackInSlot(i);
                     if (slot.isEmpty()) {
                         ItemStack copy = stack.copy();
@@ -195,13 +197,16 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
 
         CrucibleRecipe recipe = getLoadedRecipe();
 
-        // Проверка места перед плавкой
+        int recipeSpace = getRemainingSpace(recipeStack, recipeZCapacity);
+        int wasteSpace = getRemainingSpace(wasteStack, wasteZCapacity);
         for (MaterialStack mat : materials) {
-            boolean main = recipe != null && (getQuantaFromArray(recipe.input, mat.material) > 0 || getQuantaFromArray(recipe.output, mat.material) > 0);
-            List<MaterialStack> target = main ? recipeStack : wasteStack;
-            int capacity = main ? recipeZCapacity : wasteZCapacity;
-            if (!canAddMaterial(mat, target, capacity)) return false; // нет места — не плавим
+            if (belongsToRecipe(recipe, mat)) {
+                recipeSpace -= mat.amount;
+            } else {
+                wasteSpace -= mat.amount;
+            }
         }
+        if (recipeSpace < 0 || wasteSpace < 0) return false;
 
         // Начисляем прогресс
         int delta = (int) ((heat - (double) maxHeat / 2) * 0.05);
@@ -211,8 +216,7 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
         if (progress >= processTime) {
             progress = 0;
             for (MaterialStack mat : materials) {
-                boolean main = recipe != null && (getQuantaFromArray(recipe.input, mat.material) > 0 || getQuantaFromArray(recipe.output, mat.material) > 0);
-                if (main) {
+                if (belongsToRecipe(recipe, mat)) {
                     addToRecipeStack(mat);
                 } else {
                     addToStack(wasteStack, mat);
@@ -231,13 +235,9 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
             if (getQuantaFromList(recipeStack, in.material) < in.amount) return;
         }
 
-        // Проверка места (как раньше)
-        List<MaterialStack> temp = new ArrayList<>(recipeStack);
-        for (MaterialStack in : recipe.input) removeFromStack(temp, in.material, in.amount);
-        int currentTotal = getTotal(temp);
-        int required = 0;
-        for (MaterialStack out : recipe.output) required += out.amount;
-        if (currentTotal + required > recipeZCapacity) return;
+        int totalAfterRecipe = getTotal(recipeStack) - recipe.getInputAmount();
+        for (MaterialStack out : recipe.output) totalAfterRecipe += out.amount;
+        if (totalAfterRecipe > recipeZCapacity) return;
 
         // Удаляем входные
         for (MaterialStack in : recipe.input) removeFromRecipeStack(in.material, in.amount);
@@ -356,7 +356,7 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
 
     // Helpers
     private int getFirstSmeltableSlot() {
-        for (int i = 1; i < 10; i++) {
+        for (int i = 0; i < INPUT_SLOTS; i++) {
             if (!itemHandler.getStackInSlot(i).isEmpty()) return i;
         }
         return -1;
@@ -366,12 +366,16 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
         return !Mats.getSmeltingMaterialsFromItem(stack).isEmpty();
     }
 
-    private CrucibleRecipe getLoadedRecipe() {
-        ItemStack template = itemHandler.getStackInSlot(0);
-        if (!template.isEmpty() && template.getItem() == ModItems.CRUCIBLE_TEMPLATE.get()) {
-            return ItemCrucibleTemplate.getRecipe(template);
+    public CrucibleRecipe getLoadedRecipe() {
+        return CrucibleRecipes.byName(selectedRecipe);
+    }
+
+    public void selectRecipe(@Nullable CrucibleRecipe recipe) {
+        String name = recipe == null ? "" : recipe.getInternalName();
+        if (!selectedRecipe.equals(name)) {
+            selectedRecipe = name;
+            setChanged();
         }
-        return null;
     }
 
     private void addToStack(List<MaterialStack> list, MaterialStack mat) {
@@ -412,15 +416,19 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
         if (recipe == null) {
             // wasteStack без сортировки
             int space = wasteZCapacity - getTotal(wasteStack);
-            if (space >= stack.amount) { addToStack(wasteStack, stack.copy()); return null; }
+            if (space <= 0) return stack;
+            if (space >= stack.amount) { addToStack(wasteStack, stack.copy()); setChanged(); return null; }
             addToStack(wasteStack, new MaterialStack(stack.material, space));
+            setChanged();
             return new MaterialStack(stack.material, stack.amount - space);
         }
         int max = getQuantaFromArray(recipe.input, stack.material) * recipeZCapacity / recipe.getInputAmount();
         int current = getQuantaFromList(recipeStack, stack.material);
         int space = Math.min(max - current, recipeZCapacity - getTotal(recipeStack));
-        if (space >= stack.amount) { addToRecipeStack(stack.copy()); return null; }
-        if (space > 0) addToRecipeStack(new MaterialStack(stack.material, space));
+        if (space <= 0) return stack;
+        if (space >= stack.amount) { addToRecipeStack(stack.copy()); setChanged(); return null; }
+        addToRecipeStack(new MaterialStack(stack.material, space));
+        setChanged();
         return new MaterialStack(stack.material, stack.amount - space);
     }
 
@@ -460,6 +468,7 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
     protected void saveAdditional(@NotNull CompoundTag nbt) {
         super.saveAdditional(nbt);
         nbt.put("inventory", itemHandler.serializeNBT());
+        nbt.putString("recipe", selectedRecipe);
         nbt.putInt("progress", progress);
         nbt.putInt("heat", heat);
         int[] rec = new int[recipeStack.size() * 2];
@@ -474,6 +483,7 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
     public void load(@NotNull CompoundTag nbt) {
         super.load(nbt);
         itemHandler.deserializeNBT(nbt.getCompound("inventory"));
+        selectedRecipe = nbt.getString("recipe");
         progress = nbt.getInt("progress"); heat = nbt.getInt("heat");
         recipeStack.clear(); wasteStack.clear();
         int[] rec = nbt.getIntArray("recipeStack");
@@ -515,8 +525,8 @@ public class TileEntityCrucible extends TileEntityMachineBase implements ICrucib
         return capacity - getTotal(list);
     }
 
-    private boolean canAddMaterial(MaterialStack mat, List<MaterialStack> targetList, int capacity) {
-        int remaining = getRemainingSpace(targetList, capacity);
-        return remaining >= mat.amount;
+    private boolean belongsToRecipe(CrucibleRecipe recipe, MaterialStack material) {
+        return recipe != null && (getQuantaFromArray(recipe.input, material.material) > 0
+                || getQuantaFromArray(recipe.output, material.material) > 0);
     }
 }

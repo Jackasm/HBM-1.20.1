@@ -8,6 +8,9 @@
     "hbm:wood_barrier",
     "hbm:wood_structure_roof",
     "hbm:wood_structure_scaffold",
-    "hbm:wood_structure_ceiling"
+    "hbm:wood_structure_ceiling",
+    "hbm:pink_planks",
+    "hbm:pink_slab",
+    "hbm:pink_stairs"
   ]
 }

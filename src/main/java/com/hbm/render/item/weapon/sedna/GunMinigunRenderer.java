@@ -36,7 +36,9 @@ public class GunMinigunRenderer extends BaseGunRenderer {
     protected ResourceLocation getWeaponTexture(ItemStack stack) {
         if (MINIGUN_TEX == null) {
             // Определяем текстуру в зависимости от имени
-            if (Objects.equals(textureName, "minigun_lacunae")) {
+            if (Objects.equals(textureName, "minigun_hell")) {
+                MINIGUN_TEX = HBMResourceManager.minigun_hell_tex;
+            } else if (Objects.equals(textureName, "minigun_lacunae")) {
                 MINIGUN_TEX = HBMResourceManager.minigun_lacunae_tex;
             } else {
                 MINIGUN_TEX = HBMResourceManager.minigun_tex;
@@ -160,10 +162,9 @@ public class GunMinigunRenderer extends BaseGunRenderer {
             xOffset = 1.5f;
         }
 
-        float yOffset = 0.35F;
         float scale = 0.375f;
         z = z - 0.2;
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

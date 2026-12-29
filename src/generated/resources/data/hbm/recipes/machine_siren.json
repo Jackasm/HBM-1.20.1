@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_vacuum_tube"
+    },
+    "I": {
+      "tag": "hbm:rubber_ingots"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    }
+  },
+  "pattern": [
+    "SIS",
+    "ICI",
+    "SRS"
+  ],
+  "result": {
+    "item": "hbm:machine_siren"
+  },
+  "show_notification": true
+}

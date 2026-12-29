@@ -4,6 +4,7 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModGunItems;
 import com.hbm.items.ModItems;
+import com.hbm.items.weapon.ItemGrenadeUniversal.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -22,10 +23,10 @@ public class ItemPoolsCrate {
         new ItemPool(POOL_CRATE_SUPPLY)
                 .add(weighted(ModItems.SYRINGE_METAL_STIMPAK.get(), 1, 3, 10))
                 .add(weighted(ModItems.SYRINGE_ANTIDOTE.get(), 1, 2, 5))
-                .add(weighted(ModItems.GRENADE_GENERIC.get(), 1, 2, 8))
-                .add(weighted(ModItems.GRENADE_STRONG.get(), 1, 2, 6))
-                .add(weighted(ModItems.GRENADE_MK2.get(), 1, 1, 4))
-                .add(weighted(ModItems.GRENADE_FLARE.get(), 1, 2, 4));
+                .add(weighted(new Parts(Shell.FRAG, Filling.HE, Fuze.S3, Extra.FRAG_SLEEVE).stack(), 1, 2, 8))
+                .add(weighted(new Parts(Shell.STICK, Filling.HE, Fuze.IMPACT, null).stack(), 1, 2, 6))
+                .add(weighted(new Parts(Shell.FRAG, Filling.INC, Fuze.S7, null).stack(), 1, 2, 4))
+                .add(weighted(ModItems.AMMO_CONTAINER.get(), 1, 1, 2));
 
         new ItemPool(POOL_CRATE_WEAPON)
                 .add(weighted(ModGunItems.GUN_LIGHT_REVOLVER.get(), 1, 1, 10))
@@ -70,20 +71,16 @@ public class ItemPoolsCrate {
                 .add(weighted(ModItems.COIL_COPPER.get(), 2, 4, 10))
                 .add(weighted(ModItems.BLADE_TITANIUM.get(), 1, 1, 3))
                 .add(weighted(ModBlocks.MACHINE_FLUIDTANK.get().asItem(), 1, 1, 7))
-            /* TODO: Добавить все эти блоки и предметы
-            .add(weighted(ModBlocks.MACHINE_RTG_GREY.get().asItem(), 1, 1, 4))
-            .add(weighted(ModBlocks.RED_PYLON.get().asItem(), 1, 1, 9))
-            .add(weighted(ModBlocks.MACHINE_BATTERY.get().asItem(), 1, 1, 8))
-            .add(weighted(ModBlocks.MACHINE_LITHIUM_BATTERY.get().asItem(), 1, 1, 5))
-            .add(weighted(ModBlocks.MACHINE_ELECTRIC_FURNACE_OFF.get().asItem(), 1, 1, 8))
-            .add(weighted(ModBlocks.MACHINE_ASSEMBLY_MACHINE.get().asItem(), 1, 1, 10))
 
-            .add(weighted(ModItems.CENTRIFUGE_ELEMENT.get(), 1, 2, 6))
-            .add(weighted(ModBlocks.MACHINE_REACTOR_BREEDING.get().asItem(), 1, 1, 6))
-            .add(weighted(ModBlocks.MACHINE_WOOD_BURNER.get().asItem(), 1, 1, 10))
-            .add(weighted(ModItems.PHOTO_PANEL.get(), 1, 1, 3))
-            .add(weighted(ModItems.PISTON_SELENIUM.get(), 1, 1, 6))
-             */;
+                .add(weighted(ModBlocks.MACHINE_RTG_GREY.get().asItem(), 1, 1, 4))
+                .add(weighted(ModItems.BATTERY_PACK_BATTERY_LEAD.get(), 1, 1, 10))
+                .add(weighted(ModBlocks.MACHINE_ELECTRIC_FURNACE.get().asItem(), 1, 1, 8))
+                .add(weighted(ModBlocks.MACHINE_ASSEMBLY_MACHINE.get().asItem(), 1, 1, 10))
+                .add(weighted(ModItems.CENTRIFUGE_ELEMENT.get(), 1, 2, 6))
+                .add(weighted(ModItems.PHOTO_PANEL.get(), 1, 1, 3))
+                .add(weighted(ModItems.PISTON_SELENIUM.get(), 1, 1, 6))
+                .add(weighted(ModBlocks.RED_PYLON.get().asItem(), 1, 1, 9))
+                .add(weighted(ModBlocks.MACHINE_WOOD_BURNER.get().asItem(), 1, 1, 10));
 
         new ItemPool(POOL_CRATE_RED)
                 .add(weighted(ModGunItems.GUN_HEAVY_REVOLVER_LILMAC.get(), 1, 1, 1))

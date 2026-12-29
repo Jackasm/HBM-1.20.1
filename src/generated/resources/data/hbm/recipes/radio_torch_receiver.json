@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone_torch"
+    }
+  },
+  "pattern": [
+    "G",
+    "R",
+    "I"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:radio_torch_receiver"
+  },
+  "show_notification": true
+}

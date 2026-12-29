@@ -5,6 +5,8 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
 
 public class ClientConfig {
+    public static ForgeConfigSpec.BooleanValue menuBackground;
+    public static ForgeConfigSpec.BooleanValue menuMusic;
 
     // Конфигурационные значения
     public static ForgeConfigSpec.IntValue geigerOffsetHorizontal;
@@ -71,6 +73,11 @@ public class ClientConfig {
 
         BUILDER.comment("HBM Nuclear Tech Mod Client Configuration")
                 .push("client");
+
+        BUILDER.push("menu");
+        menuBackground = BUILDER.comment("Show a random HBM title background per game session.").define("background", true);
+        menuMusic = BUILDER.comment("Воспроизводить музыку HBM в главном меню.").define("music", true);
+        BUILDER.pop();
 
         BUILDER.comment("HUD and UI settings")
                 .push("hud");

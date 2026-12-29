@@ -2,6 +2,7 @@ package com.hbm.handler;
 
 import com.google.common.collect.Multimap;
 import com.hbm.advancements.ModCriteriaTriggers;
+import com.hbm.api.quest.QuestHooks;
 import com.hbm.blocks.IStepTickReceiver;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.bomb.BlockTaint;
@@ -74,10 +75,14 @@ import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -91,6 +96,8 @@ import static com.hbm.util.ResLocation.ResLocation;
 public class ModEventHandler {
 
     private static final Random rand = new Random();
+    // Transient attribute modifiers must be rebuilt whenever a living entity is loaded.
+    private static final Map<LivingEntity, EnumMap<EquipmentSlot, ItemStack>> PREVIOUS_ARMOR = Collections.synchronizedMap(new WeakHashMap<>());
 
 
     @SubscribeEvent
@@ -113,11 +120,14 @@ public class ModEventHandler {
             int tickrate = Math.max(1, ServerConfig.ITEM_HAZARD_DROP_TICKRATE);
 
             if (gameTime % tickrate == 0) {
+                // Пересекающиеся области игроков не должны умножать опасность предмета.
+                Set<Integer> processed = level.players().size() > 1 ? new HashSet<>() : null;
                 for (Player player : level.players()) {
                     AABB area = player.getBoundingBox().inflate(64);
                     List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, area);
                     for (ItemEntity item : items) {
-                        HazardSystem.updateDroppedItem(item);
+                        if (processed == null || processed.add(item.getId()))
+                            HazardSystem.updateDroppedItem(item);
                     }
                 }
             }
@@ -134,30 +144,22 @@ public class ModEventHandler {
         if (event.level.isClientSide) return;
 
         Level level = event.level;
-        long gameTime = level.getGameTime();
-
-        for (Player player : level.players()) {
-            double px = player.getX(), pz = player.getZ();
-            AABB area = new AABB(px - 64, -64, pz - 64, px + 64, 256, pz + 64);
-
-            for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, area,
-                    e -> !(e instanceof Player))) {
-                ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
-                if (helmet.isEmpty()) continue;
-                if (helmet.getItem() instanceof ArmorNo9) {
-                    ArmorNo9.handleMobLight(level, entity, helmet, gameTime);
-                }
-            }
-        }
+        ArmorNo9.updateWorldHook(level);
     }
 
     @SubscribeEvent
-    public void onFoodEaten(LivingEntityUseItemEvent.Finish event) {
+    public static void onFoodEaten(LivingEntityUseItemEvent.Finish event) {
         ItemStack stack = event.getItem();
 
         if (!event.getEntity().level().isClientSide && event.getEntity() instanceof Player player) {
+            var nbt = stack.getTag();
+            if (nbt == null || !stack.getItem().isEdible()) return;
 
-            if (stack.hasTag() && Objects.requireNonNull(stack.getTag()).getBoolean("ntmCyanide")) {
+            if (nbt.getBoolean("ntmRedPill")) {
+                player.addEffect(new MobEffectInstance(HbmPotion.DEATH.get(), 60 * 60 * 20, 0));
+            }
+
+            if (nbt.getBoolean("ntmCyanide")) {
                 for (int i = 0; i < 10; i++) {
                     if (rand.nextBoolean()) {
                         player.hurt(ModDamageSource.euthanizedSelf(player), 1000);
@@ -175,6 +177,10 @@ public class ModEventHandler {
         Entity entity = event.getEntity();
         Level level = entity.level();
         if (level.isClientSide) return;
+
+        if (entity instanceof ItemEntity item && ArmorModHandler.pryMod(item.getItem(), ArmorModHandler.CLADDING).is(ModItems.CLADDING_OBSIDIAN.get())) {
+            item.setInvulnerable(true);
+        }
 
         // Обработка зомби
         if (entity instanceof Zombie zombie && !zombie.isBaby()) {
@@ -226,6 +232,22 @@ public class ModEventHandler {
     }
 
     @SubscribeEvent
+    public static void onIronSmelted(PlayerEvent.ItemSmeltedEvent event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide || !event.getSmelting().is(Items.IRON_INGOT)) return;
+
+        // The original rolls once per smelting event, regardless of stack size.
+        if (player.getRandom().nextInt(64) != 0) return;
+
+        ItemStack lodestone = new ItemStack(ModItems.LODESTONE.get());
+        if (!player.getInventory().add(lodestone)) {
+            player.drop(lodestone, false);
+        } else {
+            player.inventoryMenu.broadcastChanges();
+        }
+    }
+
+    @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         Player player = event.getEntity();
         if (player.level().isClientSide) return;
@@ -250,7 +272,13 @@ public class ModEventHandler {
         // === СТАРТЕР-ПАК ===
         if (!data.getBoolean("hasReceivedStarterKit")) {
             giveStarterItems(player); // Книга
-            giveStarterKit(player);   // Инструменты
+            // В одиночном мире с квестовым аддоном инструменты ждут в сюжетной капсуле.
+            // Ядро использует существующий QuestHooks, не зависит от реализации аддона.
+            if (!(player instanceof ServerPlayer starterPlayer)
+                    || !starterPlayer.server.isSingleplayer()
+                    || !QuestHooks.get().isAvailable()) {
+                giveStarterKit(player);
+            }
             data.putBoolean("hasReceivedStarterKit", true);
         }
 
@@ -391,6 +419,18 @@ public class ModEventHandler {
     }
 
     @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+            UniNodespace.unload(level);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        UniNodespace.stop();
+    }
+
+    @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
             // Redstone over Radio: очередь рассылки переезжает в читаемую карту
@@ -409,7 +449,57 @@ public class ModEventHandler {
 
         ArmorNo9.onPlayerTick(event);
 
-        if (!player.getInventory().armor.get(2).isEmpty() &&
+        if (event.phase == TickEvent.Phase.END && !player.isSleeping() && (!player.level().isClientSide || player.isLocalPlayer())) {
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+            ItemStack pack = ArmorModHandler.pryMod(chest, ArmorModHandler.PLATE_ONLY);
+            if (pack.getItem() instanceof com.hbm.items.armor.JetpackBase jetpack) {
+                ItemStack before = pack.copy();
+                jetpack.onJetpackTick(pack, player.level(), player);
+                if (!player.level().isClientSide && !ItemStack.matches(before, pack))
+                    ArmorModHandler.applyMod(chest, pack);
+            }
+        }
+
+        // One owner for the shared sprint modifier; also removes it when armor is unequipped.
+        if (event.phase == TickEvent.Phase.END && !player.level().isClientSide) {
+            com.hbm.items.armor.ItemModNightVision.tickPlayer(player);
+            var stepHeight = player.getAttribute(net.minecraftforge.common.ForgeMod.STEP_HEIGHT_ADDITION.get());
+            if (stepHeight != null) {
+                UUID stepId = UUID.fromString("749b42dc-a500-4c36-b322-b7ce882cd21e");
+                ItemStack wornChest = player.getItemBySlot(EquipmentSlot.CHEST);
+                double extraStep = wornChest.getItem() instanceof ArmorFSB armor && ArmorFSB.hasFSBArmor(player)
+                        ? armor.getStepSize() : 0;
+                AttributeModifier previous = stepHeight.getModifier(stepId);
+                if (previous != null && (extraStep == 0 || previous.getAmount() != extraStep)) {
+                    stepHeight.removeModifier(stepId);
+                    previous = null;
+                }
+                if (extraStep > 0 && previous == null) {
+                    stepHeight.addTransientModifier(new AttributeModifier(stepId, "HBM armor step", extraStep, AttributeModifier.Operation.ADDITION));
+                }
+            }
+
+            var speed = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            if (speed != null) {
+                UUID sprintId = UUID.fromString("6ab858ba-d712-485c-bae9-e5e765fc555a");
+                ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+                double bonus = 0;
+                if (player.isSprinting()) {
+                    if (chest.is(ModArmorItems.DNS_CHESTPLATE.get()) && ArmorFSB.hasFSBArmor(player)) bonus = 0.25;
+                    else if (chest.is(ModArmorItems.ENVSUIT_CHESTPLATE.get()) && ArmorFSB.hasFSBArmor(player)) bonus = 0.1;
+                }
+                AttributeModifier current = speed.getModifier(sprintId);
+                if (current != null && (bonus == 0 || current.getAmount() != bonus)) {
+                    speed.removeModifier(sprintId);
+                    current = null;
+                }
+                if (bonus > 0 && current == null) {
+                    speed.addTransientModifier(new AttributeModifier(sprintId, "HBM armor sprint", bonus, AttributeModifier.Operation.ADDITION));
+                }
+            }
+        }
+
+        if (event.phase == TickEvent.Phase.END && !player.getInventory().armor.get(2).isEmpty() &&
                 player.getInventory().armor.get(2).getItem() instanceof ArmorFSB armorFSB) {
             armorFSB.handleTick(event);
         }
@@ -471,8 +561,54 @@ public class ModEventHandler {
     }
 
     @SubscribeEvent
+    public static void onArmorLanding(LivingFallEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide
+                || !ArmorFSB.hasFSBArmor(player)) return;
+        if (!(player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorFSB armor)) return;
+
+        if (event.getDistance() > 0.5F && armor.getFallSound() != null) {
+            player.level().playSound(null, player.blockPosition(), armor.getFallSound(),
+                    SoundSource.PLAYERS, 0.5F, 1.0F);
+        }
+        if (!armor.hasHardLanding() || event.getDistance() <= 10F) return;
+
+        for (Entity target : player.level().getEntities(player, player.getBoundingBox().inflate(3, 0, 3),
+                entity -> !(entity instanceof ItemEntity))) {
+            double dx = target.getX() - player.getX();
+            double dz = target.getZ() - player.getZ();
+            double strength = 3.0 - Math.hypot(dx, dz);
+            if (strength <= 0) continue;
+            target.push(dx * strength * 2.0, strength * 0.1, dz * strength * 2.0);
+            target.hurt(player.damageSources().playerAttack(player), (float) (strength * 10));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onArmorModDamage(LivingHurtEvent event) {
+        if (event.getEntity().level().isClientSide || event.getAmount() <= 0
+                || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        for (ItemStack armor : event.getEntity().getArmorSlots()) {
+            if (armor.isEmpty()) continue;
+            for (ItemStack mod : ArmorModHandler.pryMods(armor)) {
+                if (mod != null && !mod.isEmpty() && mod.getItem() instanceof ItemArmorMod armorMod) {
+                    armorMod.modDamage(event, armor);
+                    if (event.isCanceled() || event.getAmount() <= 0) return;
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void onLivingUpdate(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
+        com.hbm.blocks.network.BlockConveyor.moveRider(entity);
+        // Intentional port feature: equipped mobs emit light as well as players.
+        if (!entity.level().isClientSide && !(entity instanceof Player)) {
+            ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
+            if (helmet.getItem() instanceof ArmorNo9) {
+                ArmorNo9.handleMobLight(entity.level(), entity, helmet, entity.level().getGameTime());
+            }
+        }
 
         // Для получения предыдущего слота руки используем LastActionTracker или храним в NBT
         // В 1.20.1 нет прямого аналога previousEquipment, поэтому упростим
@@ -501,14 +637,16 @@ public class ModEventHandler {
                 EquipmentSlot.HEAD
         };
 
+        EnumMap<EquipmentSlot, ItemStack> previousArmor = PREVIOUS_ARMOR.computeIfAbsent(entity, ignored -> new EnumMap<>(EquipmentSlot.class));
         for (EquipmentSlot slot : armorSlots) {
-            ItemStack prev = entity.getPersistentData().contains("prev_" + slot.getName()) ?
-                    ItemStack.of(entity.getPersistentData().getCompound("prev_" + slot.getName())) : ItemStack.EMPTY;
+            ItemStack prev = previousArmor.getOrDefault(slot, ItemStack.EMPTY);
             ItemStack armor = entity.getItemBySlot(slot);
 
-            boolean reapply = !ItemStack.isSameItem(prev, armor);
+            boolean reapply = !ItemStack.isSameItem(prev, armor) || !Arrays.equals(
+                    Arrays.stream(ArmorModHandler.pryMods(prev)).map(mod -> mod == null ? null : mod.getItem()).toArray(),
+                    Arrays.stream(ArmorModHandler.pryMods(armor)).map(mod -> mod == null ? null : mod.getItem()).toArray());
 
-            if (reapply) {
+            if (!entity.level().isClientSide && reapply) {
                 if (!prev.isEmpty() && ArmorModHandler.hasMods(prev)) {
                     for (ItemStack mod : ArmorModHandler.pryMods(prev)) {
                         if (mod != null && mod.getItem() instanceof ItemArmorMod armorMod) {
@@ -530,11 +668,21 @@ public class ModEventHandler {
                         armorMod.modUpdate(entity, armor);
                         HazardSystem.applyHazards(mod, entity);
 
-                        if (reapply) {
-                            // Используем текущий слот
+                        if (!entity.level().isClientSide && (reapply || armorMod instanceof com.hbm.items.armor.ItemModHealth)) {
+                            // Reconcile missing health modifiers even if equipment has not changed.
                             Multimap<Attribute, AttributeModifier> map = armorMod.getModifiers(slot, armor);
                             if (map != null && !map.isEmpty() && entity.getAttributes() != null) {
-                                entity.getAttributes().addTransientAttributeModifiers(map);
+                                if (reapply) {
+                                    entity.getAttributes().addTransientAttributeModifiers(map);
+                                } else {
+                                    // Do not remove/re-add an existing modifier every tick.
+                                    for (var entry : map.entries()) {
+                                        var attribute = entity.getAttribute(entry.getKey());
+                                        if (attribute != null && attribute.getModifier(entry.getValue().getId()) == null) {
+                                            attribute.addTransientModifier(entry.getValue());
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -542,9 +690,7 @@ public class ModEventHandler {
             }
 
             // Сохраняем текущий слот брони для следующего тика
-            CompoundTag armorTag = new CompoundTag();
-            armor.save(armorTag);
-            entity.getPersistentData().put("prev_" + slot.getName(), armorTag);
+            previousArmor.put(slot, armor.copy());
         }
 
         // Вызываем обработчик эффектов
@@ -565,6 +711,40 @@ public class ModEventHandler {
             boolean griefing = entity.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
             if (griefing) {
                 spreadTaint(creeper);
+            }
+        }
+    }
+
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public void onArmorRevive(LivingDeathEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+
+        for (ItemStack armor : entity.getArmorSlots()) {
+            ItemStack mod = ArmorModHandler.pryMod(armor, ArmorModHandler.EXTRA);
+            if (mod.getItem() instanceof com.hbm.items.armor.ItemModRevive) {
+                int uses = mod.getDamageValue() + 1;
+                if (uses >= mod.getMaxDamage()) {
+                    ArmorModHandler.removeMod(armor, ArmorModHandler.EXTRA);
+                } else {
+                    mod.setDamageValue(uses);
+                    ArmorModHandler.applyMod(armor, mod);
+                }
+                entity.setHealth(entity.getMaxHealth());
+                entity.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 60, 99));
+                event.setCanceled(true);
+                return;
+            }
+            if (mod.getItem() instanceof com.hbm.items.armor.ItemModShackles
+                    && HbmLivingProps.getRadiation(entity) < 1000F) {
+                // Shackles are not damageable items; store their use counter separately.
+                int uses = Math.min(1000, Math.max(0, mod.getOrCreateTag().getInt("ntm_revives")) + 1);
+                mod.getOrCreateTag().putInt("ntm_revives", uses);
+                ArmorModHandler.applyMod(armor, mod);
+                entity.setHealth(entity.getMaxHealth());
+                HbmLivingProps.incrementRadiation(entity, (float) uses * uses);
+                event.setCanceled(true);
+                return;
             }
         }
     }

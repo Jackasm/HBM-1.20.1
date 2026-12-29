@@ -24,7 +24,7 @@ public class JetpackBooster extends JetpackFueledBase {
     }
 
     @Override
-    public void onJetpackTick(ItemStack stack, Level level, Player player) {
+    protected void tickFlight(ItemStack stack, Level level, Player player) {
         HbmPlayerProps.IHbmPlayerProps props = HbmPlayerProps.getData(player);
         if (props == null) return;
 
@@ -52,7 +52,7 @@ public class JetpackBooster extends JetpackFueledBase {
                     player.fallDistance = 0;
                 }
             }
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+            if (!level.isClientSide) level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.FLAMETHROWER_SHOOT.get(), SoundSource.PLAYERS, 0.25F, 1.0F);
             useUpFuel(player, stack, 1);
             ArmorUtil.resetFlightTime(player);

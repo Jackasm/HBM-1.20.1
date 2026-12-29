@@ -32,13 +32,20 @@ public class TileEntityZirnoxDestroyed extends BlockEntity {
     @Override
     public void load(@NotNull CompoundTag nbt) {
         super.load(nbt);
-        onFire = nbt.getBoolean("fire");
+        onFire = nbt.contains("onFire") ? nbt.getBoolean("onFire") : !nbt.contains("fire") || nbt.getBoolean("fire");
     }
 
     @Override
     protected void saveAdditional(@NotNull CompoundTag nbt) {
         super.saveAdditional(nbt);
         nbt.putBoolean("onFire", onFire);
+    }
+
+    public void extinguish() {
+        if (onFire) {
+            onFire = false;
+            setChanged();
+        }
     }
 
     public void tick() {
@@ -48,7 +55,7 @@ public class TileEntityZirnoxDestroyed extends BlockEntity {
             radiate(level, worldPosition);
 
             if (level.random.nextInt(5000) == 0) {
-                onFire = false;
+                extinguish();
             }
 
             if (onFire && level.getGameTime() % 50 == 0) {

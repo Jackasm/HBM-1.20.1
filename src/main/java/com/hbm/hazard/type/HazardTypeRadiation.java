@@ -1,6 +1,9 @@
 package com.hbm.hazard.type;
 
 import com.hbm.config.GeneralConfig;
+import com.hbm.config.RadiationConfig;
+import com.hbm.config.ServerConfig;
+import com.hbm.handler.radiation.RadiationEvents;
 import com.hbm.hazard.modifier.HazardModifier;
 import com.hbm.items.ModItems;
 import com.hbm.util.BobMathUtil;
@@ -40,7 +43,7 @@ public class HazardTypeRadiation extends HazardTypeBase {
         if (level > 0) {
             float rad = level / 20.0F;
 
-            if (GeneralConfig.enable528Value && reacher) {
+            if (GeneralConfig.ENABLE_528 && reacher) {
                 rad = rad / 49.0F; // More realistic function for 528: x / distance^2
             } else if (reacher) {
                 rad = (float) BobMathUtil.squirt(rad); // Reworked radiation function: sqrt(x+1/(x+2)^2)-1/(x+2)
@@ -52,7 +55,22 @@ public class HazardTypeRadiation extends HazardTypeBase {
 
     @Override
     public void updateEntity(@NotNull ItemEntity item, float level) {
-        // No effect on dropped items
+        if (item.level().isClientSide || !RadiationConfig.ENABLE_CHUNK_RADS
+                || !item.isAlive() || item.getItem().isEmpty() || !Float.isFinite(level) || level <= 0) return;
+
+        // Обработчик опасностей уже вызывается с заданным интервалом.
+        // Записываем фон не чаще раза в секунду, с поправкой на интервал.
+        long hazardInterval = Math.max(1, ServerConfig.ITEM_HAZARD_DROP_TICKRATE);
+        long interval = ((20L + hazardInterval - 1) / hazardInterval) * hazardInterval;
+        if (item.level().getGameTime() % interval != 0) return;
+
+        var pos = item.blockPosition();
+        if (!item.level().hasChunkAt(pos)) return;
+
+        // Тот же игровой коэффициент источника, что у BlockHazard.
+        float radiation = (float) (level * item.getItem().getCount() * 0.1D * interval / 20D);
+        if (Float.isFinite(radiation) && radiation > 0)
+            RadiationEvents.incrementRadiation(item.level(), pos, radiation);
     }
 
     @Override

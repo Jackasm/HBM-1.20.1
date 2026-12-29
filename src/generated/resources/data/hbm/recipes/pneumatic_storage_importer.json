@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_basic"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    },
+    "T": {
+      "item": "hbm:storage/pneumatic_tube"
+    }
+  },
+  "pattern": [
+    "SHS",
+    "TCT",
+    "SSS"
+  ],
+  "result": {
+    "item": "hbm:storage/pneumatic_storage_importer"
+  },
+  "show_notification": true
+}

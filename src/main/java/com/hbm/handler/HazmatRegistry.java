@@ -140,6 +140,20 @@ public class HazmatRegistry {
         registerHazmat(ModArmorItems.RPA_CHESTPLATE.get(), rpa * chest);
         registerHazmat(ModArmorItems.RPA_LEGGINGS.get(), rpa * legs);
         registerHazmat(ModArmorItems.RPA_BOOTS.get(), rpa * boots);
+        registerHazmat(ModArmorItems.NCRPA_HELMET.get(), 1.7D * helmet);
+        registerHazmat(ModArmorItems.NCRPA_CHESTPLATE.get(), 1.7D * chest);
+        registerHazmat(ModArmorItems.NCRPA_LEGGINGS.get(), 1.7D * legs);
+        registerHazmat(ModArmorItems.NCRPA_BOOTS.get(), 1.7D * boots);
+
+        registerHazmat(ModArmorItems.TAURUN_HELMET.get(), 0.125D);
+        registerHazmat(ModArmorItems.TAURUN_CHESTPLATE.get(), 0.125D);
+        registerHazmat(ModArmorItems.TAURUN_LEGGINGS.get(), 0.125D);
+        registerHazmat(ModArmorItems.TAURUN_BOOTS.get(), 0.125D);
+
+        registerHazmat(ModArmorItems.NCRPA_HELMET.get(), 1.7D * helmet);
+        registerHazmat(ModArmorItems.NCRPA_CHESTPLATE.get(), 1.7D * chest);
+        registerHazmat(ModArmorItems.NCRPA_LEGGINGS.get(), 1.7D * legs);
+        registerHazmat(ModArmorItems.NCRPA_BOOTS.get(), 1.7D * boots);
 
         registerHazmat(ModArmorItems.TRENCHMASTER_HELMET.get(), trench * helmet);
         registerHazmat(ModArmorItems.TRENCHMASTER_CHESTPLATE.get(), trench * chest);
@@ -151,10 +165,10 @@ public class HazmatRegistry {
         registerHazmat(ModArmorItems.FAU_LEGGINGS.get(), fau * legs);
         registerHazmat(ModArmorItems.FAU_BOOTS.get(), fau * boots);
 
-        registerHazmat(ModArmorItems.DNT_HELMET.get(), dns * helmet);
-        registerHazmat(ModArmorItems.DNT_CHESTPLATE.get(), dns * chest);
-        registerHazmat(ModArmorItems.DNT_LEGGINGS.get(), dns * legs);
-        registerHazmat(ModArmorItems.DNT_BOOTS.get(), dns * boots);
+        registerHazmat(ModArmorItems.DNS_HELMET.get(), dns * helmet);
+        registerHazmat(ModArmorItems.DNS_CHESTPLATE.get(), dns * chest);
+        registerHazmat(ModArmorItems.DNS_LEGGINGS.get(), dns * legs);
+        registerHazmat(ModArmorItems.DNS_BOOTS.get(), dns * boots);
         
 
         registerHazmat(ModArmorItems.PAA_CHESTPLATE.get(), paa * chest);

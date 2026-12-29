@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:rag"
+    },
+    "L": {
+      "item": "minecraft:carrot"
+    },
+    "R": {
+      "item": "hbm:circuit_vacuum_tube"
+    }
+  },
+  "pattern": [
+    "LCR"
+  ],
+  "result": {
+    "item": "hbm:plushie",
+    "nbt": "{CustomModelData:1}"
+  },
+  "show_notification": true
+}

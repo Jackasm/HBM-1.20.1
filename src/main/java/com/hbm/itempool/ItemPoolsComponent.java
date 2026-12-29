@@ -41,7 +41,7 @@ public class ItemPoolsComponent {
                 .add(weighted(ModItems.COIL_COPPER_TORUS.get(), 1, 2, 3))
                 .add(weighted(ModItems.WIRE_FINE_RED_COPPER.get(), 1, 8, 5))
                 .add(weighted(ModItems.PISTON_SELENIUM.get(), 1, 1, 3))
-                .add(weighted(ModItems.BATTERY_ADVANCED_CELL.get(), 1, 1, 3))
+                .add(weighted(ModItems.BATTERY_PACK_BATTERY_LEAD.get(), 1, 1, 3))
                 .add(weighted(ModItems.CIRCUIT_VACUUM_TUBE.get(), 1, 2, 4))
                 .add(weighted(ModItems.CIRCUIT_PCB.get(), 1, 3, 5))
                 .add(weighted(ModItems.CIRCUIT_CAPACITOR.get(), 1, 1, 3))
@@ -61,8 +61,8 @@ public class ItemPoolsComponent {
                 .add(weighted(ModItems.NUGGET_URANIUM_FUEL.get(), 1, 1, 1))
                 .add(weighted(ModItems.ROD_ZIRNOX_EMPTY.get(), 1, 3, 3))
                 .add(weighted(ModItems.INGOT_GRAPHITE.get(), 1, 4, 3))
-                .add(weighted(ModItems.PILE_ROD_URANIUM.get(), 2, 5, 3))
-                .add(weighted(ModItems.PILE_ROD_SOURCE.get(), 1, 2, 2))
+                .add(weighted(ModItems.PILE_MK2_ROD_NU.get(), 2, 5, 3))
+                .add(weighted(ModItems.PILE_MK2_ROD_RA226BE.get(), 1, 2, 2))
                 .add(weighted(ModItems.REACHER.get(), 1, 1, 3))
                 .add(weighted(ModItems.SCREWDRIVER.get(), 1, 1, 2));
 
@@ -71,7 +71,7 @@ public class ItemPoolsComponent {
                 .add(weighted(ModItems.MISSILE_GENERIC.get(), 1, 1, 4))
                 .add(weighted(ModItems.MISSILE_INCENDIARY.get(), 1, 1, 4))
                 .add(weighted(ModArmorItems.GAS_MASK_M65.get(), 1, 1, 5))
-                .add(weighted(ModItems.BATTERY_ADVANCED.get(), 1, 1, 5))
+                .add(weighted(ModItems.BATTERY_PACK_BATTERY_LEAD.get(), 1, 1, 5))
                 .add(weighted(ModItems.DESIGNATOR.get(), 1, 1, 5))
                 .add(weighted(ModItems.THRUSTER_SMALL.get(), 1, 1, 5))
                 .add(weighted(ModItems.THRUSTER_MEDIUM.get(), 1, 1, 4))

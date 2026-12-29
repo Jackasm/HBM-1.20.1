@@ -69,8 +69,8 @@ public class ModArmorMaterials {
     };
 
     public static final ArmorMaterial STEEL = new ArmorMaterial() {
-        private final int[] PROTECTION = new int[]{2, 6, 5, 2};
-        private final int DURABILITY_MULT = 20;
+        private final int[] PROTECTION = new int[]{3, 8, 6, 3};
+        private final int DURABILITY_MULT = 30;
         private final int ENCHANTABILITY = 5;
 
         @Override
@@ -912,7 +912,7 @@ public class ModArmorMaterials {
     public static final ArmorMaterial ZIRCONIUM = new ArmorMaterial() {
         private final int[] PROTECTION = new int[]{2, 5, 3, 1};
         private final int DURABILITY_MULT = 1000;
-        private final int ENCHANTABILITY = 100;
+        private final int ENCHANTABILITY = 1000;
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
@@ -967,8 +967,8 @@ public class ModArmorMaterials {
 
     public static final ArmorMaterial LIQUIDATOR = new ArmorMaterial() {
         private final int[] PROTECTION = new int[]{3, 8, 6, 3}; // [HELMET, CHESTPLATE, LEGGINGS, BOOTS]
-        private final int DURABILITY_MULT = 40; // из оригинального aMatLiquidator
-        private final int ENCHANTABILITY = 12;
+        private final int DURABILITY_MULT = 750; // из оригинального aMatLiquidator
+        private final int ENCHANTABILITY = 10;
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
@@ -1136,7 +1136,7 @@ public class ModArmorMaterials {
     public static final ArmorMaterial AJR = new ArmorMaterial() {
         private final int[] PROTECTION = new int[]{3, 8, 6, 3};
         private final int DURABILITY_MULT = 150;
-        private final int ENCHANTABILITY = 100;
+        private final int ENCHANTABILITY = 0;
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
@@ -1304,7 +1304,7 @@ public class ModArmorMaterials {
     public static final ArmorMaterial HEV = new ArmorMaterial() {
         private final int[] PROTECTION = new int[]{3, 8, 6, 3};
         private final int DURABILITY_MULT = 150;
-        private final int ENCHANTABILITY = 100;
+        private final int ENCHANTABILITY = 0;
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
@@ -1360,7 +1360,7 @@ public class ModArmorMaterials {
     public static final ArmorMaterial DIGAMMA = new ArmorMaterial() {
         private final int[] PROTECTION = new int[]{3, 8, 6, 3};
         private final int DURABILITY_MULT = 150;
-        private final int ENCHANTABILITY = 100;
+        private final int ENCHANTABILITY = 0;
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
@@ -1416,7 +1416,7 @@ public class ModArmorMaterials {
     public static final ArmorMaterial DNT = new ArmorMaterial() {
         private final int[] PROTECTION = new int[]{3, 8, 6, 3};
         private final int DURABILITY_MULT = 150;
-        private final int ENCHANTABILITY = 100;
+        private final int ENCHANTABILITY = 0;
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
@@ -1472,7 +1472,7 @@ public class ModArmorMaterials {
     public static final ArmorMaterial ENV = new ArmorMaterial() {
         private final int[] PROTECTION = new int[]{3, 8, 6, 3};
         private final int DURABILITY_MULT = 150;
-        private final int ENCHANTABILITY = 100;
+        private final int ENCHANTABILITY = 10;
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
@@ -1528,7 +1528,7 @@ public class ModArmorMaterials {
     public static final ArmorMaterial TRENCH = new ArmorMaterial() {
         private final int[] PROTECTION = new int[]{3, 8, 6, 3};
         private final int DURABILITY_MULT = 150;
-        private final int ENCHANTABILITY = 100;
+        private final int ENCHANTABILITY = 0;
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
@@ -1581,9 +1581,65 @@ public class ModArmorMaterials {
         }
     };
 
+    public static final ArmorMaterial TAURUN = new ArmorMaterial() {
+        private final int[] PROTECTION = new int[]{3, 8, 6, 3};
+        private final int DURABILITY_MULT = 150;
+        private final int ENCHANTABILITY = 10;
+
+        @Override
+        public int getDurabilityForType(ArmorItem.Type type) {
+            return switch (type) {
+                case BOOTS -> DURABILITY_MULT * 13;
+                case LEGGINGS -> DURABILITY_MULT * 15;
+                case CHESTPLATE -> DURABILITY_MULT * 16;
+                case HELMET -> DURABILITY_MULT * 11;
+            };
+        }
+
+        @Override
+        public int getDefenseForType(ArmorItem.Type type) {
+            return switch (type) {
+                case BOOTS -> PROTECTION[3];
+                case LEGGINGS -> PROTECTION[2];
+                case CHESTPLATE -> PROTECTION[1];
+                case HELMET -> PROTECTION[0];
+            };
+        }
+
+        @Override
+        public int getEnchantmentValue() {
+            return ENCHANTABILITY;
+        }
+
+        @Override
+        public @NotNull SoundEvent getEquipSound() {
+            return SoundEvents.ARMOR_EQUIP_IRON;
+        }
+
+        @Override
+        public @NotNull Ingredient getRepairIngredient() {
+            return Ingredient.of(Items.IRON_INGOT);
+        }
+
+        @Override
+        public @NotNull String getName() {
+            return RefStrings.MODID + ":taurun";
+        }
+
+        @Override
+        public float getToughness() {
+            return 0.0F;
+        }
+
+        @Override
+        public float getKnockbackResistance() {
+            return 0.0F;
+        }
+    };
+
     public static final ArmorMaterial ROBES = new ArmorMaterial() {
-        private final int[] PROTECTION = new int[]{1, 4, 5, 2}; // [HELMET, CHESTPLATE, LEGGINGS, BOOTS]
-        private final int DURABILITY_MULT = 10;
+        private final int[] PROTECTION = new int[]{2, 5, 4, 1}; // [HELMET, CHESTPLATE, LEGGINGS, BOOTS]
+        private final int DURABILITY_MULT = 15;
         private final int ENCHANTABILITY = 12;
 
         @Override
@@ -1640,7 +1696,7 @@ public class ModArmorMaterials {
     public static final ArmorMaterial BJ = new ArmorMaterial() {
         private final int[] PROTECTION = new int[]{3, 8, 6, 3}; // [HELMET, CHESTPLATE, LEGGINGS, BOOTS]
         private final int DURABILITY_MULT = 150;
-        private final int ENCHANTABILITY = 100;
+        private final int ENCHANTABILITY = 0;
 
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {

@@ -18,7 +18,7 @@ import java.util.List;
  * <p>Порт {@code ref:module/ModulePatternMatcher.java}. В 1.7.10 третьим
  * режимом был ore dictionary; в 1.20.1 его заменили теги предметов, поэтому
  * режим хранит идентификатор тега ({@code forge:ingots/iron}) и совпадает,
- * если у входного стека этот тег есть. {@code ItemStackUtil.getOreDictNames}
+ * если у входного стека этот тег есть. {@code ItemStackUtil.getItemTagNames}
  * в порте уже отдаёт имена тегов в том же виде, так что остальная логика
  * перенесена один в один.</p>
  *
@@ -53,7 +53,7 @@ public class ModulePatternMatcher {
             return;
         }
 
-        List<String> names = ItemStackUtil.getOreDictNames(stack);
+        List<String> names = ItemStackUtil.getItemTagNames(stack);
 
         if (iterateAndCheck(names, index, "ingot")) return;
         if (iterateAndCheck(names, index, "block")) return;
@@ -118,7 +118,7 @@ public class ModulePatternMatcher {
             return;
         }
 
-        List<String> names = ItemStackUtil.getOreDictNames(pattern);
+        List<String> names = ItemStackUtil.getItemTagNames(pattern);
 
         if (MODE_WILDCARD.equals(modes[index])) {
             modes[index] = names.isEmpty() ? MODE_EXACT : names.get(0);
@@ -163,7 +163,9 @@ public class ModulePatternMatcher {
                 return ore.getGrade(input.getDamageValue()) == ((ItemBedrockOreNew) filter.getItem()).getGrade(filter.getDamageValue());
             }
             default -> {
-                return ItemStackUtil.getOreDictNames(input).contains(mode);
+                var id = net.minecraft.resources.ResourceLocation.tryParse(mode);
+                return id != null && id.toString().equals(mode)
+                        && input.is(net.minecraft.tags.ItemTags.create(id));
             }
         }
     }

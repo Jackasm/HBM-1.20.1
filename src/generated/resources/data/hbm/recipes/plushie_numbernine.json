@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:rag"
+    },
+    "L": {
+      "item": "hbm:cigarette"
+    },
+    "R": {
+      "item": "minecraft:coal"
+    }
+  },
+  "pattern": [
+    " C ",
+    "LCR",
+    " C "
+  ],
+  "result": {
+    "item": "hbm:plushie",
+    "nbt": "{CustomModelData:2}"
+  },
+  "show_notification": true
+}

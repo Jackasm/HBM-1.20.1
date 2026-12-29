@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "hbm:wire_tungsten"
+    }
+  },
+  "pattern": [
+    "G",
+    "T",
+    "I"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:spotlight_incandescent"
+  },
+  "show_notification": true
+}

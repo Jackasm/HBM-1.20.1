@@ -1,6 +1,12 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/cube",
   "textures": {
-    "particle": "hbm:block/machines/machine_electric_furnace"
+    "down": "hbm:block/machines/machine_electric_furnace_bottom",
+    "east": "hbm:block/machines/machine_electric_furnace_side",
+    "north": "hbm:block/machines/machine_electric_furnace_front_off",
+    "particle": "hbm:block/machines/machine_electric_furnace_side",
+    "south": "hbm:block/machines/machine_electric_furnace_side",
+    "up": "hbm:block/machines/machine_electric_furnace_top",
+    "west": "hbm:block/machines/machine_electric_furnace_side"
   }
 }

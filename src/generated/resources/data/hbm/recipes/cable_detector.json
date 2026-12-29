@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "item": "hbm:red_wire_coated"
+    }
+  },
+  "pattern": [
+    "S",
+    "W"
+  ],
+  "result": {
+    "item": "hbm:cable_detector"
+  },
+  "show_notification": true
+}

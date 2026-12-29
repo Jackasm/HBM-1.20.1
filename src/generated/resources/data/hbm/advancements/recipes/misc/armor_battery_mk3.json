@@ -6,7 +6,7 @@
         "items": [
           {
             "items": [
-              "hbm:capacitor_tantalium"
+              "hbm:battery_pack_capacitor_tantalum"
             ]
           }
         ]

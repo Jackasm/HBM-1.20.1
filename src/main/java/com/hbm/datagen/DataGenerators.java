@@ -33,6 +33,11 @@ public class DataGenerators {
 
         generator.addProvider(event.includeServer(), new ModRecipeProvider(packOutput));
         generator.addProvider(event.includeServer(), ModLootTableProvider.create(packOutput));
+        generator.addProvider(event.includeServer(), new net.minecraftforge.common.data.GlobalLootModifierProvider(packOutput, MODID) {
+            @Override protected void start() {
+                add("tool_abilities", new com.hbm.handler.ability.ToolLootModifier(new net.minecraft.world.level.storage.loot.predicates.LootItemCondition[0]));
+            }
+        });
         generator.addProvider(event.includeServer(), new HbmWorldGenProvider(packOutput, lookupProvider));
         ModBlockTagGenerator blockTagGenerator = generator.addProvider(event.includeServer(), new ModBlockTagGenerator(packOutput, lookupProvider, existingFileHelper));
         generator.addProvider(event.includeServer(), new ModItemTagGenerator(packOutput, lookupProvider, blockTagGenerator.contentsGetter(), existingFileHelper));

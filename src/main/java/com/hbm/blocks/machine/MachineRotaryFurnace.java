@@ -87,45 +87,6 @@ public class MachineRotaryFurnace extends BlockDummyable implements ILookOverlay
     }
 
     @Override
-    protected int getGuiID() {
-        return 0;
-    }
-
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
-
-    public List<AABB> getHighlightBoxes(Direction dir, BlockPos core) {
-        List<AABB> boxes = new ArrayList<>();
-        int[] dim = getDimensions(); // {4, 0, 1, 1, 2, 2}
-
-        double minX = -dim[4]; // -2
-        double maxX = dim[5] + 1; // 3
-        double minY = -dim[1]; // 0
-        double maxY = dim[0] + 1; // 5
-        double minZ = -dim[2]; // -1
-        double maxZ = dim[3] + 1; // 2
-
-        switch (dir) {
-            case NORTH:
-            case SOUTH:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(core.getX(), core.getY(), core.getZ()));
-                break;
-            case WEST:
-            case EAST:
-                boxes.add(new AABB(minZ, minY, minX, maxZ, maxY, maxX).move(core.getX(), core.getY(), core.getZ()));
-                break;
-            default:
-                boxes.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ).move(core.getX(), core.getY(), core.getZ()));
-                break;
-        }
-
-        return boxes;
-    }
-
-    @Override
     @OnlyIn(Dist.CLIENT)
     public List<com.hbm.render.overlay.OverlaySection> getSections(Level level, BlockPos pos,
                                                                    com.hbm.render.overlay.OverlayContext context) {

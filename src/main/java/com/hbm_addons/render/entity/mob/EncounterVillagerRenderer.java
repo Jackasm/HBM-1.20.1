@@ -21,7 +21,7 @@ public class EncounterVillagerRenderer extends HumanoidMobRenderer<EntityEncount
     private static final ResourceLocation TEXTURE_FRIENDLY =
             ResLocation("minecraft", "textures/entity/player/wide/steve.png");
     private static final ResourceLocation TEXTURE_HOSTILE =
-            ResLocation("hbm", "textures/entity/fbi.png");
+            ResLocation("textures/entity/fbi.png");
 
     public EncounterVillagerRenderer(EntityRendererProvider.Context context) {
         super(context, new ModelFBI<>(context.bakeLayer(ModelFBI.LAYER_LOCATION)), 0.5F);

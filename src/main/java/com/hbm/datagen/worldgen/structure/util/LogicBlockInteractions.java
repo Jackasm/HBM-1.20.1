@@ -7,6 +7,7 @@ import com.hbm.potion.HbmPotion;
 
 import com.hbm.tileentity.TileEntityLockableBase;
 import com.hbm.util.RefStrings;
+import com.hbm.util.ResLocation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -108,7 +109,7 @@ public class LogicBlockInteractions {
                 safe.unlock();
                 world.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvent.createVariableRangeEvent(
-                                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(RefStrings.MODID, "block.lockopen")),
+                                ResLocation.ResLocation(RefStrings.MODID, "block.lockopen")),
                         SoundSource.PLAYERS, 3.0F, 0.8F);
             }
         }

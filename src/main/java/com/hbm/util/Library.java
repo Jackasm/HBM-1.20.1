@@ -94,6 +94,11 @@ public class Library {
         // Проверяем TileEntity
         BlockEntity te = level.getBlockEntity(pos);
 
+        // У старых цистерн на углах остались extra-заглушки. Проверяем реальные штуцеры.
+        if (block instanceof com.hbm.blocks.machine.MachineFluidTank) {
+            return te instanceof com.hbm.tileentity.TileEntityProxyCombo proxy
+                    && proxy.canConnect(type, dir.getOpposite());
+        }
         if (te instanceof TileEntityProxyBase proxy && proxy.isExtra()) {
             return true; // это extra-блок, можно соединяться
         }

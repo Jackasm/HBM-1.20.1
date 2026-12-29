@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#hbm:sand_bubble_biomes",
+  "features": "hbm:sand_bubble_placed",
+  "step": "underground_ores"
+}

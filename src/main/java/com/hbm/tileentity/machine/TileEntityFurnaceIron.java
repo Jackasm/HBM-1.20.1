@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.inventory.AutomationItemHandler;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.handler.pollution.PollutionHandler;
@@ -38,7 +39,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.List;
 
-public class TileEntityFurnaceIron extends TileEntityMachineBase implements MenuProvider, IUpgradeInfoProvider{
+public class TileEntityFurnaceIron extends TileEntityMachineBase implements MenuProvider, IUpgradeInfoProvider, com.hbm.blocks.ICraftingMachine {
+    @Override public com.hbm.inventory.recipes.RecipeType getRecipeType() { return com.hbm.inventory.recipes.RecipeType.SMELTING; }
+
 
     public int maxBurnTime;
     public int burnTime;
@@ -70,7 +73,9 @@ public class TileEntityFurnaceIron extends TileEntityMachineBase implements Menu
         }
     };
 
-    private final LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private final IItemHandler automation = new AutomationItemHandler(inventory, (slot, stack) -> slot == 3);
+    private LazyOptional<IItemHandler> inventoryCap = LazyOptional.of(() -> inventory);
+    private LazyOptional<IItemHandler> automationCap = LazyOptional.of(() -> automation);
 
     public TileEntityFurnaceIron(BlockPos pos, BlockState state) {
         super(ModTileEntity.FURNACE_IRON.get(), pos, state);
@@ -273,7 +278,7 @@ public class TileEntityFurnaceIron extends TileEntityMachineBase implements Menu
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            return inventoryCap.cast();
+            return (side == null ? inventoryCap : automationCap).cast();
         }
         return super.getCapability(cap, side);
     }
@@ -282,6 +287,14 @@ public class TileEntityFurnaceIron extends TileEntityMachineBase implements Menu
     public void invalidateCaps() {
         super.invalidateCaps();
         inventoryCap.invalidate();
+        automationCap.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        inventoryCap = LazyOptional.of(() -> inventory);
+        automationCap = LazyOptional.of(() -> automation);
     }
 
     @Nullable

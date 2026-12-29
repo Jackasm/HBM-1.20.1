@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#hbm:schist_stratum_biomes",
+  "features": "hbm:schist_stratum_placed",
+  "step": "underground_ores"
+}

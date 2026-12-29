@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "CPC",
+    " T "
+  ],
+  "key": {
+    "T": {
+      "item": "hbm:ball_tatb"
+    },
+    "C": {
+      "item": "hbm:plate_weapon_steel"
+    },
+    "P": {
+      "item": "hbm:nugget_pu239"
+    }
+  },
+  "result": {
+    "item": "hbm:grenade_filling",
+    "count": 1,
+    "nbt": "{CustomModelData:10}"
+  }
+}

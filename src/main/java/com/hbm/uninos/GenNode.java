@@ -3,6 +3,8 @@ package com.hbm.uninos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
+import java.util.Arrays;
+
 /**
  * Generic node class for UNINOS networks
  * @param <N> Network type
@@ -46,7 +48,13 @@ public class GenNode<N extends NodeNet> {
      * Sets the connection points for this node
      */
     public GenNode<N> setConnections(ConnectionPoint... connections) {
+        if (Arrays.equals(this.connections, connections)) return this;
+        var updated = Arrays.asList(connections);
+        if (hasValidNet() && !updated.containsAll(Arrays.asList(this.connections))) {
+            net.destroy();
+        }
         this.connections = connections.clone();
+        recentlyChanged = true;
         return this;
     }
 
@@ -57,11 +65,11 @@ public class GenNode<N extends NodeNet> {
         if (positions.length != directions.length) {
             throw new IllegalArgumentException("Positions and directions arrays must have the same length");
         }
-        this.connections = new ConnectionPoint[positions.length];
+        ConnectionPoint[] points = new ConnectionPoint[positions.length];
         for (int i = 0; i < positions.length; i++) {
-            this.connections[i] = new ConnectionPoint(positions[i], directions[i]);
+            points[i] = new ConnectionPoint(positions[i], directions[i]);
         }
-        return this;
+        return setConnections(points);
     }
 
     /**
@@ -72,6 +80,7 @@ public class GenNode<N extends NodeNet> {
         System.arraycopy(this.connections, 0, newCons, 0, this.connections.length);
         newCons[newCons.length - 1] = connection;
         this.connections = newCons;
+        recentlyChanged = true;
         return this;
     }
 

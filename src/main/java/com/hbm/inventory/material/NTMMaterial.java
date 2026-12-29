@@ -1,6 +1,5 @@
 package com.hbm.inventory.material;
 
-import com.hbm.items.DictFrame;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -24,15 +23,15 @@ public class NTMMaterial {
     public int convIn;
     public int convOut;
 
-    public NTMMaterial(int id, DictFrame dict) {
-        this.names = dict.mats;
+    public NTMMaterial(int id, String... names) {
+        this.names = names.clone();
         this.id = id;
 
         this.smeltsInto = this;
         this.convIn = 1;
         this.convOut = 1;
 
-        for (String name : dict.mats) {
+        for (String name : this.names) {
             Mats.matByName.put(name, this);
         }
 

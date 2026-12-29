@@ -3,6 +3,9 @@ package com.hbm_addons.test;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.items.ModArmorItems;
 import com.hbm.items.ModItems;
+import com.hbm.items.armor.ArmorFSB;
+import com.hbm.items.armor.ArmorFSBPowered;
+import com.hbm.items.armor.ArmorFSBFueled;
 import com.hbm.potion.HbmPotion;
 import com.hbm.util.ArmorRegistry;
 import com.hbm.util.ArmorRegistry.HazardClass;
@@ -96,8 +99,8 @@ public class ArmorClassesTestRunner extends TestRunner {
                 ModArmorItems.FAU_HELMET.get(), ModArmorItems.FAU_CHESTPLATE.get(),
                 ModArmorItems.FAU_LEGGINGS.get(), ModArmorItems.FAU_BOOTS.get(), FULL_RESPIRATOR));
         list.add(suit("dnt",
-                ModArmorItems.DNT_HELMET.get(), ModArmorItems.DNT_CHESTPLATE.get(),
-                ModArmorItems.DNT_LEGGINGS.get(), ModArmorItems.DNT_BOOTS.get(), FULL_RESPIRATOR));
+                ModArmorItems.DNS_HELMET.get(), ModArmorItems.DNS_CHESTPLATE.get(),
+                ModArmorItems.DNS_LEGGINGS.get(), ModArmorItems.DNS_BOOTS.get(), FULL_RESPIRATOR));
         list.add(suit("schrabidium",
                 ModArmorItems.SCHRABIDIUM_HELMET.get(), ModArmorItems.SCHRABIDIUM_CHESTPLATE.get(),
                 ModArmorItems.SCHRABIDIUM_LEGGINGS.get(), ModArmorItems.SCHRABIDIUM_BOOTS.get(), FULL_RESPIRATOR));
@@ -164,6 +167,10 @@ public class ArmorClassesTestRunner extends TestRunner {
 
         progress("scanning_conditions");
         scanConditions();
+        progress("scanning_powered_sets");
+        scanPoweredSets();
+        progress("scanning_armor_mods");
+        scanArmorMods();
 
         finish(checks.stream().allMatch(c -> c.pass));
         return true;
@@ -285,6 +292,80 @@ public class ArmorClassesTestRunner extends TestRunner {
         // А вот чужой кладинг защиту отнимает.
         check("digamma2_foreign_cladding", !evaluate(robesKit(true, ModItems.CLADDING_LEAD.get(), 2.0F))[4]);
         check("digamma2_healthy", !evaluate(robesKit(true, null, 10.0F))[4]);
+    }
+
+    /** Regression coverage for the armor audit: identity and activation are independent. */
+    private void scanPoweredSets() {
+        FakePlayer ncr = player();
+        equip(ncr, suit("ncrpa", ModArmorItems.NCRPA_HELMET.get(), ModArmorItems.NCRPA_CHESTPLATE.get(),
+                ModArmorItems.NCRPA_LEGGINGS.get(), ModArmorItems.NCRPA_BOOTS.get(), FULL_RESPIRATOR));
+        check("ncrpa_complete_active", ArmorFSB.hasFSBArmor(ncr));
+        check("ncrpa_respirator", ArmorRegistry.hasAllProtection(ncr, 3,
+                HazardClass.GAS_LUNG, HazardClass.GAS_MONOXIDE));
+        ncr.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModArmorItems.RPA_HELMET.get()));
+        check("ncrpa_rpa_mixed_rejected", !ArmorFSB.hasFSBArmorIgnoreCharge(ncr));
+        ncr.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModArmorItems.AJR_HELMET.get()));
+        check("ncrpa_ajr_mixed_rejected", !ArmorFSB.hasFSBArmorIgnoreCharge(ncr));
+        ncr.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModArmorItems.NCRPA_HELMET.get()));
+        ItemStack chest = ncr.getItemBySlot(EquipmentSlot.CHEST);
+        ArmorFSBPowered powered = (ArmorFSBPowered) chest.getItem();
+        powered.setCharge(chest, 0);
+        check("ncrpa_empty_charge_disables_abilities", !ArmorFSB.hasFSBArmor(ncr));
+        check("ncrpa_empty_charge_keeps_identity", ArmorFSB.hasFSBArmorIgnoreCharge(ncr));
+        powered.chargeBattery(chest, Long.MAX_VALUE);
+        check("ncrpa_charge_saturates", powered.getCharge(chest) == powered.getMaxCharge(chest));
+        powered.dischargeBattery(chest, Long.MAX_VALUE);
+        check("ncrpa_discharge_saturates", powered.getCharge(chest) == 0);
+    }
+
+    private void scanArmorMods() {
+        ItemStack chest = new ItemStack(ModArmorItems.NCRPA_CHESTPLATE.get());
+        ArmorFSBPowered powered = (ArmorFSBPowered) chest.getItem();
+        long base = powered.getMaxCharge(chest);
+        ItemStack battery = new ItemStack(ModItems.ARMOR_BATTERY_MK2.get());
+        ArmorModHandler.applyMod(chest, battery);
+        check("new_armor_mod_preserves_initial_charge", powered.getCharge(chest) == base);
+        long expanded = powered.getMaxCharge(chest);
+        check("battery_expands_capacity", expanded > base);
+        powered.setCharge(chest, expanded);
+        ArmorModHandler.removeMod(chest, ArmorModHandler.BATTERY);
+        check("battery_removal_clamps_charge", powered.getCharge(chest) == base);
+        ArmorModHandler.applyMod(chest, battery);
+        check("battery_reinstall_does_not_restore_lost_charge", powered.getCharge(chest) == base);
+
+        ItemStack insert = new ItemStack(ModItems.INSERT_KEVLAR.get());
+        insert.setDamageValue(2);
+        ArmorModHandler.applyMod(chest, insert);
+        ItemStack saved = ArmorModHandler.pryMod(chest, ArmorModHandler.KEVLAR);
+        check("insert_wear_round_trip", saved.is(insert.getItem()) && saved.getDamageValue() == 2);
+        ArmorModHandler.removeMod(chest, ArmorModHandler.KEVLAR);
+        check("insert_removal_preserves_armor_and_battery", !chest.isEmpty()
+                && ArmorModHandler.pryMod(chest, ArmorModHandler.KEVLAR).isEmpty()
+                && ArmorModHandler.pryMod(chest, ArmorModHandler.BATTERY).is(battery.getItem()));
+
+        ItemStack diesel = new ItemStack(ModArmorItems.DIESELSUIT_CHESTPLATE.get());
+        ArmorFSBFueled fueled = (ArmorFSBFueled) diesel.getItem();
+        ArmorModHandler.removeMod(diesel, ArmorModHandler.KEVLAR);
+        check("empty_mod_removal_does_not_initialize_nbt", !diesel.hasTag());
+        ArmorModHandler.applyMod(diesel, insert);
+        check("new_fueled_armor_mod_preserves_initial_fill", fueled.getFill(diesel) == fueled.getMaxFill(diesel));
+        fueled.setFill(diesel, 0);
+        ArmorModHandler.removeMod(diesel, ArmorModHandler.KEVLAR);
+        ArmorModHandler.applyMod(diesel, insert);
+        check("empty_fueled_armor_stays_empty_after_mod_change", fueled.getFill(diesel) == 0);
+
+        ItemStack helmet = new ItemStack(Items.IRON_HELMET);
+        ItemStack mask = new ItemStack(ModArmorItems.ATTACHMENT_MASK.get());
+        ItemStack filter = new ItemStack(ModItems.GAS_MASK_FILTER_COMBO.get());
+        ArmorUtil.installGasMaskFilter(mask, filter);
+        ArmorModHandler.applyMod(helmet, mask);
+        ArmorUtil.damageGasMaskFilter(helmet, 1);
+        ItemStack nested = ArmorUtil.getGasMaskFilter(ArmorModHandler.pryMod(helmet, ArmorModHandler.HELMET_ONLY));
+        check("nested_filter_wear_persists", !nested.isEmpty() && nested.getDamageValue() == 1);
+        ArmorUtil.damageGasMaskFilter(helmet, filter.getMaxDamage());
+        check("nested_filter_exhaustion_removes_only_filter", ArmorUtil.getGasMaskFilter(
+                ArmorModHandler.pryMod(helmet, ArmorModHandler.HELMET_ONLY)).isEmpty()
+                && ArmorModHandler.pryMod(helmet, ArmorModHandler.HELMET_ONLY).is(mask.getItem()));
     }
 
     /** Игрок в робах с управляемыми условиями второго дигамма-набора. */

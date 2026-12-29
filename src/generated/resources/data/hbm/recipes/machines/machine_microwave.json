@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbm:motor"
+    },
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    },
+    "M": {
+      "item": "hbm:magnetron"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    }
+  },
+  "pattern": [
+    "III",
+    "SGM",
+    "IDI"
+  ],
+  "result": {
+    "item": "hbm:machines/machine_microwave"
+  },
+  "show_notification": true
+}

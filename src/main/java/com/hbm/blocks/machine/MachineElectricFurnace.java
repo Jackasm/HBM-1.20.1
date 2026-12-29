@@ -53,7 +53,6 @@ public class MachineElectricFurnace extends BaseEntityBlock {
                 .mapColor(MapColor.METAL)
                 .strength(5.0F, 10.0F)
                 .requiresCorrectToolForDrops()
-                .noOcclusion()
                 .lightLevel(state -> state.getValue(ACTIVE) ? 13 : 0);
     }
 
@@ -166,7 +165,7 @@ public class MachineElectricFurnace extends BaseEntityBlock {
 
     @Override
     public @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.MODEL;
     }
 
     @Override

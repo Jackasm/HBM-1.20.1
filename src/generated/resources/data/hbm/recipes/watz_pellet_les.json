@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:ingot_graphite"
+    },
+    "I": {
+      "item": "hbm:ingot_les"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IGI",
+    " I "
+  ],
+  "result": {
+    "item": "hbm:watz_pellet_les"
+  },
+  "show_notification": true
+}

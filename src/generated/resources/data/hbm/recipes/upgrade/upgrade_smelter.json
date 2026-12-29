@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:coil_tungsten"
+    },
+    "D": {
+      "item": "hbm:coil_copper"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "P": {
+      "item": "hbm:plate_copper"
+    },
+    "T": {
+      "item": "hbm:machine_transformer"
+    },
+    "U": {
+      "item": "hbm:upgrade/upgrade_template"
+    }
+  },
+  "pattern": [
+    "PHP",
+    "CUC",
+    "DTD"
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_smelter"
+  },
+  "show_notification": true
+}

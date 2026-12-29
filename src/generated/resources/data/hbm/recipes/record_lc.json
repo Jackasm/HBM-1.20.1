@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "hbm:powder_lapis"
+    },
+    "S": {
+      "tag": "hbm:any_plastic"
+    }
+  },
+  "pattern": [
+    " S ",
+    "SDS",
+    " S "
+  ],
+  "result": {
+    "item": "hbm:record_lc"
+  },
+  "show_notification": true
+}

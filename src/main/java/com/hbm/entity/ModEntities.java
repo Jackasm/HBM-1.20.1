@@ -14,6 +14,7 @@ import com.hbm.entity.mob.*;
 import com.hbm.entity.mob.botprime.EntityBOTPrimeBody;
 import com.hbm.entity.mob.botprime.EntityBOTPrimeHead;
 import com.hbm.entity.mob.glyphid.*;
+import com.hbm.entity.particle.EntityChlorineFX;
 import com.hbm.entity.particle.EntityCloudFX;
 import com.hbm.entity.particle.EntityOrangeFX;
 import com.hbm.entity.particle.EntityPinkCloudFX;
@@ -30,6 +31,16 @@ public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, RefStrings.MODID);
 
+    public static final RegistryObject<EntityType<EntityMovingPackage>> MOVING_PACKAGE =
+            ENTITIES.register("moving_package",
+                    () -> EntityType.Builder.<EntityMovingPackage>of(EntityMovingPackage::new, MobCategory.MISC)
+                            .sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(1)
+                            .build("moving_package"));
+
+    public static final RegistryObject<EntityType<EntityConveyorItem>> CONVEYOR_ITEM = ENTITIES.register("conveyor_item",
+            () -> EntityType.Builder.<EntityConveyorItem>of(EntityConveyorItem::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).build("conveyor_item"));
+
     public static final RegistryObject<EntityType<EntityBulletBaseMK4>> BULLET =
             ENTITIES.register("bullet", () ->
                     EntityType.Builder.<EntityBulletBaseMK4>of(
@@ -39,6 +50,7 @@ public class ModEntities {
                             .sized(0.5f, 0.5f)
                             .clientTrackingRange(10)
                             .updateInterval(1)
+                            .setShouldReceiveVelocityUpdates(false)
                             .build("bullet")
             );
 
@@ -59,6 +71,14 @@ public class ModEntities {
                     .updateInterval(10)
                     .build("rubble")
     );
+
+    public static final RegistryObject<EntityType<EntityDigammaSpear>> DIGAMMA_SPEAR = ENTITIES.register("digamma_spear",
+            () -> EntityType.Builder.<EntityDigammaSpear>of(EntityDigammaSpear::new, MobCategory.MISC)
+                    .sized(2F, 15F).fireImmune().clientTrackingRange(12).updateInterval(2).build("digamma_spear"));
+
+    public static final RegistryObject<EntityType<EntityRBMKDebris>> RBMK_DEBRIS = ENTITIES.register("rbmk_debris",
+            () -> EntityType.Builder.<EntityRBMKDebris>of(EntityRBMKDebris::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F).clientTrackingRange(8).updateInterval(2).build("rbmk_debris"));
 
     public static final RegistryObject<EntityType<EntityShrapnel>> SHRAPNEL = ENTITIES.register(
             "shrapnel",
@@ -119,6 +139,11 @@ public class ModEntities {
             () -> EntityType.Builder.of(EntityCyberCrab::new, MobCategory.MONSTER)
                     .sized(0.75F, 0.35F)
                     .build("cyber_crab"));
+
+    public static final RegistryObject<EntityType<EntityTeslaCrab>> TESLA_CRAB = ENTITIES.register("tesla_crab",
+            () -> EntityType.Builder.of(EntityTeslaCrab::new, MobCategory.MONSTER)
+                    .sized(0.75F, 1.25F)
+                    .build("tesla_crab"));
 
     public static final RegistryObject<EntityType<EntityTaintCrab>> TAINT_CRAB = ENTITIES.register("taint_crab",
             () -> EntityType.Builder.of(EntityTaintCrab::new, MobCategory.MONSTER)
@@ -199,6 +224,11 @@ public class ModEntities {
 
     // В ModEntities.java
 
+    public static final RegistryObject<EntityType<com.hbm.entity.projectile.EntityTurretOrdnance>> TURRET_ORDNANCE =
+            ENTITIES.register("turret_ordnance", () -> EntityType.Builder.<com.hbm.entity.projectile.EntityTurretOrdnance>of(
+                    com.hbm.entity.projectile.EntityTurretOrdnance::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(12).updateInterval(1).build("turret_ordnance"));
+
     public static final RegistryObject<EntityType<EntityRocket>> ROCKET = ENTITIES.register("rocket",
             () -> EntityType.Builder.<EntityRocket>of(EntityRocket::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
@@ -238,6 +268,14 @@ public class ModEntities {
                     .fireImmune()
                     .build("cloud_fleija"));
 
+    public static final RegistryObject<EntityType<EntityCloudSolinium>> CLOUD_SOLINIUM = ENTITIES.register("cloud_solinium",
+            () -> EntityType.Builder.<EntityCloudSolinium>of(EntityCloudSolinium::new, MobCategory.MISC)
+                    .sized(1, 4)
+                    .clientTrackingRange(100)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .build("cloud_solinium"));
+
     public static final RegistryObject<EntityType<EntityBlackHole>> BLACK_HOLE = ENTITIES.register("black_hole",
             () -> EntityType.Builder.<EntityBlackHole>of(EntityBlackHole::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
@@ -245,6 +283,10 @@ public class ModEntities {
                     .updateInterval(1)
                     .fireImmune()
                     .build("black_hole"));
+
+    public static final RegistryObject<EntityType<EntityChlorineFX>> CHLORINE_FX = ENTITIES.register("chlorine_fx",
+            () -> EntityType.Builder.<EntityChlorineFX>of(EntityChlorineFX::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).clientTrackingRange(10).updateInterval(1).build("chlorine_fx"));
 
     public static final RegistryObject<EntityType<EntityCloudFX>> CLOUD_FX = ENTITIES.register("cloud_fx",
             () -> EntityType.Builder.<EntityCloudFX>of(EntityCloudFX::new, MobCategory.MISC)
@@ -423,6 +465,10 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .updateInterval(1)
                     .build("chemical"));
+
+    public static final RegistryObject<EntityType<EntityGrenadeUniversal>> GRENADE_UNIVERSAL = ENTITIES.register("grenade_universal",
+            () -> EntityType.Builder.<EntityGrenadeUniversal>of(EntityGrenadeUniversal::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).build("grenade_universal"));
 
     public static final RegistryObject<EntityType<EntityGrenadeImpactGeneric>> GRENADE_IMPACT_GENERIC = ENTITIES.register("grenade_impact_generic",
             () -> EntityType.Builder.<EntityGrenadeImpactGeneric>of(EntityGrenadeImpactGeneric::new, MobCategory.MISC)
@@ -725,6 +771,20 @@ public class ModEntities {
                     .setUpdateInterval(1)
                     .build("cloud_tom"));
 
+    public static final RegistryObject<EntityType<EntityRocketLambda>> LAMBDA_ROCKET = ENTITIES.register("lambda_rocket",
+            () -> EntityType.Builder.<EntityRocketLambda>of(EntityRocketLambda::new, MobCategory.MISC)
+                    .sized(1.0F, 16.0F)
+                    .setTrackingRange(256)
+                    .setUpdateInterval(1)
+                    .build("lambda_rocket"));
+
+    public static final RegistryObject<EntityType<EntityRocketSoyuz>> SOYUZ_ROCKET = ENTITIES.register("soyuz_rocket",
+            () -> EntityType.Builder.<EntityRocketSoyuz>of(EntityRocketSoyuz::new, MobCategory.MISC)
+                    .sized(5F, 50F)
+                    .setTrackingRange(256)
+                    .setUpdateInterval(1)
+                    .build("soyuz_rocket"));
+
     public static final RegistryObject<EntityType<EntityDeathBlast>> DEATH_BLAST = ENTITIES.register("death_blast",
             () -> EntityType.Builder.of(EntityDeathBlast::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
@@ -885,6 +945,19 @@ public class ModEntities {
     public static final RegistryObject<EntityType<EntityMissileShuttle>> MISSILE_SHUTTLE =
             registerMissile("missile_shuttle", EntityMissileShuttle::new);
 
+
+    public static final RegistryObject<EntityType<EntityRequestDrone>> REQUEST_DRONE =
+            ENTITIES.register("request_drone", () -> EntityType.Builder.<EntityRequestDrone>of(EntityRequestDrone::new, MobCategory.MISC)
+                    .sized(0.75F, 0.75F).clientTrackingRange(10).updateInterval(1).build(RefStrings.MODID + ":request_drone"));
+    public static final RegistryObject<EntityType<EntityDeliveryDrone>> DELIVERY_DRONE =
+            ENTITIES.register("delivery_drone", () -> EntityType.Builder.<EntityDeliveryDrone>of(EntityDeliveryDrone::new, MobCategory.MISC)
+                    .sized(0.75F, 0.75F).clientTrackingRange(10).updateInterval(1).build(RefStrings.MODID + ":delivery_drone"));
+
+    public static final RegistryObject<EntityType<EntityFireworks>> FIREWORKS =
+            ENTITIES.register("fireworks",
+                    () -> EntityType.Builder.<EntityFireworks>of(EntityFireworks::new, MobCategory.MISC)
+                            .sized(0.25F, 0.25F).clientTrackingRange(20).updateInterval(1)
+                            .build(RefStrings.MODID + ":fireworks"));
 
     public static final RegistryObject<EntityType<EntityWaterSplash>> WATER_SPLASH =
             ENTITIES.register("water_splash",

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:holotape_image_restored"
+    },
+    {
+      "item": "hbm:upgrade/upgrade_muffler"
+    },
+    {
+      "item": "hbm:crt_display"
+    },
+    {
+      "item": "hbm:gem_alexandrite"
+    }
+  ],
+  "result": {
+    "item": "hbm:holotape_damaged"
+  }
+}

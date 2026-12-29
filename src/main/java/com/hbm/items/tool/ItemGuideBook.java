@@ -95,7 +95,6 @@ public abstract class ItemGuideBook extends Item implements ITooltipProvider {
     public enum BookType {
         TEST("book.test.cover", 2F, BookContent::addTestPages),
         RBMK("book.rbmk.cover", 1.5F, BookContent::addRBMKPages),
-        HADRON("book.error.cover", 1.5F, BookContent::addHadronPages),
         STARTER("book.starter.cover", 1.5F, BookContent::addStarterPages);
 
         public final String title;
@@ -192,13 +191,6 @@ public abstract class ItemGuideBook extends Item implements ITooltipProvider {
                     .addImage(ResLocation(RefStrings.MODID, "textures/gui/book/" + texture + ".png"), y, sizeX, sizeY);
         }
 
-        public static void addHadronPages(List<GuidePage> pages) {
-            for (int i = 1; i <= 9; i++) {
-                pages.add(new GuidePage()
-                        .addTitle("book.error.title" + i, 0x800000, 1F)
-                        .addText("book.error.page" + i, 2F));
-            }
-        }
 
         public static void addStarterPages(List<GuidePage> pages) {
             pages.add(new GuidePage()

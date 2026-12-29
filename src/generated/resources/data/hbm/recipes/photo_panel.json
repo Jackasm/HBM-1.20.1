@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_pcb"
+    },
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    },
+    "P": {
+      "item": "hbm:billet_silicon"
+    }
+  },
+  "pattern": [
+    " G ",
+    "IPI",
+    " C "
+  ],
+  "result": {
+    "item": "hbm:photo_panel"
+  },
+  "show_notification": true
+}

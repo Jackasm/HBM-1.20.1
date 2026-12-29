@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "hbm:item/gun_b92_ammo_variant_0",
+      "predicate": {
+        "hbm:b92_cell_charge": 0
+      }
+    },
+    {
+      "model": "hbm:item/gun_b92_ammo_variant_1",
+      "predicate": {
+        "hbm:b92_cell_charge": 1
+      }
+    },
+    {
+      "model": "hbm:item/gun_b92_ammo_variant_2",
+      "predicate": {
+        "hbm:b92_cell_charge": 2
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "hbm:item/gun_b92_ammo"
+  }
+}

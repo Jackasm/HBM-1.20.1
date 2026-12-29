@@ -22,8 +22,12 @@ public class TileEntitySolarBoiler extends TileEntityLoadedBase implements IFlui
 
     private FluidTankHBM water;
     private FluidTankHBM steam;
-    public int display;
-    public int heat;
+    public static final int HEAT_PER_MB = 50;
+    private int heat;
+    private int mirrors;
+    public int lastHeat;
+    public int activeMirrors;
+    public int steamProduced;
 
     public HashSet<BlockPos> primary = new HashSet<>();
     public HashSet<BlockPos> secondary = new HashSet<>();
@@ -34,6 +38,11 @@ public class TileEntitySolarBoiler extends TileEntityLoadedBase implements IFlui
         steam = new FluidTankHBM(Fluids.STEAM.get(), 10_000);
     }
 
+    public void receiveSunlight(int sunlight) {
+        heat += sunlight;
+        mirrors++;
+    }
+
     public void tick() {
         if (level == null) return;
 
@@ -41,20 +50,23 @@ public class TileEntitySolarBoiler extends TileEntityLoadedBase implements IFlui
             this.trySubscribe(water.getTankType(), level, worldPosition.above(3), Direction.UP);
             this.trySubscribe(water.getTankType(), level, worldPosition.below(1), Direction.DOWN);
 
-            int process = heat / 50;
-            this.display = process;
+            lastHeat = heat;
+            activeMirrors = mirrors;
+            heat = 0;
+            mirrors = 0;
+
+            int process = lastHeat / HEAT_PER_MB;
             process = Math.min(process, water.getFill());
             process = Math.min(process, (steam.getMaxFill() - steam.getFill()) / 100);
 
             if (process < 0) process = 0;
 
             water.setFill(water.getFill() - process);
-            steam.setFill(steam.getFill() + process * 100);
+            steamProduced = process * 100;
+            steam.setFill(steam.getFill() + steamProduced);
 
             this.tryProvide(steam, level, worldPosition.above(3), Direction.UP);
             this.tryProvide(steam, level, worldPosition.below(1), Direction.DOWN);
-
-            heat = 0;
 
             networkPackNT(15);
         } else {
@@ -116,16 +128,28 @@ public class TileEntitySolarBoiler extends TileEntityLoadedBase implements IFlui
 
     @Override
     public void serialize(ByteBuf buf) {
-        buf.writeInt(display);
+        // Preserve the original display and tank layout for older clients.
+        buf.writeInt(lastHeat / HEAT_PER_MB);
         water.serialize(buf);
         steam.serialize(buf);
+        buf.writeInt(lastHeat);
+        buf.writeInt(activeMirrors);
+        buf.writeInt(steamProduced);
     }
 
     @Override
     public void deserialize(ByteBuf buf) {
-        this.display = buf.readInt();
+        lastHeat = buf.readInt() * HEAT_PER_MB;
         water.deserialize(buf);
         steam.deserialize(buf);
+        if (buf.readableBytes() >= 3 * Integer.BYTES) {
+            lastHeat = buf.readInt();
+            activeMirrors = buf.readInt();
+            steamProduced = buf.readInt();
+        } else {
+            activeMirrors = -1;
+            steamProduced = -1;
+        }
     }
 
     @Override

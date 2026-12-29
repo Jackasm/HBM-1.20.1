@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "hbm:plate_iron"
+    },
+    "S": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    "S S",
+    "SIS",
+    "S S"
+  ],
+  "result": {
+    "count": 16,
+    "item": "hbm:rail_highspeed"
+  },
+  "show_notification": true
+}

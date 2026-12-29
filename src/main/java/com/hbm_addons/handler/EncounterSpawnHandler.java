@@ -42,6 +42,7 @@ public class EncounterSpawnHandler {
     public static EncounterGroup spawnForPlayer(Level level, Player player,
                                                 @Nullable EncounterGoal forcedGoal,
                                                 @Nullable Boolean forcedHostile) {
+        if (level.isClientSide || !AddonConfig.enableEncounters) return null;
         if (AddonConfig.encounterDayOnly && !level.isDay()) return null;
         if (AddonConfig.encounterSurfaceOnly) {
             int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE,
@@ -126,6 +127,7 @@ public class EncounterSpawnHandler {
                                             @Nullable EncounterGoal goal,
                                             @Nullable Boolean hostile,
                                             @Nullable Integer countOverride) {
+        if (level.isClientSide || !AddonConfig.enableEncounters) return null;
         boolean hostileResolved;
         if (goal != null) {
             hostileResolved = isHostileGoal(goal);

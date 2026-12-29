@@ -48,6 +48,9 @@ public class LegoClient {
             (bullet, interp) -> renderTracer(bullet, interp, 0xFFBF00,
                     0xFFFFFF, false);
 
+    public static final BiConsumer<EntityBulletBaseMK4, Float> RENDER_B92_BEAM =
+            (bullet, interp) -> renderTracer(bullet, interp, 0x19B9C9, 0xC0FFF4, true);
+
     public static BiConsumer<EntityBulletBaseMK4, Float> RENDER_FLECHETTE_BULLET =
             (bullet, interp) -> renderTracer(bullet, interp, 0x7F006E,
                     0xFF7FED, true);
@@ -84,6 +87,7 @@ public class LegoClient {
             (bullet, interp) -> renderTracer(bullet, interp, 0x7F006E,
                     0xFF7FED, true);
 
+    public static BiConsumer<EntityBulletBeamBase, Float> RENDER_LASER_ORANGE = (bullet, interp) -> renderStandardLaser(bullet, interp, 0xFF, 0x70, 0x15);
     public static BiConsumer<EntityBulletBeamBase, Float> RENDER_LASER_RED = (bullet, interp) -> renderStandardLaser(bullet, interp, 0x80, 0x15, 0x15);
     public static BiConsumer<EntityBulletBeamBase, Float> RENDER_LASER_EMERALD = (bullet, interp) -> renderStandardLaser(bullet, interp, 0x15, 0x80, 0x15);
     public static BiConsumer<EntityBulletBeamBase, Float> RENDER_LASER_CYAN = (bullet, interp) -> renderStandardLaser(bullet, interp, 0x15, 0x15, 0x80);
@@ -636,6 +640,25 @@ public class LegoClient {
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
     };
 
+    public static BiConsumer<EntityBulletBaseMK4, Float> RENDER_FLIEGERFAUST = (bullet, interp) -> {
+        Matrix4f matrix = bullet.getRenderPose();
+        if (matrix == null) return;
+        PoseStack pose = new PoseStack();
+        pose.last().pose().set(matrix);
+        applyHeadingForBullet(pose, bullet, interp);
+        var buffer = Minecraft.getInstance().renderBuffers().bufferSource();
+        var model = HBMResourceManager.projectiles;
+        var texture = HBMResourceManager.grenade_tex;
+        if (model != null && texture != null) {
+            pose.pushPose();
+            pose.scale(.8F, .13F, .13F);
+            pose.mulPose(Axis.ZP.rotationDegrees(90));
+            model.renderPart(pose, buffer.getBuffer(RenderType.entityCutout(texture)), "Grenade", 15728880, OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+        }
+        LegoClient.renderBulletStandard(pose, 0xD99035, 0xFFF2A7, .45, false, 15728880, buffer);
+    };
+
     public static BiConsumer<EntityBulletBaseMK4, Float> RENDER_RPZB = (bullet, interp) -> {
         // Получаем матрицу позы пули
         Matrix4f poseMatrix = bullet.getRenderPose();
@@ -895,8 +918,12 @@ public class LegoClient {
                                      int darkColor, int lightColor, boolean fullbright) {
         if (bullet == null) return;
 
-        double length = bullet.prevVelocity + (bullet.velocity - bullet.prevVelocity) * interp;
-        if (length <= 0) return;
+        Vec3 tail = bullet.getTracerTail(interp);
+        if (tail == null) return;
+        Vec3 head = bullet.getTracerHead(interp);
+        Vec3 backward = tail.subtract(head);
+        double length = backward.length();
+        if (length < 1.0E-4D) return;
 
         int packedLight = bullet.getPackedLight();
 
@@ -906,9 +933,14 @@ public class LegoClient {
         PoseStack poseStack = new PoseStack();
         poseStack.last().pose().set(poseMatrix);
 
-        applyHeadingForBullet(poseStack, bullet, interp);
-
-        poseStack.mulPose(Axis.XP.rotationDegrees(180));
+        Vec3 renderOrigin = new Vec3(bullet.xOld, bullet.yOld, bullet.zOld).lerp(bullet.position(), interp);
+        Vec3 headOffset = head.subtract(renderOrigin);
+        poseStack.translate(headOffset.x, headOffset.y, headOffset.z);
+        Vec3 direction = backward.scale(1.0D / length);
+        poseStack.mulPose(new Quaternionf().rotationTo(
+                new Vector3f(0, 0, 1),
+                new Vector3f((float) direction.x, (float) direction.y, (float) direction.z)
+        ));
         poseStack.mulPose(Axis.ZP.rotationDegrees(-90));
 
         MultiBufferSource.BufferSource bufferSource = bullet.getBufferSource();

@@ -13,7 +13,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.phys.AABB;
@@ -45,20 +44,33 @@ public class MeteoriteFeature extends Feature<MeteoriteConfiguration> {
         int y;
 
         if (cfg.findSurface()) {
-            y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - rand.nextInt(10);
+            // WORLD_SURFACE_WG includes canopy blocks. Picking a random Y
+            // inside it buried meteorites in tree crowns or empty air.
+            y = MeteorCrater.surfaceY(level, x, z);
+            if (y == Integer.MIN_VALUE) return false;
         } else {
             y = origin.getY();
         }
 
-        if (y < 2) return false;
+        if (y < level.getMinBuildHeight() + 5) return false;
 
-        // Проверка: под метеоритом solid
+        // Keep underground (non-surface) meteor placement unchanged.
         BlockState below = level.getBlockState(new BlockPos(x, y - 2, z));
         if (below.isAir() || !below.getFluidState().isEmpty()) return false;
 
-        generate(level, rand, x, y, z,
+        if (cfg.findSurface() && !cfg.safe()) {
+            MeteorCrater.carve(level, rand, x, y, z);
+        }
+
+        // Large meteor sphere extends up to 3 blocks above its centre.
+        // Placing that centre 3 below terrain preserves the visible bowl.
+        int bodyY = cfg.findSurface() ? y - 3 : y;
+        generate(level, rand, x, bodyY, z,
                 cfg.safe(), cfg.allowSpecials(), cfg.damagingImpact());
 
+        if (cfg.findSurface() && !cfg.safe()) {
+            MeteorCrater.finishRim(level, x, y, z, true);
+        }
         return true;
     }
 

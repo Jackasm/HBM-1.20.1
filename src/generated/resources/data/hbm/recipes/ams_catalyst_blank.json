@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "hbm:ingot_euphemium"
+    },
+    "T": {
+      "item": "hbm:powder_tennessine"
+    }
+  },
+  "pattern": [
+    "TET",
+    "ETE",
+    "TET"
+  ],
+  "result": {
+    "item": "hbm:ams_catalyst_blank"
+  },
+  "show_notification": true
+}

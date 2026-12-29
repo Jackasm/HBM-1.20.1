@@ -17,11 +17,24 @@ public class PartsTab {
                 .displayItems((parameters, output) -> {
                     TabContentProvider.addItemsToTab(HBMEnums.CreativeTabRegistry.PARTS_TAB, output);
 
+                    for (var family : java.util.List.of(ModItems.GRENADE_SHELL, ModItems.GRENADE_FILLING,
+                            ModItems.GRENADE_FUZE, ModItems.GRENADE_EXTRA)) {
+                        var item = (ItemEnumMulti<?>) family.get();
+                        for (Enum<?> variant : item.theEnum.getEnumConstants()) {
+                            if (variant.ordinal() != 0) output.accept(ItemEnumMulti.stackFromEnum(item, variant));
+                        }
+                    }
+
                     for (BlockBobble.BobbleType type : BlockBobble.BobbleType.values()) {
                         if (type == BlockBobble.BobbleType.NONE) continue;
                         output.accept(ItemBobble.withType(type));
                     }
 
+                    for (net.minecraft.world.item.Item family : new net.minecraft.world.item.Item[]{ModItems.CIRCUIT_STAR_PIECE.get(), ModItems.CIRCUIT_STAR_COMPONENT.get(), ModItems.CHEMICAL_DYE.get()}) {
+                        ItemEnumMulti multi = (ItemEnumMulti) family;
+                        for (Object type : multi.theEnum.getEnumConstants())
+                            output.accept(multi.stackFromEnum((Enum) type));
+                    }
                     ItemEnumMulti powderAsh = (ItemEnumMulti) ModItems.POWDER_ASH.get();
                     for (Object enumConstant : powderAsh.theEnum.getEnumConstants()) {
                         output.accept(powderAsh.stackFromEnum((Enum) enumConstant));
@@ -37,59 +50,11 @@ public class PartsTab {
                         output.accept(pelletRtgDepleted.stackFromEnum((Enum) enumConstant));
                     }
 
-                    ItemEnumMulti ore_bedrock = (ItemEnumMulti) ModItems.ORE_BEDROCK.get();
-                    for (Object enumConstant : ore_bedrock.theEnum.getEnumConstants()) {
-                        output.accept(ore_bedrock.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_centrifuged = (ItemEnumMulti) ModItems.ORE_CENTRIFUGED.get();
-                    for (Object enumConstant : ore_centrifuged.theEnum.getEnumConstants()) {
-                        output.accept(ore_centrifuged.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_cleaned = (ItemEnumMulti) ModItems.ORE_CLEANED.get();
-                    for (Object enumConstant : ore_cleaned.theEnum.getEnumConstants()) {
-                        output.accept(ore_cleaned.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_separated = (ItemEnumMulti) ModItems.ORE_SEPARATED.get();
-                    for (Object enumConstant : ore_separated.theEnum.getEnumConstants()) {
-                        output.accept(ore_separated.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_purified = (ItemEnumMulti) ModItems.ORE_PURIFIED.get();
-                    for (Object enumConstant : ore_purified.theEnum.getEnumConstants()) {
-                        output.accept(ore_purified.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_nitrated = (ItemEnumMulti) ModItems.ORE_NITRATED.get();
-                    for (Object enumConstant : ore_nitrated.theEnum.getEnumConstants()) {
-                        output.accept(ore_nitrated.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_nitrocrystalline = (ItemEnumMulti) ModItems.ORE_NITROCRYSTALLINE.get();
-                    for (Object enumConstant : ore_nitrocrystalline.theEnum.getEnumConstants()) {
-                        output.accept(ore_nitrocrystalline.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_deepcleaned = (ItemEnumMulti) ModItems.ORE_DEEPCLEANED.get();
-                    for (Object enumConstant : ore_deepcleaned.theEnum.getEnumConstants()) {
-                        output.accept(ore_deepcleaned.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_seared = (ItemEnumMulti) ModItems.ORE_SEARED.get();
-                    for (Object enumConstant : ore_seared.theEnum.getEnumConstants()) {
-                        output.accept(ore_seared.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_enriched = (ItemEnumMulti) ModItems.ORE_ENRICHED.get();
-                    for (Object enumConstant : ore_enriched.theEnum.getEnumConstants()) {
-                        output.accept(ore_enriched.stackFromEnum((Enum) enumConstant));
-                    }
-
-                    ItemEnumMulti ore_byproduct = (ItemEnumMulti) ModItems.ORE_BYPRODUCT.get();
-                    for (Object enumConstant : ore_byproduct.theEnum.getEnumConstants()) {
-                        output.accept(ore_byproduct.stackFromEnum((Enum) enumConstant));
+                    // Все степени выгорания и классы отходов доступны для проверки переработки.
+                    for (var registry : com.hbm.items.ItemRegistryHelper.getItemsForTab(HBMEnums.CreativeTabRegistry.PARTS_TAB).values()) {
+                        if (registry.get() instanceof com.hbm.items.machine.ItemSilexMaterial material)
+                            for (int variant = 1; variant < material.variants(); variant++)
+                                output.accept(com.hbm.items.machine.ItemSilexMaterial.stack(material, 1, variant));
                     }
 
                     // Bedrock Ore (ItemBedrockOreNew)

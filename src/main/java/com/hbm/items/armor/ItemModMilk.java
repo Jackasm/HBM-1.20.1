@@ -37,6 +37,7 @@ public class ItemModMilk extends ItemArmorMod {
 
     @Override
     public void modUpdate(LivingEntity entity, ItemStack armor) {
+        if (entity.level().isClientSide) return;
         List<MobEffect> effectsToRemove = new ArrayList<>();
 
         for (MobEffectInstance effect : entity.getActiveEffects()) {

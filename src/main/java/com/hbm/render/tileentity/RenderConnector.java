@@ -17,8 +17,13 @@ import static com.hbm.util.ResLocation.ResLocation;
 
 public class RenderConnector extends RenderPylonBase<TileEntityConnector> {
 
+    private static final ResourceLocation SUPER_TEX =
+            ResLocation(RefStrings.MODID, "textures/block/network/connector_super.png");
     private static final ResourceLocation CONNECTOR_TEX =
             ResLocation(RefStrings.MODID, "textures/block/network/red_connector.png");
+
+    // Each end renders half the span, including the end up to 100 blocks away.
+    @Override public int getViewDistance() { return 160; }
 
     public RenderConnector(BlockEntityRendererProvider.Context context) {
         super(context);
@@ -33,7 +38,8 @@ public class RenderConnector extends RenderPylonBase<TileEntityConnector> {
 
         Direction facing = entity.getBlockState().getValue(ConnectorRedWire.FACING);
 
-        switch (facing) {
+        if (entity.isHeavyDuty()) stack.mulPose(facing.getRotation());
+        else switch (facing) {
             case DOWN:
                 stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(180));
                 break;
@@ -58,8 +64,9 @@ public class RenderConnector extends RenderPylonBase<TileEntityConnector> {
 
         stack.translate(0, -0.5, 0);
 
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entitySolid(CONNECTOR_TEX));
-        HBMResourceManager.connector.renderAll(stack, vertexConsumer, light, overlay);
+        VertexConsumer vertices = buffer.getBuffer(RenderType.entitySolid(entity.isHeavyDuty() ? SUPER_TEX : CONNECTOR_TEX));
+        var model = entity.isHeavyDuty() ? HBMResourceManager.connectorSuper : HBMResourceManager.connector;
+        model.renderAll(stack, vertices, light, overlay);
 
         stack.popPose();
 

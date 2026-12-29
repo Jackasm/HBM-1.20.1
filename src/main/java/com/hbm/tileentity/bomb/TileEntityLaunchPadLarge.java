@@ -46,7 +46,7 @@ public class TileEntityLaunchPadLarge extends TileEntityLaunchPadBase {
     protected boolean erectorMoving = false;
 
     public TileEntityLaunchPadLarge(BlockPos pos, BlockState state) {
-        super(pos, state);
+        super(com.hbm.tileentity.ModTileEntity.LAUNCH_PAD_LARGE.get(), pos, state);
     }
 
     @Override

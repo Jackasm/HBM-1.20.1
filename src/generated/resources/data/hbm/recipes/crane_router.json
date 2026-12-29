@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_basic"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    },
+    "P": {
+      "item": "hbm:part_generic_piston_pneumatic"
+    }
+  },
+  "pattern": [
+    "PIP",
+    "ICI",
+    "PIP"
+  ],
+  "result": {
+    "item": "hbm:crane_router"
+  },
+  "show_notification": true
+}

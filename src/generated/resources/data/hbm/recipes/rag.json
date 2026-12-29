@@ -1,22 +1,21 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
+  "key": {
+    "S": {
       "item": "minecraft:string"
     },
-    {
-      "item": "minecraft:string"
-    },
-    {
-      "tag": "minecraft:wool"
-    },
-    {
+    "W": {
       "tag": "minecraft:wool"
     }
+  },
+  "pattern": [
+    "SW",
+    "WS"
   ],
   "result": {
     "count": 4,
     "item": "hbm:rag"
-  }
+  },
+  "show_notification": true
 }

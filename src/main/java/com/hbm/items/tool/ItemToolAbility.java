@@ -18,6 +18,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -29,7 +31,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class ItemToolAbility extends DiggerItem {
+public class ItemToolAbility extends DiggerItem implements com.hbm.api.item.IDepthRockTool {
+
+    private static final ThreadLocal<Boolean> EXTRA_MINING = ThreadLocal.withInitial(() -> false);
+
+    public static boolean isExtraMining() { return EXTRA_MINING.get(); }
 
     protected final float attackDamage;
     protected final float attackSpeed;
@@ -127,6 +133,15 @@ public class ItemToolAbility extends DiggerItem {
                                                            @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
+        // Passive abilities do not have a selectable tool preset.
+        boolean hasSelectableAbilities = availableAbilities.getToolAreaAbilities().keySet().stream()
+                .anyMatch(ability -> ability != IToolAreaAbility.NONE)
+                || availableAbilities.getToolHarvestAbilities().keySet().stream()
+                .anyMatch(ability -> ability != IToolHarvestAbility.NONE);
+        if (!hasSelectableAbilities || getConfiguration(stack).presets.stream().allMatch(ToolPreset::isNone)) {
+            return InteractionResultHolder.pass(stack);
+        }
+
         if (!level.isClientSide() && player.isShiftKeyDown()) {
             // Shift + ПКМ: выключить способности
             disableAbilities(player, stack);
@@ -151,7 +166,7 @@ public class ItemToolAbility extends DiggerItem {
             this.availableAbilities.getWeaponAbilities().forEach((ability, level) ->
                     ability.onHit(level, attacker.level(), (Player) attacker, target, this));
         }
-        stack.hurtAndBreak(1, attacker, (entity) -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        if (!attacker.level().isClientSide && canOperate(stack)) consumeUse(stack, attacker);
         return true;
     }
 
@@ -160,13 +175,24 @@ public class ItemToolAbility extends DiggerItem {
                              @NotNull BlockState state, @NotNull BlockPos pos,
                              @NotNull LivingEntity entity) {
 
-        // Износ инструмента ДО разрушения
-        if (state.getDestroySpeed(level, pos) != 0.0F) {
-            stack.hurtAndBreak(1, entity,
-                    livingEntity -> livingEntity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        if (!level.isClientSide && state.getDestroySpeed(level, pos) != 0.0F && canOperate(stack)) {
+            ToolPreset preset = getConfiguration(stack).getActivePreset();
+            consumeUse(stack, entity);
+            if (!isExtraMining() && entity instanceof net.minecraft.server.level.ServerPlayer player
+                    && !stack.isEmpty() && canOperate(stack) && preset.areaAbility != IToolAreaAbility.NONE
+                    && preset.areaAbility != IToolAreaAbility.EXPLOSION && preset.areaAbility.isAllowed()) {
+                preset.areaAbility.onDig(preset.areaAbilityLevel, level, pos, state, ToolAbilityHandler.miningFace(player, pos), player, this);
+            }
         }
+        return true;
+    }
 
-        return super.mineBlock(stack, level, state, pos, entity);
+    public void consumeAbilityUse(ItemStack stack, Player player) {
+        if (!player.level().isClientSide && canOperate(stack) && !player.getAbilities().instabuild) consumeUse(stack, player);
+    }
+
+    protected void consumeUse(ItemStack stack, LivingEntity entity) {
+        stack.hurtAndBreak(1, entity, living -> living.broadcastBreakEvent(EquipmentSlot.MAINHAND));
     }
 
     @Override
@@ -183,15 +209,17 @@ public class ItemToolAbility extends DiggerItem {
     public boolean isCorrectToolForDrops(@NotNull ItemStack stack, @NotNull BlockState state) {
         if (!canOperate(stack)) return false;
 
-        Configuration config = getConfiguration(stack);
-        if (config.getActivePreset().harvestAbility == IToolHarvestAbility.SILK)
-            return true;
-
+        if (state.getBlock() instanceof com.hbm.blocks.generic.BlockDepth) return rockBreaker;
         return super.isCorrectToolForDrops(stack, state);
     }
 
     @Override
     public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ToolAction toolAction) {
+        if (!canOperate(stack)) return false;
+        if (effectiveTag.equals(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL) && toolAction == ToolActions.SHOVEL_DIG) return true;
+        if (effectiveTag.equals(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE) && toolAction == ToolActions.PICKAXE_DIG) return true;
+        if (effectiveTag.equals(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE) && toolAction == ToolActions.AXE_DIG) return true;
+        if (effectiveTag.equals(net.minecraft.tags.BlockTags.MINEABLE_WITH_HOE) && toolAction == ToolActions.HOE_DIG) return true;
         if (isShears && toolAction == ToolActions.SHEARS_DIG) {
             return true;
         }
@@ -299,7 +327,59 @@ public class ItemToolAbility extends DiggerItem {
         }
 
         config.readFromNBT(stack.getTag());
+        if (config.presets.isEmpty()) config.reset(availableAbilities);
+        for (ToolPreset preset : config.presets) {
+            if (!validAbility(preset.areaAbility, preset.areaAbilityLevel, IToolAreaAbility.NONE)
+                    || !validAbility(preset.harvestAbility, preset.harvestAbilityLevel, IToolHarvestAbility.NONE)
+                    || (preset.harvestAbility != IToolHarvestAbility.NONE && !preset.areaAbility.allowsHarvest(preset.areaAbilityLevel))) {
+                config.reset(availableAbilities);
+                break;
+            }
+        }
         return config;
+    }
+
+    public boolean applyPresetConfiguration(ItemStack stack, CompoundTag data) {
+        if (!data.contains("ability", net.minecraft.nbt.Tag.TAG_INT)
+                || !data.contains("abilityPresets", net.minecraft.nbt.Tag.TAG_LIST)) return false;
+        ListTag entries = data.getList("abilityPresets", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        if (entries.isEmpty() || entries.size() > 99) return false;
+        Configuration config = new Configuration();
+        config.readFromNBT(data);
+        for (ToolPreset preset : config.presets) {
+            if (!validAbility(preset.areaAbility, preset.areaAbilityLevel, IToolAreaAbility.NONE)
+                    || !validAbility(preset.harvestAbility, preset.harvestAbilityLevel, IToolHarvestAbility.NONE)
+                    || (preset.harvestAbility != IToolHarvestAbility.NONE && !preset.areaAbility.allowsHarvest(preset.areaAbilityLevel))) return false;
+        }
+        setConfiguration(stack, config);
+        return true;
+    }
+
+    private boolean validAbility(IBaseAbility ability, int level, IBaseAbility none) {
+        return ability == none || (ability.isAllowed() && level >= 0
+                && level < ability.levels() && level <= availableAbilities.maxLevel(ability));
+    }
+
+    @Override
+    public int getEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
+        int original = super.getEnchantmentLevel(stack, enchantment);
+        if (!canOperate(stack)) return original;
+        ToolPreset preset = getConfiguration(stack).getActivePreset();
+        if (enchantment == Enchantments.SILK_TOUCH && preset.harvestAbility == IToolHarvestAbility.SILK)
+            return Math.max(original, 1);
+        if (enchantment == Enchantments.BLOCK_FORTUNE && preset.harvestAbility == IToolHarvestAbility.LUCK)
+            return Math.max(original, new int[]{1, 2, 3, 4, 5, 9}[preset.harvestAbilityLevel]);
+        return original;
+    }
+
+    @Override
+    public Map<Enchantment, Integer> getAllEnchantments(ItemStack stack) {
+        Map<Enchantment, Integer> result = new HashMap<>(super.getAllEnchantments(stack));
+        for (Enchantment enchantment : List.of(Enchantments.SILK_TOUCH, Enchantments.BLOCK_FORTUNE)) {
+            int level = getEnchantmentLevel(stack, enchantment);
+            if (level > 0) result.put(enchantment, level);
+        }
+        return result;
     }
 
     public void setConfiguration(ItemStack stack, Configuration config) {
@@ -307,6 +387,16 @@ public class ItemToolAbility extends DiggerItem {
             stack.setTag(new CompoundTag());
         }
         config.writeToNBT(Objects.requireNonNull(stack.getTag()));
+    }
+
+    public ItemToolAbility setDepthRockBreaker() {
+        this.rockBreaker = true;
+        return this;
+    }
+
+    @Override
+    public boolean canBreakRock(net.minecraft.world.level.BlockGetter level, Player player, ItemStack tool, Block block, BlockPos pos) {
+        return block instanceof com.hbm.blocks.generic.BlockDepth && rockBreaker && canOperate(tool);
     }
 
     public boolean canOperate(ItemStack stack) {
@@ -337,24 +427,13 @@ public class ItemToolAbility extends DiggerItem {
 
     private void cycleAbilities(Player player, ItemStack stack) {
         Configuration config = getConfiguration(stack);
-        ToolPreset oldPreset = config.getActivePreset();
-
-        // Убираем зачарования со старого пресета
-        if (oldPreset.harvestAbility != IToolHarvestAbility.NONE) {
-            oldPreset.harvestAbility.onToolSelected(stack, player, false);
-        }
-
         // Переключаем на следующий пресет
         config.currentPreset = (config.currentPreset + 1) % config.presets.size();
 
         // Сохраняем изменения
         setConfiguration(stack, config);
 
-        // Добавляем зачарования для нового пресета
         ToolPreset newPreset = config.getActivePreset();
-        if (newPreset.harvestAbility != IToolHarvestAbility.NONE) {
-            newPreset.harvestAbility.onToolSelected(stack, player, true);
-        }
 
         // Показываем сообщение игроку
         player.displayClientMessage(newPreset.getMessage(), true);
@@ -394,57 +473,20 @@ public class ItemToolAbility extends DiggerItem {
 
 
     public void breakExtraBlock(Level world, BlockPos pos, Player player, boolean dropLoot) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+                || !world.hasChunkAt(pos) || !dropLoot) return;
+        ItemStack held = player.getMainHandItem();
         BlockState state = world.getBlockState(pos);
-        ItemStack heldItem = player.getMainHandItem();
-
-        if (heldItem.isEmpty() || !state.canHarvestBlock(world, pos, player)) {
-            return;
-        }
-
-        // Проверяем, может ли инструмент добывать этот блок
-        if (!isCorrectToolForDrops(heldItem, state)) {
-            return;
-        }
-
-        // Добываем блок с дропом лута
-        state.getBlock().playerWillDestroy(world, pos, state, player);
-
-        if (world.removeBlock(pos, false)) {
-            state.getBlock().destroy(world, pos, state);
-
-            // Дропаем лут!
-            if (dropLoot) {
-                // Получаем BlockEntity для корректного дропа
-                BlockEntity blockEntity = world.getBlockEntity(pos);
-
-                ItemStack stack = player.getMainHandItem();
-                ItemToolAbility tool = (ItemToolAbility) stack.getItem();
-                ItemToolAbility.Configuration config = tool.getConfiguration(stack);
-                ToolPreset preset = config.getActivePreset();
-
-                // Дропаем предметы из блока
-                if (preset.harvestAbility == IToolHarvestAbility.SILK || preset.harvestAbility == IToolHarvestAbility.SMELTER)
-                {
-                    preset.harvestAbility.onHarvestBlock(
-                            preset.harvestAbilityLevel, world, pos, player, state);
-                } else Block.dropResources(state, world, pos, blockEntity, player, heldItem);
-
-                // Дропаем опыт, если есть (только на сервере)
-                if (!world.isClientSide) {
-                    int exp = state.getExpDrop(world, world.random, pos, 0, 0);
-                    if (exp > 0) {
-                        state.getBlock().popExperience((ServerLevel) world, pos, exp);
-                    }
-                }
-            }
-
-
-            // Применяем износ инструмента
-            heldItem.hurtAndBreak(1, player,
-                    (p) -> p.broadcastBreakEvent(EquipmentSlot.MAINHAND));
-
-            // Вызываем событие разрушения блока для клиента
-            world.levelEvent(2001, pos, Block.getId(state));
+        if (held.isEmpty() || held.getItem() != this || !canOperate(held)
+                || state.isAir() || (state.getDestroySpeed(world, pos) < 0 && !canBreakRock(world, player, held, state.getBlock(), pos))
+                || !isCorrectToolForDrops(held, state) || !state.canHarvestBlock(world, pos, player)) return;
+        boolean previous = EXTRA_MINING.get();
+        EXTRA_MINING.set(true);
+        try {
+            serverPlayer.gameMode.destroyBlock(pos);
+        } finally {
+            if (previous) EXTRA_MINING.set(true);
+            else EXTRA_MINING.remove();
         }
     }
 }

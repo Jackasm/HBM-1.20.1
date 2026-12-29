@@ -27,7 +27,8 @@ public class ItemHot extends Item {
             if (h > 0) {
                 tag.putInt("heat", h - 1);
             } else {
-                stack.setTag(null);
+                tag.remove("heat");
+                if (tag.isEmpty()) stack.setTag(null);
             }
         }
     }
@@ -65,6 +66,6 @@ public class ItemHot extends Item {
         if (!stack.hasTag()) return 0;
 
         int h = Objects.requireNonNull(stack.getTag()).getInt("heat");
-        return (double) h / (double) getMaxHeat(stack);
+        return Math.max(0.0D, Math.min(1.0D, (double) h / Math.max(1, getMaxHeat(stack))));
     }
 }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:singularity_counter_resonant"
+    },
+    "B": {
+      "item": "hbm:singularity_super_heated"
+    },
+    "C": {
+      "item": "hbm:black_hole"
+    },
+    "X": {
+      "item": "hbm:plate_dineutronium"
+    }
+  },
+  "pattern": [
+    "XAX",
+    "BCB",
+    "XAX"
+  ],
+  "result": {
+    "item": "hbm:singularity_spark"
+  },
+  "show_notification": true
+}

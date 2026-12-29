@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_solid_fuel_presto_bf": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:solid_fuel_presto_bf"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:solid_fuel_presto_triplet_bf"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_solid_fuel_presto_bf",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:solid_fuel_presto_triplet_bf"
+    ]
+  },
+  "sends_telemetry_event": false
+}

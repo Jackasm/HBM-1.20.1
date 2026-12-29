@@ -15,7 +15,7 @@ import static com.hbm.util.ResLocation.ResLocation;
 
 public class PacketHandler {
     private static final Logger LOGGER = LogManager.getLogger("HBM-Network");
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "5";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResLocation(RefStrings.MODID, "main"),
@@ -46,6 +46,7 @@ public class PacketHandler {
         registerPacket(HbmAnimationPacket.class, NetworkDirection.PLAY_TO_CLIENT);
         registerPacket(ParticleBurstPacket.class, NetworkDirection.PLAY_TO_CLIENT);
         registerPacket(CrafterSyncPacket.class, NetworkDirection.PLAY_TO_CLIENT);
+        registerPacket(ChemicalPlantCatalogPacket.class, NetworkDirection.PLAY_TO_CLIENT);
 
         // Server-bound packets
         registerPacket(AnvilCraftPacket.class, NetworkDirection.PLAY_TO_SERVER);
@@ -58,6 +59,18 @@ public class PacketHandler {
         registerPacket(ItemBobmazonPacket.class, NetworkDirection.PLAY_TO_SERVER);
 
 
+
+        registerPacket(AssemblyMachineCatalogPacket.class, NetworkDirection.PLAY_TO_CLIENT);
+        registerPacket(com.hbm.network.client.PrecAssCatalogPacket.class, NetworkDirection.PLAY_TO_CLIENT);
+
+        registerPacket(FluidIdentifierSelectionPacket.class, NetworkDirection.PLAY_TO_SERVER);
+
+        registerPacket(ToolPresetPacket.class, NetworkDirection.PLAY_TO_SERVER);
+        registerPacket(com.hbm.network.server.RBMKControlPacket.class, NetworkDirection.PLAY_TO_SERVER);
+
+        registerPacket(PneumaticCatalogPacket.class, NetworkDirection.PLAY_TO_CLIENT);
+        registerPacket(PortableRadioPacket.class, NetworkDirection.PLAY_TO_SERVER);
+        registerPacket(SatCoordPacket.class, NetworkDirection.PLAY_TO_SERVER);
 
         LOGGER.info("HBM network registration completed - registered {} packets", packetId);
     }

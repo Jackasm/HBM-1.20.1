@@ -210,10 +210,9 @@ public class GunAberratorRenderer extends BaseGunRenderer {
             xOffset = 1.0f;
         }
 
-        float yOffset = 0.0F;
         float scale = 0.25f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override

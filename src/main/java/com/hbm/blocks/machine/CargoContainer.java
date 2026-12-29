@@ -1,6 +1,7 @@
 package com.hbm.blocks.machine;
 
 import com.hbm.blocks.BlockDummyable;
+import com.hbm_addons.config.AddonConfig;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.tileentity.machine.TileEntityCargoContainer;
 import net.minecraft.core.BlockPos;
@@ -30,12 +31,8 @@ public class CargoContainer extends BlockDummyable {
         super(properties);
     }
 
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
     public boolean tryPlace(ServerLevel level, BlockPos pos, Direction facing, Player player) {
+        if (!AddonConfig.enableCargoContainers) return false;
         int offset = -getZOffset();
         BlockPos corePos = pos.relative(facing, offset);
 
@@ -70,11 +67,6 @@ public class CargoContainer extends BlockDummyable {
             };
         }
         return null;
-    }
-
-    @Override
-    protected int getGuiID() {
-        return 0; // ID GUI для контейнера
     }
 
     @Override
@@ -117,26 +109,6 @@ public class CargoContainer extends BlockDummyable {
                 }
             }
         }
-    }
-
-    public List<AABB> getHighlightBoxes(Level level, BlockPos corePos, Direction rotation) {
-        List<AABB> boxes = new ArrayList<>();
-
-        switch(rotation) {
-            case NORTH:
-                boxes.add(new AABB(-2, 0, -1, 3, 3, 2).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case SOUTH:
-                boxes.add(new AABB(-2, 0, -1, 3, 3, 2).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case WEST:
-                boxes.add(new AABB(-1, 0, -2, 2, 3, 3).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-            case EAST:
-                boxes.add(new AABB(-1, 0, -2, 2, 3, 3).move(corePos.getX(), corePos.getY(), corePos.getZ()));
-                break;
-        }
-        return boxes;
     }
 
 }

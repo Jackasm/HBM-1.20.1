@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:bolt_dura_steel"
+    },
+    "D": {
+      "item": "hbm:plate_desh"
+    },
+    "P": {
+      "item": "hbm:plate_dura_steel"
+    }
+  },
+  "pattern": [
+    " P ",
+    "PBP",
+    "PDP"
+  ],
+  "result": {
+    "item": "hbm:padlock_reinforced"
+  },
+  "show_notification": true
+}

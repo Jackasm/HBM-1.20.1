@@ -22,16 +22,11 @@ public class CrucibleSmeltingWrapper implements HBMRecipeWrapper {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, IFocusGroup focuses) {
-        // Входной слот — показываем все предметы циклично
-        if (!inputItems.isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.INPUT, 8, 44)
-                    .addItemStacks(inputItems);
-        }
+        builder.addSlot(RecipeIngredientRole.INPUT, 8, 44).addItemStacks(inputItems);
 
-        // Выходной слот
-        if (!outputMaterials.isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 107, 44)
-                    .addIngredient(MaterialIngredient.TYPE, outputMaterials.get(0));
+        for (int i = 0; i < outputMaterials.size(); i++) {
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 107 + i % 3 * 18, 44 + i / 3 * 18)
+                    .addIngredient(MaterialIngredient.TYPE, outputMaterials.get(i));
         }
     }
 

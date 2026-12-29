@@ -1,5 +1,6 @@
 package com.hbm.integration.jei;
 
+import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.NTMMaterial;
 import com.hbm.util.RefStrings;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -65,7 +66,7 @@ public class MaterialIngredient {
             List<Component> tooltip = new ArrayList<>();
             if (ingredient != null) {
                 tooltip.add(Component.translatable(ingredient.material.getUnlocalizedName()));
-                tooltip.add(Component.literal(ingredient.amount + " mB"));
+                tooltip.add(Component.literal(Mats.formatAmount(ingredient.amount, true)));
             }
             return tooltip;
         }
@@ -73,7 +74,7 @@ public class MaterialIngredient {
         public void getTooltip(mezz.jei.api.gui.builder.@NotNull ITooltipBuilder tooltip, @Nullable MaterialIngredient ingredient, @NotNull TooltipFlag tooltipFlag) {
             if (ingredient != null) {
                 tooltip.add(Component.translatable(ingredient.material.getUnlocalizedName()));
-                tooltip.add(Component.literal(ingredient.amount + " mB"));
+                tooltip.add(Component.literal(Mats.formatAmount(ingredient.amount, true)));
             }
         }
         @Override
@@ -91,7 +92,7 @@ public class MaterialIngredient {
         public @NotNull IIngredientType<MaterialIngredient> getIngredientType() { return TYPE; }
         @Override
         public @NotNull String getUniqueId(MaterialIngredient ingredient, @NotNull mezz.jei.api.ingredients.subtypes.UidContext context) {
-            return "material_" + ingredient.material.id + "_" + ingredient.amount;
+            return "material_" + ingredient.material.id;
         }
         @Override
         public @NotNull String getDisplayModId(@NotNull MaterialIngredient ingredient) { return RefStrings.MODID; }

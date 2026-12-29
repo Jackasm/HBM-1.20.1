@@ -7,6 +7,11 @@ import com.hbm.datagen.recipes.ingredient.FluidTankIngredient;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModItemTags;
 import com.hbm.items.ModItems;
+import com.hbm.items.machine.ItemChemicalDye.EnumChemDye;
+import com.hbm.datagen.recipes.ingredient.VariantIngredient;
+import com.google.gson.JsonObject;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -25,6 +30,18 @@ public class PowderRecipes {
 
     public static void generatePowderRecipes(Consumer<FinishedRecipe> pWriter,
                                              Function<Item, InventoryChangeTrigger.TriggerInstance> has) {
+
+        mixDye(pWriter, has, EnumChemDye.GRAY, EnumChemDye.BLACK, EnumChemDye.WHITE);
+        mixDye(pWriter, has, EnumChemDye.SILVER, EnumChemDye.GRAY, EnumChemDye.WHITE);
+        mixDye(pWriter, has, EnumChemDye.ORANGE, EnumChemDye.RED, EnumChemDye.YELLOW);
+        mixDye(pWriter, has, EnumChemDye.LIME, EnumChemDye.GREEN, EnumChemDye.WHITE);
+        mixDye(pWriter, has, EnumChemDye.CYAN, EnumChemDye.BLUE, EnumChemDye.GREEN);
+        mixDye(pWriter, has, EnumChemDye.PURPLE, EnumChemDye.RED, EnumChemDye.BLUE);
+        mixDye(pWriter, has, EnumChemDye.BROWN, EnumChemDye.ORANGE, EnumChemDye.BLACK);
+        mixDye(pWriter, has, EnumChemDye.MAGENTA, EnumChemDye.PINK, EnumChemDye.PURPLE);
+        mixDye(pWriter, has, EnumChemDye.LIGHTBLUE, EnumChemDye.BLUE, EnumChemDye.WHITE);
+        mixDye(pWriter, has, EnumChemDye.PINK, EnumChemDye.RED, EnumChemDye.WHITE);
+        mixDye(pWriter, has, EnumChemDye.GREEN, EnumChemDye.BLUE, EnumChemDye.YELLOW);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.BALLISTITE.get(), 3)
                 .requires(Items.GUNPOWDER)
@@ -253,7 +270,7 @@ public class PowderRecipes {
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.POWDER_FERTILIZER.get(), 4)
                 .requires(ModItems.POWDER_CALCIUM.get())
-                .requires(ModItems.POWDER_FIRE.get())
+                .requires(ModItems.POWDER_RED_PHOSPHORUS.get())
                 .requires(ModItems.NITER.get())
                 .requires(ModItems.SULFUR.get())
                 .unlockedBy("has_calcium", has.apply(ModItems.POWDER_CALCIUM.get()))
@@ -261,7 +278,7 @@ public class PowderRecipes {
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.POWDER_FERTILIZER.get(), 4)
                 .requires(AnyAshIngredient.of())
-                .requires(ModItems.POWDER_FIRE.get())
+                .requires(ModItems.POWDER_RED_PHOSPHORUS.get())
                 .requires(ModItems.NITER.get())
                 .requires(ModItems.SULFUR.get())
                 .unlockedBy("has_ash", has.apply(ModItems.POWDER_ASH.get()))
@@ -340,5 +357,26 @@ public class PowderRecipes {
                     .unlockedBy("has_brick", has.apply(Items.BRICK))
                     .save(pWriter);
         }
+    }
+    private static void mixDye(Consumer<FinishedRecipe> writer,
+                               Function<Item, InventoryChangeTrigger.TriggerInstance> has,
+                               EnumChemDye result, EnumChemDye first, EnumChemDye second) {
+        Item dye = ModItems.CHEMICAL_DYE.get();
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, dye, 2)
+                .requires(new VariantIngredient(dye, first.ordinal()))
+                .requires(new VariantIngredient(dye, second.ordinal()))
+                .unlockedBy("has_chemical_dye", has.apply(dye))
+                .save(recipe -> writer.accept(new FinishedRecipe() {
+                    @Override public void serializeRecipeData(JsonObject json) {
+                        recipe.serializeRecipeData(json);
+                        JsonObject nbt = new JsonObject();
+                        nbt.addProperty("CustomModelData", result.ordinal());
+                        json.getAsJsonObject("result").add("nbt", nbt);
+                    }
+                    @Override public ResourceLocation getId() { return recipe.getId(); }
+                    @Override public RecipeSerializer<?> getType() { return recipe.getType(); }
+                    @Override public JsonObject serializeAdvancement() { return recipe.serializeAdvancement(); }
+                    @Override public ResourceLocation getAdvancementId() { return recipe.getAdvancementId(); }
+                }), MODID + ":chemical_dye_" + result.name().toLowerCase(java.util.Locale.ROOT));
     }
 }

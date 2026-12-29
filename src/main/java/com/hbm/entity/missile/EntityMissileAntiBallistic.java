@@ -176,47 +176,48 @@ public class EntityMissileAntiBallistic extends ThrowableProjectile implements I
 
     @Override
     public void init(ServerLevel level, String modId) {
-        this.modId = modId;
-        if (!level.isClientSide && !chunksForced) {
-            ChunkPos chunkPos = new ChunkPos(BlockPos.containing(getX(), getY(), getZ()));
-            forceChunk(level, chunkPos, true, false);
-            chunksForced = true;
-        }
+        loadNeighboringChunks(level, new ChunkPos(blockPosition()), modId);
     }
 
     protected void forceChunk(ServerLevel level, ChunkPos chunkPos, boolean add, boolean ticking) {
         if (add) {
-            forcedChunks.add(chunkPos);
-            ForgeChunkManager.forceChunk(level, modId, this, chunkPos.x, chunkPos.z, true, ticking);
-        } else {
-            forcedChunks.remove(chunkPos);
-            ForgeChunkManager.forceChunk(level, modId, this, chunkPos.x, chunkPos.z, false, ticking);
+            if (!forcedChunks.contains(chunkPos)) {
+                ForgeChunkManager.forceChunk(level, modId, this, chunkPos.x, chunkPos.z, true, true);
+                forcedChunks.add(chunkPos);
+            }
+        } else if (forcedChunks.remove(chunkPos)) {
+            ForgeChunkManager.forceChunk(level, modId, this, chunkPos.x, chunkPos.z, false, true);
         }
     }
 
     @Override
     public void loadNeighboringChunks(ServerLevel level, ChunkPos centerChunk, String modId) {
-        if (!level.isClientSide) {
-            for (ChunkPos chunk : forcedChunks) {
-                ForgeChunkManager.forceChunk(level, modId, this, chunk.x, chunk.z, false, false);
-            }
-            forcedChunks.clear();
-
-            for (int i = -1; i <= 1; i++) {
-                for (int j = -1; j <= 1; j++) {
-                    ChunkPos chunk = new ChunkPos(centerChunk.x + i, centerChunk.z + j);
-                    forcedChunks.add(chunk);
-                    ForgeChunkManager.forceChunk(level, modId, this, chunk.x, chunk.z, true, false);
-                }
+        if (level.isClientSide || isRemoved()) return;
+        com.hbm.entity.logic.ChunkTicketRecovery.reconcile(level, this);
+        if (!this.modId.equals(modId)) {
+            clearChunkLoader();
+            this.modId = modId;
+        }
+        java.util.Set<ChunkPos> desired = new java.util.HashSet<>();
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                desired.add(new ChunkPos(centerChunk.x + x, centerChunk.z + z));
             }
         }
+        for (ChunkPos chunk : desired) {
+            forceChunk(level, chunk, true, true);
+        }
+        for (ChunkPos chunk : new ArrayList<>(forcedChunks)) {
+            if (!desired.contains(chunk)) forceChunk(level, chunk, false, true);
+        }
+        chunksForced = !forcedChunks.isEmpty();
     }
 
     @Override
     public void clearChunkLoader() {
         if (!level().isClientSide && level() instanceof ServerLevel serverLevel) {
             for (ChunkPos chunk : forcedChunks) {
-                ForgeChunkManager.forceChunk(serverLevel, modId, this, chunk.x, chunk.z, false, false);
+                ForgeChunkManager.forceChunk(serverLevel, modId, this, chunk.x, chunk.z, false, true);
             }
             forcedChunks.clear();
             chunksForced = false;

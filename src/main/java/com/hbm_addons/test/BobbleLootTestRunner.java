@@ -6,8 +6,8 @@ import com.hbm.items.ModItems;
 import com.hbm.items.deco.ItemBobble;
 import com.hbm.tileentity.deco.TileEntityBobble;
 import com.mojang.authlib.GameProfile;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -52,7 +52,7 @@ public class BobbleLootTestRunner extends TestRunner {
 
         // Таблица лута не должна генерироваться: иначе к кастомному дропу добавится второй.
         boolean tableAbsent = server.getResourceManager()
-                .getResource(new ResourceLocation("hbm", "loot_tables/blocks/deco/bobblehead.json"))
+                .getResource(ResLocation.ResLocation("loot_tables/blocks/deco/bobblehead.json"))
                 .isEmpty();
         check("loot_table_absent", tableAbsent);
 

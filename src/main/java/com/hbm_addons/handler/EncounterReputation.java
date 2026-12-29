@@ -30,6 +30,7 @@ public final class EncounterReputation {
     }
 
     public static void onFriendlyKilled(Player player) {
+        if (!AddonConfig.enableEncounters) return;
         CompoundTag data = player.getPersistentData();
         int kills = data.getInt(KEY_KILLS) + 1;
         data.putInt(KEY_KILLS, kills);

@@ -206,10 +206,10 @@ public class GunUziRenderer extends BaseGunRenderer {
 
         float xOffset = 0.0F;
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) xOffset = 1.5f;
-        float yOffset = 0.35F;
+
         float scale = 0.29f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override
@@ -236,10 +236,11 @@ public class GunUziRenderer extends BaseGunRenderer {
 
     @Override
     protected void setupModTableTransforms(PoseStack poseStack, ItemStack stack) {
-        double scale = -6.25D; // Как в оригинале
+        double scale = -6.25D;
         poseStack.scale((float)scale, (float)scale, (float)scale);
         poseStack.mulPose(Axis.YP.rotationDegrees(90));
-        poseStack.translate(0, 1, -4); // Как в оригинале
+        // Center the visible OBJ bounds, including the stock and optional silencer.
+        poseStack.translate(0, 1, hasSilencer(stack, 0) ? -4.8125D : -0.8125D);
     }
 
     @Override
@@ -298,4 +299,13 @@ public class GunUziRenderer extends BaseGunRenderer {
     public boolean isSaturnite(ItemStack stack) {
         return WeaponModManager.hasUpgrade(stack, 0, WeaponModManager.UZI_SATURN);
     }
+    @Override
+    public void renderModTable(ItemStack stack, PoseStack poseStack,
+                               MultiBufferSource buffer, int packedLight, int packedOverlay) {
+        poseStack.pushPose();
+        setupModTableTransforms(poseStack, stack);
+        renderGroundWeapon(stack, poseStack, buffer, packedLight, packedOverlay);
+        poseStack.popPose();
+    }
+
 }

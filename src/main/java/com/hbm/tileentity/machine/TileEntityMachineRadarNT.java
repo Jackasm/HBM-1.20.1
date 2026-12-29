@@ -86,7 +86,11 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements
     public List<RadarEntry> entries = new ArrayList<>();
 
     public TileEntityMachineRadarNT(BlockPos pos, BlockState state) {
-        super(ModTileEntity.RADAR_NT.get(), pos, state);
+        this(ModTileEntity.RADAR_NT.get(), pos, state);
+    }
+
+    protected TileEntityMachineRadarNT(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     public ItemStackHandler getInventory() {
@@ -213,6 +217,7 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements
             }
 
             this.setChanged();
+            networkPackNT(128);
             if (this.clearFlag) {
                 this.map = new byte[40_000];
                 this.clearFlag = false;
@@ -339,6 +344,11 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements
             return;
         }
         this.power -= consumption;
+        if (level != null && level.getGameTime() % 20 == 0) {
+            com.hbm.saveddata.satellites.SatelliteDetector.reportEmission(level, worldPosition);
+            com.hbm.saveddata.satellites.SatelliteRayScan.reportEmission(level, worldPosition,
+                    com.hbm.saveddata.satellites.SatelliteRayScan.Emission.RADAR_WAVES, 200);
+        }
 
         int scan = this.getRange();
 
@@ -431,6 +441,10 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements
 
     @Override
     public void receiveControl(Player player, CompoundTag data) {
+        if (data.getBoolean("gui1") && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            net.minecraftforge.network.NetworkHooks.openScreen(serverPlayer, this, worldPosition);
+            return;
+        }
         if (data.contains("missiles")) this.scanMissiles = !this.scanMissiles;
         if (data.contains("shells")) this.scanShells = !this.scanShells;
         if (data.contains("players")) this.scanPlayers = !this.scanPlayers;
@@ -441,6 +455,7 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements
 
         if (data.contains("link")) {
             int id = data.getInt("link");
+            if (id < 0 || id >= 8) return;
             ItemStack link = inventory.getStackInSlot(id);
 
             if (link.getItem() == ModItems.SAT_RELAY.get()) {
@@ -527,8 +542,7 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int id, @NotNull Inventory inv, @NotNull Player player) {
-        // Это для ID = 1 (слоты)
-        return null; // Будет обработано через provideContainer
+        return new com.hbm.inventory.container.ContainerMachineRadarNT(id, inv, this);
     }
 
     // Static fields for entity detection system
@@ -536,10 +550,34 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements
     public static List<Class<?>> classes = new ArrayList<>();
     public static List<Entity> matchingEntities = new ArrayList<>();
 
+    @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = "hbm", bus = net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus.FORGE)
+    public static class RadarEvents {
+        @net.minecraftforge.eventbus.api.SubscribeEvent
+        public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+            if (event.phase == net.minecraftforge.event.TickEvent.Phase.START) updateSystem(event.getServer());
+        }
+        @net.minecraftforge.eventbus.api.SubscribeEvent
+        public static void onServerStopped(net.minecraftforge.event.server.ServerStoppedEvent event) {
+            matchingEntities.clear();
+        }
+    }
+
     public static void updateSystem() {
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server != null) updateSystem(server);
+    }
+
+    public static void updateSystem(net.minecraft.server.MinecraftServer server) {
         matchingEntities.clear();
-        // В 1.20.1 нужно использовать ServerLevel или другой подход
-        // Временно оставляем пустым
+        for (var world : server.getAllLevels()) {
+            for (Entity entity : world.getAllEntities()) {
+                if (entity.isRemoved()) continue;
+                if (entity instanceof IRadarDetectableNT || entity instanceof Player ||
+                        classes.stream().anyMatch(type -> type.isInstance(entity))) {
+                    matchingEntities.add(entity);
+                }
+            }
+        }
     }
 
     public static void registerEntityClasses() {

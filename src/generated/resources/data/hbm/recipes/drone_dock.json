@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:circuit_advanced"
+    },
+    "C": {
+      "item": "hbm:storage/crate_steel"
+    },
+    "T": {
+      "item": "hbm:drone_waypoint_request"
+    }
+  },
+  "pattern": [
+    "T",
+    "C",
+    "B"
+  ],
+  "result": {
+    "item": "hbm:drone_dock"
+  },
+  "show_notification": true
+}

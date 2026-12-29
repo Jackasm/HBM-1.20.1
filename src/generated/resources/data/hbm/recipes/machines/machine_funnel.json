@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "hbm:ingot_steel"
+    }
+  },
+  "pattern": [
+    "S S",
+    "SRS",
+    " S "
+  ],
+  "result": {
+    "item": "hbm:machines/machine_funnel"
+  },
+  "show_notification": true
+}

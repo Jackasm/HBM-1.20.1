@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:air"
+          "name": "hbm:trapdoor_steel"
         }
       ],
       "rolls": 1.0

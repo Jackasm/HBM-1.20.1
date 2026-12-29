@@ -38,9 +38,35 @@ public class ModBlockLootTables extends BlockLootSubProvider {
             Block block = entry.getKey().get();
             LootInfo info = entry.getValue();
 
+            // У конвейера нет BlockItem: и шёлк, и обычный инструмент возвращают секцию.
+            if (block instanceof com.hbm.blocks.network.BlockConveyor conveyor) {
+                add(block, createSingleItemTable(conveyor.material()));
+                continue;
+            }
+            if (block == ModBlocks.PINK_SLAB.get()) {
+                add(block, createSlabItemTable(block));
+                continue;
+            }
+            if (block == ModBlocks.REINFORCED_GLASS.get() || block == ModBlocks.REINFORCED_GLASS_PANE.get()) {
+                add(block, createSilkTouchOnlyTable(block));
+                continue;
+            }
+            // Как у ванильных дверей: лут только из нижней половины.
+            if (block instanceof net.minecraft.world.level.block.DoorBlock) {
+                add(block, createDoorTable(block));
+                continue;
+            }
             switch (info.getType()) {
                 case SELF -> dropSelf(block);
-                case ITEM -> add(block, createItemDrops(info.getDropItem(), info.getMinCount(), info.getMaxCount()));
+                case ITEM -> {
+                    // Все добываемые руды должны отдавать собственный блок с Silk Touch.
+                    var id = ForgeRegistries.BLOCKS.getKey(block);
+                    if (id != null && id.getPath().startsWith("ore_")) {
+                        add(block, createSilkTouchItemDrops(block, info.getDropItem(), info.getMinCount(), info.getMaxCount()));
+                    } else {
+                        add(block, createItemDrops(info.getDropItem(), info.getMinCount(), info.getMaxCount()));
+                    }
+                }
                 case ITEM_SILK -> add(block, createSilkTouchItemDrops(block, info.getDropItem(), info.getMinCount(), info.getMaxCount()));
                 case OTHER_BLOCK -> add(block, createOtherBlockDrops(info.getSelfDropBlock()));
                 case CUSTOM -> {}
@@ -89,7 +115,9 @@ public class ModBlockLootTables extends BlockLootSubProvider {
     /** Raw-материал — то, что в 1.20.1 падает из руды: на нём работает удача. */
     private boolean isRawMaterial(Item item) {
         net.minecraft.resources.ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
-        return id != null && id.getPath().startsWith("raw_");
+        // Колтановый фрагмент — обычная добыча руды; в эталоне на неё действует Удача.
+        return id != null && (id.getPath().startsWith("raw_")
+                || item == com.hbm.items.ModItems.FRAGMENT_COLTAN.get());
     }
 
     protected LootTable.Builder createOtherBlockDrops(Block dropBlock) {

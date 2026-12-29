@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:conveyor_regular"
+    },
+    "C": {
+      "item": "hbm:storage/crate_steel"
+    },
+    "M": {
+      "item": "hbm:circuit_chip"
+    }
+  },
+  "pattern": [
+    " M ",
+    "BCB"
+  ],
+  "result": {
+    "item": "hbm:crane_partitioner"
+  },
+  "show_notification": true
+}

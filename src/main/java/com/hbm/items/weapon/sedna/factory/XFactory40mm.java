@@ -42,6 +42,33 @@ public class XFactory40mm {
 
     public static BiConsumer<ItemStack, GunItem.LambdaContext> LAMBDA_SMOKE = (stack, ctx) -> Lego.handleStandardSmoke(ctx.entity, stack, 1500, 0.025D, 1.05D, 0);
 
+    public static BiConsumer<ItemStack, GunItem.LambdaContext> LAMBDA_RECOIL_MK108 = (stack, ctx) -> {
+        var random = ctx.getPlayer().getRandom();
+        GunItem.setupRecoil(1F + (float) random.nextGaussian(), (float) random.nextGaussian());
+    };
+
+    public static BiFunction<ItemStack, AnimationEnums.GunAnimation, BusAnimation> LAMBDA_MK108_ANIMS = (stack, type) -> switch (type) {
+        case EQUIP -> new BusAnimation()
+                .addBus("EQUIP", new BusAnimationSequence().setPos(45, 0, 0).addPos(0, 0, 0, 1000, IType.SIN_DOWN));
+        case CYCLE -> new BusAnimation()
+                .addBus("BARREL", new BusAnimationSequence().addPos(0, 0, -1, 100).addPos(0, 0, 0, 250, IType.SIN_UP))
+                .addBus("RECOIL", new BusAnimationSequence().addPos(0, 0, -.3, 100).addPos(0, 0, 0, 250))
+                .addBus("CYCLE", new BusAnimationSequence().hold(100).addPos(1, 0, 0, 150));
+        case CYCLE_DRY -> new BusAnimation()
+                .addBus("HAMMER", new BusAnimationSequence().addPos(15, 0, 0, 60).hold(200).addPos(0, 0, 0, 100));
+        case RELOAD -> new BusAnimation()
+                .addBus("LID", new BusAnimationSequence().addPos(60, 0, 0, 500, IType.SIN_FULL).holdUntil(6000).addPos(0, 0, 0, 500))
+                .addBus("LIFT", new BusAnimationSequence().addPos(10, 0, 0, 500).holdUntil(1500).addPos(-45, 0, 0, 650).holdUntil(5500).addPos(0, 0, 0, 500))
+                .addBus("BELT", new BusAnimationSequence().setPos(1, 0, 0).hold(500).addPos(0, 0, 0, 750).holdUntil(4500).addPos(1, 0, 0, 750))
+                .addBus("DRUM", new BusAnimationSequence().hold(2000).addPos(2.5, 0, 0, 500).addPos(3, -3, -7, 650).hold(500).addPos(2.5, 0, 0, 1000).addPos(0, 0, 0, 500));
+        case JAMMED -> new BusAnimation()
+                .addBus("LID", new BusAnimationSequence().hold(200).addPos(45, 0, 0, 400).hold(150).addPos(0, 0, 0, 350));
+        case INSPECT -> new BusAnimation()
+                .addBus("LIFT", new BusAnimationSequence().addPos(-20, 0, 0, 600).hold(2000).addPos(0, 0, 0, 650))
+                .addBus("LID", new BusAnimationSequence().hold(600).addPos(30, 0, 0, 350).hold(1300).addPos(0, 0, 0, 350));
+        default -> null;
+    };
+
     public static BiConsumer<ItemStack, GunItem.LambdaContext> LAMBDA_RECOIL_GL = (stack, ctx) -> GunItem.setupRecoil(10, (float) (Objects.requireNonNull(ctx.getPlayer()).getRandom().nextGaussian() * 1.5));
 
     public static final BiConsumer<EntityBulletBaseMK4, HitResult> LAMBDA_STANDARD_IGNITE = (bullet, hitResult) -> {

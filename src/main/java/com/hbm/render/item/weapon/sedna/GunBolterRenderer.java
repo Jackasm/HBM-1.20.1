@@ -167,10 +167,10 @@ public class GunBolterRenderer extends BaseGunRenderer {
 
         float xOffset = -1F;
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) xOffset = 2.5f;
-        float yOffset = 0.35F;
+
         float scale = 0.29f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
         poseStack.mulPose(Axis.YP.rotationDegrees(180F));
     }
 

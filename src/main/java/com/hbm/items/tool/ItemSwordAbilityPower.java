@@ -2,6 +2,7 @@ package com.hbm.items.tool;
 
 import com.hbm.handler.ability.IWeaponAbility;
 import com.hbm.util.BobMathUtil;
+import net.minecraft.util.Mth;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -18,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class ItemSwordAbilityPower extends ItemSwordAbility {
+public class ItemSwordAbilityPower extends ItemSwordAbility implements com.hbm.api.energy.IBatteryItem {
 
     private final long maxPower;
     private final long chargeRate;
@@ -43,7 +44,7 @@ public class ItemSwordAbilityPower extends ItemSwordAbility {
 
     public void setCharge(ItemStack stack, long amount) {
         CompoundTag tag = stack.getOrCreateTag();
-        tag.putLong("charge", Math.min(amount, maxPower));
+        tag.putLong("charge", Math.max(0, Math.min(amount, maxPower)));
     }
 
     public void dischargeBattery(ItemStack stack, long amount) {
@@ -80,7 +81,7 @@ public class ItemSwordAbilityPower extends ItemSwordAbility {
     @Override
     public int getBarColor(@NotNull ItemStack stack) {
         float charge = (float) getCharge(stack) / (float) maxPower;
-        return Math.round(charge * 0xFF) << 16 | Math.round((1 - charge) * 0xFF) << 8;
+        return Mth.hsvToRgb(Mth.clamp(charge, 0F, 1F) / 3F, 1F, 1F);
     }
 
     @Override
@@ -89,28 +90,8 @@ public class ItemSwordAbilityPower extends ItemSwordAbility {
     }
 
     @Override
-    public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
-        if (!attacker.level().isClientSide && attacker instanceof Player && canOperate(stack)) {
-            dischargeBattery(stack, consumption);
-            availableAbilities.getWeaponAbilities().forEach((ability, level) ->
-                    ability.onHit(level, attacker.level(), (Player) attacker, target, this));
-        }
-        return super.hurtEnemy(stack, target, attacker);
-    }
-
-    @Override
-    public void setDamage(ItemStack stack, int damage) {
-        dischargeBattery(stack, (long) damage * consumption);
-    }
-
-    @Override
-    public boolean isDamageable(@NotNull ItemStack stack) {
-        return true;
-    }
-
-    @Override
-    public int getMaxDamage(@NotNull ItemStack stack) {
-        return 1;
+    protected void consumeUse(ItemStack stack, LivingEntity entity) {
+        if (!(entity instanceof Player player) || !player.getAbilities().instabuild) dischargeBattery(stack, consumption);
     }
 
     @Override

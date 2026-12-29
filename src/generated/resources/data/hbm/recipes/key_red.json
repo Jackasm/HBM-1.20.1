@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "hbm:gem_alexandrite"
+    },
+    "C": {
+      "item": "hbm:wire_dense_starmetal"
+    },
+    "I": {
+      "item": "hbm:ingot_chainsteel"
+    },
+    "K": {
+      "item": "hbm:key"
+    },
+    "R": {
+      "item": "minecraft:red_dye"
+    }
+  },
+  "pattern": [
+    "RCA",
+    "CIC",
+    "KCR"
+  ],
+  "result": {
+    "item": "hbm:key_red"
+  },
+  "show_notification": true
+}

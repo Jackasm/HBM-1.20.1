@@ -168,7 +168,7 @@ public class ArmorFSB extends ArmorItem implements IArmorDisableModel, IHelmetOv
             ItemStack plate = player.getInventory().armor.get(2);
             if (plate.getItem() instanceof ArmorFSB chestplate) {
 
-                if (!chestplate.effects.isEmpty()) {
+                if (!player.level().isClientSide && !chestplate.effects.isEmpty()) {
                     for (MobEffectInstance effect : chestplate.effects) {
                         player.addEffect(new MobEffectInstance(
                                 effect.getEffect(),
@@ -180,7 +180,7 @@ public class ArmorFSB extends ArmorItem implements IArmorDisableModel, IHelmetOv
                     }
                 }
 
-                if (step && chestplate.step != null && player.level().isClientSide && player.onGround()) {
+                if (step && chestplate.step != null && !player.level().isClientSide && player.onGround()) {
                     steppy(player, chestplate.step);
                 }
 
@@ -231,34 +231,26 @@ public class ArmorFSB extends ArmorItem implements IArmorDisableModel, IHelmetOv
                 sound, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
+    private record StepState(Level level, double x, double z, float distance, int tick) {}
+    private static final java.util.Map<Player, StepState> STEPS = new java.util.WeakHashMap<>();
+
     public static void steppy(Player player, SoundEvent sound) {
-        try {
-            // Р’ 1.20.1 СЌС‚Рё РїРѕР»СЏ РјРѕРіСѓС‚ Р±С‹С‚СЊ private, РёСЃРїРѕР»СЊР·СѓРµРј РѕС‚СЂР°Р¶РµРЅРёРµ
-            Field nextStepDistance = ObfuscationReflectionHelper.findField(Entity.class, "nextStepDistance");
-            Field distanceWalkedOnStepModified = ObfuscationReflectionHelper.findField(Entity.class, "distanceWalkedOnStepModified");
-
-            if (player.getPersistentData().getFloat("hfr_nextStepDistance") == 0) {
-                player.getPersistentData().putFloat("hfr_nextStepDistance", nextStepDistance.getFloat(player));
-            }
-
-            int px = Mth.floor(player.getX());
-            int py = Mth.floor(player.getY() - 0.2D - player.getMyRidingOffset());
-            int pz = Mth.floor(player.getZ());
-            BlockState state = player.level().getBlockState(new BlockPos(px, py, pz));
-            Block block = state.getBlock();
-
-            if (!state.isAir() &&
-                    player.getPersistentData().getFloat("hfr_nextStepDistance") <= distanceWalkedOnStepModified.getFloat(player)) {
-                player.playSound(sound, 1.0F, 1.0F);
-            }
-
-            player.getPersistentData().putFloat("hfr_nextStepDistance", nextStepDistance.getFloat(player));
-
-        } catch (Exception ignored) {
+        if (player.level().isClientSide) return;
+        StepState previous = STEPS.get(player);
+        double x = player.getX(), z = player.getZ();
+        float distance = 0F;
+        if (previous != null && previous.level() == player.level()
+                && player.tickCount - previous.tick() == 1) {
+            double moved = Math.hypot(x - previous.x(), z - previous.z());
+            // Ignore teleports and discontinuities rather than playing a burst of footsteps.
+            if (moved <= 2.0) distance = previous.distance() + (float) moved;
         }
+        if (distance >= 1.5F) {
+            player.level().playSound(null, x, player.getY(), z, sound, SoundSource.PLAYERS, 1.0F, 1.0F);
+            distance %= 1.5F;
+        }
+        STEPS.put(player, new StepState(player.level(), x, z, distance, player.tickCount));
     }
-
-    // Р“РµС‚С‚РµСЂС‹
 
     public List<MobEffectInstance> getEffects() { return effects; }
     public boolean hasNoHelmet() { return noHelmet; }
@@ -297,6 +289,14 @@ public class ArmorFSB extends ArmorItem implements IArmorDisableModel, IHelmetOv
         return hidden.contains(part) && (!needsFullSet || hasFSBArmorIgnoreCharge(player));
     }
 
+    private static boolean sameArmorSet(ArmorFSB first, ArmorFSB second) {
+        if (first.getMaterial() != second.getMaterial()) return false;
+        // AJR/AJRO/RPA and Taurun/Trenchmaster share materials but not set bonuses.
+        if (first.getMaterial() == ModArmorMaterials.AJR || first.getMaterial() == ModArmorMaterials.TRENCH)
+            return first.getClass() == second.getClass();
+        return true;
+    }
+
     public static boolean hasFSBArmorIgnoreCharge(Player player) {
         ItemStack chestplate = player.getInventory().armor.get(2); // CHEST slot
 
@@ -310,7 +310,7 @@ public class ArmorFSB extends ArmorItem implements IArmorDisableModel, IHelmetOv
                 if (armor.isEmpty() || !(armor.getItem() instanceof ArmorFSB armorItem))
                     return false;
 
-                if (armorItem.getMaterial() != chestItem.getMaterial())
+                if (!sameArmorSet(armorItem, chestItem))
                     return false;
             }
 
@@ -336,7 +336,7 @@ public class ArmorFSB extends ArmorItem implements IArmorDisableModel, IHelmetOv
                 if (armor.isEmpty() || !(armor.getItem() instanceof ArmorFSB armorItem))
                     return false;
 
-                if (armorItem.getMaterial() != chestplate.getMaterial())
+                if (!sameArmorSet(armorItem, chestplate))
                     return false;
 
                 if (!armorItem.isArmorEnabled(armor))
@@ -372,12 +372,7 @@ public class ArmorFSB extends ArmorItem implements IArmorDisableModel, IHelmetOv
 
                 if (hasSetBonus) {
                     tooltip.add(Component.translatable("damage.set.bonus").withStyle(ChatFormatting.DARK_GREEN));
-                    tooltip.add(Component.translatable("damage.dt.format", String.format("    " + "%.1f", setStats.threshold)));
-
-                    if (setStats.reduction > 0) {
-                        float drPercent = setStats.reduction * 100;
-                        tooltip.add(Component.translatable("damage.dr.format", String.format("    " + "%.0f%%", drPercent)));
-                    }
+                    ArmorResistanceHandler.addSetInfo(stack, tooltip);
                 }
 
                 if (!effects.isEmpty()) {
@@ -432,31 +427,4 @@ public class ArmorFSB extends ArmorItem implements IArmorDisableModel, IHelmetOv
         }
     }
 
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            @Override
-            public HumanoidModel<?> getHumanoidArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> defaultModel) {
-                if (slot == EquipmentSlot.HEAD) {
-                    HumanoidModel<?> baseModel = defaultModel;
-                    CompositeArmorModel compositeModel = new CompositeArmorModel(baseModel);
-
-                    // РџСЂРѕРІРµСЂСЏРµРј РІСЃРµ СЃР»РѕС‚С‹ РјРѕРґРѕРІ РЅР° РЅР°Р»РёС‡РёРµ IRenderableMod
-                    for (int i = 0; i < ArmorModHandler.MOD_SLOTS; i++) {
-                        ItemStack mod = ArmorModHandler.pryMod(stack, i);
-                        if (!mod.isEmpty() && mod.getItem() instanceof IRenderableMod renderableMod) {
-                            HumanoidModel<?> modModel = renderableMod.getRenderModel(mod, living);
-                            ResourceLocation texture = renderableMod.getRenderTexture(mod, living);
-                            if (modModel != null && texture != null) {
-                                compositeModel.addLayer(modModel, texture);
-                            }
-                        }
-                    }
-
-                    return compositeModel;
-                }
-                return defaultModel;
-            }
-        });
-    }
 }

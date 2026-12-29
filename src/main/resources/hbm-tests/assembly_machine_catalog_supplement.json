@@ -1,0 +1,3403 @@
+{
+  "description": "Зафиксированные дополнения принятого каталога порта после исходного манифеста; не повторная сверка оригинала 1.7.10.",
+  "recipes": [
+    {
+      "id": "ass.50bmgbypass",
+      "after": "ass.50bmgsm",
+      "duration": 100,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:ammo/ammo_bmg50_black_secret",
+        "count": 12
+      },
+      "inputs": [
+        {
+          "item": "hbm:casing_large_steel",
+          "count": 2
+        },
+        {
+          "tag": "hbm:any_smokeless_dust",
+          "count": 24
+        },
+        {
+          "item": "hbm:item_secret_selenium_steel",
+          "count": 1
+        },
+        {
+          "item": "hbm:black_diamond",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [
+        "secret.psalm"
+      ],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.beamline",
+      "after": "ass.cyclotron",
+      "duration": 200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/pa_beamline",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:plate_cast_steel",
+          "count": 8
+        },
+        {
+          "item": "hbm:plate_copper",
+          "count": 16
+        },
+        {
+          "item": "hbm:wire_dense_gold",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_steel_plating",
+          "count": 4
+        },
+        {
+          "item": "hbm:plate_copper",
+          "count": 16
+        },
+        {
+          "item": "hbm:wire_dense_gold",
+          "count": 4
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.chip_quantum"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.rfc",
+      "after": "ass.beamline",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/pa_rfc",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 3
+        },
+        {
+          "item": "hbm:plate_cast_steel",
+          "count": 16
+        },
+        {
+          "item": "hbm:plate_copper",
+          "count": 64
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 16
+        },
+        {
+          "item": "hbm:magnetron",
+          "count": 16
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 3
+        },
+        {
+          "item": "hbm:item_expensive_lead_plating",
+          "count": 4
+        },
+        {
+          "item": "hbm:plate_copper",
+          "count": 64
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 4
+        },
+        {
+          "item": "hbm:magnetron",
+          "count": 16
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.chip_quantum"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.quadrupole",
+      "after": "ass.rfc",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/pa_quadrupole",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 1
+        },
+        {
+          "item": "hbm:plate_cast_steel",
+          "count": 16
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 1
+        },
+        {
+          "item": "hbm:item_expensive_cmb_tubes",
+          "count": 2
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 4
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 4
+        },
+        {
+          "item": "hbm:item_expensive_computer",
+          "count": 1
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.chip_quantum"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.dipole",
+      "after": "ass.quadrupole",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/pa_dipole",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 2
+        },
+        {
+          "item": "hbm:plate_cast_steel",
+          "count": 16
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 2
+        },
+        {
+          "item": "hbm:item_expensive_cmb_tubes",
+          "count": 2
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 4
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 16
+        },
+        {
+          "item": "hbm:item_expensive_computer",
+          "count": 1
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.chip_quantum"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.source",
+      "after": "ass.dipole",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/pa_source",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 3
+        },
+        {
+          "item": "hbm:plate_cast_steel",
+          "count": 16
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 16
+        },
+        {
+          "item": "hbm:magnetron",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 3
+        },
+        {
+          "item": "hbm:item_expensive_cmb_tubes",
+          "count": 8
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 8
+        },
+        {
+          "item": "hbm:magnetron",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 4
+        },
+        {
+          "item": "hbm:item_expensive_computer",
+          "count": 4
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.chip_quantum"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.detector",
+      "after": "ass.source",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/pa_detector",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 3
+        },
+        {
+          "item": "hbm:plate_cast_steel",
+          "count": 24
+        },
+        {
+          "item": "hbm:wire_dense_gold",
+          "count": 16
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:machines/pa_beamline",
+          "count": 3
+        },
+        {
+          "item": "hbm:item_expensive_cmb_tubes",
+          "count": 8
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 8
+        },
+        {
+          "item": "hbm:wire_dense_gold",
+          "count": 64
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 4
+        },
+        {
+          "item": "hbm:item_expensive_computer",
+          "count": 8
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.chip_quantum"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pagold",
+      "after": "ass.detector",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pa_coil_gold",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:wire_dense_gold",
+          "count": 64
+        },
+        {
+          "item": "hbm:wire_dense_gold",
+          "count": 64
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.panbti",
+      "after": "ass.pagold",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pa_coil_niobium",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:wire_dense_niobium",
+          "count": 64
+        },
+        {
+          "item": "hbm:wire_dense_titanium",
+          "count": 64
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pabscco",
+      "after": "ass.panbti",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pa_coil_bscco",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:wire_dense_bscco",
+          "count": 64
+        },
+        {
+          "tag": "hbm:any_plastic",
+          "count": 64
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pachlorophyte",
+      "after": "ass.pabscco",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pa_coil_chlorophyte",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:wire_dense_copper",
+          "count": 64
+        },
+        {
+          "item": "hbm:wire_dense_copper",
+          "count": 64
+        },
+        {
+          "item": "hbm:powder_chlorophyte",
+          "count": 16
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pileblock",
+      "after": "ass.exposurechamber",
+      "duration": 20,
+      "power": 250,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pile_brick",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "minecraft:planks",
+          "count": 1
+        },
+        {
+          "item": "hbm:ingot_graphite",
+          "count": 2
+        },
+        {
+          "item": "hbm:bolt_steel",
+          "count": 2
+        }
+      ],
+      "inputs_ex": [
+        {
+          "tag": "minecraft:planks",
+          "count": 1
+        },
+        {
+          "item": "hbm:ingot_graphite",
+          "count": 8
+        },
+        {
+          "item": "hbm:plate_steel",
+          "count": 1
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.cirnox",
+      "after": "ass.pileblock",
+      "duration": 600,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:reactor_zirnox",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:shell_steel",
+          "count": 4
+        },
+        {
+          "item": "hbm:pipe_steel",
+          "count": 8
+        },
+        {
+          "item": "hbm:ingot_boron",
+          "count": 8
+        },
+        {
+          "item": "hbm:ingot_graphite",
+          "count": 16
+        },
+        {
+          "tag": "hbm:rubber_ingots",
+          "count": 16
+        },
+        {
+          "tag": "hbm:any_concrete",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_basic",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_lead_plating",
+          "count": 4
+        },
+        {
+          "item": "hbm:ingot_graphite",
+          "count": 16
+        },
+        {
+          "tag": "hbm:rubber_ingots",
+          "count": 16
+        },
+        {
+          "tag": "hbm:any_concrete",
+          "count": 16
+        },
+        {
+          "item": "hbm:item_expensive_circuit",
+          "count": 2
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pwrheatex",
+      "after": "ass.pwrchannel",
+      "duration": 200,
+      "power": 500,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pwr_heatex",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/copper",
+          "count": 4
+        },
+        {
+          "item": "hbm:motor",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_steel_plating",
+          "count": 2
+        },
+        {
+          "tag": "forge:plate_casts/copper",
+          "count": 4
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [
+        {
+          "fluid": "PERFLUOROMETHYL",
+          "amount": 4000,
+          "pressure": 0
+        }
+      ],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pwrheatsink",
+      "after": "ass.pwrheatex",
+      "duration": 200,
+      "power": 500,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pwr_heatsink",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/bismuth_bronze",
+          "count": 4
+        },
+        {
+          "tag": "forge:plate_casts/copper",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "tag": "forge:plate_casts/bismuth_bronze",
+          "count": 4
+        },
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 1
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pwrreflector",
+      "after": "ass.pwrheatsink",
+      "duration": 200,
+      "power": 500,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pwr_reflector",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/steel",
+          "count": 2
+        },
+        {
+          "item": "hbm:neutron_reflector",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_steel_plating",
+          "count": 1
+        },
+        {
+          "item": "hbm:neutron_reflector",
+          "count": 16
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pwrreflectoralt",
+      "after": "ass.pwrreflector",
+      "duration": 200,
+      "power": 500,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pwr_reflector",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/steel",
+          "count": 2
+        },
+        {
+          "item": "hbm:plate_weapon_steel",
+          "count": 16
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_steel_plating",
+          "count": 1
+        },
+        {
+          "item": "hbm:plate_weapon_steel",
+          "count": 32
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pwrcontroller",
+      "after": "ass.pwrcasing",
+      "duration": 200,
+      "power": 500,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pwr_controller",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/lead",
+          "count": 4
+        },
+        {
+          "tag": "forge:ingots/rubber",
+          "count": 4
+        },
+        {
+          "item": "hbm:circuit_basic",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_lead_plating",
+          "count": 1
+        },
+        {
+          "item": "hbm:item_expensive_circuit",
+          "count": 3
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pwrport",
+      "after": "ass.pwrcontroller",
+      "duration": 200,
+      "power": 500,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pwr_port",
+        "count": 4
+      },
+      "inputs": [
+        {
+          "tag": "forge:plates/lead",
+          "count": 4
+        },
+        {
+          "tag": "hbm:any_concrete",
+          "count": 4
+        },
+        {
+          "tag": "forge:pipes/steel",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_lead_plating",
+          "count": 1
+        },
+        {
+          "tag": "hbm:any_concrete",
+          "count": 4
+        },
+        {
+          "tag": "forge:pipes/steel",
+          "count": 4
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.pwrneutronsource",
+      "after": "ass.pwrport",
+      "duration": 200,
+      "power": 500,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:pwr_neutron_source",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:plate_welded_zirconium",
+          "count": 1
+        },
+        {
+          "item": "hbm:billet_ra226be",
+          "count": 3
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_lead_plating",
+          "count": 1
+        },
+        {
+          "item": "hbm:plate_welded_zirconium",
+          "count": 1
+        },
+        {
+          "item": "hbm:billet_ra226be",
+          "count": 3
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.watzrod",
+      "after": "ass.pwrneutronsource",
+      "duration": 200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:watz_element",
+        "count": 3
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/steel",
+          "count": 2
+        },
+        {
+          "tag": "forge:ingots/zirconium",
+          "count": 2
+        },
+        {
+          "tag": "forge:ingots/saturnite",
+          "count": 2
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 3
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 8
+        },
+        {
+          "item": "hbm:plate_cast_saturnite",
+          "count": 3
+        },
+        {
+          "item": "hbm:plate_cast_zirconium",
+          "count": 3
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.watzcasing",
+      "after": "ass.watzcooler",
+      "duration": 100,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:watz_end",
+        "count": 3
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_resistantalloy_plate_welded",
+          "count": 1
+        },
+        {
+          "item": "hbm:ingot_boron",
+          "count": 3
+        },
+        {
+          "item": "hbm:plate_welded_steel",
+          "count": 2
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 6
+        },
+        {
+          "tag": "hbm:any_resistantalloy_plate_welded",
+          "count": 1
+        },
+        {
+          "item": "hbm:plate_welded_steel",
+          "count": 2
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fusionklystron",
+      "after": "ass.pwrneutronsource",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/fusion_klystron",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:plate_welded_tungsten",
+          "count": 4
+        },
+        {
+          "tag": "hbm:any_resistantalloy_plate_cast",
+          "count": 16
+        },
+        {
+          "tag": "forge:plates/copper",
+          "count": 32
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 16
+        },
+        {
+          "item": "hbm:wire_dense_bscco",
+          "count": 8
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 2
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:wire_dense_bscco",
+          "count": 32
+        },
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 16
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 8
+        },
+        {
+          "item": "hbm:item_expensive_computer",
+          "count": 1
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fusioncollector",
+      "after": "ass.fusionklystron",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/fusion_collector",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_resistantalloy_plate_cast",
+          "count": 4
+        },
+        {
+          "tag": "forge:plates/steel",
+          "count": 16
+        },
+        {
+          "item": "hbm:ingot_graphite",
+          "count": 16
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 2
+        },
+        {
+          "item": "hbm:ingot_graphite",
+          "count": 64
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 4
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fusionbreeder",
+      "after": "ass.fusioncollector",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/fusion_breeder",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_resistantalloy_plate_cast",
+          "count": 4
+        },
+        {
+          "tag": "forge:pipes/steel",
+          "count": 4
+        },
+        {
+          "item": "hbm:ingot_boron",
+          "count": 16
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 16
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 4
+        },
+        {
+          "item": "hbm:ingot_boron",
+          "count": 64
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 4
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fusionboiler",
+      "after": "ass.fusionbreeder",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/fusion_boiler",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_resistantalloy_plate_cast",
+          "count": 16
+        },
+        {
+          "item": "hbm:shell_copper",
+          "count": 16
+        },
+        {
+          "tag": "forge:pipes/steel",
+          "count": 8
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 16
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 8
+        },
+        {
+          "item": "hbm:item_expensive_heavy_frame",
+          "count": 8
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 16
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fusionmhdt",
+      "after": "ass.fusionboiler",
+      "duration": 1200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/fusion_mhdt",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_resistantalloy_plate_welded",
+          "count": 16
+        },
+        {
+          "item": "hbm:plate_welded_copper",
+          "count": 64
+        },
+        {
+          "tag": "hbm:any_bismoid_plate_cast",
+          "count": 16
+        },
+        {
+          "item": "hbm:wire_dense_schrabidium",
+          "count": 64
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 16
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 16
+        },
+        {
+          "tag": "hbm:any_bismoid_plate_cast",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 8
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.chlorophyte"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fusioncoupler",
+      "after": "ass.fusionmhdt",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/fusion_coupler",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_resistantalloy_plate_welded",
+          "count": 4
+        },
+        {
+          "tag": "forge:plates/copper",
+          "count": 32
+        },
+        {
+          "item": "hbm:wire_dense_bscco",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 4
+        },
+        {
+          "item": "hbm:wire_dense_bscco",
+          "count": 16
+        },
+        {
+          "item": "hbm:item_expensive_computer",
+          "count": 2
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fusionplasmaforge",
+      "after": "ass.fusioncoupler",
+      "duration": 1200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/fusion_plasma_forge",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_resistantalloy_plate_welded",
+          "count": 8
+        },
+        {
+          "item": "hbm:wire_dense_bscco",
+          "count": 32
+        },
+        {
+          "tag": "hbm:any_bismoid_plate_cast",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 16
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 16
+        },
+        {
+          "item": "hbm:wire_dense_bscco",
+          "count": 32
+        },
+        {
+          "item": "hbm:item_expensive_computer",
+          "count": 4
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.chlorophyte"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.rbmk",
+      "after": "ass.cirnox",
+      "duration": 100,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:rbmk/rbmk_blank",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:concrete_asbestos",
+          "count": 4
+        },
+        {
+          "item": "hbm:plate_cast_steel",
+          "count": 2
+        },
+        {
+          "item": "hbm:plate_copper",
+          "count": 4
+        },
+        {
+          "tag": "hbm:rubber_ingots",
+          "count": 2
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:concrete_asbestos",
+          "count": 4
+        },
+        {
+          "item": "hbm:item_expensive_lead_plating",
+          "count": 1
+        },
+        {
+          "item": "hbm:plate_copper",
+          "count": 16
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.ferrouranium"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.rbmkautoloader",
+      "after": "ass.rbmk",
+      "duration": 100,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:rbmk/rbmk_autoloader",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:plate_welded_steel",
+          "count": 4
+        },
+        {
+          "item": "hbm:plate_cast_lead",
+          "count": 4
+        },
+        {
+          "item": "hbm:ingot_boron",
+          "count": 4
+        },
+        {
+          "item": "hbm:motor",
+          "count": 3
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 1
+        },
+        {
+          "item": "hbm:motor_desh",
+          "count": 3
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.ferrouranium"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.flashdrive",
+      "after": "ass.atomicClockAlt",
+      "duration": 100,
+      "power": 250,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:drive_flash_empty",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_plastic",
+          "count": 2
+        },
+        {
+          "item": "hbm:circuit_chip",
+          "count": 1
+        },
+        {
+          "tag": "forge:plates/gold",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.diskdrive",
+      "after": "ass.flashdrive",
+      "duration": 200,
+      "power": 250,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:drive_disk_empty",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_plastic",
+          "count": 8
+        },
+        {
+          "item": "hbm:circuit_basic",
+          "count": 1
+        },
+        {
+          "item": "hbm:wire_dense_neodymium",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fusioncore",
+      "after": "ass.pwrneutronsource",
+      "duration": 600,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/fusion_torus",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_resistantalloy_plate_welded",
+          "count": 8
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 8
+        },
+        {
+          "item": "hbm:drive_flash_particlesim",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_bronze_tubes",
+          "count": 4
+        },
+        {
+          "item": "hbm:item_expensive_plastic",
+          "count": 8
+        },
+        {
+          "item": "hbm:item_expensive_computer",
+          "count": 1
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 8
+        },
+        {
+          "item": "hbm:drive_flash_particlesim",
+          "count": 16
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.tcalloy"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.spysat",
+      "after": "ass.titaniumconstruction",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_mapper",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/aluminium",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_basic",
+          "count": 16
+        },
+        {
+          "item": "hbm:part_generic_glass_polarized",
+          "count": 8
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 3
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.scansat",
+      "after": "ass.spysat",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_scanner",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/aluminium",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 32
+        },
+        {
+          "item": "hbm:wire_dense_gold",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 16
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 3
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.radarsat",
+      "after": "ass.scansat",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_radar",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/gold",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 32
+        },
+        {
+          "item": "hbm:magnetron",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 16
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 4
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 3
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.astrominer",
+      "after": "ass.radarsat",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_miner",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/saturnite",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 8
+        },
+        {
+          "item": "hbm:thruster_medium",
+          "count": 1
+        },
+        {
+          "item": "hbm:motor_bismuth",
+          "count": 4
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 2
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.lunarminer",
+      "after": "ass.astrominer",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_lunar_miner",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/saturnite",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 8
+        },
+        {
+          "item": "hbm:thruster_medium",
+          "count": 1
+        },
+        {
+          "item": "hbm:motor_bismuth",
+          "count": 4
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 2
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.xenrelay",
+      "after": "ass.lunarminer",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_resonator",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/gold",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 32
+        },
+        {
+          "item": "hbm:crystal_xen",
+          "count": 1
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 24
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 4
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.relaysat",
+      "after": "ass.xenrelay",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_foeq",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/aluminium",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_basic",
+          "count": 24
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.spacelab",
+      "after": "ass.titaniumconstruction",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_science",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/aluminium",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_basic",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_atomic_clock",
+          "count": 4
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.detectorsat",
+      "after": "ass.relaysat",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_detector",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plate_casts/gold",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 64
+        },
+        {
+          "item": "hbm:wire_dense_bscco",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_bismoid",
+          "count": 24
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.rayscansat",
+      "after": "ass.detectorsat",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_ray_scan",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/saturnite",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 32
+        },
+        {
+          "tag": "forge:wire_denses/schrabidate",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 16
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 3
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.sensorrelay",
+      "after": "ass.spacelab",
+      "duration": 600,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_science_sensor",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/aluminium",
+          "count": 1
+        },
+        {
+          "item": "hbm:coil_gold",
+          "count": 4
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 1
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:item_expensive_bronze_tubes",
+          "count": 1
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 1
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 1
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.0gassembler",
+      "after": "ass.sensorrelay",
+      "duration": 600,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_science_assembler",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/aluminium",
+          "count": 4
+        },
+        {
+          "tag": "hbm:any_bismoid_plate_cast",
+          "count": 4
+        },
+        {
+          "item": "hbm:billet_pu_mix",
+          "count": 16
+        },
+        {
+          "item": "hbm:motor_bismuth",
+          "count": 4
+        },
+        {
+          "item": "hbm:circuit_quantum",
+          "count": 4
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.orbitallaser",
+      "after": "ass.lunarminer",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_precision_laser",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/weapon_steel",
+          "count": 16
+        },
+        {
+          "item": "hbm:photo_panel",
+          "count": 32
+        },
+        {
+          "item": "hbm:battery_pack_capacitor_tantalum",
+          "count": 1
+        },
+        {
+          "item": "hbm:crystal_redstone",
+          "count": 16
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 3
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.asat",
+      "after": "ass.rayscansat",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_asat",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/saturnite",
+          "count": 24
+        },
+        {
+          "item": "hbm:billet_pu_mix",
+          "count": 12
+        },
+        {
+          "item": "hbm:circuit_atomic_clock",
+          "count": 12
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 5
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.asatmissile",
+      "after": "ass.asat",
+      "duration": 600,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_asat_ammo",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/weapon_steel",
+          "count": 12
+        },
+        {
+          "item": "hbm:rocket_fuel",
+          "count": 32
+        },
+        {
+          "item": "hbm:part_generic_alclad",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.deathray",
+      "after": "ass.orbitallaser",
+      "duration": 1200,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:sat_death_ray",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/weapon_steel",
+          "count": 32
+        },
+        {
+          "item": "hbm:billet_pu_mix",
+          "count": 32
+        },
+        {
+          "item": "hbm:battery_pack_capacitor_bismuth",
+          "count": 1
+        },
+        {
+          "tag": "forge:gems/emerald",
+          "count": 32
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 16
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 5
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.launchpadsoyuz",
+      "after": "ass.50bmgbypass",
+      "duration": 1200,
+      "power": 5000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/launch_pad_soyuz",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:concrete_rebar",
+          "count": 64
+        },
+        {
+          "item": "hbm:plate_welded_steel",
+          "count": 48
+        },
+        {
+          "tag": "hbm:any_resistantalloy_plate_welded",
+          "count": 12
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 24
+        },
+        {
+          "item": "hbm:motor",
+          "count": 24
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:concrete_rebar",
+          "count": 64
+        },
+        {
+          "item": "hbm:item_expensive_ferro_plating",
+          "count": 32
+        },
+        {
+          "tag": "hbm:any_hard_plastic",
+          "count": 64
+        },
+        {
+          "item": "hbm:motor",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 1
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.soyuz",
+      "after": "ass.titaniumconstruction",
+      "duration": 6000,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:missile_soyuz_orig",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/titanium",
+          "count": 32
+        },
+        {
+          "tag": "forge:ingots/rubber",
+          "count": 64
+        },
+        {
+          "item": "hbm:rocket_fuel",
+          "count": 64
+        },
+        {
+          "item": "hbm:thruster_small",
+          "count": 12
+        },
+        {
+          "item": "hbm:thruster_medium",
+          "count": 12
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 4
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 32
+        },
+        {
+          "item": "hbm:drive_flash_flightsim",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.soyuz"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.lander",
+      "after": "ass.soyuz",
+      "duration": 2400,
+      "power": 25000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:missile_soyuz_lander",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/aluminium",
+          "count": 4
+        },
+        {
+          "tag": "forge:ingots/rubber",
+          "count": 16
+        },
+        {
+          "item": "hbm:rocket_fuel",
+          "count": 16
+        },
+        {
+          "item": "hbm:thruster_small",
+          "count": 3
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 3
+        },
+        {
+          "item": "hbm:low_density_element",
+          "count": 12
+        },
+        {
+          "item": "hbm:drive_flash_flightsim",
+          "count": 8
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.soyuz"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.launchpadlambda",
+      "after": "ass.launchpadsoyuz",
+      "duration": 1200,
+      "power": 5000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/launch_pad_lambda",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:concrete_rebar",
+          "count": 64
+        },
+        {
+          "item": "hbm:plate_welded_steel",
+          "count": 24
+        },
+        {
+          "item": "hbm:motor_bismuth",
+          "count": 4
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 1
+        },
+        {
+          "item": "hbm:drive_disk_flightdata_processed",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [
+        {
+          "item": "hbm:concrete_rebar",
+          "count": 64
+        },
+        {
+          "item": "hbm:item_expensive_bronze_tubes",
+          "count": 8
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 3
+        },
+        {
+          "item": "hbm:drive_disk_flightdata_processed",
+          "count": 16
+        }
+      ],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.lambdarocket",
+      "after": "ass.lander",
+      "duration": 1200,
+      "power": 50000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:missile_lambda",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:part_generic_alclad",
+          "count": 32
+        },
+        {
+          "item": "hbm:ingot_tungsten_carbide",
+          "count": 12
+        },
+        {
+          "item": "hbm:rocket_fuel",
+          "count": 64
+        },
+        {
+          "item": "hbm:circuit_basic",
+          "count": 24
+        },
+        {
+          "item": "hbm:drive_disk_flightdata_processed",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.soyuz"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.sealcontroller",
+      "after": "ass.sealframe",
+      "duration": 100,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:seal_controller",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:ingots/dura_steel",
+          "count": 1
+        },
+        {
+          "tag": "forge:plate_casts/steel",
+          "count": 1
+        },
+        {
+          "tag": "hbm:any_plastic",
+          "count": 4
+        },
+        {
+          "tag": "forge:wire_denses/red_copper",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.blastdoor",
+      "after": "ass.vaultdoor",
+      "duration": 200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:blast_door",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:ingots/steel",
+          "count": 12
+        },
+        {
+          "tag": "forge:plates/lead",
+          "count": 6
+        },
+        {
+          "tag": "hbm:assembly/any_rubber_ingot",
+          "count": 2
+        },
+        {
+          "tag": "forge:bolts/dura_steel",
+          "count": 8
+        },
+        {
+          "item": "hbm:motor",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.seal",
+      "after": "ass.firedoor",
+      "duration": 1200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:transition_seal",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:cmb_brick_reinforced",
+          "count": 16
+        },
+        {
+          "tag": "forge:plates/steel",
+          "count": 64
+        },
+        {
+          "tag": "hbm:assembly/any_rubber_ingot",
+          "count": 36
+        },
+        {
+          "item": "hbm:block_steel",
+          "count": 32
+        },
+        {
+          "item": "hbm:motor_desh",
+          "count": 16
+        },
+        {
+          "tag": "forge:dyes/yellow",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fleijaigniter",
+      "after": "ass.mikecooler",
+      "duration": 200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:fleija_igniter",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plates/titanium",
+          "count": 6
+        },
+        {
+          "item": "hbm:wire_schrabidium",
+          "count": 2
+        },
+        {
+          "item": "hbm:circuit_advanced",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fleijacore",
+      "after": "ass.fleijaigniter",
+      "duration": 600,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:fleija_core",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:nuggets/uranium235",
+          "count": 8
+        },
+        {
+          "item": "hbm:nugget_neptunium",
+          "count": 2
+        },
+        {
+          "tag": "forge:nuggets/beryllium",
+          "count": 4
+        },
+        {
+          "item": "hbm:coil_copper",
+          "count": 2
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fleijacharge",
+      "after": "ass.fleijacore",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:fleija_propellant",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_highexplosive",
+          "count": 3
+        },
+        {
+          "tag": "forge:plates/schrabidium",
+          "count": 8
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.fleija",
+      "after": "ass.fatman",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:nuke_fleija",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/aluminium",
+          "count": 1
+        },
+        {
+          "item": "hbm:fins_quad_titanium",
+          "count": 1
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 1
+        },
+        {
+          "tag": "forge:dyes/white",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.controller"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.soliniumigniter",
+      "after": "ass.fleijacharge",
+      "duration": 200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:solinium_igniter",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plates/titanium",
+          "count": 4
+        },
+        {
+          "item": "hbm:wire_red_copper",
+          "count": 8
+        },
+        {
+          "item": "hbm:circuit_advanced",
+          "count": 1
+        },
+        {
+          "item": "hbm:coil_gold",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.soliniumcore",
+      "after": "ass.soliniumigniter",
+      "duration": 600,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:solinium_core",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:nuggets/solinium",
+          "count": 9
+        },
+        {
+          "item": "hbm:nugget_euphemium",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.soliniumcharge",
+      "after": "ass.soliniumcore",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:solinium_propellant",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_highexplosive",
+          "count": 3
+        },
+        {
+          "item": "hbm:neutron_reflector",
+          "count": 2
+        },
+        {
+          "item": "hbm:plate_polymer",
+          "count": 6
+        },
+        {
+          "item": "hbm:wire_tungsten",
+          "count": 6
+        },
+        {
+          "item": "hbm:biomass_compressed",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.solinium",
+      "after": "ass.fleija",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:nuke_solinium",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/steel",
+          "count": 2
+        },
+        {
+          "item": "hbm:fins_quad_titanium",
+          "count": 1
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 1
+        },
+        {
+          "tag": "forge:dyes/gray",
+          "count": 8
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.controller"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.littleboy",
+      "after": "ass.minenaval",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:nuke_boy",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:shells/steel",
+          "count": 2
+        },
+        {
+          "item": "hbm:fins_small_steel",
+          "count": 1
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 2
+        },
+        {
+          "tag": "forge:dyes/blue",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.controller"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.endobomb",
+      "after": "ass.levibomb",
+      "duration": 200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:therm_endo",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plates/titanium",
+          "count": 12
+        },
+        {
+          "item": "hbm:powder_ice",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_advanced",
+          "count": 1
+        },
+        {
+          "item": "hbm:coil_gold",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.exobomb",
+      "after": "ass.endobomb",
+      "duration": 200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:therm_exo",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "forge:plates/titanium",
+          "count": 12
+        },
+        {
+          "tag": "forge:dusts/red_phosphorus",
+          "count": 32
+        },
+        {
+          "item": "hbm:circuit_advanced",
+          "count": 1
+        },
+        {
+          "item": "hbm:coil_gold",
+          "count": 4
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.ivymike",
+      "after": "ass.fatman",
+      "duration": 600,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:nuke_mike",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:sphere_steel",
+          "count": 1
+        },
+        {
+          "tag": "forge:shells/aluminium",
+          "count": 4
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 8
+        },
+        {
+          "tag": "forge:dyes/light_gray",
+          "count": 16
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.controller"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.gadget",
+      "after": "ass.minenaval",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:nuke_gadget",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:sphere_steel",
+          "count": 1
+        },
+        {
+          "item": "hbm:fins_flat",
+          "count": 2
+        },
+        {
+          "item": "hbm:pedestal_steel",
+          "count": 1
+        },
+        {
+          "item": "hbm:circuit_controller",
+          "count": 3
+        },
+        {
+          "tag": "forge:dyes/gray",
+          "count": 8
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.controller"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.tsarbomba",
+      "after": "ass.ivymike",
+      "duration": 1200,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:nuke_tsar",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:sphere_steel",
+          "count": 1
+        },
+        {
+          "tag": "forge:shells/titanium",
+          "count": 6
+        },
+        {
+          "tag": "forge:shells/steel",
+          "count": 2
+        },
+        {
+          "item": "hbm:fins_tri_steel",
+          "count": 1
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 16
+        },
+        {
+          "tag": "forge:dyes/black",
+          "count": 8
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.controller"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.ninadidnothingwrong",
+      "after": "ass.tsarbomba",
+      "duration": 300,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:nuke_prototype",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:dysfunctional_reactor",
+          "count": 1
+        },
+        {
+          "tag": "forge:shells/steel",
+          "count": 2
+        },
+        {
+          "item": "hbm:ingot_euphemium",
+          "count": 3
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 8
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.controller"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.balefirebomb",
+      "after": "ass.n2mine",
+      "duration": 400,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:nuke_fstbmb",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:sphere_steel",
+          "count": 1
+        },
+        {
+          "tag": "forge:shells/titanium",
+          "count": 6
+        },
+        {
+          "item": "hbm:fins_big_steel",
+          "count": 1
+        },
+        {
+          "item": "hbm:powder_magic",
+          "count": 8
+        },
+        {
+          "item": "hbm:circuit_controller_advanced",
+          "count": 4
+        },
+        {
+          "tag": "forge:dyes/gray",
+          "count": 8
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [
+        "528.controller"
+      ],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.nitra",
+      "after": "ass.satlink",
+      "duration": 200,
+      "power": 500,
+      "disabled_in_528": false,
+      "outputs": [
+        {
+          "item": "hbm:casing_shotshell",
+          "count": 1,
+          "weight": 20
+        },
+        {
+          "item": "hbm:casing_buckshot",
+          "count": 1,
+          "weight": 10
+        },
+        {
+          "item": "hbm:casing_small",
+          "count": 2,
+          "weight": 20
+        },
+        {
+          "item": "hbm:casing_large",
+          "count": 1,
+          "weight": 10
+        },
+        {
+          "item": "minecraft:gunpowder",
+          "count": 1,
+          "weight": 30
+        },
+        {
+          "item": "hbm:cordite",
+          "count": 1,
+          "weight": 20
+        },
+        {
+          "item": "hbm:ballistite",
+          "count": 1,
+          "weight": 20
+        }
+      ],
+      "inputs": [
+        {
+          "item": "hbm:nitra",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.shellchlorine",
+      "after": "ass.50bmgbypass",
+      "duration": 100,
+      "power": 1000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:ammo/ammo_arty_chlorine",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:ammo/ammo_arty_standard",
+          "count": 1
+        },
+        {
+          "tag": "hbm:any_plastic",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [
+        {
+          "fluid": "CHLORINE",
+          "amount": 4000,
+          "pressure": 0
+        }
+      ],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.shellphosgene",
+      "after": "ass.shellchlorine",
+      "duration": 100,
+      "power": 1000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:ammo/ammo_arty_phosgene",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:ammo/ammo_arty_standard",
+          "count": 1
+        },
+        {
+          "tag": "hbm:any_plastic",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [
+        {
+          "fluid": "PHOSGENE",
+          "amount": 4000,
+          "pressure": 0
+        }
+      ],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.shellmustard",
+      "after": "ass.shellphosgene",
+      "duration": 100,
+      "power": 1000,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:ammo/ammo_arty_mustard_gas",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "item": "hbm:ammo/ammo_arty_standard",
+          "count": 1
+        },
+        {
+          "tag": "hbm:any_plastic",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [
+        {
+          "fluid": "MUSTARDGAS",
+          "amount": 4000,
+          "pressure": 0
+        }
+      ],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    },
+    {
+      "id": "ass.electricheater",
+      "after": "ass.sealcontroller",
+      "duration": 100,
+      "power": 100,
+      "disabled_in_528": false,
+      "output": {
+        "item": "hbm:machines/electric_heater",
+        "count": 1
+      },
+      "inputs": [
+        {
+          "tag": "hbm:any_plastic",
+          "count": 4
+        },
+        {
+          "tag": "forge:ingots/copper",
+          "count": 8
+        },
+        {
+          "tag": "forge:plates/steel",
+          "count": 8
+        },
+        {
+          "item": "hbm:coil_tungsten",
+          "count": 8
+        },
+        {
+          "item": "hbm:circuit_basic",
+          "count": 1
+        }
+      ],
+      "inputs_ex": [],
+      "fluids": [],
+      "fluids_ex": [],
+      "pools": [],
+      "pools_528": [],
+      "output_fluids": []
+    }
+  ]
+}

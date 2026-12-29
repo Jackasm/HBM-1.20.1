@@ -19,7 +19,7 @@ import static com.hbm.util.ResLocation.ResLocation;
 @OnlyIn(Dist.CLIENT)
 public class RenderMeteor extends EntityRenderer<EntityMeteor> {
 
-    private static final ResourceLocation TEXTURE = ResLocation(RefStrings.MODID, "textures/blocks/block_meteor_molten.png");
+    private static final ResourceLocation TEXTURE = ResLocation(RefStrings.MODID, "textures/block/block_meteor_molten.png");
 
     public RenderMeteor(EntityRendererProvider.Context context) {
         super(context);

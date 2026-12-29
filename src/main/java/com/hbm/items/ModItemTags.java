@@ -8,6 +8,7 @@ import net.minecraft.world.item.Item;
 import static com.hbm.util.ResLocation.ResLocation;
 
 public class ModItemTags {
+    public static final TagKey<Item> NUGGET_NAQUADRIA = forgeTag("nuggets/naquadria");
 
     public static final TagKey<Item> ORE_GOLD = forgeTag("ores/gold");
     public static final TagKey<Item> ORE_IRON = forgeTag("ores/iron");
@@ -75,12 +76,18 @@ public class ModItemTags {
     public static final TagKey<Item> ANY_GLASS_BLOCKS = forgeTag("glass_blocks");
     public static final TagKey<Item> ANY_SAND = forgeTag("sand");
     public static final TagKey<Item> ANY_PLASTIC_INGOT = modTag("any_plastic");
+    public static final TagKey<Item> ANY_PLASTIC_DUST = modTag("any_plastic_dust");
     public static final TagKey<Item> ANY_WOOL = ItemTags.WOOL;
     public static final TagKey<Item> ANY_HARDPLASTIC_INGOT = modTag("any_hard_plastic");
     public static final TagKey<Item> ANY_HIGHEXPLOSIVE = modTag("any_highexplosive");
+    public static final TagKey<Item> ANY_PLASTIC_EXPLOSIVE = modTag("any_plastic_explosive");
     public static final TagKey<Item> ANY_BISMOID_BRONZE_PLATE_CAST = modTag("any_bismoid_plate_cast");
+    public static final TagKey<Item> ANY_RESISTANTALLOY_PLATE_WELDED = modTag("any_resistantalloy_plate_welded");
     public static final TagKey<Item> ANY_RESISTANTALLOY_PLATE_CAST = modTag("any_resistantalloy_plate_cast");
     public static final TagKey<Item> ANY_BISMOID_NUGGET = modTag("any_bismoid_nugget");
+    public static final TagKey<Item> ANY_RESISTANTALLOY_INGOT = modTag("any_resistantalloy_ingot");
+    public static final TagKey<Item> ANY_BISMOID_BRONZE_INGOT = modTag("any_bismoid_bronze_ingot");
+    public static final TagKey<Item> ANY_BISMOID_INGOT = modTag("any_bismoid_ingot");
     public static final TagKey<Item> ANY_RESISTANTALLOY_HEAVY_RECEIVER = modTag("any_resistantalloy_heavy_receiver");
     public static final TagKey<Item> ANY_BISMOID_BRONZE_HEAVY_RECEIVER = modTag("any_bismoid_bronze_heavy_receiver");
     public static final TagKey<Item> ANY_BISMOID_BRONZE_LIGHT_RECEIVER = modTag("any_bismoid_bronze_light_receiver");
@@ -97,6 +104,7 @@ public class ModItemTags {
     public static final TagKey<Item> ANY_ELECTRODE = modTag("any_electrode");
     public static final TagKey<Item> ANY_QUARTZ_BLOCK = modTag("any_quartz_block");
     public static final TagKey<Item> ANY_STEEL_SCAFFOLD = modTag("any_steel_scaffold");
+    public static final TagKey<Item> ANY_CONCRETE = modTag("any_concrete");
 
 
     // === FORGE ТЕГИ ===
@@ -104,13 +112,18 @@ public class ModItemTags {
     // Слитки
     public static final TagKey<Item> INGOTS_IRON = forgeTag("ingots/iron");
     public static final TagKey<Item> INGOTS_GOLD = forgeTag("ingots/gold");
+    public static final TagKey<Item> INGOTS_REDSTONE = forgeTag("ingots/redstone");
     public static final TagKey<Item> INGOTS_COPPER = forgeTag("ingots/copper");
     public static final TagKey<Item> INGOTS_STEEL = forgeTag("ingots/steel");
+    public static final TagKey<Item> INGOTS_STARMETAL = forgeTag("ingots/starmetal");
+    public static final TagKey<Item> INGOTS_DINEUTRONIUM = forgeTag("ingots/dineutronium");
+    public static final TagKey<Item> INGOTS_ZIRCONIUM = forgeTag("ingots/zirconium");
     public static final TagKey<Item> INGOTS_LEAD = forgeTag("ingots/lead");
     public static final TagKey<Item> INGOTS_ALUMINUM = forgeTag("ingots/aluminum");
     public static final TagKey<Item> INGOTS_TITANIUM = forgeTag("ingots/titanium");
     public static final TagKey<Item> INGOTS_URANIUM = forgeTag("ingots/uranium");
     public static final TagKey<Item> INGOTS_PLUTONIUM = forgeTag("ingots/plutonium");
+    public static final TagKey<Item> INGOTS_WHITE_PHOSPHORUS = forgeTag("ingots/white_phosphorus");
 
 
     // Самородки
@@ -129,11 +142,34 @@ public class ModItemTags {
     public static final TagKey<Item> DUSTS_DIAMOND = forgeTag("dusts/diamond");
     public static final TagKey<Item> DUSTS_EMERALD = forgeTag("dusts/emerald");
     public static final TagKey<Item> DUSTS_LIGNITE = forgeTag("dusts/lignite");
+    // Пыли по OreDictManager HBM 1.7.10; изотопы и алиасы ведут на один предмет.
+    public static final TagKey<Item> DUSTS_LITHIUM = forgeTag("dusts/lithium");
+    public static final TagKey<Item> DUSTS_BERYLLIUM = forgeTag("dusts/beryllium");
+    public static final TagKey<Item> DUSTS_BORON = forgeTag("dusts/boron");
+    public static final TagKey<Item> DUSTS_SULFUR = forgeTag("dusts/sulfur");
+    public static final TagKey<Item> DUSTS_NIOBIUM = forgeTag("dusts/niobium");
+    public static final TagKey<Item> DUSTS_TITANIUM = forgeTag("dusts/titanium");
+    public static final TagKey<Item> DUSTS_COBALT = forgeTag("dusts/cobalt");
+    public static final TagKey<Item> DUSTS_THORIUM = forgeTag("dusts/thorium");
+    public static final TagKey<Item> DUSTS_URANIUM = forgeTag("dusts/uranium");
+    public static final TagKey<Item> DUSTS_PLUTONIUM = forgeTag("dusts/plutonium");
+    public static final TagKey<Item> DUSTS_LEAD = forgeTag("dusts/lead");
+    public static final TagKey<Item> DUSTS_POLONIUM = forgeTag("dusts/polonium");
+    public static final TagKey<Item> DUSTS_POLONIUM_210 = forgeTag("dusts/polonium210");
+    public static final TagKey<Item> DUSTS_NEPTUNIUM = forgeTag("dusts/neptunium");
+    public static final TagKey<Item> DUSTS_NEPTUNIUM_237 = forgeTag("dusts/neptunium237");
+    public static final TagKey<Item> DUSTS_NP237 = forgeTag("dusts/np237");
+    public static final TagKey<Item> DUSTS_LANTHANUM = forgeTag("dusts/lanthanum");
+    public static final TagKey<Item> DUSTS_LANTHANIUM = forgeTag("dusts/lanthanium");
+    public static final TagKey<Item> DUSTS_ACTINIUM = forgeTag("dusts/actinium");
+    public static final TagKey<Item> DUSTS_RED_PHOSPHORUS = forgeTag("dusts/red_phosphorus");
+
 
     // Пластины
     public static final TagKey<Item> PLATES_IRON = forgeTag("plates/iron");
     public static final TagKey<Item> PLATES_STEEL = forgeTag("plates/steel");
     public static final TagKey<Item> PLATES_COPPER = forgeTag("plates/copper");
+    public static final TagKey<Item> PLATES_WEAPON_STEEL = forgeTag("plates/weapon_steel");
     public static final TagKey<Item> PLATES_GOLD = forgeTag("plates/copper");
 
     // Руды
@@ -150,6 +186,7 @@ public class ModItemTags {
 
     // Драгоценности
     public static final TagKey<Item> GEMS_DIAMOND = forgeTag("gems/diamond");
+    public static final TagKey<Item> DYES_RED = forgeTag("dyes/red");
     public static final TagKey<Item> GEMS_EMERALD = forgeTag("gems/emerald");
     public static final TagKey<Item> GEMS_QUARTZ = forgeTag("gems/quartz");
 

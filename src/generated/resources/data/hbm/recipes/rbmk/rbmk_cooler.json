@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:rbmk/rbmk_blank"
+    },
+    "G": {
+      "item": "hbm:deco/steel_grate"
+    },
+    "I": {
+      "item": "hbm:plate_polymer"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "GCG",
+    "IGI"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_cooler"
+  },
+  "show_notification": true
+}

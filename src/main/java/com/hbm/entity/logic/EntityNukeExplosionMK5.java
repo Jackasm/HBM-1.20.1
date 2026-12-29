@@ -49,7 +49,7 @@ public class EntityNukeExplosionMK5 extends EntityExplosionChunkloading {
         }
 
         if (!level().isClientSide) {
-            loadChunk(new BlockPos((int) Math.floor(getX() / 16D), 0, (int) Math.floor(getZ() / 16D)));
+            loadChunk(blockPosition());
         }
 
         if (!level().isClientSide) {
@@ -153,7 +153,7 @@ public class EntityNukeExplosionMK5 extends EntityExplosionChunkloading {
         mk5.speed = (int) Math.ceil(100000.0 / mk5.strength);
         mk5.setPos(x, y, z);
         mk5.length = mk5.strength / 2;
-        mk5.loadChunk(new BlockPos((int) Math.floor(x / 16D), 0, (int) Math.floor(z / 16D)));
+        mk5.loadChunk(BlockPos.containing(x, 0, z));
         return mk5;
     }
 

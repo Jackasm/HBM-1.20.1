@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "hbm:item/grenade_filling_powder",
+      "predicate": {
+        "custom_model_data": 0
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_he",
+      "predicate": {
+        "custom_model_data": 1
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_demo",
+      "predicate": {
+        "custom_model_data": 2
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_inc",
+      "predicate": {
+        "custom_model_data": 3
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_wp",
+      "predicate": {
+        "custom_model_data": 4
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_cluster",
+      "predicate": {
+        "custom_model_data": 5
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_emp",
+      "predicate": {
+        "custom_model_data": 6
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_plasma",
+      "predicate": {
+        "custom_model_data": 7
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_laser",
+      "predicate": {
+        "custom_model_data": 8
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_cluster_heavy",
+      "predicate": {
+        "custom_model_data": 9
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_nuclear",
+      "predicate": {
+        "custom_model_data": 10
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_nuclear_demo",
+      "predicate": {
+        "custom_model_data": 11
+      }
+    },
+    {
+      "model": "hbm:item/grenade_filling_schrab",
+      "predicate": {
+        "custom_model_data": 12
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "hbm:item/grenade_filling_powder"
+  }
+}

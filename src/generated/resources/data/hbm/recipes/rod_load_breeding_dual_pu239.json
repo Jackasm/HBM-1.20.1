@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:rod_dual_empty"
+    },
+    {
+      "item": "hbm:billet_pu239"
+    },
+    {
+      "item": "hbm:billet_pu239"
+    }
+  ],
+  "result": {
+    "item": "hbm:rod_dual_pu239"
+  }
+}

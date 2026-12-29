@@ -74,9 +74,7 @@ public class EntityCog extends ThrowableProjectile {
     @Override
     public @NotNull InteractionResult interact(@NotNull Player player, net.minecraft.world.@NotNull InteractionHand hand) {
         if (!this.level().isClientSide) {
-            ItemStack stack = new ItemStack(ModItems.GEAR_LARGE.get(), 1);
-            // Устанавливаем CustomModelData через NBT
-            stack.getOrCreateTag().putInt("CustomModelData", this.getMeta());
+            ItemStack stack = com.hbm.items.machine.ItemGear.createStack(this.getMeta(), 1);
 
             if (player.getInventory().add(stack)) {
                 this.discard();

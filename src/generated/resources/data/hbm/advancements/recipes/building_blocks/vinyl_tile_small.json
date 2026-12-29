@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hbm:vinyl_tile_small"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_vinyl_tile_large": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:vinyl_tile_large"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_vinyl_tile_large",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hbm:vinyl_tile_small"
+    ]
+  },
+  "sends_telemetry_event": false
+}

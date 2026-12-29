@@ -214,6 +214,7 @@ public class ModStructureJsonGenerator implements DataProvider {
         // Пустые исходы: вес, который ничего не ставит (registerNullWeight эталона).
         futures.add(generateEmptyStructureJson(cache, outputPath, "nothing_plains", "nothing_plains_biomes"));
         futures.add(generateEmptyStructureJson(cache, outputPath, "nothing_ocean", "ocean_biomes"));
+        futures.add(generateMeteorDungeonJson(cache, outputPath));
 
         // Один набор на весь Верхний мир: одна попытка на клетку 12×12, как в 1.7.10.
         futures.add(generateOverworldSet(cache, outputPath));
@@ -248,6 +249,7 @@ public class ModStructureJsonGenerator implements DataProvider {
         }
         // features в эталоне лежал в том же взвешенном списке (featuresSpawnWeight = 50).
         addEntry(arr, "ntm_features", 50);
+        addEntry(arr, "meteor_dungeon", 1);
         addEntry(arr, "nothing_plains", 4);
         addEntry(arr, "nothing_ocean", 15);
 
@@ -270,6 +272,19 @@ public class ModStructureJsonGenerator implements DataProvider {
         entry.addProperty("structure", MODID + ":" + name);
         entry.addProperty("weight", weight);
         arr.add(entry);
+    }
+
+    private CompletableFuture<?> generateMeteorDungeonJson(CachedOutput cache, Path outputPath) {
+        JsonObject root = new JsonObject();
+        root.addProperty("type", MODID + ":meteor_dungeon");
+        JsonObject settings = new JsonObject();
+        settings.addProperty("biomes", "#minecraft:is_overworld");
+        settings.addProperty("step", "underground_structures");
+        settings.addProperty("terrain_adaptation", "none");
+        settings.add("spawn_overrides", new JsonObject());
+        root.add("settings", settings);
+        Path path = outputPath.resolve("data/" + MODID + "/worldgen/structure/meteor_dungeon.json");
+        return DataProvider.saveStable(cache, root, path);
     }
 
     private CompletableFuture<?> generateEmptyStructureJson(CachedOutput cache, Path outputPath,

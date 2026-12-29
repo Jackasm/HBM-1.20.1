@@ -6,6 +6,7 @@ import com.hbm.itempool.ItemPool;
 import com.hbm.itempool.LootGenerator;
 import com.hbm.tileentity.ModTileEntity;
 import com.hbm.util.ContainerHelper;
+import com.hbm.util.ResLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -132,7 +133,7 @@ public class TileEntityWandLoot extends BlockEntity {
         super.load(tag);
 
         String blockName = tag.getString("block");
-        Block loaded = blockName.isEmpty() ? null : ForgeRegistries.BLOCKS.getValue(new ResourceLocation(blockName));
+        Block loaded = blockName.isEmpty() ? null : ForgeRegistries.BLOCKS.getValue(ResLocation.parse(blockName));
         replaceBlock = loaded != null ? loaded : ModBlocks.DECO_LOOT.get();
 
         replaceMeta = tag.getInt("meta");

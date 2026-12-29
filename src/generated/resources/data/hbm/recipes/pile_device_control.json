@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:ingot_boron"
+    },
+    "S": {
+      "item": "hbm:plate_steel"
+    }
+  },
+  "pattern": [
+    " B ",
+    "SBS",
+    "SBS"
+  ],
+  "result": {
+    "item": "hbm:pile_device_control"
+  },
+  "show_notification": true
+}

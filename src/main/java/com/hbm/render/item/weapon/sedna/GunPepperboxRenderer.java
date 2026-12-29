@@ -154,10 +154,10 @@ public class GunPepperboxRenderer extends BaseGunRenderer {
 
         float xOffset = 0.0F;
         if (currentHandContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) xOffset = 1.0f;
-        float yOffset = 0.35F;
+
         float scale = 0.29f;
 
-        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, yOffset, scale);
+        applyFirstPersonTransforms(poseStack, x, y, z, xOffset, scale);
     }
 
     @Override
@@ -225,7 +225,7 @@ public class GunPepperboxRenderer extends BaseGunRenderer {
         setupModTableTransforms(poseStack, stack);
 
         VertexConsumer builder = buffer.getBuffer(RenderType.entityCutout(getWeaponTexture()));
-        getWeaponModel().renderAll(poseStack, builder, packedLight, packedOverlay);
+        getWeaponModel().renderAllExcept(poseStack, builder, Arrays.asList("Speedloader", "Shot"), packedLight, packedOverlay);
 
         poseStack.popPose();
     }

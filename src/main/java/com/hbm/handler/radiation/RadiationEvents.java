@@ -53,9 +53,14 @@ public class RadiationEvents {
 
     public static void setRadiation(Level level, int x, int y, int z, float rad) {
         if (!RadiationConfig.ENABLE_CHUNK_RADS || level.isClientSide) return;
-        IRadiationData data = RadiationCapability.getChunkData(level, new ChunkPos(x >> 4, z >> 4));
+        ChunkPos chunkPos = new ChunkPos(x >> 4, z >> 4);
+        IRadiationData data = RadiationCapability.getChunkData(level, chunkPos);
         if (data != null) {
             data.addRadiation(x, y, z, rad - data.getRadiation(x, y, z));
+            if (rad > 0F) {
+                // #349: без этого чанк не попадает в активную очередь и поле не спадает.
+                RadiationTicker.markRadiationArrived(level, chunkPos);
+            }
         }
     }
 

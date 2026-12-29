@@ -6,6 +6,7 @@ import com.hbm.interfaces.IAnalyzable;
 import com.hbm.inventory.fluid.FluidTypeHBM;
 import com.hbm.items.machine.IItemFluidIdentifier;
 import com.hbm.items.fluid.ItemFluidID;
+import com.hbm.tileentity.network.TileEntityFluidPipeAnchor;
 import com.hbm.tileentity.network.TileEntityPipeBaseNT;
 import com.hbm.uninos.UniNodespace;
 import net.minecraft.core.BlockPos;
@@ -27,6 +28,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.Deque;
 import java.util.List;
 
 public abstract class FluidDuctBase extends BaseEntityBlock implements IBlockFluidDuct, IAnalyzable {
@@ -48,6 +53,7 @@ public abstract class FluidDuctBase extends BaseEntityBlock implements IBlockFlu
         ItemStack heldItem = player.getItemInHand(hand);
 
         if (!heldItem.isEmpty() && heldItem.getItem() instanceof IItemFluidIdentifier identifier) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
             FluidTypeHBM type = identifier.getType(level, pos, heldItem);
 
             if (!HbmPlayerProps.getData(player).getKeyPressed(HbmKeybinds.EnumKeybind.TOOL_CTRL) && !player.isShiftKeyDown()) {
@@ -99,22 +105,35 @@ public abstract class FluidDuctBase extends BaseEntityBlock implements IBlockFlu
     @Override
     public void changeTypeRecursively(Level level, BlockPos pos, FluidTypeHBM prevType, FluidTypeHBM type, int loopsRemaining) {
 
-        BlockEntity te = level.getBlockEntity(pos);
+        if (level.isClientSide || prevType == type || loopsRemaining < 0) return;
 
-        if (te instanceof TileEntityPipeBaseNT pipe) {
-
-            if (pipe.getFluidType() == prevType && pipe.getFluidType() != type) {
-                pipe.setFluidType(type);
-
-                if (loopsRemaining > 0) {
-                    for (Direction dir : Direction.values()) {
-                        Block b = level.getBlockState(pos).getBlock();
-
-                        if (b instanceof IBlockFluidDuct duct) {
-                            duct.changeTypeRecursively(level, pos.relative(dir), prevType, type, loopsRemaining - 1);
-                        }
-                    }
+        // Breadth-first traversal preserves the existing distance limit without
+        // visiting unloaded chunks or following a longer route around a loop.
+        record Step(BlockPos pos, int distance) {}
+        Deque<Step> queue = new ArrayDeque<>();
+        Set<BlockPos> visited = new HashSet<>();
+        queue.add(new Step(pos, 0));
+        visited.add(pos);
+        while (!queue.isEmpty()) {
+            Step step = queue.removeFirst();
+            if (!level.hasChunkAt(step.pos())) continue;
+            if (!(level.getBlockState(step.pos()).getBlock() instanceof IBlockFluidDuct)) continue;
+            if (!(level.getBlockEntity(step.pos()) instanceof TileEntityPipeBaseNT pipe)) continue;
+            if (pipe.getFluidType() != prevType || !pipe.setFluidType(type)) continue;
+            if (step.distance() >= loopsRemaining) continue;
+            if (pipe instanceof TileEntityFluidPipeAnchor anchor) {
+                for (BlockPos target : anchor.getConnected()) {
+                    if (level.hasChunkAt(target) && level.getBlockEntity(target) instanceof TileEntityFluidPipeAnchor other
+                            && other.links().contains(step.pos()) && visited.add(target))
+                        queue.addLast(new Step(target, step.distance() + 1));
                 }
+            }
+            for (Direction dir : Direction.values()) {
+                BlockPos next = step.pos().relative(dir);
+                if (pipe instanceof TileEntityFluidPipeAnchor anchor && anchor.getTubeSide() != dir) continue;
+                if (!level.hasChunkAt(next) || visited.contains(next)) continue;
+                if (level.getBlockEntity(next) instanceof TileEntityFluidPipeAnchor neighbor && neighbor.getTubeSide() != dir.getOpposite()) continue;
+                if (visited.add(next)) queue.addLast(new Step(next, step.distance() + 1));
             }
         }
     }

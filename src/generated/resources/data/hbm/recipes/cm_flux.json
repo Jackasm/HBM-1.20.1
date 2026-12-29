@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:reactor_core"
+    },
+    "N": {
+      "item": "hbm:neutron_reflector"
+    },
+    "Z": {
+      "item": "hbm:plate_cast_zirconium"
+    }
+  },
+  "pattern": [
+    "NNN",
+    "ZCZ",
+    "NNN"
+  ],
+  "result": {
+    "item": "hbm:cm_flux"
+  },
+  "show_notification": true
+}

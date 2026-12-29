@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "hbm:ingot_steel"
+    },
+    "T": {
+      "item": "hbm:ingot_tungsten"
+    }
+  },
+  "pattern": [
+    "TST",
+    "SSS"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:deco/tape_recorder"
+  },
+  "show_notification": true
+}

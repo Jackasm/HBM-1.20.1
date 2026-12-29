@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "type": "hbm:variant",
+      "item": "hbm:nuclear_waste_short_tiny",
+      "variant": 1
+    }
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "item": "hbm:nuclear_waste_short",
+    "nbt": {
+      "CustomModelData": 1
+    }
+  },
+  "show_notification": true
+}

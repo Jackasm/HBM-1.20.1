@@ -34,11 +34,6 @@ public class BlockLanternBehemoth extends BlockDummyable implements IToolable, I
         super(properties);
     }
 
-    @Override
-    public ItemStack getMachineItem() {
-        return new ItemStack(this);
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
@@ -95,11 +90,6 @@ public class BlockLanternBehemoth extends BlockDummyable implements IToolable, I
     @Override
     public int getZOffset() {
         return 0;
-    }
-
-    @Override
-    protected int getGuiID() {
-        return -1;
     }
 
     @Override

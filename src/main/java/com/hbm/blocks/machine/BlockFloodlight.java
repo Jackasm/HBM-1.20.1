@@ -148,6 +148,18 @@ public class BlockFloodlight extends BaseEntityBlock implements IToolable {
         return true;
     }
 
+    @Override
+    public void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
+                         @NotNull BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide) {
+            BlockEntity tile = level.getBlockEntity(pos);
+            if (tile instanceof TileEntityFloodlight floodlight) {
+                floodlight.destroyLights();
+            }
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
     public static Properties createProperties() {
         return Properties.of()
                 .mapColor(MapColor.METAL)

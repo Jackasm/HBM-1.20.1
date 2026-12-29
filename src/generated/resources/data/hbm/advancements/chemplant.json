@@ -2,8 +2,16 @@
   "parent": "hbm:assembly",
   "criteria": {
     "chemplant": {
-      "conditions": {},
-      "trigger": "hbm:chemplant"
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hbm:machines/machine_chemical_plant"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {
@@ -14,7 +22,7 @@
     "frame": "goal",
     "hidden": false,
     "icon": {
-      "item": "hbm:nothing"
+      "item": "hbm:machines/machine_chemical_plant"
     },
     "show_toast": true,
     "title": {

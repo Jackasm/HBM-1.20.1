@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:circuit_chip"
+    },
+    "P": {
+      "item": "hbm:part_generic_piston_electric"
+    },
+    "U": {
+      "item": "hbm:upgrade/upgrade_stack_2"
+    }
+  },
+  "pattern": [
+    " C ",
+    "PUP",
+    " C "
+  ],
+  "result": {
+    "item": "hbm:upgrade/upgrade_stack_3"
+  },
+  "show_notification": true
+}

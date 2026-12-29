@@ -19,11 +19,13 @@ public class SatelliteLaser extends Satellite {
 
     @Override
     public void writeToNBT(CompoundTag nbt) {
+        super.writeToNBT(nbt);
         nbt.putLong("lastOp", lastOp);
     }
 
     @Override
     public void readFromNBT(CompoundTag nbt) {
+        super.readFromNBT(nbt);
         lastOp = nbt.getLong("lastOp");
     }
 

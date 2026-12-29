@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "hbm:pipe_copper"
+    },
+    "P": {
+      "item": "hbm:shell_copper"
+    },
+    "R": {
+      "item": "hbm:rbmk/rbmk_blank"
+    }
+  },
+  "pattern": [
+    "CPC",
+    "CRC",
+    "CPC"
+  ],
+  "result": {
+    "item": "hbm:rbmk/rbmk_boiler"
+  },
+  "show_notification": true
+}

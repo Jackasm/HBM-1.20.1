@@ -9,10 +9,7 @@ import com.hbm.items.fluid.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class FluidContainerRegistry {
 
@@ -39,7 +36,7 @@ public class FluidContainerRegistry {
         registerContainer(new FluidContainer(new ItemStack(ModBlocks.LOX_BARREL.get()), new ItemStack(ModItems.TANK_STEEL.get()), Fluids.OXYGEN.get(), 10000));
 
         registerContainer(new FluidContainer(new ItemStack(ModBlocks.ORE_OIL.get()), null, Fluids.OIL.get(), 250));
-        registerContainer(new FluidContainer(new ItemStack(ModBlocks.ORE_GNEISS_GAS.get()), null, Fluids.PETROLEUM.get(), GeneralConfig.enable528Value ? 50 : 250));
+        registerContainer(new FluidContainer(new ItemStack(ModBlocks.ORE_GNEISS_GAS.get()), null, Fluids.PETROLEUM.get(), GeneralConfig.ENABLE_528 ? 50 : 250));
 
         registerContainer(new FluidContainer(new ItemStack(ModItems.CELL_DEUTERIUM.get()), new ItemStack(ModItems.CELL_EMPTY.get()), Fluids.DEUTERIUM.get(), 1000));
         registerContainer(new FluidContainer(new ItemStack(ModItems.CELL_TRITIUM.get()), new ItemStack(ModItems.CELL_EMPTY.get()), Fluids.TRITIUM.get(), 1000));
@@ -80,7 +77,7 @@ public class FluidContainerRegistry {
             }
 
             // 2. Газовый баллон (8000 mB) - ТОЛЬКО для газов
-            if (type.isGaseous() && !type.isAntimatter() && !type.isCorrosive()) {
+            if (type.isGaseous() && !type.isAntimatter()) {
                 registerContainer(new FluidContainer(
                         ItemFluidContainer.createForFluid(ModItems.GAS_TANK.get(), type),
                         ItemFluidContainer.createEmpty(ModItems.GAS_TANK.get()),
@@ -90,7 +87,7 @@ public class FluidContainerRegistry {
             }
 
             // 3. Танк (1000 mB) - хранит всё, кроме антиматерии и жидкостей требующих свинец
-            if (!type.isAntimatter() && !type.needsLeadContainer() && !type.isGaseous()) {
+            if (!type.isAntimatter() && !type.needsLeadContainer()) {
                 registerContainer(new FluidContainer(
                         ItemFluidContainer.createForFluid(ModItems.FLUID_TANK.get(), type),
                         ItemFluidContainer.createEmpty(ModItems.FLUID_TANK.get()),
@@ -109,8 +106,8 @@ public class FluidContainerRegistry {
                 ));
             }
 
-            // 5. Бочка (16000 mB) - хранит всё, кроме антиматерии и газов
-            if (!type.isAntimatter() && !type.isGaseous()) {
+            // 5. Универсальная бочка (16000 mB) - включая газы, кроме антиматерии
+            if (!type.isAntimatter()) {
                 registerContainer(new FluidContainer(
                         ItemFluidContainer.createForFluid(ModItems.FLUID_BARREL.get(), type),
                         ItemFluidContainer.createEmpty(ModItems.FLUID_BARREL.get()),
@@ -162,6 +159,16 @@ public class FluidContainerRegistry {
         return containerMap.get(type);
     }
 
+    // Поддерживаем старые контейнеры с явно записанным NONE до их нормализации.
+    private static boolean matchesEmptyContainer(ItemStack expected, ItemStack actual) {
+        if (ItemStack.isSameItemSameTags(expected, actual)) return true;
+        if (!(actual.getItem() instanceof ItemFluidContainer) || expected.getItem() != actual.getItem()
+                || !ItemFluidContainer.isEmpty(actual) || !ItemFluidContainer.isEmpty(expected)) return false;
+        ItemStack normalized = actual.copy();
+        ItemFluidContainer.setFluidType(normalized, Fluids.NONE.get());
+        return ItemStack.isSameItemSameTags(expected, normalized);
+    }
+
     public static FluidContainer getContainer(FluidTypeHBM type, ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
 
@@ -171,7 +178,9 @@ public class FluidContainerRegistry {
         if (!containerMap.containsKey(type)) return null;
 
         for (FluidContainer container : getContainers(type)) {
-            if (ItemStack.isSameItemSameTags(container.emptyContainer, sta)) {
+            if (container.emptyContainer == null || container.emptyContainer.isEmpty()) continue;
+
+            if (matchesEmptyContainer(container.emptyContainer, sta)) {
                 return container;
             }
         }
@@ -220,7 +229,9 @@ public class FluidContainerRegistry {
         if (!containerMap.containsKey(type)) return null;
 
         for (FluidContainer container : containerMap.get(type)) {
-            if (ItemStack.isSameItemSameTags(container.emptyContainer, sta)) {
+            if (container.emptyContainer == null || container.emptyContainer.isEmpty()) continue;
+
+            if (matchesEmptyContainer(container.emptyContainer, sta)) {
                 return container.fullContainer.copy();
             }
         }

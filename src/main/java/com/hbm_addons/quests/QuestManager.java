@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Mod.EventBusSubscriber
 public class QuestManager {
 
-    private static final String WORLD_DATA_KEY = "hbm_quests";
+
 
     private static final Map<String, QuestInstance> CLIENT_ACTIVE_QUESTS = new ConcurrentHashMap<>();
     private static final Set<String> CLIENT_COMPLETED_QUESTS = ConcurrentHashMap.newKeySet();
@@ -38,11 +38,8 @@ public class QuestManager {
 
     // Получение мировых данных
     private static QuestWorldData getWorldData(Level level) {
-        if (level.isClientSide) {
-            return null;
-        }
-        return Objects.requireNonNull(level.getServer()).overworld().getDataStorage()
-                .computeIfAbsent(QuestWorldData::load, QuestWorldData::new, WORLD_DATA_KEY);
+        return level instanceof net.minecraft.server.level.ServerLevel server
+                ? com.hbm_addons.intro.IntroSoyuzData.get(server).quests(server) : null;
     }
 
     // Клиентские методы
@@ -79,6 +76,10 @@ public class QuestManager {
         return new HashMap<>(CLIENT_ACTIVE_QUESTS);
     }
 
+    public static Set<String> getCompletedQuestsClient() {
+        return Set.copyOf(CLIENT_COMPLETED_QUESTS);
+    }
+
     public static List<QuestDefinition> getAvailableQuestsClient() {
         List<QuestDefinition> available = new ArrayList<>();
         for (QuestDefinition quest : HBMQuests.getAllQuests()) {
@@ -108,6 +109,7 @@ public class QuestManager {
     }
 
     public static void assignQuest(Player player, String questId) {
+        if (HBMQuests.isStory(questId)) return;
         if (!AddonConfig.enableQuests) return;
         if (player.level().isClientSide()) return;
 
@@ -129,13 +131,13 @@ public class QuestManager {
         if (activeCount >= AddonConfig.maxActiveQuests) return;
 
         QuestInstance existing = playerQuests.get(questId);
-        if (!def.isOneTimeOnly() && existing != null && !existing.isCompleted() && existing.isOnCooldown(def.getCooldown())) {
-            return;
-        }
+        if (existing != null && (!existing.isCompleted() || existing.isOnCooldown(def.getCooldown()))) return;
 
         playerQuests.put(questId, new QuestInstance(questId));
+        if (player instanceof ServerPlayer serverPlayer) QuestRecipeUnlocks.grant(serverPlayer, def);
         worldData.setDirty();
         syncToClient(player);
+        if (player instanceof ServerPlayer serverPlayer) com.hbm_addons.terminal.TerminalService.send(serverPlayer, true);
 
         Component message = Component.translatable("hbm.text.quest")
                 .append(Component.translatable(def.getTitleKey()).withStyle(ChatFormatting.YELLOW))
@@ -146,6 +148,7 @@ public class QuestManager {
     }
 
     public static void completeQuest(Player player, String questId) {
+        if (HBMQuests.isStory(questId)) return;
         if (!AddonConfig.enableQuests) return;
         if (player.level().isClientSide()) return;
 
@@ -170,7 +173,14 @@ public class QuestManager {
         }
 
         if (def.checkCompletion(player, instance)) {
-            def.giveRewards(player);
+            var intro = com.hbm_addons.intro.IntroSoyuzData.get((net.minecraft.server.level.ServerLevel) player.level());
+            if (player.getUUID().equals(intro.owner) && intro.cargo != null) {
+                intro.cargo.enqueue(def.getRewards());
+                intro.cargo.refillReceiving();
+                def.notifyReward(player);
+            } else {
+                def.giveRewards(player);
+            }
             instance.setCompleted(true);
 
             if (def.isOneTimeOnly()) {
@@ -184,7 +194,65 @@ public class QuestManager {
         }
     }
 
+    public static void recordCraft(ServerPlayer player, ItemStack crafted) {
+        if (!AddonConfig.enableQuests || player.isCreative() || player.isSpectator() || crafted.isEmpty()) return;
+        var intro = com.hbm_addons.intro.IntroSoyuzData.get(player.serverLevel());
+        var changed = new ArrayList<QuestInstance>();
+        for (var instance : getActiveQuests(player)) {
+            if (HBMQuests.isStory(instance.getQuestId())
+                    && (!player.getUUID().equals(intro.owner) || intro.phase != com.hbm_addons.intro.IntroSoyuzData.CLAIMED
+                    || intro.cargo == null)) continue;
+            var def = HBMQuests.getQuest(instance.getQuestId());
+            if (def.advance(instance, QuestObjective.Kind.CRAFT, crafted, amount -> amount) > 0) changed.add(instance);
+        }
+        finishObjectives(player, changed);
+    }
+
+    public static int submitDelivery(ServerPlayer player, com.hbm_addons.supply.SupplyCargo cargo) {
+        if (!AddonConfig.enableQuests || player.isSpectator() || player.isCreative()) return 0;
+        var intro = com.hbm_addons.intro.IntroSoyuzData.get(player.serverLevel());
+        if (!player.getUUID().equals(intro.owner) || cargo == null || intro.cargo != cargo) return 0;
+
+        var active = getActiveQuests(player);
+        active.sort(Comparator.comparingLong(QuestInstance::getStartTime).thenComparing(QuestInstance::getQuestId));
+        var changed = new LinkedHashSet<QuestInstance>();
+        var chamber = cargo.sending();
+        int submitted = 0;
+        for (int slot = 0; slot < chamber.getContainerSize(); slot++) {
+            final int source = slot;
+            for (var instance : active) {
+                var stack = chamber.getItem(slot);
+                if (stack.isEmpty()) break;
+                var def = HBMQuests.getQuest(instance.getQuestId());
+                int removed = def.advance(instance, QuestObjective.Kind.DELIVERY, stack,
+                        amount -> chamber.removeItem(source, amount).getCount());
+                if (removed > 0) {
+                    submitted += removed;
+                    changed.add(instance);
+                }
+            }
+        }
+        finishObjectives(player, changed);
+        return submitted;
+    }
+
+    private static void finishObjectives(ServerPlayer player, Collection<QuestInstance> changed) {
+        if (changed.isEmpty()) return;
+        getWorldData(player.level()).setDirty();
+        for (var instance : changed) {
+            String id = instance.getQuestId();
+            if (!HBMQuests.getQuest(id).objectivesMet(instance)) continue;
+            if (HBMQuests.isStory(id)) {
+                if (finishStory(player, id)) com.hbm_addons.intro.IntroSoyuzController.storyObjectivesComplete(player, id);
+            } else {
+                completeQuest(player, id);
+            }
+        }
+        syncToClient(player);
+    }
+
     public static void abandonQuest(Player player, String questId) {
+        if (HBMQuests.isStory(questId)) return;
         if (!AddonConfig.enableQuests) return;
         if (player.level().isClientSide()) return;
 
@@ -289,12 +357,36 @@ public class QuestManager {
         }
     }
 
-    private static void syncToClient(Player player) {
+    /** Идемпотентная серверная активация без наград и сброса существующего прогресса. */
+    public static void activateStory(ServerPlayer player, String id) {
+        if (!AddonConfig.enableQuests || !HBMQuests.isStory(id)) return;
+        QuestWorldData data = getWorldData(player.level());
+        if (data.getCompletedOneTimeQuests(player.getUUID()).contains(id)) return;
+        data.getPlayerQuests(player.getUUID()).computeIfAbsent(id, QuestInstance::new);
+        QuestRecipeUnlocks.grant(player, HBMQuests.getQuest(id));
+        data.setDirty();
+        syncToClient(player);
+    }
+
+    /** Вызывается контроллером после проверки события; не использует выдачу наград API. */
+    public static boolean finishStory(ServerPlayer player, String id) {
+        if (!AddonConfig.enableQuests || !HBMQuests.isStory(id) || !hasActiveQuest(player, id)) return false;
+        QuestWorldData data = getWorldData(player.level());
+        if (!data.getCompletedOneTimeQuests(player.getUUID()).add(id)) return false;
+        data.getPlayerQuests(player.getUUID()).remove(id);
+        data.setDirty();
+        syncToClient(player);
+        return true;
+    }
+
+    public static void syncToClient(Player player) {
         if (!player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
             QuestWorldData worldData = getWorldData(player.level());
             if (worldData != null) {
                 Map<String, QuestInstance> active = worldData.getPlayerQuests(player.getUUID());
                 Set<String> completed = worldData.getCompletedOneTimeQuests(player.getUUID());
+                active.values().stream().filter(instance -> !instance.isCompleted()).map(instance -> HBMQuests.getQuest(instance.getQuestId()))
+                        .filter(Objects::nonNull).forEach(def -> QuestRecipeUnlocks.grant(serverPlayer, def));
                 AddonNetwork.sendQuestSync(serverPlayer, active, completed);
             }
         }

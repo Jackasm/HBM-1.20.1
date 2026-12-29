@@ -55,6 +55,7 @@ public class ItemModDefuser extends ItemArmorMod {
         creeper.setSwellDir(-1);
 
         if (!creeper.level().isClientSide) {
+            if (creeper.getPersistentData().getBoolean("hfr_defused")) return false;
             creeper.getPersistentData().putBoolean("hfr_defused", true);
 
             if (dropItem) {

@@ -68,18 +68,15 @@ public interface IMagazine<T> {
     /** Cached amount of ammo after the most recent reload */
     int getAmountAfterReload(ItemStack stack);
 
-static void handleAmmoBag(Container inventory, BulletConfig config, int shotsFired) {
-        if (config.casingItem != null && config.casingAmount > 0 && inventory instanceof Inventory inv) {
+    static void handleAmmoBag(Container inventory, BulletConfig config, int shotsFired) {
+        if (!(inventory instanceof Inventory inv) || config == null || config.casingAmount <= 0 || shotsFired <= 0) return;
+        ItemStack casing = config.getCasing();
+        if (casing.isEmpty()) return;
 
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                ItemStack stack = inv.getItem(i);
-                if (!stack.isEmpty() && stack.getItem() == ModItems.CASING_BAG.get()) {
-                    ItemCasingBag bag = (ItemCasingBag) stack.getItem();
-                    if (bag.pushCasing(stack, config.casingItem, 1F / config.casingAmount * 0.5F * shotsFired)) {
-                        return;
-                    }
-                }
-            }
+        float recovered = 1F / config.casingAmount * 0.5F * shotsFired;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.is(ModItems.CASING_BAG.get()) && ItemCasingBag.pushCasing(stack, casing, recovered)) return;
         }
     }
 

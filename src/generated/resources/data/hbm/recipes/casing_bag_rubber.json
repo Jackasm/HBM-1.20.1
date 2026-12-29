@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:plate_gunmetal"
+    },
+    "L": {
+      "tag": "hbm:rubber_ingots"
+    }
+  },
+  "pattern": [
+    " L ",
+    "LGL",
+    " L "
+  ],
+  "result": {
+    "item": "hbm:casing_bag"
+  },
+  "show_notification": true
+}

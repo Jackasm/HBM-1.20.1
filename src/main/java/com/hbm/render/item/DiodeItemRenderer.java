@@ -1,10 +1,10 @@
 package com.hbm.render.item;
 
 import com.hbm.main.HBMResourceManager;
-import com.hbm.util.RefStrings;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.hbm.util.ResLocation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -23,11 +23,11 @@ import org.joml.Matrix4f;
 public class DiodeItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     private static final ResourceLocation PAD_TEX =
-            new ResourceLocation(RefStrings.MODID, "block/hadron_coil_alloy");
+            ResLocation.ResLocation("block/hadron_coil_alloy");
     private static final ResourceLocation CABLE_TEX =
-            new ResourceLocation(RefStrings.MODID, "textures/block/red_cable.png");
+            ResLocation.ResLocation("textures/block/red_cable.png");
     private static final ResourceLocation BLOCK_TEX =
-            new ResourceLocation(RefStrings.MODID, "block/cable_diode");
+            ResLocation.ResLocation("block/cable_diode");
 
     public DiodeItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(),

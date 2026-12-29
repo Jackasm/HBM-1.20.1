@@ -1,6 +1,7 @@
 package com.hbm.integration.jei.BlastFurnace;
 
 import com.hbm.integration.jei.HBMRecipeWrapper;
+import com.hbm.inventory.recipes.BlastFurnaceRecipes.BlastFurnaceRecipe;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -8,56 +9,16 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
-public class BlastFurnaceRecipeWrapper implements HBMRecipeWrapper {
-
-    private final List<ItemStack> input1Variants;
-    private final List<ItemStack> input2Variants;
-    private final List<ItemStack> fuelVariants;
-    private final List<ItemStack> outputVariants;
-    private final ItemStack baseOutput;
-
-    public BlastFurnaceRecipeWrapper(List<ItemStack> input1Variants, List<ItemStack> input2Variants,
-                                     List<ItemStack> fuelVariants, List<ItemStack> outputVariants,
-                                     ItemStack baseOutput) {
-        this.input1Variants = input1Variants;
-        this.input2Variants = input2Variants;
-        this.fuelVariants = fuelVariants;
-        this.outputVariants = outputVariants;
-        this.baseOutput = baseOutput;
-    }
-
+public record BlastFurnaceRecipeWrapper(List<ItemStack> input1, List<ItemStack> input2,
+                                        List<ItemStack> fuels, BlastFurnaceRecipe recipe) implements HBMRecipeWrapper {
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 9, 36)
-                .addItemStacks(fuelVariants);
-
-        builder.addSlot(RecipeIngredientRole.INPUT, 81, 18)
-                .addItemStacks(input1Variants);
-
-        builder.addSlot(RecipeIngredientRole.INPUT, 81, 54)
-                .addItemStacks(input2Variants);
-
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 135, 36)
-                .addItemStacks(outputVariants);
-    }
-
-    public List<ItemStack> getInput1Variants() {
-        return input1Variants;
-    }
-
-    public List<ItemStack> getInput2Variants() {
-        return input2Variants;
-    }
-
-    public List<ItemStack> getFuelVariants() {
-        return fuelVariants;
-    }
-
-    public List<ItemStack> getOutputVariants() {
-        return outputVariants;
-    }
-
-    public ItemStack getBaseOutput() {
-        return baseOutput;
+        builder.addSlot(RecipeIngredientRole.INPUT, 80, 81).addItemStacks(fuels);
+        builder.addSlot(RecipeIngredientRole.INPUT, 80, 27).addItemStacks(input1);
+        builder.addSlot(RecipeIngredientRole.INPUT, 80, 45).addItemStacks(input2);
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 134, 72).addItemStack(recipe.output());
+        if (!recipe.byproduct().isEmpty()) {
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 134, 90).addItemStack(recipe.byproduct());
+        }
     }
 }

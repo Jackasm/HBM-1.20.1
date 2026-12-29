@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:iron_bars"
+    },
+    "P": {
+      "item": "hbm:deco_pipe_rim"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "item": "hbm:deco_pipe_framed"
+  },
+  "show_notification": true
+}

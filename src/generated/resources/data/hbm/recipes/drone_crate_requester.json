@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:yellow_dye"
+    },
+    "C": {
+      "item": "hbm:storage/crate_steel"
+    },
+    "T": {
+      "item": "hbm:drone_waypoint_request"
+    }
+  },
+  "pattern": [
+    "T",
+    "C",
+    "B"
+  ],
+  "result": {
+    "item": "hbm:drone_crate_requester"
+  },
+  "show_notification": true
+}

@@ -1,6 +1,7 @@
 package com.hbm.items;
 
 import com.hbm.api.block.IToolable;
+import com.hbm.datagen.models.ItemModelFormat;
 import com.hbm.datagen.models.ItemModelType;
 import com.hbm.handler.ability.*;
 import com.hbm.inventory.fluid.Fluids;
@@ -45,96 +46,96 @@ public class ModToolItems {
     public static final RegistryObject<Item> COPPER_SHOVEL = toolAbility("tools/copper_shovel", ModToolMaterials.COPPER, BlockTags.MINEABLE_WITH_SHOVEL, 2.5F, -3.0F);
 
     // ============ СТАЛЬНЫЕ ИНСТРУМЕНТЫ ============
-    public static final RegistryObject<Item> STEEL_SWORD = swordAbility("weapon/steel_sword", ModToolMaterials.STEEL, 5, -2.4F);
-    public static final RegistryObject<Item> STEEL_PICKAXE = toolAbility("tools/steel_pickaxe", ModToolMaterials.STEEL, BlockTags.MINEABLE_WITH_PICKAXE, 4.0F, -2.8F);
-    public static final RegistryObject<Item> STEEL_AXE = toolAbility("tools/steel_axe", ModToolMaterials.STEEL, BlockTags.MINEABLE_WITH_AXE, 5.0F, -3.0F, IWeaponAbility.BEHEADER, 0);
-    public static final RegistryObject<Item> STEEL_SHOVEL = toolAbility("tools/steel_shovel", ModToolMaterials.STEEL, BlockTags.MINEABLE_WITH_SHOVEL, 3.0F, -3.0F);
+    public static final RegistryObject<Item> STEEL_SWORD = swordAbility("weapon/steel_sword", ModToolMaterials.STEEL, 6, -2.4F, IWeaponAbility.STUN, 0);
+    public static final RegistryObject<Item> STEEL_PICKAXE = toolAbility("tools/steel_pickaxe", ModToolMaterials.STEEL, BlockTags.MINEABLE_WITH_PICKAXE, 4.0F, -2.8F, IToolAreaAbility.RECURSION, 0);
+    public static final RegistryObject<Item> STEEL_AXE = toolAbility("tools/steel_axe", ModToolMaterials.STEEL, BlockTags.MINEABLE_WITH_AXE, 5.0F, -3.0F, IToolAreaAbility.RECURSION, 0, IWeaponAbility.BEHEADER, 0);
+    public static final RegistryObject<Item> STEEL_SHOVEL = toolAbility("tools/steel_shovel", ModToolMaterials.STEEL, BlockTags.MINEABLE_WITH_SHOVEL, 3.0F, -3.0F, IToolAreaAbility.RECURSION, 0);
 
     // ============ ТИТАНОВЫЕ ИНСТРУМЕНТЫ ============
-    public static final RegistryObject<Item> TITANIUM_SWORD = swordAbility("weapon/titanium_sword", ModToolMaterials.TITANIUM, 6, -2.4F);
+    public static final RegistryObject<Item> TITANIUM_SWORD = swordAbility("weapon/titanium_sword", ModToolMaterials.TITANIUM, 6.5F, -2.4F);
     public static final RegistryObject<Item> TITANIUM_PICKAXE = toolAbility("tools/titanium_pickaxe", ModToolMaterials.TITANIUM, BlockTags.MINEABLE_WITH_PICKAXE, 4.5F, -2.8F);
     public static final RegistryObject<Item> TITANIUM_AXE = toolAbility("tools/titanium_axe", ModToolMaterials.TITANIUM, BlockTags.MINEABLE_WITH_AXE, 5.5F, -3.0F, IWeaponAbility.BEHEADER, 0);
     public static final RegistryObject<Item> TITANIUM_SHOVEL = toolAbility("tools/titanium_shovel", ModToolMaterials.TITANIUM, BlockTags.MINEABLE_WITH_SHOVEL, 3.5F, -3.0F);
 
     // ============ СПЛАВНЫЕ ИНСТРУМЕНТЫ ============
-    public static final RegistryObject<Item> ADVANCED_ALLOY_SWORD = swordAbility("weapon/advanced_alloy_sword", ModToolMaterials.ALLOY, 7, -2.4F, IWeaponAbility.STUN, 0);
+    public static final RegistryObject<Item> ADVANCED_ALLOY_SWORD = swordAbility("weapon/advanced_alloy_sword", ModToolMaterials.ALLOY, 8, -2.4F, IWeaponAbility.STUN, 0);
     public static final RegistryObject<Item> ADVANCED_ALLOY_PICKAXE = toolAbility("tools/advanced_alloy_pickaxe", ModToolMaterials.ALLOY, BlockTags.MINEABLE_WITH_PICKAXE, 5.0F, -2.8F, IToolAreaAbility.RECURSION, 0);
     public static final RegistryObject<Item> ADVANCED_ALLOY_AXE = toolAbility("tools/advanced_alloy_axe", ModToolMaterials.ALLOY, BlockTags.MINEABLE_WITH_AXE, 7.0F, -3.0F, IToolAreaAbility.RECURSION, 0, IWeaponAbility.BEHEADER, 0);
     public static final RegistryObject<Item> ADVANCED_ALLOY_SHOVEL = toolAbility("tools/advanced_alloy_shovel", ModToolMaterials.ALLOY, BlockTags.MINEABLE_WITH_SHOVEL, 4.0F, -3.0F, IToolAreaAbility.RECURSION, 0);
 
     // ============ CMB ИНСТРУМЕНТЫ ============
-    public static final RegistryObject<Item> CMB_SWORD = swordAbility("weapon/cmb_steel_sword", ModToolMaterials.CMB, 10, -2.4F, IWeaponAbility.STUN, 0, IWeaponAbility.VAMPIRE, 0);
-    public static final RegistryObject<Item> CMB_PICKAXE = toolAbility("tools/cmb_steel_pickaxe", ModToolMaterials.CMB, BlockTags.MINEABLE_WITH_PICKAXE, 10.0F, -2.8F, IToolAreaAbility.RECURSION, 2, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 2);
-    public static final RegistryObject<Item> CMB_AXE = toolAbility("tools/cmb_steel_axe", ModToolMaterials.CMB, BlockTags.MINEABLE_WITH_AXE, 30.0F, -3.0F, IToolAreaAbility.RECURSION, 2, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 2, IWeaponAbility.BEHEADER, 0);
-    public static final RegistryObject<Item> CMB_SHOVEL = toolAbility("tools/cmb_steel_shovel", ModToolMaterials.CMB, BlockTags.MINEABLE_WITH_SHOVEL, 8.0F, -3.0F, IToolAreaAbility.RECURSION, 2, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 2);
+    public static final RegistryObject<Item> CMB_SWORD = swordAbilityTex("weapon/cmb_steel_sword", "weapon/cmb_sword", ModToolMaterials.CMB, 35, -2.4F, IWeaponAbility.STUN, 0, IWeaponAbility.VAMPIRE, 0);
+    public static final RegistryObject<Item> CMB_PICKAXE = toolAbilityTex("tools/cmb_steel_pickaxe", "tools/cmb_pickaxe", ModToolMaterials.CMB, BlockTags.MINEABLE_WITH_PICKAXE, 10.0F, -2.8F, IToolAreaAbility.RECURSION, 2, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 2);
+    public static final RegistryObject<Item> CMB_AXE = toolAbilityTex("tools/cmb_steel_axe", "tools/cmb_axe", ModToolMaterials.CMB, BlockTags.MINEABLE_WITH_AXE, 30.0F, -3.0F, IToolAreaAbility.RECURSION, 2, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 2, IWeaponAbility.BEHEADER, 0);
+    public static final RegistryObject<Item> CMB_SHOVEL = toolAbilityTex("tools/cmb_steel_shovel", "tools/cmb_shovel", ModToolMaterials.CMB, BlockTags.MINEABLE_WITH_SHOVEL, 8.0F, -3.0F, IToolAreaAbility.RECURSION, 2, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 2);
 
     // ============ DESH ИНСТРУМЕНТЫ ============
-    public static final RegistryObject<Item> DESH_SWORD = swordAbility("weapon/desh_sword", ModToolMaterials.DESH, 6, -2.4F, IWeaponAbility.STUN, 0);
+    public static final RegistryObject<Item> DESH_SWORD = swordAbility("weapon/desh_sword", ModToolMaterials.DESH, 12.5F, -2.4F, IWeaponAbility.STUN, 0);
     public static final RegistryObject<Item> DESH_PICKAXE = toolAbility("tools/desh_pickaxe", ModToolMaterials.DESH, BlockTags.MINEABLE_WITH_PICKAXE, 5.0F, -2.85F, IToolAreaAbility.HAMMER, 0, IToolAreaAbility.HAMMER_FLAT, 0, IToolAreaAbility.RECURSION, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 1);
     public static final RegistryObject<Item> DESH_AXE = toolAbility("tools/desh_axe", ModToolMaterials.DESH, BlockTags.MINEABLE_WITH_AXE, 7.5F, -2.85F, IToolAreaAbility.HAMMER, 0, IToolAreaAbility.HAMMER_FLAT, 0, IToolAreaAbility.RECURSION, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 1, IWeaponAbility.BEHEADER, 0);
     public static final RegistryObject<Item> DESH_SHOVEL = toolAbility("tools/desh_shovel", ModToolMaterials.DESH, BlockTags.MINEABLE_WITH_SHOVEL, 4.0F, -2.85F, IToolAreaAbility.HAMMER, 0, IToolAreaAbility.HAMMER_FLAT, 0, IToolAreaAbility.RECURSION, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 1);
 
     // ============ КОБАЛЬТОВЫЕ ИНСТРУМЕНТЫ ============
-    public static final RegistryObject<Item> COBALT_SWORD = swordAbility("weapon/cobalt_sword", ModToolMaterials.COBALT, 5, -2.4F);
+    public static final RegistryObject<Item> COBALT_SWORD = swordAbility("weapon/cobalt_sword", ModToolMaterials.COBALT, 12, -2.4F);
     public static final RegistryObject<Item> COBALT_PICKAXE = toolAbility("tools/cobalt_pickaxe", ModToolMaterials.COBALT, BlockTags.MINEABLE_WITH_PICKAXE, 4.0F, -2.8F, IToolAreaAbility.RECURSION, 1, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 0);
     public static final RegistryObject<Item> COBALT_AXE = toolAbility("tools/cobalt_axe", ModToolMaterials.COBALT, BlockTags.MINEABLE_WITH_AXE, 6.0F, -3.0F, IToolAreaAbility.RECURSION, 1, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 0, IWeaponAbility.BEHEADER, 0);
     public static final RegistryObject<Item> COBALT_SHOVEL = toolAbility("tools/cobalt_shovel", ModToolMaterials.COBALT, BlockTags.MINEABLE_WITH_SHOVEL, 3.5F, -3.0F, IToolAreaAbility.RECURSION, 1, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 0);
 
     // ============ УКРАШЕННЫЕ КОБАЛЬТОВЫЕ ИНСТРУМЕНТЫ ============
-    public static final RegistryObject<Item> COBALT_DECORATED_SWORD = swordAbility("weapon/cobalt_decorated_sword", ModToolMaterials.COBALT_DECORATED, 8, -2.4F, IWeaponAbility.BOBBLE, 0);
+    public static final RegistryObject<Item> COBALT_DECORATED_SWORD = swordAbility("weapon/cobalt_decorated_sword", ModToolMaterials.COBALT_DECORATED, 15, -2.4F, IWeaponAbility.BOBBLE, 0);
     public static final RegistryObject<Item> COBALT_DECORATED_PICKAXE = toolAbility("tools/cobalt_decorated_pickaxe", ModToolMaterials.COBALT_DECORATED, BlockTags.MINEABLE_WITH_PICKAXE, 6.0F, -2.8F, IToolAreaAbility.RECURSION, 1, IToolAreaAbility.HAMMER, 0, IToolAreaAbility.HAMMER_FLAT, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 2);
     public static final RegistryObject<Item> COBALT_DECORATED_AXE = toolAbility("tools/cobalt_decorated_axe", ModToolMaterials.COBALT_DECORATED, BlockTags.MINEABLE_WITH_AXE, 8.0F, -3.0F, IToolAreaAbility.RECURSION, 1, IToolAreaAbility.HAMMER, 0, IToolAreaAbility.HAMMER_FLAT, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 2, IWeaponAbility.BEHEADER, 0);
     public static final RegistryObject<Item> COBALT_DECORATED_SHOVEL = toolAbility("tools/cobalt_decorated_shovel", ModToolMaterials.COBALT_DECORATED, BlockTags.MINEABLE_WITH_SHOVEL, 5.0F, -3.0F, IToolAreaAbility.RECURSION, 1, IToolAreaAbility.HAMMER, 0, IToolAreaAbility.HAMMER_FLAT, 0, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 2);
 
     // ============ ЗВЕЗДНО-МЕТАЛЛИЧЕСКИЕ ИНСТРУМЕНТЫ ============
-    public static final RegistryObject<Item> STARMETAL_SWORD = swordAbility("weapon/starmetal_sword", ModToolMaterials.STARMETAL, 12, -2.4F, IWeaponAbility.BEHEADER, 0, IWeaponAbility.STUN, 1, IWeaponAbility.BOBBLE, 0);
+    public static final RegistryObject<Item> STARMETAL_SWORD = swordAbility("weapon/starmetal_sword", ModToolMaterials.STARMETAL, 25, -2.4F, IWeaponAbility.BEHEADER, 0, IWeaponAbility.STUN, 1, IWeaponAbility.BOBBLE, 0);
     public static final RegistryObject<Item> STARMETAL_PICKAXE = toolAbility("tools/starmetal_pickaxe", ModToolMaterials.STARMETAL, BlockTags.MINEABLE_WITH_PICKAXE, 8.0F, -2.8F, IToolAreaAbility.RECURSION, 3, IToolAreaAbility.HAMMER, 1, IToolAreaAbility.HAMMER_FLAT, 1, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 4, IWeaponAbility.STUN, 1);
     public static final RegistryObject<Item> STARMETAL_AXE = toolAbility("tools/starmetal_axe", ModToolMaterials.STARMETAL, BlockTags.MINEABLE_WITH_AXE, 12.0F, -3.0F, IToolAreaAbility.RECURSION, 3, IToolAreaAbility.HAMMER, 1, IToolAreaAbility.HAMMER_FLAT, 1, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 4, IWeaponAbility.BEHEADER, 0, IWeaponAbility.STUN, 1);
     public static final RegistryObject<Item> STARMETAL_SHOVEL = toolAbility("tools/starmetal_shovel", ModToolMaterials.STARMETAL, BlockTags.MINEABLE_WITH_SHOVEL, 7.0F, -3.0F, IToolAreaAbility.RECURSION, 3, IToolAreaAbility.HAMMER, 1, IToolAreaAbility.HAMMER_FLAT, 1, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 4, IWeaponAbility.STUN, 1);
 
     // ============ ШРАБИДИЕВЫЕ ИНСТРУМЕНТЫ ============
-    public static final RegistryObject<Item> SCHRABIDIUM_SWORD = swordAbility("weapon/schrabidium_sword", ModToolMaterials.SCHRABIDIUM, 20, -2.4F, Rarity.EPIC, IWeaponAbility.RADIATION, 1, IWeaponAbility.VAMPIRE, 0);
-    public static final RegistryObject<Item> SCHRABIDIUM_PICKAXE = toolAbilityExtended("tools/schrabidium_pickaxe", ModToolMaterials.SCHRABIDIUM, BlockTags.MINEABLE_WITH_PICKAXE, 20.0F, -2.8F, Rarity.EPIC, true, IWeaponAbility.RADIATION, 0, IToolAreaAbility.HAMMER, 1, IToolAreaAbility.HAMMER_FLAT, 1, IToolAreaAbility.RECURSION, 6, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 4, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SHREDDER, 0);
+    public static final RegistryObject<Item> SCHRABIDIUM_SWORD = swordAbility("weapon/schrabidium_sword", ModToolMaterials.SCHRABIDIUM, 75, -2.4F, Rarity.EPIC, IWeaponAbility.RADIATION, 1, IWeaponAbility.VAMPIRE, 0);
+    public static final RegistryObject<Item> SCHRABIDIUM_PICKAXE = toolAbilityExtended("tools/schrabidium_pickaxe", ModToolMaterials.SCHRABIDIUM, BlockTags.MINEABLE_WITH_PICKAXE, 20.0F, -2.8F, Rarity.EPIC, false, IWeaponAbility.RADIATION, 0, IToolAreaAbility.HAMMER, 1, IToolAreaAbility.HAMMER_FLAT, 1, IToolAreaAbility.RECURSION, 6, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 4, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SHREDDER, 0);
     public static final RegistryObject<Item> SCHRABIDIUM_AXE = toolAbilityExtended("tools/schrabidium_axe", ModToolMaterials.SCHRABIDIUM, BlockTags.MINEABLE_WITH_AXE, 25.0F, -3.0F, Rarity.EPIC, false, IWeaponAbility.RADIATION, 0, IToolAreaAbility.HAMMER, 1, IToolAreaAbility.HAMMER_FLAT, 1, IToolAreaAbility.RECURSION, 6, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 4, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SHREDDER, 0, IWeaponAbility.BEHEADER, 0);
     public static final RegistryObject<Item> SCHRABIDIUM_SHOVEL = toolAbilityExtended("tools/schrabidium_shovel", ModToolMaterials.SCHRABIDIUM, BlockTags.MINEABLE_WITH_SHOVEL, 15.0F, -3.0F, Rarity.EPIC, false, IWeaponAbility.RADIATION, 0, IToolAreaAbility.HAMMER, 1, IToolAreaAbility.HAMMER_FLAT, 1, IToolAreaAbility.RECURSION, 6, IToolHarvestAbility.SILK, 0, IToolHarvestAbility.LUCK, 4, IToolHarvestAbility.SMELTER, 0, IToolHarvestAbility.SHREDDER, 0);
 
     // ============ МОТЫГИ ============
-    public static final RegistryObject<Item> TITANIUM_HOE = hoe("tools/titanium_hoe", ModToolMaterials.TITANIUM, 750);
-    public static final RegistryObject<Item> STEEL_HOE = hoe("tools/steel_hoe", ModToolMaterials.STEEL, 500);
+    public static final RegistryObject<Item> TITANIUM_HOE = hoe("tools/titanium_hoe", ModToolMaterials.TITANIUM, 1000);
+    public static final RegistryObject<Item> STEEL_HOE = hoe("tools/steel_hoe", ModToolMaterials.STEEL, 750);
     public static final RegistryObject<Item> ADVANCED_ALLOY_HOE = hoe("tools/advanced_alloy_hoe", ModToolMaterials.ALLOY, 2000);
-    public static final RegistryObject<Item> CMB_HOE = hoe("tools/cmb_steel_hoe", ModToolMaterials.CMB, 8500);
+    public static final RegistryObject<Item> CMB_HOE = hoeTex("tools/cmb_steel_hoe", "tools/cmb_hoe", ModToolMaterials.CMB, 8500);
     public static final RegistryObject<Item> DESH_HOE = hoe("tools/desh_hoe", ModToolMaterials.DESH, 0);
     public static final RegistryObject<Item> COBALT_HOE = hoe("tools/cobalt_hoe", ModToolMaterials.COBALT, 750);
     public static final RegistryObject<Item> COBALT_DECORATED_HOE = hoe("tools/cobalt_decorated_hoe", ModToolMaterials.COBALT_DECORATED, 2500);
     public static final RegistryObject<Item> STARMETAL_HOE = hoe("tools/starmetal_hoe", ModToolMaterials.STARMETAL, 3000);
     public static final RegistryObject<Item> COPPER_HOE = hoe("tools/copper_hoe", ModToolMaterials.COPPER, 180);
-    public static final RegistryObject<Item> SCHRABIDIUM_HOE = register(WEAPON_TAB, "tools/schrabidium_hoe", () -> HoeSchrabidium.builder(ModToolMaterials.SCHRABIDIUM).attackDamage(-2).attackSpeed(-1.0F).rarity(Rarity.EPIC).build());
+    public static final RegistryObject<Item> SCHRABIDIUM_HOE = register(WEAPON_TAB, "tools/schrabidium_hoe", () -> HoeSchrabidium.builder(ModToolMaterials.SCHRABIDIUM).attackDamage(-2).attackSpeed(-1.0F).rarity(Rarity.EPIC).build(), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
 
     // ============ ПРОЧИЕ ОРУЖИЯ ============
     public static final RegistryObject<Item> CROWBAR = swordAbility("weapon/crowbar", ModToolMaterials.STEEL, 5, -2.4F);
     public static final RegistryObject<Item> PIPE_LEAD = sword("weapon/pipe_lead", ModToolMaterials.PIPE_LEAD);
     public static final RegistryObject<Item> REER_GRAAR = sword("weapon/reer_graar", ModToolMaterials.TITANIUM);
-    public static final RegistryObject<Item> STOPSIGN = weaponSpecial("weapon/stopsign", ModToolMaterials.ALLOY, 2000);
-    public static final RegistryObject<Item> SOPSIGN = weaponSpecial("weapon/sopign", ModToolMaterials.ALLOY, 2000);
-    public static final RegistryObject<Item> CHERNOBYLSIGN = weaponSpecial("weapon/chernobylsign", ModToolMaterials.ALLOY, 2000);
-    public static final RegistryObject<Item> WRENCH = register(WEAPON_TAB, "weapon/wrench", () -> new ItemWrench(ModToolMaterials.STEEL, new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> STOPSIGN = weaponSpecialBuiltin("weapon/stopsign", ModToolMaterials.ALLOY, 2000);
+    public static final RegistryObject<Item> SOPSIGN = weaponSpecialBuiltin("weapon/sopign", ModToolMaterials.ALLOY, 2000, "weapon/sopsign");
+    public static final RegistryObject<Item> CHERNOBYLSIGN = weaponSpecialBuiltin("weapon/chernobylsign", ModToolMaterials.ALLOY, 2000);
+    public static final RegistryObject<Item> WRENCH = register(WEAPON_TAB, "weapon/wrench", () -> new ItemWrench(ModToolMaterials.STEEL, new Item.Properties().stacksTo(1)), ItemModelType.HANDHELD, ItemModelFormat.LEGACY_EXACT);
     public static final RegistryObject<Item> SAW = sword("weapon/saw", ModToolMaterials.SAW);
     public static final RegistryObject<Item> BAT = sword("weapon/bat", ModToolMaterials.BAT);
     public static final RegistryObject<Item> BAT_NAIL = sword("weapon/bat_nail", ModToolMaterials.BAT_NAIL);
     public static final RegistryObject<Item> GOLF_CLUB = sword("weapon/golf_club", ModToolMaterials.GOLF_CLUB);
     public static final RegistryObject<Item> PIPE_RUSTY = sword("weapon/pipe_rusty", ModToolMaterials.PIPE_RUSTY);
-    public static final RegistryObject<Item> SCHRABIDIUM_HAMMER = weaponSpecial("weapon/schrabidium_hammer", ModToolMaterials.SCHRABIDIUM_HAMMER, 10000);
-    public static final RegistryObject<Item> SHIMMER_SLEDGE = weaponSpecialZero("weapon/shimmer_sledge", ModToolMaterials.SHIMMER);
-    public static final RegistryObject<Item> SHIMMER_AXE = weaponSpecialZero("weapon/shimmer_axe", ModToolMaterials.SHIMMER);
-    public static final RegistryObject<Item> BOTTLE_OPENER = register(CONSUMABLE_TAB, "weapon/bottle_opener", () -> new WeaponSpecial(ModToolMaterials.BOTTLE_OPENER, new Item.Properties().stacksTo(1).durability(250)));
+    public static final RegistryObject<Item> SCHRABIDIUM_HAMMER = weaponSpecialZero("weapon/schrabidium_hammer", ModToolMaterials.SCHRABIDIUM_HAMMER);
+    public static final RegistryObject<Item> SHIMMER_SLEDGE = weaponSpecialZeroBuiltin("weapon/shimmer_sledge", ModToolMaterials.SHIMMER);
+    public static final RegistryObject<Item> SHIMMER_AXE = weaponSpecialZeroBuiltin("weapon/shimmer_axe", ModToolMaterials.SHIMMER);
+    public static final RegistryObject<Item> BOTTLE_OPENER = register(CONSUMABLE_TAB, "weapon/bottle_opener", () -> new WeaponSpecial(ModToolMaterials.BOTTLE_OPENER, new Item.Properties().stacksTo(1).durability(250)), ItemModelType.HANDHELD, ItemModelFormat.LEGACY_EXACT);
     public static final RegistryObject<Item> WRENCH_FLIPPED = weaponSpecialZero("weapon/wrench_flipped", ModToolMaterials.ELECTRIC);
     public static final RegistryObject<Item> MEMESPOON = weaponSpecial("weapon/memespoon", ModToolMaterials.STEEL, 500);
-    public static final RegistryObject<Item> WOOD_GAVEL = weaponSpecial("weapon/wood_gavel", Tiers.WOOD, 59);
-    public static final RegistryObject<Item> LEAD_GAVEL = weaponSpecial("weapon/lead_gavel", ModToolMaterials.STEEL, 500);
-    public static final RegistryObject<Item> DIAMOND_GAVEL = weaponSpecial("weapon/diamond_gavel", Tiers.DIAMOND, 1561);
+    public static final RegistryObject<Item> WOOD_GAVEL = weaponSpecialBuiltin("weapon/wood_gavel", Tiers.WOOD, 59);
+    public static final RegistryObject<Item> LEAD_GAVEL = weaponSpecialBuiltin("weapon/lead_gavel", ModToolMaterials.STEEL, 500);
+    public static final RegistryObject<Item> DIAMOND_GAVEL = weaponSpecialBuiltin("weapon/diamond_gavel", Tiers.DIAMOND, 1561);
     public static final RegistryObject<Item> ULLAPOOL_CABER = weaponSpecial("weapon/ullapool_caber", ModToolMaterials.STEEL, 500);
-    public static final RegistryObject<Item> REDSTONE_SWORD = weaponSpecial("weapon/redstone_sword", Tiers.STONE, 6);
-    public static final RegistryObject<Item> BIG_SWORD = weaponSpecial("weapon/big_sword", Tiers.DIAMOND, 8);
+    public static final RegistryObject<Item> REDSTONE_SWORD = weaponSpecialBuiltin("weapon/redstone_sword", Tiers.STONE, 6);
+    public static final RegistryObject<Item> BIG_SWORD = weaponSpecialBuiltin("weapon/big_sword", Tiers.DIAMOND, 8);
 
     public static final RegistryObject<Item> BOLTGUN = register(WEAPON_TAB, "boltgun",
             () -> new ItemBoltgun(new Item.Properties().stacksTo(1)),
@@ -202,8 +203,8 @@ public class ModToolItems {
     public static final RegistryObject<Item> ELEC_PICKAXE = register(WEAPON_TAB, "elec_pickaxe",
             () -> new ItemToolAbilityPower(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), ModToolMaterials.ELEC,
                     BlockTags.MINEABLE_WITH_PICKAXE, 6.0F, 0.0F, 500000, 1000, 100)
-                    .addToolAreaAbility(IToolAreaAbility.HAMMER, 1)
-                    .addToolAreaAbility(IToolAreaAbility.HAMMER_FLAT, 1)
+                    .addToolAreaAbility(IToolAreaAbility.HAMMER, 0)
+                    .addToolAreaAbility(IToolAreaAbility.HAMMER_FLAT, 0)
                     .addToolAreaAbility(IToolAreaAbility.RECURSION, 2)
                     .addToolHarvestAbility(IToolHarvestAbility.SILK, 0)
                     .addToolHarvestAbility(IToolHarvestAbility.LUCK, 1),
@@ -212,8 +213,8 @@ public class ModToolItems {
     public static final RegistryObject<Item> ELEC_AXE = register(WEAPON_TAB, "elec_axe",
             () -> new ItemToolAbilityPower(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), ModToolMaterials.ELEC,
                     BlockTags.MINEABLE_WITH_AXE, 10.0F, 0.0F, 500000, 1000, 100)
-                    .addToolAreaAbility(IToolAreaAbility.HAMMER, 1)
-                    .addToolAreaAbility(IToolAreaAbility.HAMMER_FLAT, 1)
+                    .addToolAreaAbility(IToolAreaAbility.HAMMER, 0)
+                    .addToolAreaAbility(IToolAreaAbility.HAMMER_FLAT, 0)
                     .addToolAreaAbility(IToolAreaAbility.RECURSION, 2)
                     .addToolHarvestAbility(IToolHarvestAbility.SILK, 0)
                     .addToolHarvestAbility(IToolHarvestAbility.LUCK, 1)
@@ -225,8 +226,8 @@ public class ModToolItems {
     public static final RegistryObject<Item> ELEC_SHOVEL = register(WEAPON_TAB, "elec_shovel",
             () -> new ItemToolAbilityPower(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), ModToolMaterials.ELEC,
                     BlockTags.MINEABLE_WITH_SHOVEL, 5.0F, 0.0F, 500000, 1000, 100)
-                    .addToolAreaAbility(IToolAreaAbility.HAMMER, 1)
-                    .addToolAreaAbility(IToolAreaAbility.HAMMER_FLAT, 1)
+                    .addToolAreaAbility(IToolAreaAbility.HAMMER, 0)
+                    .addToolAreaAbility(IToolAreaAbility.HAMMER_FLAT, 0)
                     .addToolAreaAbility(IToolAreaAbility.RECURSION, 2)
                     .addToolHarvestAbility(IToolHarvestAbility.SILK, 0)
                     .addToolHarvestAbility(IToolHarvestAbility.LUCK, 1),
@@ -336,7 +337,7 @@ public class ModToolItems {
                 return new ItemToolAbility(15.0F, 0.0F, ModToolMaterials.BISMUTH,
                         BlockTags.MINEABLE_WITH_PICKAXE,
                         new Item.Properties().durability(0),
-                        abilities);
+                        abilities).setDepthRockBreaker();
             },
             ItemModelType.GENERATED);
 
@@ -374,7 +375,7 @@ public class ModToolItems {
                 return new ItemToolAbility(15.0F, 0.0F, ModToolMaterials.VOLCANIC,
                         BlockTags.MINEABLE_WITH_PICKAXE,
                         new Item.Properties().durability(0),
-                        abilities);
+                        abilities).setDepthRockBreaker();
             },
             ItemModelType.GENERATED);
 
@@ -412,7 +413,7 @@ public class ModToolItems {
                 return new ItemToolAbility(20.0F, 0.0F, ModToolMaterials.CHLOROPHYTE,
                         BlockTags.MINEABLE_WITH_PICKAXE,
                         new Item.Properties().durability(0),
-                        abilities);
+                        abilities).setDepthRockBreaker();
             },
             ItemModelType.GENERATED);
 
@@ -449,7 +450,7 @@ public class ModToolItems {
                 return new ItemToolAbility(35.0F, 0.0F, ModToolMaterials.MESE,
                         BlockTags.MINEABLE_WITH_PICKAXE,
                         new Item.Properties().durability(0),
-                        abilities);
+                        abilities).setDepthRockBreaker();
             },
             ItemModelType.GENERATED);
 
@@ -541,35 +542,62 @@ public class ModToolItems {
 
     // ============ ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ ============
     private static RegistryObject<Item> sword(String name, Tier tier) {
-        return register(WEAPON_TAB, name, () -> new ModSword(tier, new Item.Properties().stacksTo(1)));
+        return register(WEAPON_TAB, name, () -> new ModSword(tier, new Item.Properties().stacksTo(1)), ItemModelType.HANDHELD, ItemModelFormat.LEGACY_EXACT);
     }
 
-    private static RegistryObject<Item> swordAbility(String name, Tier tier, int damage, float speed) {
-        return register(WEAPON_TAB, name, () -> ItemSwordAbility.builder(tier).attackDamage(damage).attackSpeed(speed).build());
+    private static RegistryObject<Item> swordAbility(String name, Tier tier, float damage, float speed) {
+        return register(WEAPON_TAB, name, () -> ItemSwordAbility.builder(tier).attackDamage(damage).attackSpeed(speed).build(), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
     }
 
-    private static RegistryObject<Item> swordAbility(String name, Tier tier, int damage, float speed, Object... abilities) {
+    private static RegistryObject<Item> swordAbility(String name, Tier tier, float damage, float speed, Object... abilities) {
         var builder = ItemSwordAbility.builder(tier).attackDamage(damage).attackSpeed(speed);
         for (int i = 0; i < abilities.length; i += 2) {
             builder.addAbility((IWeaponAbility) abilities[i], (int) abilities[i + 1]);
         }
-        return register(WEAPON_TAB, name, builder::build);
+        return register(WEAPON_TAB, name, builder::build, ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
     }
 
-    private static RegistryObject<Item> swordAbility(String name, Tier tier, int damage, float speed, Rarity rarity, Object... abilities) {
+    private static RegistryObject<Item> swordAbility(String name, Tier tier, float damage, float speed, Rarity rarity, Object... abilities) {
         var builder = ItemSwordAbility.builder(tier).attackDamage(damage).attackSpeed(speed).rarity(rarity);
         for (int i = 0; i < abilities.length; i += 2) {
             builder.addAbility((IWeaponAbility) abilities[i], (int) abilities[i + 1]);
         }
-        return register(WEAPON_TAB, name, builder::build);
+        return register(WEAPON_TAB, name, builder::build, ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
     }
 
     private static RegistryObject<Item> weaponSpecial(String name, Tier tier, int durability) {
-        return register(WEAPON_TAB, name, () -> new WeaponSpecial(tier, new Item.Properties().stacksTo(1).durability(durability)));
+        return register(WEAPON_TAB, name, () -> new WeaponSpecial(tier, new Item.Properties().stacksTo(1).durability(durability)), ItemModelType.HANDHELD, ItemModelFormat.LEGACY_EXACT);
     }
 
     private static RegistryObject<Item> weaponSpecialZero(String name, Tier tier) {
-        return register(WEAPON_TAB, name, () -> new WeaponSpecial(tier, new Item.Properties().stacksTo(1).durability(0)));
+        return register(WEAPON_TAB, name, () -> new WeaponSpecial(tier, new Item.Properties().stacksTo(1).durability(0)), ItemModelType.HANDHELD, ItemModelFormat.LEGACY_EXACT);
+    }
+
+    /** Особый рендер предмета: модель parent builtin/entity с текстурой (#304). */
+    private static RegistryObject<Item> weaponSpecialBuiltin(String name, Tier tier, int durability, Object... modelData) {
+        Object[] data = new Object[modelData.length + 1];
+        data[0] = ItemModelFormat.LEGACY_EXACT;
+        System.arraycopy(modelData, 0, data, 1, modelData.length);
+        return register(WEAPON_TAB, name, () -> new WeaponSpecial(tier, new Item.Properties().stacksTo(1).durability(durability)), ItemModelType.BUILTIN_ENTITY, data);
+    }
+
+    private static RegistryObject<Item> weaponSpecialZeroBuiltin(String name, Tier tier) {
+        return register(WEAPON_TAB, name, () -> new WeaponSpecial(tier, new Item.Properties().stacksTo(1).durability(0)), ItemModelType.BUILTIN_ENTITY, ItemModelFormat.LEGACY_EXACT);
+    }
+    private static RegistryObject<Item> toolAbilityTex(String name, String texture, Tier tier, TagKey<Block> tag, float damage, float speed, Object... abilities) {
+        var builder = ItemToolAbility.builder(tier, tag).attackDamage(damage).attackSpeed(speed);
+        for (int i = 0; i < abilities.length; i += 2) {
+            builder.addAbility((IBaseAbility) abilities[i], (int) abilities[i + 1]);
+        }
+        return register(WEAPON_TAB, name, builder::build, ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT, texture);
+    }
+
+    private static RegistryObject<Item> swordAbilityTex(String name, String texture, Tier tier, float damage, float speed, Object... abilities) {
+        var builder = ItemSwordAbility.builder(tier).attackDamage(damage).attackSpeed(speed);
+        for (int i = 0; i < abilities.length; i += 2) {
+            builder.addAbility((IWeaponAbility) abilities[i], (int) abilities[i + 1]);
+        }
+        return register(WEAPON_TAB, name, builder::build, ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT, texture);
     }
 
     private static RegistryObject<Item> toolAbility(String name, Tier tier, TagKey<Block> tag, float damage, float speed, Object... abilities) {
@@ -577,7 +605,7 @@ public class ModToolItems {
         for (int i = 0; i < abilities.length; i += 2) {
             builder.addAbility((IBaseAbility) abilities[i], (int) abilities[i + 1]);
         }
-        return register(WEAPON_TAB, name, builder::build);
+        return register(WEAPON_TAB, name, builder::build, ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
     }
 
     private static RegistryObject<Item> toolAbilityExtended(String name, Tier tier, TagKey<Block> tag, float damage, float speed, Rarity rarity, boolean rockBreaker, Object... abilities) {
@@ -588,11 +616,15 @@ public class ModToolItems {
         if (rockBreaker) {
             builder.rockBreaker();
         }
-        return register(WEAPON_TAB, name, builder::build);
+        return register(WEAPON_TAB, name, builder::build, ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
+    }
+
+    private static RegistryObject<Item> hoeTex(String name, String texture, Tier tier, int durability) {
+        return register(WEAPON_TAB, name, () -> new ModHoe(tier, -2, -1.0F, durability > 0 ? new Item.Properties().durability(durability) : new Item.Properties()), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT, texture);
     }
 
     private static RegistryObject<Item> hoe(String name, Tier tier, int durability) {
-        return register(WEAPON_TAB, name, () -> new ModHoe(tier, -2, -1.0F, durability > 0 ? new Item.Properties().durability(durability) : new Item.Properties()));
+        return register(WEAPON_TAB, name, () -> new ModHoe(tier, -2, -1.0F, durability > 0 ? new Item.Properties().durability(durability) : new Item.Properties()), ItemModelType.GENERATED, ItemModelFormat.LEGACY_EXACT);
     }
 
     public static void register(IEventBus eventBus) {
@@ -600,12 +632,7 @@ public class ModToolItems {
     }
 
     public static RegistryObject<Item> register(HBMEnums.CreativeTabRegistry tab, String name, Supplier<Item> supplier, ItemModelType modelType, Object... modelData) {
-        RegistryObject<Item> item = ItemRegistryHelper.register(tab, name, supplier);
-        TOOLS_MODELS.put(item, modelType);
-        if (modelData.length > 0) {
-            TOOLS_MODEL_DATA.put(item, modelData);
-        }
-        return item;
+        return com.hbm.items.ItemRegistryHelper.registerTools(tab, name, supplier, modelType, modelData);
     }
 
     public static void register() {

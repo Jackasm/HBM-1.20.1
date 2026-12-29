@@ -24,6 +24,10 @@ public class ItemTooling extends ItemCraftingDegradation {
         this.type = type;
     }
 
+    public IToolable.ToolType getToolType() {
+        return type;
+    }
+
     public static void register() {
         for (ItemTooling tool : toolInstances) {
             tool.type.register(new ItemStack(tool));

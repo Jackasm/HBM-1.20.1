@@ -3,7 +3,7 @@ package com.hbm.tileentity.machine;
 import com.google.gson.JsonObject;
 import com.google.gson.stream.JsonWriter;
 import com.hbm.inventory.container.ContainerAshpit;
-import com.hbm.items.DictFrame;
+import com.hbm.items.ItemEnumMulti;
 import com.hbm.items.ModItems;
 import com.hbm.tileentity.IConfigurableMachine;
 import com.hbm.tileentity.ModTileEntity;
@@ -145,7 +145,7 @@ public class TileEntityAshpit extends TileEntityMachineBase implements IConfigur
             for (int i = 0; i < 5; i++) {
                 ItemStack stack = inventory.getStackInSlot(i);
                 if (stack.isEmpty()) {
-                    inventory.setStackInSlot(i, DictFrame.fromOne(ModItems.POWDER_ASH.get(), type));
+                    inventory.setStackInSlot(i, ItemEnumMulti.stackFromEnum(ModItems.POWDER_ASH.get(), type));
                     return true;
                 } else if (stack.getCount() < stack.getMaxStackSize() &&
                         stack.getItem() == ModItems.POWDER_ASH.get()) {

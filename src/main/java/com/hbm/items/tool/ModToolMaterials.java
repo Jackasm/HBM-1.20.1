@@ -142,12 +142,12 @@ public class ModToolMaterials {
     public static final Tier STEEL = new Tier() {
         @Override
         public int getUses() {
-            return 500;
+            return 750;
         }
 
         @Override
         public float getSpeed() {
-            return 7.5F;
+            return 8.0F;
         }
 
         @Override
@@ -157,7 +157,7 @@ public class ModToolMaterials {
 
         @Override
         public int getLevel() {
-            return 2;
+            return 3;
         }
 
         @Override
@@ -174,7 +174,7 @@ public class ModToolMaterials {
     public static final Tier TITANIUM = new Tier() {
         @Override
         public int getUses() {
-            return 750;
+            return 1000;
         }
 
         @Override

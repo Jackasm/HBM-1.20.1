@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:powder_lapis"
+    },
+    "C": {
+      "item": "hbm:powder_coal"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "R": {
+      "item": "hbm:powder_red_copper"
+    },
+    "Y": {
+      "item": "hbm:powder_gold"
+    }
+  },
+  "pattern": [
+    " C ",
+    "RPY",
+    " B "
+  ],
+  "result": {
+    "item": "hbm:polaroid"
+  },
+  "show_notification": true
+}

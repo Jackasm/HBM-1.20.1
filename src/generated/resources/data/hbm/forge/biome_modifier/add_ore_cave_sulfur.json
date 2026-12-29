@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#hbm:ore_caves_biomes",
+  "features": "hbm:ore_cave_sulfur_placed",
+  "step": "underground_ores"
+}

@@ -3,10 +3,8 @@ package com.hbm.entity.mob;
 import com.hbm.advancements.ModCriteriaTriggers;
 import com.hbm.entity.logic.EntityNukeExplosionMK5;
 import com.hbm.explosion.ExplosionNukeSmall;
-import com.hbm.items.DictFrame;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModItems;
-import com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo;
 import com.hbm.network.PacketDispatcher;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.ContaminationUtil;
@@ -72,7 +70,7 @@ public class EntityCreeperNuclear extends Creeper {
                 (source.is(DamageTypeTags.IS_PROJECTILE) &&
                         source.getDirectEntity() instanceof Arrow &&
                         ((Arrow) source.getDirectEntity()).getOwner() == null)) {
-            this.spawnAtLocation(DictFrame.fromOne(ModAmmoItems.AMMO_NUKE_STANDARD.get(), EnumAmmo.NUKE_STANDARD));
+            this.spawnAtLocation(new ItemStack(ModAmmoItems.AMMO_NUKE_STANDARD.get()));
         }
         AABB box = this.getBoundingBox().inflate(50, 50, 50);
         List<Player> players = this.level().getEntitiesOfClass(Player.class, box);

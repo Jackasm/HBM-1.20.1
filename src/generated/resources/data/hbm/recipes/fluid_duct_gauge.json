@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hbm:storage/fluid_duct_box_silver"
+    },
+    {
+      "item": "hbm:ingot_steel"
+    },
+    {
+      "item": "hbm:circuit_basic"
+    }
+  ],
+  "result": {
+    "item": "hbm:fluid_duct_gauge"
+  }
+}

@@ -262,7 +262,7 @@ public class SolderingRecipes {
 
             boolean found = false;
             for (int j = 0; j < recipeStacks.length; j++) {
-                if (!used[j] && recipeStacks[j] != null && recipeStacks[j].matchesRecipe(input, true)) {
+                if (!used[j] && recipeStacks[j] != null && recipeStacks[j].matchesRecipe(input, false)) {
                     used[j] = true;
                     found = true;
                     break;

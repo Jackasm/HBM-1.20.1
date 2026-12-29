@@ -1,5 +1,6 @@
 package com.hbm.itempool;
 
+import com.hbm.items.weapon.ItemGrenadeUniversal.*;
 import com.hbm.items.*;
 import com.hbm.items.food.ItemConserve;
 import net.minecraft.world.item.Items;
@@ -40,7 +41,8 @@ public class ItemPoolsPile {
                 .add(weighted(ModToolItems.STEEL_SHOVEL.get(), 1, 1, 5))
                 .add(weighted(ModGunItems.GUN_MARESLEG.get(), 1, 1, 5))
                 .add(weighted(ModGunItems.GUN_LIGHT_REVOLVER.get(), 1, 1, 1))
-                .add(weighted(ModItems.GRENADE_IF_GENERIC.get(), 1, 2, 5))
+                .add(weighted(new Parts(Shell.FRAG, Filling.HE, Fuze.S3, Extra.FRAG_SLEEVE).stack(), 1, 2, 5))
+                .add(weighted(new Parts(Shell.STICK, Filling.DEMO, Fuze.IMPACT, null).stack(), 1, 2, 3))
                 .add(weighted(ModAmmoItems.AMMO_G12.get(), 4, 4, 10))
                 .add(weighted(ModAmmoItems.AMMO_M357_SP.get(), 6, 12, 10))
                 .add(weighted(ModAmmoItems.AMMO_G40_HE.get(), 1, 1, 2))
@@ -105,7 +107,7 @@ public class ItemPoolsPile {
                 .add(weighted(ModItems.POWDER_CEMENT.get(), 1, 6, 40))
                 .add(weighted(ModItems.NUGGET_LEAD.get(), 0, 3, 20))
                 .add(weighted(ModItems.WIRE_FINE_LEAD.get(), 1, 2, 20))
-                .add(weighted(ModItems.POWDER_ASH.get(), 0, 1, 15))
+                .add(weighted(ItemEnumMulti.stackFromEnum(ModItems.POWDER_ASH.get(), com.hbm.util.HBMEnums.EnumAshType.WOOD), 0, 1, 15))
                 .add(weighted(ModItems.PLATE_LEAD.get(), 0, 1, 15))
                 .add(weighted(Items.STRING, 0, 1, 15))
                 .add(weighted(ModItems.BOLT_STEEL.get(), 0, 2, 15))
@@ -150,10 +152,9 @@ public class ItemPoolsPile {
 
         // supplies - grenades, medical, ammo container
         new ItemPool(POOL_PILE_SUPPLIES) {{
-            //TODO ItemGrenadeUniversal
-            //add(weighted(ItemGrenadeUniversal.make(EnumGrenadeShell.FRAG, EnumGrenadeFilling.HE, EnumGrenadeFuze.S3, EnumGrenadeExtra.FRAG_SLEEVE), 3, 5, 10));
-            //add(weighted(ItemGrenadeUniversal.make(EnumGrenadeShell.FRAG, EnumGrenadeFilling.HE, EnumGrenadeFuze.S3, EnumGrenadeExtra.FRAG_SLEEVE), 3, 5, 10));
-            //add(weighted(ItemGrenadeUniversal.make(EnumGrenadeShell.FRAG, EnumGrenadeFilling.HE, EnumGrenadeFuze.S3, EnumGrenadeExtra.FRAG_SLEEVE), 3, 5, 10));
+            add(weighted(new Parts(Shell.FRAG, Filling.HE, Fuze.S3, Extra.FRAG_SLEEVE).stack(), 3, 5, 10));
+            add(weighted(new Parts(Shell.FRAG, Filling.HE, Fuze.S3, Extra.FRAG_SLEEVE).stack(), 3, 5, 10));
+            add(weighted(new Parts(Shell.FRAG, Filling.HE, Fuze.S3, Extra.FRAG_SLEEVE).stack(), 3, 5, 10));
             add(weighted(ModItems.SYRINGE_METAL_STIMPAK.get(), 3, 5, 30));
             add(weighted(ModItems.SYRINGE_METAL_PSYCHO.get(), 3, 5, 30));
             add(weighted(ModItems.SYRINGE_ANTIDOTE.get(), 1, 2, 30));

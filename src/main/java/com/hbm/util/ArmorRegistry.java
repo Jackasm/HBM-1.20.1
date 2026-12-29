@@ -98,20 +98,8 @@ public class ArmorRegistry {
 
     // Проверка защиты
     public static boolean hasProtection(LivingEntity entity, int slot, HazardClass hazard) {
-        if (slot == 3) { // Слот головы
-            ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
-            return hasProtection(helmet, hazard);
-        } else if (slot == 2) { // Слот груди
-            ItemStack chestplate = entity.getItemBySlot(EquipmentSlot.CHEST);
-            return hasProtection(chestplate, hazard);
-        } else if (slot == 1) { // Слот ног
-            ItemStack leggings = entity.getItemBySlot(EquipmentSlot.LEGS);
-            return hasProtection(leggings, hazard);
-        } else if (slot == 0) { // Слот ног
-            ItemStack boots = entity.getItemBySlot(EquipmentSlot.FEET);
-            return hasProtection(boots, hazard);
-        }
-        return false;
+        ItemStack stack = getArmorStack(entity, slot);
+        return !stack.isEmpty() && getProtectionFromItem(stack, entity).contains(hazard);
     }
     public static boolean hasAnyProtection(LivingEntity entity, int slot, HazardClass... clazz) {
         // Получаем предмет в указанном слоте брони
@@ -143,7 +131,14 @@ public class ArmorRegistry {
     public static List<HazardClass> getProtectionFromItem(ItemStack stack, LivingEntity entity) {
         List<HazardClass> prot = new ArrayList<>();
 
+        if (stack == null || stack.isEmpty()) return prot;
         Item item = stack.getItem();
+        if (item instanceof MaskItem maskItem) {
+            for (HazardClass hazard : HazardClass.values()) if (maskItem.protectsFrom(hazard)) prot.add(hazard);
+        }
+        if (item instanceof RespiratorItem respirator) {
+            for (HazardClass hazard : HazardClass.values()) if (respirator.protectsFrom(hazard)) prot.add(hazard);
+        }
 
         // if the item has HazardClasses assigned to it, add those
         if (PROTECTION_REGISTRY.containsKey(item)) {
@@ -153,9 +148,9 @@ public class ArmorRegistry {
         if (item instanceof IGasMask mask) {
             ItemStack filter = mask.getFilter(stack, entity);
 
-            if (!filter.isEmpty()) {
+            if (filter != null && !filter.isEmpty()) {
                 // add the HazardClasses from the filter, then remove the ones blacklisted by the mask
-                List<HazardClass> filProt = new ArrayList<>(PROTECTION_REGISTRY.get(filter.getItem()));
+                List<HazardClass> filProt = new ArrayList<>(PROTECTION_REGISTRY.getOrDefault(filter.getItem(), Collections.emptySet()));
 
                 for (HazardClass c : mask.getBlacklist(stack, entity)) {
                     filProt.remove(c);
@@ -170,7 +165,7 @@ public class ArmorRegistry {
 
             for (ItemStack mod : mods) {
                 // recursion! run the exact same procedure on every mod, in case future mods will have filter support
-                if (!mod.isEmpty()) {
+                if (mod != null && !mod.isEmpty()) {
                     prot.addAll(getProtectionFromItem(mod, entity));
                 }
             }
@@ -302,10 +297,12 @@ public class ArmorRegistry {
                         ModArmorItems.EUPHEMIUM_LEGGINGS.get(), ModArmorItems.EUPHEMIUM_BOOTS.get()),
                 suit(ModArmorItems.RPA_HELMET.get(), ModArmorItems.RPA_CHESTPLATE.get(),
                         ModArmorItems.RPA_LEGGINGS.get(), ModArmorItems.RPA_BOOTS.get()),
+                suit(ModArmorItems.NCRPA_HELMET.get(), ModArmorItems.NCRPA_CHESTPLATE.get(),
+                        ModArmorItems.NCRPA_LEGGINGS.get(), ModArmorItems.NCRPA_BOOTS.get()),
                 suit(ModArmorItems.FAU_HELMET.get(), ModArmorItems.FAU_CHESTPLATE.get(),
                         ModArmorItems.FAU_LEGGINGS.get(), ModArmorItems.FAU_BOOTS.get()),
-                suit(ModArmorItems.DNT_HELMET.get(), ModArmorItems.DNT_CHESTPLATE.get(),
-                        ModArmorItems.DNT_LEGGINGS.get(), ModArmorItems.DNT_BOOTS.get())));
+                suit(ModArmorItems.DNS_HELMET.get(), ModArmorItems.DNS_CHESTPLATE.get(),
+                        ModArmorItems.DNS_LEGGINGS.get(), ModArmorItems.DNS_BOOTS.get())));
 
         SUIT_REGISTRY.put(SuitClass.ASBESTOS, List.of(
                 suit(ModArmorItems.ASBESTOS_HELMET.get(), ModArmorItems.ASBESTOS_CHESTPLATE.get(),
@@ -314,8 +311,8 @@ public class ArmorRegistry {
         SUIT_REGISTRY.put(SuitClass.DIGAMMA, List.of(
                 suit(ModArmorItems.FAU_HELMET.get(), ModArmorItems.FAU_CHESTPLATE.get(),
                         ModArmorItems.FAU_LEGGINGS.get(), ModArmorItems.FAU_BOOTS.get()),
-                suit(ModArmorItems.DNT_HELMET.get(), ModArmorItems.DNT_CHESTPLATE.get(),
-                        ModArmorItems.DNT_LEGGINGS.get(), ModArmorItems.DNT_BOOTS.get())));
+                suit(ModArmorItems.DNS_HELMET.get(), ModArmorItems.DNS_CHESTPLATE.get(),
+                        ModArmorItems.DNS_LEGGINGS.get(), ModArmorItems.DNS_BOOTS.get())));
 
         SUIT_REGISTRY.put(SuitClass.DIGAMMA2, List.of(
                 suit(ModArmorItems.ROBES_HELMET.get(), ModArmorItems.ROBES_CHESTPLATE.get(),
@@ -512,7 +509,7 @@ public class ArmorRegistry {
                 HazardClass.GAS_BLISTERING, HazardClass.GAS_MONOXIDE,
                 HazardClass.LIGHT, HazardClass.SAND);
 
-        registerHazard(ModArmorItems.DNT_HELMET.get(),
+        registerHazard(ModArmorItems.DNS_HELMET.get(),
                 HazardClass.PARTICLE_COARSE, HazardClass.PARTICLE_FINE,
                 HazardClass.GAS_LUNG, HazardClass.BACTERIA,
                 HazardClass.GAS_BLISTERING, HazardClass.GAS_MONOXIDE,
@@ -536,6 +533,12 @@ public class ArmorRegistry {
                 HazardClass.GAS_BLISTERING, HazardClass.GAS_MONOXIDE,
                 HazardClass.LIGHT, HazardClass.SAND);
 
+        registerHazard(ModArmorItems.NCRPA_HELMET.get(),
+                HazardClass.PARTICLE_COARSE, HazardClass.PARTICLE_FINE,
+                HazardClass.GAS_LUNG, HazardClass.BACTERIA,
+                HazardClass.GAS_BLISTERING, HazardClass.GAS_MONOXIDE,
+                HazardClass.LIGHT, HazardClass.SAND);
+
         registerHazard(ModArmorItems.ENVSUIT_HELMET.get(),
                 HazardClass.PARTICLE_COARSE, HazardClass.PARTICLE_FINE,
                 HazardClass.GAS_LUNG, HazardClass.BACTERIA,
@@ -543,6 +546,12 @@ public class ArmorRegistry {
                 HazardClass.LIGHT, HazardClass.SAND);
 
         registerHazard(ModArmorItems.TRENCHMASTER_HELMET.get(),
+                HazardClass.PARTICLE_COARSE, HazardClass.PARTICLE_FINE,
+                HazardClass.GAS_LUNG, HazardClass.BACTERIA,
+                HazardClass.GAS_BLISTERING, HazardClass.GAS_MONOXIDE,
+                HazardClass.LIGHT, HazardClass.SAND);
+
+        registerHazard(ModArmorItems.TAURUN_HELMET.get(),
                 HazardClass.PARTICLE_COARSE, HazardClass.PARTICLE_FINE,
                 HazardClass.GAS_LUNG, HazardClass.BACTERIA,
                 HazardClass.GAS_BLISTERING, HazardClass.GAS_MONOXIDE,
@@ -572,20 +581,8 @@ public class ArmorRegistry {
                 hasFullBodyProtection(entity, HazardClass.PARTICLE_COARSE);
     }
 
-    public static boolean hasAllProtection(LivingEntity entity, int slotMask, HazardClass hazard) {
-        // Проверяем каждый слот в зависимости от маски
-        if ((slotMask & 1) != 0 && !hasProtection(entity, 3, hazard)) { // Голова (3)
-            return false;
-        }
-        if ((slotMask & 2) != 0 && !hasProtection(entity, 2, hazard)) { // Грудь (2)
-            return false;
-        }
-        if ((slotMask & 4) != 0 && !hasProtection(entity, 1, hazard)) { // Ноги (1)
-            return false;
-        }
-        if ((slotMask & 8) != 0 && !hasProtection(entity, 0, hazard)) { // Ботинки (0)
-            return false;
-        }
-        return true;
+    public static boolean hasAllProtection(LivingEntity entity, int slot, HazardClass... hazards) {
+        ItemStack stack = getArmorStack(entity, slot);
+        return !stack.isEmpty() && getProtectionFromItem(stack, entity).containsAll(Arrays.asList(hazards));
     }
 }

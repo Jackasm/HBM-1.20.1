@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "tag": "forge:sand"
+    },
+    {
+      "tag": "forge:sand"
+    },
+    {
+      "item": "hbm:powder_quartz"
+    },
+    {
+      "item": "hbm:powder_quartz"
+    }
+  ],
+  "result": {
+    "item": "hbm:sand_mix_quartz"
+  }
+}

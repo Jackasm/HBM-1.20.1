@@ -15,6 +15,15 @@ public class TileEntityConnector extends TileEntityPylonBase {
         super(ModTileEntity.RED_CONNECTOR.get(), pos, state);
     }
 
+    public boolean isHeavyDuty() {
+        return ((ConnectorRedWire) getBlockState().getBlock()).isHeavyDuty();
+    }
+
+    @Override
+    public EnergyNode createNode(net.minecraft.world.level.block.entity.BlockEntity tile) {
+        return createNode();
+    }
+
     @Override
     public ConnectionType getConnectionType() {
         return ConnectionType.SINGLE;
@@ -22,12 +31,14 @@ public class TileEntityConnector extends TileEntityPylonBase {
 
     @Override
     public Vec3[] getMountPos() {
-        return new Vec3[]{new Vec3(0.5, 0.5, 0.5)};
+        Vec3 center = new Vec3(0.5, 0.5, 0.5);
+        Direction facing = getBlockState().getValue(ConnectorRedWire.FACING);
+        return new Vec3[]{isHeavyDuty() ? center.relative(facing, 0.375) : center};
     }
 
     @Override
     public double getMaxWireLength() {
-        return 10;
+        return isHeavyDuty() ? 100 : 10;
     }
 
     @Override

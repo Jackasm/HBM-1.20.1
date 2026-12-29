@@ -15,6 +15,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -448,7 +449,12 @@ public class EntityGlyphid extends Monster {
         return this.entityData.get(DW_SUBTYPE);
     }
 
+    /**
+     * Проверка для спавнера: как {@code getCanSpawnHere} в 1.7.10 — сложность,
+     * отсутствие коллизий и жидкостей. Свет намеренно не проверяется: спавнер
+     * стоит внутри улья и выпускает рой на его вершину, а там днём светло.
+     */
     public boolean canSpawnHere(Level level) {
-        return this.checkSpawnRules(level, MobSpawnType.SPAWNER) && this.checkSpawnObstruction(level);
+        return level.getDifficulty() != Difficulty.PEACEFUL && this.checkSpawnObstruction(level);
     }
 }

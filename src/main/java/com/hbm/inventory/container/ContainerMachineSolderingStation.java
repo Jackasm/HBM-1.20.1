@@ -1,5 +1,6 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.UpgradeTooltipSlot;
 import com.hbm.inventory.recipes.SolderingRecipes;
 import com.hbm.items.machine.IItemFluidIdentifier;
 import com.hbm.items.machine.ItemMachineUpgrade;
@@ -46,13 +47,13 @@ public class ContainerMachineSolderingStation extends AbstractContainerMenu {
             }
         });
 
-        this.addSlot(new SlotItemHandler(handler, 9, 89, 63) {
+        this.addSlot(new UpgradeTooltipSlot(handler, 9, 89, 63, tile) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return stack.getItem() instanceof ItemMachineUpgrade;
             }
         });
-        this.addSlot(new SlotItemHandler(handler, 10, 107, 63) {
+        this.addSlot(new UpgradeTooltipSlot(handler, 10, 107, 63, tile) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
                 return stack.getItem() instanceof ItemMachineUpgrade;

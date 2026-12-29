@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "hbm:deco/steel_grate"
+    }
+  },
+  "pattern": [
+    "SS"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:deco/steel_grate_wide"
+  },
+  "show_notification": true
+}

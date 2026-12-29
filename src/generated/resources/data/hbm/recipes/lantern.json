@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "P": {
+      "tag": "forge:glass_panes"
+    },
+    "S": {
+      "item": "hbm:deco/steel_beam"
+    }
+  },
+  "pattern": [
+    "PGP",
+    " S ",
+    " S "
+  ],
+  "result": {
+    "item": "hbm:lantern"
+  },
+  "show_notification": true
+}

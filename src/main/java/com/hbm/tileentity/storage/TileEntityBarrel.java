@@ -102,7 +102,11 @@ public class TileEntityBarrel extends TileEntityMachineBase implements IFluidSta
     };
 
     public TileEntityBarrel(BlockPos pos, BlockState state, int capacity) {
-        super(ModTileEntity.BARREL.get(), pos, state);
+        this(ModTileEntity.BARREL.get(), pos, state, capacity);
+    }
+
+    protected TileEntityBarrel(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state, int capacity) {
+        super(type, pos, state);
         this.tank = new FluidTankHBM(Fluids.NONE.get(), capacity);
         this.fluidHandlerCap = LazyOptional.of(() -> tank);
     }
@@ -247,10 +251,9 @@ public class TileEntityBarrel extends TileEntityMachineBase implements IFluidSta
             level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
-        // Коррозия в железной или стальной бочке
-        if ((b == ModBlocks.BARREL_IRON.get() && tank.getTankType().isCorrosive()) ||
-                (b == ModBlocks.BARREL_STEEL.get() && tank.getTankType().hasTrait(FT_Corrosive.class) &&
-                        tank.getTankType().getTrait(FT_Corrosive.class).getRating() > 50)) {
+        // Коррозия стальной бочки
+        if (b == ModBlocks.BARREL_STEEL.get() && tank.getTankType().hasTrait(FT_Corrosive.class) &&
+                        tank.getTankType().getTrait(FT_Corrosive.class).getRating() > 50) {
 
             ItemStack[] copy = new ItemStack[6];
             for (int i = 0; i < 6; i++) {
@@ -288,11 +291,9 @@ public class TileEntityBarrel extends TileEntityMachineBase implements IFluidSta
     }
 
     public void loadFromItem(CompoundTag tag) {
-        if (tag.contains("fill")) {
-            tank.setFill(tag.getInt("fill"));
-        }
         if (tag.contains("type")) {
             tank.setType(Fluids.fromName(tag.getString("type")));
+            tank.setFill(tank.getTankType() == Fluids.NONE.get() ? 0 : Math.max(0, tag.getInt("fill")));
         }
     }
 

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "hbm:ingot_beryllium"
+    },
+    "Z": {
+      "item": "hbm:nugget_zirconium"
+    }
+  },
+  "pattern": [
+    "Z Z",
+    "ZBZ",
+    "Z Z"
+  ],
+  "result": {
+    "count": 4,
+    "item": "hbm:rod_zirnox_empty"
+  },
+  "show_notification": true
+}

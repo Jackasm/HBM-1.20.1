@@ -1,6 +1,7 @@
 package com.hbm.util;
 
 import com.hbm.api.block.ICrucibleAcceptor;
+import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.Mats.MaterialStack;
 import com.hbm.inventory.material.NTMMaterial.SmeltingBehavior;
 import net.minecraft.core.BlockPos;
@@ -50,7 +51,8 @@ public class CrucibleUtil {
                                               MaterialStack stack, Vec3[] impactPosHolder) {
         Vec3 hitVec = hit.getLocation();
 
-        if (stack.material.smeltable != SmeltingBehavior.SMELTABLE) return null;
+        // Carbon remains an alloy additive, but can also be cast as graphite or wire.
+        if (stack.material.smeltable != SmeltingBehavior.SMELTABLE && stack.material != Mats.MAT_CARBON) return null;
 
         BlockPos pos = hit.getBlockPos();
         Direction side = hit.getDirection();

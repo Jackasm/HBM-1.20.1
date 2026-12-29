@@ -52,7 +52,7 @@ public class ItemScraps extends Item {
 
         if (isLiquid(stack)) {
             tooltip.add(Component.literal(Mats.formatAmount(contents.amount, shiftDown)));
-            if (contents.material.smeltable == SmeltingBehavior.ADDITIVE) {
+            if (contents.material.smeltable == SmeltingBehavior.ADDITIVE && contents.material != Mats.MAT_CARBON) {
                 tooltip.add(Component.translatable("hbm.text.additive_not_castable").withStyle(ChatFormatting.DARK_RED));
             }
         } else {
@@ -68,10 +68,21 @@ public class ItemScraps extends Item {
 
     public static int getScrapColor(ItemStack stack) {
         MaterialStack contents = getMats(stack);
-        if (contents != null && isLiquid(stack)) {
-            return contents.material.moltenColor;
+        if (contents == null) return 0xFFFFFF;
+
+        NTMMaterial material = contents.material;
+        if (isLiquid(stack)) return material.moltenColor;
+        if (material == Mats.MAT_BISMUTH) return 0xFFFFFF;
+        return material.solidColorLight != material.solidColorDark ? material.solidColorLight : material.moltenColor;
+    }
+
+    public static int getModelVariant(ItemStack stack) {
+        MaterialStack contents = getMats(stack);
+        if (contents == null) return 0;
+        if (isLiquid(stack)) {
+            return contents.material.smeltable == SmeltingBehavior.ADDITIVE ? 2 : 1;
         }
-        return 0xFFFFFF;
+        return contents.material == Mats.MAT_BISMUTH ? 3 : 0;
     }
 
     public static MaterialStack getMats(ItemStack stack) {

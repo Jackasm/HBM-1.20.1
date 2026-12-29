@@ -1,0 +1,10 @@
+# Исходные C130: Item ID, минимум, максимум, вес
+hbm:ammo/ammo_m357_sp	12	12	10
+hbm:ammo/ammo_m357_fmj	6	6	10
+hbm:ammo/ammo_m44_sp	12	12	5
+hbm:ammo/ammo_m44_fmj	6	6	5
+hbm:ammo/ammo_p9_sp	12	12	10
+hbm:ammo/ammo_p9_fmj	6	6	10
+hbm:ammo/ammo_r762_sp	6	6	5
+hbm:ammo/ammo_g12_bp	6	6	10
+hbm:ammo/ammo_rocket_he	1	1	3

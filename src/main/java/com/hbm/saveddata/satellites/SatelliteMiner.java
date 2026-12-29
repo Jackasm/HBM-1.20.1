@@ -8,6 +8,8 @@ import java.util.HashMap;
 
 public class SatelliteMiner extends Satellite {
 
+    @Override public String getType() { return "ASTEROID_MINER"; }
+
     private static final HashMap<Class<? extends SatelliteMiner>, String> CARGO = new HashMap<>();
 
     public long lastOp;
@@ -18,11 +20,13 @@ public class SatelliteMiner extends Satellite {
 
     @Override
     public void writeToNBT(CompoundTag nbt) {
+        super.writeToNBT(nbt);
         nbt.putLong("lastOp", lastOp);
     }
 
     @Override
     public void readFromNBT(CompoundTag nbt) {
+        super.readFromNBT(nbt);
         lastOp = nbt.getLong("lastOp");
     }
 

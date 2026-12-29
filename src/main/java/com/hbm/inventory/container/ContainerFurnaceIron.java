@@ -35,7 +35,7 @@ public class ContainerFurnaceIron extends AbstractContainerMenu {
         // Output slot
         this.addSlot(new SlotSmelting(player, handler, 3, 125, 35));
         // Upgrade slot
-        this.addSlot(new SlotUpgrade(handler, 4, 17, 35));
+        this.addSlot(new SlotUpgrade(handler, 4, 17, 35, furnace));
 
         // Player inventory
         for (int i = 0; i < 3; i++) {

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "hbm:ingot_graphite"
+    },
+    "M": {
+      "item": "hbm:motor"
+    },
+    "S": {
+      "item": "hbm:shell_steel"
+    }
+  },
+  "pattern": [
+    " G ",
+    "SMS",
+    " G "
+  ],
+  "result": {
+    "item": "hbm:flow_control_pump"
+  },
+  "show_notification": true
+}

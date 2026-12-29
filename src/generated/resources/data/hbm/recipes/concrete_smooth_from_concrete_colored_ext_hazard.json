@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "hbm:concrete_colored_ext_hazard"
+    }
+  ],
+  "result": {
+    "item": "hbm:concrete_smooth"
+  }
+}
